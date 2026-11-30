@@ -111,6 +111,15 @@ async function seedResident(org: Org) {
   return residentId;
 }
 
+// Dates are relative to today (Asia/Kolkata calendar day) so the suite does not rot as the calendar moves: a check-in
+// must fall inside its booking period, and "now" must fall on or after the default stay's check-in.
+const IST_OFFSET_MS = 5.5 * 3_600_000;
+const addDays = (ymd: string, days: number) =>
+  new Date(Date.parse(`${ymd}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
+const istToday = () => new Date(Date.now() + IST_OFFSET_MS).toISOString().slice(0, 10);
+const DEFAULT_START = addDays(istToday(), -10);
+const DEFAULT_END = addDays(istToday(), 170);
+
 /** A booking and an admission for (resident, bed); admitted unless `admit` is false. */
 async function stay(
   org: Org,
@@ -121,14 +130,14 @@ async function stay(
   const booking = await send('post', org, '/bookings', {
     residentId,
     bedId,
-    startDate: who.start ?? '2026-12-01',
-    endDate: who.end ?? '2027-06-01',
+    startDate: who.start ?? DEFAULT_START,
+    endDate: who.end ?? DEFAULT_END,
     monthlyPrice: 4200,
   }).expect(201);
   const admission = await send('post', org, '/admissions', {
     bookingId: booking.body.id,
     // an admission date must lie inside the booked period: use the first booked day
-    admissionDate: who.start ?? '2026-12-01',
+    admissionDate: who.start ?? DEFAULT_START,
   }).expect(201);
   if (who.admit !== false) {
     await send('put', org, `/admissions/${admission.body.id}`, { status: 'ADMITTED' }).expect(200);
@@ -138,13 +147,16 @@ async function stay(
     residentId,
     bookingId: booking.body.id as string,
     admissionId: admission.body.id as string,
+    start: who.start ?? DEFAULT_START,
+    end: who.end ?? DEFAULT_END,
   };
 }
 type Stay = Awaited<ReturnType<typeof stay>>;
 const checkIn = (org: Org, s: Stay, extra: object = {}) =>
   send('post', org, '/check-ins', {
     admissionId: s.admissionId,
-    checkInAt: '2026-10-15T08:00:00Z',
+    // The stay's first booked day, 13:30 IST: always inside its own period (the end date is exclusive).
+    checkInAt: `${s.start}T08:00:00Z`,
     ...extra,
   });
 const statuses = (rs: Array<{ status: number }>) => rs.map((r) => r.status).sort((a, b) => a - b);
@@ -182,9 +194,16 @@ test('check-in: refused unless the admission is ADMITTED', async () => {
 test('check-in: refused when the booking is not CONFIRMED', async () => {
   const org = await newOrg();
   const s = await stay(org);
-  await send('put', org, `/bookings/${s.bookingId}`, { status: 'CANCELLED' }).expect(200);
+  // The API no longer lets a booking with a live admission be cancelled ("cancel the admission first"), so the
+  // defence-in-depth rule in assertCanCheckIn is reached by cancelling the booking directly in the database.
+  await send('put', org, `/bookings/${s.bookingId}`, { status: 'CANCELLED' }).expect(409);
+  await sql(`UPDATE bookings SET status='CANCELLED', updated_at=now() WHERE id=$1`, [s.bookingId]);
   const res = await checkIn(org, s).expect(409);
   assert.match(res.body.message, /booking/i);
+  assert.equal(
+    await n(`SELECT count(*) n FROM check_ins WHERE admission_id=$1`, [s.admissionId]),
+    0,
+  );
 });
 
 test('check-in: archived bed, archived room and out-of-service bed are refused', async () => {
@@ -216,7 +235,11 @@ test('check-in: duplicate active check-ins are refused (admission, bed, resident
   assert.match((await checkIn(org, first).expect(409)).body.message, /active check-in/i);
 
   // Another admission for the same bed (a later booking) while the bed is occupied
-  const sameBed = await stay(org, { bedId: first.bedId, start: '2027-06-01', end: '2027-09-01' });
+  const sameBed = await stay(org, {
+    bedId: first.bedId,
+    start: DEFAULT_END,
+    end: addDays(DEFAULT_END, 90),
+  });
   assert.match((await checkIn(org, sameBed).expect(409)).body.message, /occupied/i);
 
   // The same resident in a different bed
@@ -239,9 +262,12 @@ test('check-in: the time defaults to now, and a zone-less time is Asia/Kolkata',
   const b = await stay(org);
   const zoneless = await send('post', org, '/check-ins', {
     admissionId: b.admissionId,
-    checkInAt: '2026-12-02T08:00',
+    checkInAt: `${addDays(DEFAULT_START, 5)}T08:00`,
   }).expect(201);
-  assert.equal(new Date(zoneless.body.checkInAt).toISOString(), '2026-12-02T02:30:00.000Z');
+  assert.equal(
+    new Date(zoneless.body.checkInAt).toISOString(),
+    `${addDays(DEFAULT_START, 5)}T02:30:00.000Z`,
+  );
   await send('post', org, '/check-ins', {
     admissionId: (await stay(org)).admissionId,
     checkInAt: 'garbage',
@@ -346,8 +372,8 @@ test('check-in: tenant isolation, CSRF and Origin are enforced', async () => {
 
 test('bed availability excludes a bed that has an active check-in, even past its booking end', async () => {
   const org = await newOrg();
-  const s = await stay(org, { start: '2026-12-01', end: '2027-01-01' });
-  const q = '/bookings/beds/available?startDate=2027-03-01&endDate=2027-04-01';
+  const s = await stay(org, { start: DEFAULT_START, end: addDays(istToday(), 20) });
+  const q = `/bookings/beds/available?startDate=${addDays(istToday(), 60)}&endDate=${addDays(istToday(), 90)}`;
   const free = (await send('get', org, q).expect(200)).body as Array<{ id: string }>;
   assert.ok(
     free.some((bed) => bed.id === s.bedId),
@@ -390,6 +416,118 @@ test('an admission or booking with an active check-in cannot be cancelled', asyn
   assert.equal(row.admission, 'ADMITTED');
 });
 
+// ─────────────────── check-in must fall inside the booking period ───────────────────
+// Policy (checkin.rules.ts, periodContains): booked Asia/Kolkata calendar days from the start date up to, but NOT
+// including, the end date. The periods below lie in the past, so every instant is plain history and nothing depends on "now".
+
+const PERIOD_START = addDays(istToday(), -40);
+const PERIOD_END = addDays(istToday(), -10);
+const periodStay = (org: Org) => stay(org, { start: PERIOD_START, end: PERIOD_END });
+/** The IST calendar day `ymd` begins at 18:30:00Z on the previous UTC day. */
+const istMidnight = (ymd: string) => `${addDays(ymd, -1)}T18:30:00Z`;
+const justBefore = (ymd: string) => `${addDays(ymd, -1)}T18:29:59Z`;
+
+async function assertRefusedOutsidePeriod(org: Org, s: Stay, checkInAt: string) {
+  const res = await checkIn(org, s, { checkInAt }).expect(409);
+  assert.match(res.body.message, /booking period/i);
+  // a refusal writes nothing and leaves the admission and booking as they were
+  assert.equal(
+    await n(`SELECT count(*) n FROM check_ins WHERE admission_id=$1`, [s.admissionId]),
+    0,
+  );
+  const [row] = await sql(
+    `SELECT a.status AS admission, b.status AS booking FROM admissions a JOIN bookings b ON b.id=a.booking_id WHERE a.id=$1`,
+    [s.admissionId],
+  );
+  assert.deepEqual(row, { admission: 'ADMITTED', booking: 'CONFIRMED' });
+}
+
+test('check-in period: the booking start date is accepted, from its first instant in Asia/Kolkata', async () => {
+  const org = await newOrg();
+  // 00:00:00 IST on the start date, as an instant and as a zone-less local time
+  const atMidnight = await checkIn(org, await periodStay(org), {
+    checkInAt: istMidnight(PERIOD_START),
+  }).expect(201);
+  assert.equal(
+    new Date(atMidnight.body.checkInAt).toISOString(),
+    `${istMidnight(PERIOD_START).slice(0, 19)}.000Z`,
+  );
+  await checkIn(org, await periodStay(org), { checkInAt: `${PERIOD_START}T00:00` }).expect(201);
+  // and later on the same day
+  await checkIn(org, await periodStay(org), { checkInAt: `${PERIOD_START}T08:00:00Z` }).expect(201);
+});
+
+test('check-in period: a check-in before the booking start is refused, even by one second', async () => {
+  const org = await newOrg();
+  await assertRefusedOutsidePeriod(org, await periodStay(org), justBefore(PERIOD_START)); // 23:59:59 IST the day before
+  await assertRefusedOutsidePeriod(
+    org,
+    await periodStay(org),
+    `${addDays(PERIOD_START, -1)}T08:00:00Z`,
+  );
+  await assertRefusedOutsidePeriod(
+    org,
+    await periodStay(org),
+    `${addDays(PERIOD_START, -30)}T08:00:00Z`,
+  );
+  await assertRefusedOutsidePeriod(
+    org,
+    await periodStay(org),
+    `${addDays(PERIOD_START, -1)}T23:59`,
+  ); // zone-less IST
+});
+
+test('check-in period: the last booked day (the day before the end date) is accepted through 23:59:59 IST', async () => {
+  const org = await newOrg();
+  const lastDay = addDays(PERIOD_END, -1);
+  await checkIn(org, await periodStay(org), { checkInAt: justBefore(PERIOD_END) }).expect(201); // 23:59:59 IST
+  await checkIn(org, await periodStay(org), { checkInAt: `${lastDay}T08:00:00Z` }).expect(201);
+});
+
+test('check-in period: the end date is exclusive, so a check-in on the end date is refused from 00:00 IST', async () => {
+  const org = await newOrg();
+  await assertRefusedOutsidePeriod(org, await periodStay(org), istMidnight(PERIOD_END)); // 00:00:00 IST on the end date
+  await assertRefusedOutsidePeriod(org, await periodStay(org), `${PERIOD_END}T08:00:00Z`);
+  await assertRefusedOutsidePeriod(org, await periodStay(org), `${PERIOD_END}T00:00`); // zone-less IST
+});
+
+test('check-in period: a check-in after the booking end is refused', async () => {
+  const org = await newOrg();
+  await assertRefusedOutsidePeriod(
+    org,
+    await periodStay(org),
+    `${addDays(PERIOD_END, 1)}T08:00:00Z`,
+  );
+  await assertRefusedOutsidePeriod(
+    org,
+    await periodStay(org),
+    `${addDays(PERIOD_END, 30)}T08:00:00Z`,
+  );
+});
+
+test('check-in period: a refusal is not final; the same admission can then check in inside the period', async () => {
+  const org = await newOrg();
+  const s = await periodStay(org);
+  await assertRefusedOutsidePeriod(org, s, `${PERIOD_END}T08:00:00Z`);
+  await checkIn(org, s, { checkInAt: `${addDays(PERIOD_END, -1)}T08:00:00Z` }).expect(201);
+  assert.equal(
+    await n(`SELECT count(*) n FROM check_ins WHERE admission_id=$1`, [s.admissionId]),
+    1,
+  );
+});
+
+test('check-in period: a cancelled booking is refused whatever the date (the period rule does not override status)', async () => {
+  const org = await newOrg();
+  const s = await periodStay(org);
+  await sql(`UPDATE bookings SET status='CANCELLED', updated_at=now() WHERE id=$1`, [s.bookingId]);
+  const res = await checkIn(org, s, { checkInAt: `${PERIOD_START}T08:00:00Z` }).expect(409); // a date inside the period
+  assert.match(res.body.message, /booking/i);
+  assert.equal(
+    await n(`SELECT count(*) n FROM check_ins WHERE admission_id=$1`, [s.admissionId]),
+    0,
+  );
+});
+
 // ─────────────────────────── concurrency ───────────────────────────
 
 test('concurrency: simultaneous check-ins for the same admission create exactly one', async () => {
@@ -406,9 +544,10 @@ test('concurrency: simultaneous check-ins for the same admission create exactly 
 test('concurrency: two admissions racing for the same bed — exactly one check-in wins', async () => {
   const org = await newOrg();
   const bedId = await seedBed(org);
-  const one = await stay(org, { bedId, start: '2026-12-01', end: '2027-02-01' });
-  const two = await stay(org, { bedId, start: '2027-02-01', end: '2027-04-01' });
-  const three = await stay(org, { bedId, start: '2027-04-01', end: '2027-06-01' });
+  const t = istToday();
+  const one = await stay(org, { bedId, start: addDays(t, -10), end: addDays(t, 50) });
+  const two = await stay(org, { bedId, start: addDays(t, 50), end: addDays(t, 110) });
+  const three = await stay(org, { bedId, start: addDays(t, 110), end: addDays(t, 170) });
   const results = await Promise.all([checkIn(org, one), checkIn(org, two), checkIn(org, three)]);
   assert.deepEqual(statuses(results), [201, 409, 409]);
   assert.equal(
@@ -500,8 +639,9 @@ test('concurrency: repeated and simultaneous check-outs record exactly one check
 test('concurrency: check-out racing a check-in of the next admission for the same bed stays consistent', async () => {
   const org = await newOrg();
   const bedId = await seedBed(org);
-  const one = await stay(org, { bedId, start: '2026-12-01', end: '2027-02-01' });
-  const two = await stay(org, { bedId, start: '2027-02-01', end: '2027-04-01' });
+  const t = istToday();
+  const one = await stay(org, { bedId, start: addDays(t, -10), end: addDays(t, 50) });
+  const two = await stay(org, { bedId, start: addDays(t, 50), end: addDays(t, 110) });
   const ci = await checkIn(org, one).expect(201);
   const [out, next] = await Promise.all([
     send('post', org, `/check-ins/${ci.body.id}/check-out`, {}),
@@ -517,7 +657,10 @@ test('concurrency: check-out racing a check-in of the next admission for the sam
 
 test('occupancy: a resident still checked in past the booking end date is listed as an overstay until the booking is extended', async () => {
   const org = await newOrg();
-  const over = await stay(org, { start: '2026-09-01', end: '2026-10-20' }); // ended in the past
+  const over = await stay(org, {
+    start: addDays(istToday(), -60),
+    end: addDays(istToday(), -5),
+  }); // ended in the past
   const fine = await stay(org);
   await checkIn(org, over).expect(201);
   await checkIn(org, fine).expect(201);

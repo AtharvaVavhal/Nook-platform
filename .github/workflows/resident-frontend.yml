@@ -56,3 +56,10 @@ jobs:
         run: npm run build --workspace @nook/resident
       - name: Resident build output tests (no source maps in production output)
         run: node --import tsx --test apps/resident/tests/build-output.test.ts
+      - name: Require local Chrome for browser regression tests
+        run: >-
+          node --import tsx --input-type=module -e
+          "import { findChrome } from './apps/resident/tests/helpers/browser.ts';
+          if (!findChrome()) throw new Error('Chrome is required; browser checks must not silently skip');"
+      - name: Resident browser regression tests (synthetic local API)
+        run: npm run test:browser --workspace @nook/resident

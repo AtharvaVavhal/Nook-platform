@@ -305,7 +305,9 @@ if [ "$WITH_ACL" = 1 ]; then SECTIONS+=(owner acl); fi
   for s in "${SECTIONS[@]}"; do compare_section "$s" "$OUT_DIR/source.fingerprint" "$OUT_DIR/restored.fingerprint" || fail=1; done
   [ "$WITH_ACL" = 1 ] || printf 'SKIP  %-14s dumped with --no-owner --no-acl: owners and privileges NOT VERIFIED\n' 'owner/acl'
   [ -n "$RUNTIME_ROLE" ] || printf 'SKIP  %-14s no --runtime-role given\n' 'runtime_priv'
-} | tee "$OUT_DIR/comparison.txt"
+} > "$OUT_DIR/comparison.txt"
+# Keep the comparison loop in this shell: piping it to tee runs it in a subshell and loses fail=1 on a mismatch.
+cat "$OUT_DIR/comparison.txt"
 
 D_TOTAL=$((SECONDS - T0))
 {

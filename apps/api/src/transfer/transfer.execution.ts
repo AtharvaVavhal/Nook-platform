@@ -282,6 +282,10 @@ export class TransferExecutionService {
       >`SELECT id FROM beds WHERE id = ${bed}::uuid AND organization_id = ${org}::uuid FOR UPDATE`;
       if (!rows.length) throw new ConflictException({ code: 'CONFLICT' });
     }
+    // Lock resident to prevent concurrent overlapping transfers/check-ins (lock order: beds -> residents -> bookings)
+    const residentRows = await tx.$queryRaw<{ id: string }[]>`
+      SELECT id FROM residents WHERE id = ${residentId}::uuid AND organization_id = ${org}::uuid FOR UPDATE`;
+    if (!residentRows.length) throw new ConflictException({ code: 'CONFLICT' });
     await tx.$queryRaw`SELECT id FROM bookings WHERE id = ${source.bookingId}::uuid AND organization_id = ${org}::uuid FOR UPDATE`;
     const stays = await tx.checkIn.findMany({
       where: { organizationId: org, residentId, status: 'ACTIVE', checkOut: null },
@@ -298,6 +302,25 @@ export class TransferExecutionService {
       stay.resident.status !== 'ACTIVE'
     )
       throw new ConflictException({ code: 'CONFLICT' });
+
+    // P1.3: Check resident-level overlap for the transfer period [effectiveAt, bookingEnd)
+    // Exclude the source assignment being transferred (it will be closed at effectiveAt)
+    const bookingEnd = istStartOfDay(stay.booking.endDate);
+    const residentOverlap = await tx.$queryRaw<{ id: string }[]>`
+      SELECT s.id FROM effective_stay_assignments s
+      WHERE s.organization_id = ${org}::uuid
+        AND s.resident_id = ${residentId}::uuid
+        AND s.id <> ${source.id}::uuid
+        AND s.status = 'ACTIVE'
+        AND s.start_at < ${bookingEnd}
+        AND COALESCE(s.end_at, 'infinity'::timestamptz) > ${effectiveAt}
+      LIMIT 1`;
+    if (residentOverlap.length) {
+      throw new ConflictException({
+        code: 'CONFLICT',
+        message: 'Resident has an overlapping effective stay on another bed.',
+      });
+    }
     await tx.$queryRaw`SELECT id FROM admissions WHERE id = ${stay.admissionId}::uuid AND organization_id = ${org}::uuid FOR UPDATE`;
     await tx.$queryRaw`SELECT id FROM check_ins WHERE id = ${stay.id}::uuid AND organization_id = ${org}::uuid FOR UPDATE`;
     const nowRows = await tx.$queryRaw<{ now: Date }[]>`SELECT clock_timestamp() AS now`;

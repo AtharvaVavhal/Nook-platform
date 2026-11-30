@@ -12,11 +12,16 @@ import {
 
 const ok = (): CheckInFacts => ({
   admission: { status: 'ADMITTED' },
-  booking: { status: 'CONFIRMED' },
+  booking: {
+    status: 'CONFIRMED',
+    startDate: new Date('2026-12-01'),
+    endDate: new Date('2027-03-01'),
+  },
   bed: { archivedAt: null, operationalStatus: 'IN_SERVICE', room: { archivedAt: null } },
   existingForAdmission: null,
   activeOnBed: false,
   activeForResident: false,
+  checkInAt: new Date('2026-12-15T08:00:00Z'),
 });
 const refused = (patch: Partial<CheckInFacts>, pattern: RegExp) =>
   assert.throws(
@@ -34,7 +39,16 @@ test('check-in requires an ADMITTED admission', () => {
 });
 
 test('check-in requires a CONFIRMED booking', () => {
-  refused({ booking: { status: 'CANCELLED' } }, /not confirmed/i);
+  refused(
+    {
+      booking: {
+        status: 'CANCELLED',
+        startDate: new Date('2026-12-01'),
+        endDate: new Date('2027-03-01'),
+      },
+    },
+    /not confirmed/i,
+  );
 });
 
 test('archived bed, archived room and out-of-service bed cannot be checked into', () => {

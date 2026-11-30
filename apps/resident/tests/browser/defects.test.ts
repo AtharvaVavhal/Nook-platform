@@ -500,3 +500,47 @@ for (const dataset of ['normal', 'long'] as const) {
     },
   );
 }
+
+test('OTP request and resend acknowledge only the request, never delivery', { skip }, async () => {
+  const { page, ctx } = await open();
+  await toCodeScreen(page);
+  let text = await page.evaluate(() => document.body.innerText);
+  assert.match(text, /Request received/);
+  assert.doesNotMatch(text, /on its way|code (?:was |has been )?sent|will text|hostel updates/i);
+  await page.waitForFunction(
+    () =>
+      Array.from(document.querySelectorAll('button')).some(
+        (b) => b.textContent?.trim() === 'Resend code' && !b.disabled,
+      ),
+    { timeout: 8000 },
+  );
+  await page.evaluate(() =>
+    (
+      Array.from(document.querySelectorAll('button')).find(
+        (b) => b.textContent?.trim() === 'Resend code',
+      ) as HTMLButtonElement
+    ).click(),
+  );
+  await page.waitForFunction(() => document.body.innerText.includes('If you receive a new code'));
+  text = await page.evaluate(() => document.body.innerText);
+  assert.doesNotMatch(text, /on its way|code (?:was |has been )?sent|will text/i);
+  await ctx.close();
+});
+
+test('account controls are keyboard accessible and Escape returns focus', { skip }, async () => {
+  const { page, ctx } = await open(390, 800, { session: true });
+  await page.goto(api.url, { waitUntil: 'networkidle0' });
+  await greeting(page);
+  await page.focus('.rp-avatar-btn');
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.rp-menu');
+  await page.keyboard.press('Tab');
+  assert.equal(await page.evaluate(() => document.activeElement?.textContent?.trim()), 'Profile');
+  await page.keyboard.press('Escape');
+  assert.equal(await page.$('.rp-menu'), null);
+  assert.equal(
+    await page.evaluate(() => document.activeElement?.classList.contains('rp-avatar-btn')),
+    true,
+  );
+  await ctx.close();
+});

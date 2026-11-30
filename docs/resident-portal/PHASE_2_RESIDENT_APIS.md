@@ -1,7 +1,6 @@
 # Resident Portal — Phase 2: Resident self-service APIs
 
-Status: implemented, revised after owner review (profile field set approved, ACTIVE-resident access required,
-staff status changes end portal access); awaiting final owner sign-off (scope slice 5.2 is recorded as pending). Backend only; no frontend, no schema change, no migration.
+Status verified 2026-11-26: implementation complete; scope slice 5.2 is approved in `scripts/phase_scope.json` (Atharva Vavhal, 2026-11-25). The earlier pending label below was stale. This document describes the backend API slice; the separate resident frontend now exists. Production release still requires the gates in `RESIDENT_PORTAL_PRODUCTION_READINESS.md`. No schema change or migration was added by this API slice.
 All examples below use synthetic data.
 
 ## Resident self-service API scope

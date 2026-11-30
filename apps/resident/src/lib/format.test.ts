@@ -77,3 +77,11 @@ test('greeting, initials, countdown and payment method wording', () => {
   assert.equal(methodLabel('CARD_TAP'), 'Card tap');
   assert.equal(methodLabel(null), DASH);
 });
+
+test('invalid calendar dates are never normalised into invented invoice dates', () => {
+  for (const date of ['2026-02-29', '2026-02-30', '2026-04-31', '2026-00-01', '2026-13-01'])
+    assert.equal(formatDate(date), DASH);
+  assert.equal(formatDate('2028-02-29'), '29 Feb 2028');
+  assert.equal(formatBillingPeriod('2026-02-30', '2026-03-15'), DASH);
+  assert.equal(formatBillingPeriod('2026-11-30', '2026-11-01'), DASH);
+});

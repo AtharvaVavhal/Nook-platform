@@ -89,7 +89,7 @@ export function LoginPage({
       setResendAt(Date.now() + Math.max(1, result.resendAfterSeconds) * 1000);
       setCode('');
       submittedCode.current = null;
-      if (isResend) setInfo('A new code is on its way. Only the newest code works.');
+      if (isResend) setInfo('Request received. If you receive a new code, use that one.');
       setStep('code');
     } catch (error) {
       const e = asApiError(error);
@@ -171,7 +171,7 @@ export function LoginPage({
           <div>
             <h1 className="rp-auth__title">Welcome home.</h1>
             <p className="rp-auth__lead">
-              Your stay, payments and hostel updates — all in one place.
+              Your stay, invoices and payment records — all in one place.
             </p>
           </div>
 
@@ -228,7 +228,8 @@ export function LoginPage({
                   />
                 </div>
                 <p id="phone-help" className="rp-field__hint">
-                  Country code +91 (India). We will text you a 6-digit code.
+                  Country code +91 (India). Use the mobile number your hostel enabled for portal
+                  access.
                 </p>
                 {phoneInvalid ? (
                   <p id="phone-error" className="rp-field__error" role="alert">
@@ -246,10 +247,10 @@ export function LoginPage({
                 type="submit"
                 block
                 loading={busy}
-                loadingLabel="Sending code…"
+                loadingLabel="Requesting code…"
                 disabled={!phoneValid || (limited && wait > 0)}
               >
-                {limited && wait > 0 ? `Try again in ${formatDuration(wait)}` : 'Send OTP'}
+                {limited && wait > 0 ? `Try again in ${formatDuration(wait)}` : 'Request code'}
               </Button>
             </form>
           ) : (
@@ -259,8 +260,8 @@ export function LoginPage({
                   Enter the 6-digit code
                 </label>
                 <p id="otp-help" className="rp-field__hint">
-                  If +91 {formatNational(digits)} has portal access, a code is on its way. It
-                  expires in 5 minutes.
+                  Request received for +91 {formatNational(digits)}. If a code arrives, enter it
+                  here. Codes expire 5 minutes after the request.
                 </p>
                 <input
                   id="otp"

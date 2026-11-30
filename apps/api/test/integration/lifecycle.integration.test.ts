@@ -101,10 +101,14 @@ async function seedBedAndResident(org: Org) {
   return { bedId, residentId };
 }
 
-const send = (method: 'post' | 'put' | 'delete', org: Org, path: string, body: object = {}) =>
-  (server as any)[method](`/api/v1${path}`).set(org.headers).send(body);
+const send = (method: 'post' | 'put' | 'delete' | 'get', org: Org, path: string, body?: object) =>
+  body === undefined
+    ? (server as any)[method](`/api/v1${path}`).set(org.headers)
+    : (server as any)[method](`/api/v1${path}`).set(org.headers).send(body);
 const count = (sql: string, params: unknown[]) =>
   withMigratorClient(async (c) => Number((await c.query(sql, params)).rows[0].n));
+const sql = <T = any>(query: string, params: unknown[] = []) =>
+  withMigratorClient(async (c) => (await c.query(query, params)).rows as T[]);
 
 async function bookedAndAdmitted(org: Org) {
   const { bedId, residentId } = await seedBedAndResident(org);
@@ -128,6 +132,55 @@ async function bookedAndAdmitted(org: Org) {
     bookingId: booking.body.id as string,
     admissionId: admission.body.id as string,
   };
+}
+
+/** A booking and an admission for (resident, bed); admitted unless `admit` is false. */
+async function stay(
+  org: Org,
+  who: { bedId?: string; residentId?: string; start?: string; end?: string; admit?: boolean } = {},
+) {
+  const bedId = who.bedId ?? (await seedBed(org));
+  const residentId = who.residentId ?? (await seedResident(org));
+  const booking = await send('post', org, '/bookings', {
+    residentId,
+    bedId,
+    startDate: who.start ?? '2026-12-01',
+    endDate: who.end ?? '2027-06-01',
+    monthlyPrice: 4200,
+  }).expect(201);
+  const admission = await send('post', org, '/admissions', {
+    bookingId: booking.body.id,
+    admissionDate: who.start ?? '2026-12-01',
+  }).expect(201);
+  if (who.admit !== false) {
+    await send('put', org, `/admissions/${admission.body.id}`, { status: 'ADMITTED' }).expect(200);
+  }
+  return {
+    bedId,
+    residentId,
+    bookingId: booking.body.id as string,
+    admissionId: admission.body.id as string,
+  };
+}
+async function seedBed(org: Org) {
+  const bedId = randomUUID();
+  await withMigratorClient(async (c) => {
+    await c.query(
+      `INSERT INTO beds (id, organization_id, property_id, room_id, label, updated_at) VALUES ($1,$2,$3,$4,$5,now())`,
+      [bedId, org.orgId, org.propertyId, org.roomId, `B-${bedId.slice(0, 8)}`],
+    );
+  });
+  return bedId;
+}
+async function seedResident(org: Org) {
+  const residentId = randomUUID();
+  await withMigratorClient(async (c) => {
+    await c.query(
+      `INSERT INTO residents (id, organization_id, first_name, last_name, updated_at) VALUES ($1,$2,'Res','Ident',now())`,
+      [residentId, org.orgId],
+    );
+  });
+  return residentId;
 }
 
 test.before(async () => {
@@ -1041,4 +1094,203 @@ test('admission approval with location edits returns persisted IDs and audits im
       roomId: org.roomId,
     });
   });
+});
+
+// ───────────────────────────── P1.1: admission transition to ADMITTED requires confirmed booking ─────────────────────────────
+
+test('P1.1: admission transition to ADMITTED is refused when parent booking is cancelled', async () => {
+  const org = await newOrg();
+  const b = await bookingFor(org);
+  const adm = await send('post', org, '/admissions', {
+    bookingId: b.bookingId,
+    admissionDate: '2026-12-01',
+  }).expect(201);
+  // First cancel the admission, then the booking can be cancelled
+  await send('put', org, `/admissions/${adm.body.id}`, { status: 'CANCELLED' }).expect(200);
+  await send('put', org, `/bookings/${b.bookingId}`, { status: 'CANCELLED' }).expect(200);
+  // Now try to approve the (cancelled) admission - should fail because booking is cancelled
+  const refused = await send('put', org, `/admissions/${adm.body.id}`, {
+    status: 'ADMITTED',
+  }).expect(409);
+  assert.match(refused.body.message, /booking is not confirmed/i);
+  // admission remains CANCELLED
+  const after = await send('get', org, `/admissions/${adm.body.id}`).expect(200);
+  assert.equal(after.body.status, 'CANCELLED');
+});
+
+test('P1.1: admission creation for a cancelled booking is refused', async () => {
+  const org = await newOrg();
+  const b = await bookingFor(org);
+  await send('put', org, `/bookings/${b.bookingId}`, { status: 'CANCELLED' }).expect(200);
+  const refused = await send('post', org, '/admissions', {
+    bookingId: b.bookingId,
+    admissionDate: '2026-12-01',
+  }).expect(404); // booking not found for this org when cancelled
+  // The booking is still found by id but status check fails
+  assert.ok(refused.status === 404 || refused.status === 409);
+});
+
+// ───────────────────────────── P1.2: check-in date within booking period [start, end) ─────────────────────────────
+// Booking period: start 2026-12-01 (stored as 2026-12-01T00:00:00Z = 2026-11-30 18:30 UTC = 2026-12-01 00:00 IST)
+//                 end   2027-03-01 (stored as 2027-03-01T00:00:00Z = 2027-02-28 18:30 UTC = 2027-03-01 00:00 IST, exclusive)
+
+test('P1.2: check-in before booking start date is refused', async () => {
+  const org = await newOrg();
+  const s = await stay(org, { start: '2026-12-01', end: '2027-03-01' });
+  // Check-in at 2026-11-30 18:29 UTC = 2026-11-30 23:59 IST (one minute before start)
+  const res = await send('post', org, '/check-ins', {
+    admissionId: s.admissionId,
+    residentId: s.residentId,
+    bedId: s.bedId,
+    bookingId: s.bookingId,
+    checkInAt: '2026-11-30T18:29:00Z',
+  }).expect(409);
+  assert.match(res.body.message, /within the booking period/i);
+});
+
+test('P1.2: check-in on the booking end date is refused (exclusive end)', async () => {
+  const org = await newOrg();
+  const s = await stay(org, { start: '2026-12-01', end: '2027-03-01' });
+  // Check-in at exactly the end date boundary: 2027-02-28 18:30 UTC = 2027-03-01 00:00 IST (exclusive end)
+  const res = await send('post', org, '/check-ins', {
+    admissionId: s.admissionId,
+    residentId: s.residentId,
+    bedId: s.bedId,
+    bookingId: s.bookingId,
+    checkInAt: '2027-02-28T18:30:00Z',
+  }).expect(409);
+  assert.match(res.body.message, /within the booking period/i);
+});
+
+test('P1.2: check-in after the booking end date is refused', async () => {
+  const org = await newOrg();
+  const s = await stay(org, { start: '2026-12-01', end: '2027-03-01' });
+  // Check-in at 2027-02-28 18:31 UTC = 2027-03-01 00:01 IST (one minute after exclusive end)
+  const res = await send('post', org, '/check-ins', {
+    admissionId: s.admissionId,
+    residentId: s.residentId,
+    bedId: s.bedId,
+    bookingId: s.bookingId,
+    checkInAt: '2027-02-28T18:31:00Z',
+  }).expect(409);
+  assert.match(res.body.message, /within the booking period/i);
+});
+
+test('P1.2: valid check-in within the booking interval is accepted', async () => {
+  const org = await newOrg();
+  const s = await stay(org, { start: '2026-12-01', end: '2027-03-01' });
+  // Check-in well within the period: 2026-12-15 02:30 UTC = 2026-12-15 08:00 IST
+  const res = await send('post', org, '/check-ins', {
+    admissionId: s.admissionId,
+    residentId: s.residentId,
+    bedId: s.bedId,
+    bookingId: s.bookingId,
+    checkInAt: '2026-12-15T02:30:00Z',
+  }).expect(201);
+  assert.equal(res.body.status, 'ACTIVE');
+});
+
+test('P1.2: check-in after booking cancellation is refused', async () => {
+  const org = await newOrg();
+  const s = await stay(org);
+  // Cancel the admission first, then the booking (required by new integrity rules)
+  await send('put', org, `/admissions/${s.admissionId}`, { status: 'CANCELLED' }).expect(200);
+  await send('put', org, `/bookings/${s.bookingId}`, { status: 'CANCELLED' }).expect(200);
+  // Now try to check in - should fail because admission is cancelled (and booking is cancelled)
+  const res = await send('post', org, '/check-ins', {
+    admissionId: s.admissionId,
+    residentId: s.residentId,
+    bedId: s.bedId,
+    bookingId: s.bookingId,
+    checkInAt: '2026-12-15T02:30:00Z',
+  }).expect(409);
+  // The admission is cancelled, so check-in fails at the admission status check
+  assert.match(res.body.message, /admitted/i);
+});
+
+// ───────────────────────────── Cross-tenant lifecycle manipulation ─────────────────────────────
+
+test('P1.1/P1.2: cross-tenant admission transition and check-in are refused', async () => {
+  const orgA = await newOrg();
+  const orgB = await newOrg();
+  const a = await stay(orgA);
+  // Org B tries to admit Org A's admission
+  await send('put', orgB, `/admissions/${a.admissionId}`, { status: 'ADMITTED' }).expect(404);
+  // Org B tries to check in Org A's admission
+  await send('post', orgB, '/check-ins', {
+    admissionId: a.admissionId,
+    residentId: a.residentId,
+    bedId: a.bedId,
+    bookingId: a.bookingId,
+    checkInAt: '2026-12-15T02:30:00Z',
+  }).expect(404);
+});
+
+// ───────────────────────────── Concurrent lifecycle operations ─────────────────────────────
+
+test('P1.1: concurrent admission approval and booking cancellation - exactly one wins', async () => {
+  const org = await newOrg();
+  const outcomes = new Set<string>();
+  for (let i = 0; i < 10; i++) {
+    const adm = await stay(org, { start: '2027-01-01', end: '2027-06-01' });
+    const approve = send('put', org, `/admissions/${adm.admissionId}`, { status: 'ADMITTED' });
+    const cancel = send('put', org, `/bookings/${adm.bookingId}`, { status: 'CANCELLED' });
+    const pair = i % 2 === 0 ? [approve, cancel] : [cancel, approve];
+    const [first, second] = await Promise.all(pair);
+    const ap = i % 2 === 0 ? first : second;
+    const ca = i % 2 === 0 ? second : first;
+    assert.ok([200, 409].includes(ap.status), `approve answered ${ap.status}`);
+    assert.ok([200, 409].includes(ca.status), `cancel answered ${ca.status}`);
+    // Exactly one wins
+    assert.ok(
+      (ap.status === 200) !== (ca.status === 200),
+      `both or neither succeeded: ${ap.status}/${ca.status}`,
+    );
+    // Invariant: if admitted, booking must be CONFIRMED
+    const [row] = await sql(
+      `SELECT a.status AS adm, b.status AS bk FROM admissions a JOIN bookings b ON b.id=a.booking_id WHERE a.id=$1`,
+      [adm.admissionId],
+    );
+    if (row.adm === 'ADMITTED') assert.equal(row.bk, 'CONFIRMED');
+    else assert.equal(row.bk, 'CANCELLED');
+    outcomes.add(ap.status === 200 ? 'approval won' : 'cancellation won');
+  }
+  console.log('  P1.1 concurrent approval vs cancellation outcomes:', [...outcomes].join(', '));
+});
+
+test('P1.2: concurrent check-in and booking cancellation - exactly one wins', async () => {
+  const org = await newOrg();
+  const outcomes = new Set<string>();
+  for (let i = 0; i < 10; i++) {
+    const s = await stay(org, { start: '2027-01-01', end: '2027-06-01' });
+    const checkIn = send('post', org, '/check-ins', {
+      admissionId: s.admissionId,
+      residentId: s.residentId,
+      bedId: s.bedId,
+      bookingId: s.bookingId,
+      checkInAt: '2027-01-15T02:30:00Z',
+    });
+    const cancel = send('put', org, `/bookings/${s.bookingId}`, { status: 'CANCELLED' });
+    const pair = i % 2 === 0 ? [checkIn, cancel] : [cancel, checkIn];
+    const [first, second] = await Promise.all(pair);
+    const ci = i % 2 === 0 ? first : second;
+    const ca = i % 2 === 0 ? second : first;
+    assert.ok([201, 409].includes(ci.status), `check-in answered ${ci.status}`);
+    assert.ok([200, 409].includes(ca.status), `cancel answered ${ca.status}`);
+    // Exactly one wins
+    assert.ok(
+      (ci.status === 201) !== (ca.status === 200),
+      `both or neither succeeded: ${ci.status}/${ca.status}`,
+    );
+    // Invariant: if checked in, booking must be CONFIRMED
+    const [row] = await sql(
+      `SELECT (SELECT count(*)::int FROM check_ins WHERE admission_id=$1 AND status='ACTIVE') AS active,
+              (SELECT status FROM bookings WHERE id=$2) AS booking`,
+      [s.admissionId, s.bookingId],
+    );
+    if (row.active === 1) assert.equal(row.booking, 'CONFIRMED');
+    else assert.equal(row.booking, 'CANCELLED');
+    outcomes.add(ci.status === 201 ? 'check-in won' : 'cancellation won');
+  }
+  console.log('  P1.2 concurrent check-in vs cancellation outcomes:', [...outcomes].join(', '));
 });

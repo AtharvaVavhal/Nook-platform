@@ -30,6 +30,8 @@ jobs:
         run: python3 -m unittest scripts/test_phase_scope.py scripts/test_db_guard.py
       - name: Verify phase scope
         run: npm run verify:scope
+      - name: Renflair capture safety tests (loopback only)
+        run: node scripts/qa/capture-renflair-response.test.mjs
       - name: Backend TypeScript
         run: npm run typecheck --workspace @nook/api
       - name: Backend ESLint
@@ -46,6 +48,21 @@ jobs:
         run: npx --no-install prettier --check apps/web
       - name: Frontend unit tests
         run: npm run test --workspace @nook/web
+      - name: Resident TypeScript
+        run: npm run typecheck --workspace @nook/resident
+      - name: Resident ESLint
+        run: npx --no-install eslint apps/resident
+      - name: Resident Prettier
+        run: npx --no-install prettier --check apps/resident
+      - name: Resident unit tests
+        run: npm run test --workspace @nook/resident
+      - name: Require Chrome for resident browser tests
+        run: >-
+          node --import tsx --input-type=module -e
+          "import { findChrome } from './apps/resident/tests/helpers/browser.ts';
+          if (!findChrome()) throw new Error('Chrome is required; browser checks must not silently skip');"
+      - name: Resident browser regressions (synthetic local API)
+        run: npm run test:browser --workspace @nook/resident
       - name: Static CI contract
         run: node scripts/ci/check.js
       - name: Offline G6A migration-path tests

@@ -29,7 +29,7 @@ export function ProfilePage() {
           rows={[
             { label: 'Name', value: profile.displayName },
             { label: 'Mobile number', value: profile.phone },
-            { label: 'Hostel', value: profile.organizationName },
+            { label: 'Organisation', value: profile.organizationName },
             { label: 'Member since', value: formatDate(profile.memberSince) },
             {
               label: 'Resident status',

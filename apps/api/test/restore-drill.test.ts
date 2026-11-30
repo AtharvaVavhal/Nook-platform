@@ -221,3 +221,49 @@ test('the script and its SQL stay read-only on the source: no write statements i
   assert.match(script, /default_transaction_read_only=on/);
   assert.doesNotMatch(script, /PGPASSWORD=\S+\s+(docker|pg_)/, 'no password on a command line');
 });
+
+test('restore comparison mismatches fail both the process and report; matching fingerprints pass', async (t) => {
+  // Offline command doubles exercise the shell control flow, not a database restore. Real encryption stays in the pipeline.
+  const flowBin = join(work, 'comparison-tools');
+  mkdirSync(flowBin);
+  const tools = {
+    pg_dump: '#!/bin/sh\nprintf synthetic-dump\n',
+    pg_restore: '#!/bin/sh\ncat >/dev/null\n',
+    psql: `#!/bin/sh
+case "$*" in
+  *"current_setting('server_version')"*) printf '17.11 synthetic\\n' ;;
+  *"count(*) FROM pg_database"*) printf '0\\n' ;;
+  *"-f -"*)
+    cat >/dev/null
+    printf 'table|synthetic|r\\n'
+    printf 'ledger|synthetic|0\\ntotal|synthetic|0\\n'
+    if [ "$PGDATABASE" = nook_source ] || [ "$SIMULATE_DRIFT" != 1 ]; then
+      printf 'hash|synthetic|same\\n'
+    else
+      printf 'hash|synthetic|different\\n'
+    fi ;;
+esac
+`,
+  };
+  for (const [name, body] of Object.entries(tools)) {
+    writeFileSync(join(flowBin, name), body);
+    chmodSync(join(flowBin, name), 0o755);
+  }
+  for (const drift of [true, false]) {
+    await t.test(drift ? 'mismatch rejects' : 'matching fingerprints pass', () => {
+      const args = good();
+      const outputDir = args[args.indexOf('--out-dir') + 1]!;
+      const result = drill(['run', ...args], {
+        PATH: `${flowBin}:/usr/bin:/bin`,
+        SIMULATE_DRIFT: drift ? '1' : '0',
+      });
+      assert.equal(result.code, drift ? 1 : 0, result.output);
+      assert.match(
+        readFileSync(join(outputDir, 'report.md'), 'utf8'),
+        drift ? /- Result: FAIL/ : /- Result: PASS/,
+      );
+      assert.match(result.output, drift ? /FAIL\s+hash/ : /PASS\s+hash/);
+      assert.match(result.output, drift ? /RESULT: FAIL/ : /RESULT: PASS/);
+    });
+  }
+});

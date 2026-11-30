@@ -61,14 +61,18 @@ function parseDateOnly(value: string): Date | null {
   const m = DATE_ONLY.exec(value);
   if (!m) return null;
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
-  return Number.isNaN(d.getTime()) ? null : d;
+  return d.getUTCFullYear() === Number(m[1]) &&
+    d.getUTCMonth() === Number(m[2]) - 1 &&
+    d.getUTCDate() === Number(m[3])
+    ? d
+    : null;
 }
 
 /** "5 Nov 2026". A date-only value is shown as written (no time zone shift); a timestamp is shown in India time. */
 export function formatDate(value: string | null | undefined): string {
   if (typeof value !== 'string' || value === '') return DASH;
   const dateOnly = parseDateOnly(value);
-  if (dateOnly) return DATE_FORMAT.format(dateOnly);
+  if (DATE_ONLY.test(value)) return dateOnly ? DATE_FORMAT.format(dateOnly) : DASH;
   const instant = new Date(value);
   return Number.isNaN(instant.getTime()) ? DASH : DATE_FORMAT_IST.format(instant);
 }
@@ -88,7 +92,7 @@ export function formatBillingPeriod(
 ): string {
   const a = typeof start === 'string' ? parseDateOnly(start) : null;
   const b = typeof end === 'string' ? parseDateOnly(end) : null;
-  if (!a || !b) return DASH;
+  if (!a || !b || a > b) return DASH;
   if (a.getUTCFullYear() === b.getUTCFullYear() && a.getUTCMonth() === b.getUTCMonth())
     return MONTH_YEAR.format(a);
   return `${DATE_FORMAT.format(a)} – ${DATE_FORMAT.format(b)}`;

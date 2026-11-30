@@ -277,13 +277,26 @@ export class TransferService {
 
     // Check destination bed availability for the remaining booking period
     const bookingEndDate = istStartOfDay(activeCheckIn.booking.endDate);
-    const conflicts = await this.checkDestinationAvailability(
+    const destinationConflicts = await this.checkDestinationAvailability(
       organizationId,
       destinationBedId,
       effectiveTime,
       bookingEndDate,
       db,
     );
+
+    // P1.3: Check resident-level overlap for the transfer period [effectiveTime, bookingEndDate)
+    // Exclude the source assignment being transferred (it will be closed at effectiveTime)
+    const residentConflicts = await this.checkResidentOverlap(
+      organizationId,
+      residentId,
+      activeStayAssignment.id,
+      effectiveTime,
+      bookingEndDate,
+      db,
+    );
+
+    const conflicts = [...destinationConflicts, ...residentConflicts];
 
     // Check for stale state
     let staleState: string | null = null;
@@ -463,6 +476,39 @@ export class TransferService {
       })),
     );
     return conflicts;
+  }
+
+  /**
+   * Check if the resident has any other active effective stay assignments that overlap
+   * with the transfer period [effectiveAt, bookingEndDate).
+   * Excludes the source assignment being transferred (sourceAssignmentId).
+   */
+  private async checkResidentOverlap(
+    organizationId: string,
+    residentId: string,
+    sourceAssignmentId: string,
+    effectiveAt: Date,
+    bookingEndDate: Date,
+    db: Tx,
+  ): Promise<ConflictInfo[]> {
+    const overlappingAssignments = await db.effectiveStayAssignment.findMany({
+      where: {
+        organizationId,
+        residentId,
+        NOT: { id: sourceAssignmentId },
+        status: 'ACTIVE',
+        startAt: { lt: bookingEndDate },
+        OR: [{ endAt: null }, { endAt: { gt: effectiveAt } }],
+      },
+      include: { bed: { select: { id: true, label: true } } },
+    });
+
+    return overlappingAssignments.map((assignment) => ({
+      bedId: assignment.bedId,
+      assignmentId: assignment.id,
+      checkInAt: assignment.startAt,
+      checkOutAt: assignment.endAt,
+    }));
   }
 
   async history(organizationId: string, query: Record<string, unknown>) {

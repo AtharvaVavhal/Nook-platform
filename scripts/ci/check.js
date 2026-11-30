@@ -6,6 +6,45 @@ import { createHash } from 'node:crypto';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 const workflow = yaml.load(read('.github/workflows/ci.yml'));
+// Resident checks must also run for API-only PRs. The separate path-filtered
+// frontend workflow cannot provide this guarantee.
+const quality = workflow.jobs.quality;
+assert.equal(quality.if, undefined);
+assert.equal(quality['continue-on-error'], undefined);
+for (const command of [
+  'npm run typecheck --workspace @nook/resident',
+  'npx --no-install eslint apps/resident',
+  'npx --no-install prettier --check apps/resident',
+  'npm run test --workspace @nook/resident',
+  'npm run test:browser --workspace @nook/resident',
+  'node scripts/qa/capture-renflair-response.test.mjs',
+  'npm run build',
+  'npm run verify:secrets',
+]) {
+  const step = quality.steps.find((candidate) => candidate.run === command);
+  assert.ok(step, `Required quality command missing: ${command}`);
+  assert.equal(step.if, undefined, `Required quality command is conditional: ${command}`);
+  assert.equal(
+    step['continue-on-error'],
+    undefined,
+    `Required quality command is optional: ${command}`,
+  );
+}
+const chromeIndex = quality.steps.findIndex((step) =>
+  step.run?.includes('if (!findChrome()) throw new Error'),
+);
+const browserIndex = quality.steps.findIndex(
+  (step) => step.run === 'npm run test:browser --workspace @nook/resident',
+);
+assert.ok(
+  chromeIndex >= 0 && chromeIndex < browserIndex,
+  'Chrome must be required before browser tests',
+);
+assert.equal(quality.steps[chromeIndex].if, undefined);
+assert.equal(quality.steps[chromeIndex]['continue-on-error'], undefined);
+assert.deepEqual(Object.keys(workflow.on).sort(), ['pull_request', 'push']);
+assert.equal(workflow.on.pull_request?.paths, undefined);
+assert.equal(workflow.on.push?.paths, undefined);
 const g6a = yaml.load(read('.github/workflows/g6a.yml'));
 assert.deepEqual(Object.keys(g6a.on), ['workflow_dispatch']);
 assert.deepEqual(Object.keys(g6a.jobs), ['initial-integration']);
@@ -81,7 +120,11 @@ assert.deepEqual(
   testNames('apps/api/test'),
 );
 assert.deepEqual(manifest['initial-migration'], ['database-migration']);
-assert.deepEqual(manifest.manual, ['restore-drill']);
+assert.deepEqual(manifest.manual, []);
+assert.ok(
+  manifest.quality.includes('restore-drill'),
+  'Offline restore safety tests must run in required quality CI',
+);
 assert.deepEqual(
   [
     ...manifest.full.map((name) => `${name}.integration.test.ts`),
@@ -129,7 +172,7 @@ for (const job of Object.values({ ...workflow.jobs, ...g6a.jobs })) {
       assert.ok(fs.existsSync(match[0]));
     }
     for (const match of (step.run ?? '').matchAll(
-      /npm run ([\w:-]+)(?: --workspace (@nook\/(?:api|web)))?/g,
+      /npm run ([\w:-]+)(?: --workspace (@nook\/(?:api|web|resident)))?/g,
     )) {
       const packagePath = match[2] ? `apps/${match[2].split('/')[1]}/package.json` : 'package.json';
       assert.ok(JSON.parse(read(packagePath)).scripts[match[1]], match[0]);
@@ -224,5 +267,5 @@ console.log(
   'PASS: YAML, job graph, routing, guards, G6A separation, G6B manifest hashes and acceptance ordering.',
 );
 console.log(
-  `Routing: ${manifest.quality.length} backend unit, 1 initial, ${manifest.full.length} full, 1 manual; ${testNames('apps/web/src').length} frontend unit files.`,
+  `Routing: ${manifest.quality.length} backend unit, 1 initial, ${manifest.full.length} full, ${manifest.manual.length} manual; ${testNames('apps/web/src').length} frontend unit files.`,
 );
