@@ -3418,3 +3418,182 @@ a6('scenario 10-scheduler: check-in correction vs real scheduler with a billing 
     };
   }),
 );
+
+// ------------------------------------------------------- check-in corrections stay inside the booking period
+// The booking runs 2026-09-01 to 2026-10-01 (the end date is exclusive), so its last booked day is 2026-09-30. It has ended, and the
+// resident is still checked in (an overstay). All instants are written in Asia/Kolkata. The same rule as a new check-in applies.
+
+/** A booking [2026-09-01, 2026-10-01) with an ACTIVE check-in at 2026-09-10 09:30 IST; the admission date is configurable. */
+async function seedPeriodStay(org: Org, admissionDate = '2026-09-01') {
+  const bookingId = randomUUID();
+  const admissionId = randomUUID();
+  const checkInId = randomUUID();
+  await db(
+    `INSERT INTO bookings (id, organization_id, resident_id, bed_id, start_date, end_date, monthly_price, updated_at)
+     VALUES ($1,$2,$3,$4,'2026-09-01','2026-10-01',5000,now())`,
+    [bookingId, org.orgId, org.residentId, org.bedId],
+  );
+  await db(
+    `INSERT INTO admissions (id, organization_id, booking_id, resident_id, bed_id, admission_date, status, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,'ADMITTED',now())`,
+    [admissionId, org.orgId, bookingId, org.residentId, org.bedId, admissionDate],
+  );
+  await db(
+    `INSERT INTO check_ins (id, organization_id, admission_id, resident_id, bed_id, booking_id, check_in_at, status, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,'2026-09-10 04:00:00+00','ACTIVE',now())`,
+    [checkInId, org.orgId, admissionId, org.residentId, org.bedId, bookingId],
+  );
+  return { bookingId, admissionId, checkInId };
+}
+const ORIGINAL_CHECK_IN_MS = Date.parse('2026-09-10T04:00:00Z');
+const checkInMs = async (checkInId: string) =>
+  Number(
+    (
+      await one(
+        `SELECT (extract(epoch from check_in_at) * 1000)::bigint AS ms FROM check_ins WHERE id = $1`,
+        [checkInId],
+      )
+    ).ms,
+  );
+const checkInCorrection = (checkInId: string, proposedValue: string) => ({
+  targetType: 'CHECK_IN',
+  targetId: checkInId,
+  fieldKey: 'checkInAt',
+  proposedValue,
+  reason: 'Arrival time was recorded wrongly',
+  effectiveAt: new Date().toISOString(),
+  evidenceReference: 'Check-in register',
+});
+
+for (const [label, value] of [
+  ['the first instant of the booking start date (00:00 IST)', '2026-09-01T00:00:00+05:30'],
+  ['a mid-period time', '2026-09-15T10:00:00+05:30'],
+  ['the last second of the final booked day (23:59:59 IST on 30 Sep)', '2026-09-30T23:59:59+05:30'],
+] as const) {
+  test(`check-in correction inside the booking period is accepted and applied: ${label}`, async () => {
+    const org = await newOrg();
+    const stay = await seedPeriodStay(org);
+    const created = await submit(org, checkInCorrection(stay.checkInId, value));
+    const approved = await approve(org, created.body.id).expect(200);
+    assert.equal(approved.body.status, 'APPLIED');
+    assert.equal(
+      await checkInMs(stay.checkInId),
+      Date.parse(value),
+      'the corrected instant is stored',
+    );
+  });
+}
+
+for (const [label, value, reason, admissionDate] of [
+  [
+    'one second before the booking start, with the admission rule firing first',
+    '2026-08-31T23:59:59+05:30',
+    'A check-in cannot precede the admission date',
+    '2026-09-01',
+  ],
+  [
+    'one second before the booking start, with the admission dated earlier (the period rule alone)',
+    '2026-08-31T23:59:59+05:30',
+    'A check-in must fall inside the booking period',
+    '2026-08-15',
+  ],
+  [
+    'midnight IST on the exclusive booking end date',
+    '2026-10-01T00:00:00+05:30',
+    'A check-in must fall inside the booking period',
+    '2026-09-01',
+  ],
+  [
+    'the same instant written in UTC (18:30Z on 30 Sep)',
+    '2026-09-30T18:30:00Z',
+    'A check-in must fall inside the booking period',
+    '2026-09-01',
+  ],
+  [
+    '01:30 IST on the end date, which is still 30 Sep in UTC (IST days, not UTC days)',
+    '2026-09-30T20:00:00Z',
+    'A check-in must fall inside the booking period',
+    '2026-09-01',
+  ],
+  [
+    'an overstayed check-in moved beyond the booking end',
+    '2026-10-15T10:00:00+05:30',
+    'A check-in must fall inside the booking period',
+    '2026-09-01',
+  ],
+] as const) {
+  test(`check-in correction outside the booking period is refused and stores nothing: ${label}`, async () => {
+    const before = await deadlocks();
+    const org = await newOrg();
+    const stay = await seedPeriodStay(org, admissionDate);
+    const refused = await post(
+      org.pm,
+      '/corrections',
+      checkInCorrection(stay.checkInId, value),
+    ).expect(409);
+    assert.equal(refused.body.code, 'LIFECYCLE_CONFLICT');
+    assert.ok(JSON.stringify(refused.body).includes(reason), JSON.stringify(refused.body));
+    assert.equal(await proposalCount(org.orgId), 0, 'a refused submission stores nothing');
+    assert.equal(
+      await checkInMs(stay.checkInId),
+      ORIGINAL_CHECK_IN_MS,
+      'the check-in is unchanged',
+    );
+    assert.equal(await deadlocks(), before, 'no deadlock');
+  });
+}
+
+test('check-in correction: a cancelled booking is still refused, even for a value inside the period', async () => {
+  const org = await newOrg();
+  const stay = await seedPeriodStay(org);
+  await db(`UPDATE bookings SET status = 'CANCELLED' WHERE id = $1`, [stay.bookingId]);
+  const refused = await post(
+    org.pm,
+    '/corrections',
+    checkInCorrection(stay.checkInId, '2026-09-15T10:00:00+05:30'),
+  ).expect(409);
+  assert.equal(refused.body.code, 'LIFECYCLE_CONFLICT');
+  assert.ok(
+    JSON.stringify(refused.body).includes('cancelled booking'),
+    JSON.stringify(refused.body),
+  );
+  assert.equal(await checkInMs(stay.checkInId), ORIGINAL_CHECK_IN_MS);
+});
+
+test('check-in correction: a collision with another stay of the bed is still refused; a value clear of it is accepted', async () => {
+  const org = await newOrg();
+  const stay = await seedPeriodStay(org);
+  // another resident occupied the same bed from 2 Sep to 9 Sep 2026 and was checked out
+  const other = await addResident(org, 'Earlier');
+  const second = await addBooking(org, other, '2026-09-01', '2026-10-01', '2026-09-01');
+  const secondCheckIn = randomUUID();
+  await db(
+    `INSERT INTO check_ins (id, organization_id, admission_id, resident_id, bed_id, booking_id, check_in_at, status, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,'2026-09-02 04:00:00+00','CHECKED_OUT',now())`,
+    [secondCheckIn, org.orgId, second.admissionId, other, org.bedId, second.bookingId],
+  );
+  await db(
+    `INSERT INTO check_outs (organization_id, check_in_id, resident_id, bed_id, booking_id, check_out_at, updated_at)
+     VALUES ($1,$2,$3,$4,$5,'2026-09-09 04:00:00+00',now())`,
+    [org.orgId, secondCheckIn, other, org.bedId, second.bookingId],
+  );
+  const refused = await post(
+    org.pm,
+    '/corrections',
+    checkInCorrection(stay.checkInId, '2026-09-05T10:00:00+05:30'),
+  ).expect(409);
+  assert.equal(refused.body.code, 'LIFECYCLE_CONFLICT');
+  assert.ok(
+    JSON.stringify(refused.body).includes('overlap another recorded stay'),
+    JSON.stringify(refused.body),
+  );
+  assert.equal(await checkInMs(stay.checkInId), ORIGINAL_CHECK_IN_MS);
+  // 10:00 IST on 9 Sep is 04:30Z, after the other resident left at 04:00Z: inside the period and clear of the other stay
+  const accepted = await submit(
+    org,
+    checkInCorrection(stay.checkInId, '2026-09-09T10:00:00+05:30'),
+  );
+  const approved = await approve(org, accepted.body.id).expect(200);
+  assert.equal(approved.body.status, 'APPLIED');
+  assert.equal(await checkInMs(stay.checkInId), Date.parse('2026-09-09T10:00:00+05:30'));
+});

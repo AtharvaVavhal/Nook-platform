@@ -68,6 +68,7 @@
     "resident-document-isolation",
     "resident-enquiry",
     "resident-self",
+    "transfer-execution",
     "uuid-params"
   ],
   "manual": []

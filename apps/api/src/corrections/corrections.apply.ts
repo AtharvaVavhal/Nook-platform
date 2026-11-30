@@ -154,6 +154,10 @@ export async function validateCorrection(input: ApplyInput): Promise<void> {
       if (c.checkOutAt && textToDate(value!).getTime() > textToDate(c.checkOutAt).getTime()) {
         conflict('A check-in cannot be after its check-out');
       }
+      // Like a new check-in, a corrected one must fall inside the booking period: Asia/Kolkata calendar days, end exclusive.
+      if (!periodContains(textToDate(c.startDate), textToDate(c.endDate), textToDate(value!))) {
+        conflict('A check-in must fall inside the booking period');
+      }
       if (!replacementPlan)
         await assertNoStayCollision(tx, organizationId, c, c.checkInId!, value!, c.checkOutAt);
       return;
