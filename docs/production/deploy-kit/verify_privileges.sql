@@ -4,7 +4,7 @@ WITH append_only(t) AS (
   VALUES ('transfers'), ('transfer_command_receipts'), ('stay_assignment_replacements'), ('transfer_finance_reviews'),
          ('transfer_finance_resolutions'), ('audit_events'), ('invoice_voids'), ('correction_command_receipts'),
          ('correction_finance_links'), ('payments'), ('payment_reversals'), ('invoice_adjustments'),
-         ('payment_idempotency_keys')
+         ('payment_idempotency_keys'), ('deposit_transactions')
 ),
 rel AS (
   SELECT c.relname AS name, c.relkind FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace

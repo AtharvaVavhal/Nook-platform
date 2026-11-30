@@ -30,6 +30,7 @@ FILES = [
     "docs/phase-4/IMPLEMENTATION_AUTHORIZATION.md",
     "docs/resident-portal/PHASE_1_RESIDENT_AUTH_SCOPE.md",
     "docs/resident-portal/PHASE_2_RESIDENT_APIS.md",
+    "docs/security-deposit/P1_5_FINAL_CLOSURE_REPORT.md",
     "scripts/secret_scan.py", "scripts/verify_m0_scope.py", "scripts/verify_phase_scope.py",
     "scripts/phase_scope.json", "scripts/test_phase_scope.py", "scripts/db_guard.py",
     "package.json", "apps/api/package.json", "apps/web/package.json",

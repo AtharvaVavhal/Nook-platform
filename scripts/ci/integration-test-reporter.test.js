@@ -10,6 +10,7 @@ const names = [
   'corrections',
   'cross-origin',
   'dashboard',
+  'deposit',
   'finance',
   'hostel-scale',
   'inventory',
@@ -17,15 +18,16 @@ const names = [
   'lifecycle',
   'observability',
   'resident-auth',
+  'resident-document-isolation',
   'resident-enquiry',
   'resident-self',
   'uuid-params',
 ];
 const FILE_COUNT = names.length;
-assert.equal(FILE_COUNT, 18, 'the full integration list is pinned at eighteen files');
+assert.equal(FILE_COUNT, 20, 'the full integration list is pinned at twenty files');
 const line = (event, data) => `NOOK_TEST_${event} ${JSON.stringify(data)}\n`;
 const result = { tests: 2, passed: 1, failed: 0, skipped: 1, todo: 0, cancelled: 0 };
-test('eighteen independent files retain order and counts', () => {
+test('twenty independent files retain order and counts', () => {
   const output = [];
   const p = createTestProtocol((s) => output.push(s));
   for (const name of names) {

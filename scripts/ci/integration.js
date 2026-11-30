@@ -73,6 +73,7 @@ async function grantRuntime(owner, runtime) {
     'invoice_voids',
     'correction_command_receipts',
     'correction_finance_links',
+    'deposit_transactions',
   ];
   const tables = (
     await owner.query(

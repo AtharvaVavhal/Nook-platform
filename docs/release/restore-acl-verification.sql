@@ -7,6 +7,8 @@
 -- UPDATED 2026-11-20 for migration 20261119100000_resident_otp_auth (four resident_* tables added to expected_table, same grants as other
 -- application tables): re-run of restore-acl-verification.validate.sh on a disposable PostgreSQL 17.11 with 25 migrations and 36 tables:
 -- baseline = SUMMARY|violations|0; 31 of 31 injected deviations detected. That run's output is not committed.
+-- UPDATED 2026-11-30 for migration 20261128100000_security_deposit_v1: resident_deposits (SELECT, INSERT, UPDATE) and deposit_transactions
+-- (SELECT, INSERT: append-only by privilege as well as by trigger) added to expected_table. Re-validate with restore-acl-verification.validate.sh.
 -- NOT covered by that validation: execution on a hosted platform; execution as a non-superuser; a database provisioned by a platform
 -- (its owner/PUBLIC settings may legitimately differ from CI's and would be REPORTED as violations, not repaired).
 -- Validation found and fixed one false positive (a function ACL equal to the default after a GRANT/REVOKE round trip) and added checks
@@ -39,6 +41,7 @@ expected_table(name, privs) AS (VALUES
   ('correction_command_receipts', ARRAY['SELECT','INSERT']),
   ('correction_finance_links', ARRAY['SELECT','INSERT']),
   ('correction_proposals', ARRAY['SELECT','INSERT','UPDATE']),
+  ('deposit_transactions', ARRAY['SELECT','INSERT']),
   ('enquiries', ARRAY['SELECT','INSERT','UPDATE']),
   ('enquiry_follow_ups', ARRAY['SELECT','INSERT','UPDATE']),
   ('floors', ARRAY['SELECT','INSERT','UPDATE']),
@@ -55,6 +58,7 @@ expected_table(name, privs) AS (VALUES
   ('residents', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_accounts', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_auth_throttles', ARRAY['SELECT','INSERT','UPDATE']),
+  ('resident_deposits', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_otp_challenges', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_sessions', ARRAY['SELECT','INSERT','UPDATE']),
   ('rooms', ARRAY['SELECT','INSERT','UPDATE']),

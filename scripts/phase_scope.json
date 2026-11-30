@@ -466,6 +466,27 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.3": {
+      "status": "approved",
+      "approver": "Repository owner (explicit approval in this conversation)",
+      "date": "2026-11-30",
+      "ref": "docs/security-deposit/P1_5_FINAL_CLOSURE_REPORT.md#scope-approval",
+      "description": "Security Deposit v1, API only (no frontend). One deposit account per booking, an append-only ledger of COLLECTION, DEDUCTION and REFUND transactions, service-owned summary totals reconciled against the ledger before every write, and five staff routes. OWNER and PROPERTY_MANAGER may collect and deduct (a deduction needs a reason); only OWNER may record a refund; the requirement can change only before the first financial transaction; recollection after a deduction or refund is prohibited. The words deposit and refund are permitted as domain vocabulary for this slice only. The migration is mapped through migrationSlices so its bytes stay unedited. Local and disposable-database testing only; no production migration, deployment or provider activation is authorized.",
+      "models": ["ResidentDeposit", "DepositTransaction"],
+      "enums": ["DepositTransactionType"],
+      "tables": ["resident_deposits", "deposit_transactions"],
+      "functions": ["deposit_transactions_forbid_change"],
+      "extensions": [],
+      "routes": [
+        "GET /api/v1/bookings/:bookingId/deposit",
+        "PUT /api/v1/bookings/:bookingId/deposit",
+        "POST /api/v1/deposits/:depositId/collections",
+        "POST /api/v1/deposits/:depositId/deductions",
+        "POST /api/v1/deposits/:depositId/refunds"
+      ],
+      "allowsVocabulary": ["deposit", "refund"],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],
@@ -623,7 +644,8 @@
     "apps/api/src/common/assignment-reconciliation.ts",
     "apps/api/src/transfer/transfer-finance.service.ts",
     "apps/api/src/common/assignment-adoption.ts",
-    "apps/api/src/resident-auth/resident-throttle.service.ts"
+    "apps/api/src/resident-auth/resident-throttle.service.ts",
+    "apps/api/src/finance/deposit.service.ts"
   ],
   "migrationSlices": {
     "20261101093228_add_resident_model": "3.1",
@@ -647,6 +669,7 @@
     "20261110120000_transfer_command_receipts": "4.3",
     "20261108120000_p4_2_corrections": "4.1",
     "20261110100000_p4_2_correction_guards": "4.1",
-    "20261119100000_resident_otp_auth": "5.1"
+    "20261119100000_resident_otp_auth": "5.1",
+    "20261128100000_security_deposit_v1": "5.3"
   }
 }
