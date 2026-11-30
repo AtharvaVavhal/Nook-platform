@@ -408,6 +408,8 @@ export const ModelName = {
   Bed: 'Bed',
   Resident: 'Resident',
   Booking: 'Booking',
+  ResidentDeposit: 'ResidentDeposit',
+  DepositTransaction: 'DepositTransaction',
   Admission: 'Admission',
   Enquiry: 'Enquiry',
   EnquiryFollowUp: 'EnquiryFollowUp',
@@ -449,7 +451,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle"
+    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "residentDeposit" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1264,6 +1266,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.BookingCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.BookingCountAggregateOutputType> | number
+        }
+      }
+    }
+    ResidentDeposit: {
+      payload: Prisma.$ResidentDepositPayload<ExtArgs>
+      fields: Prisma.ResidentDepositFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ResidentDepositFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ResidentDepositFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload>
+        }
+        findFirst: {
+          args: Prisma.ResidentDepositFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ResidentDepositFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload>
+        }
+        findMany: {
+          args: Prisma.ResidentDepositFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload>[]
+        }
+        create: {
+          args: Prisma.ResidentDepositCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload>
+        }
+        createMany: {
+          args: Prisma.ResidentDepositCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ResidentDepositCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload>[]
+        }
+        delete: {
+          args: Prisma.ResidentDepositDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload>
+        }
+        update: {
+          args: Prisma.ResidentDepositUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload>
+        }
+        deleteMany: {
+          args: Prisma.ResidentDepositDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ResidentDepositUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ResidentDepositUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload>[]
+        }
+        upsert: {
+          args: Prisma.ResidentDepositUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentDepositPayload>
+        }
+        aggregate: {
+          args: Prisma.ResidentDepositAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateResidentDeposit>
+        }
+        groupBy: {
+          args: Prisma.ResidentDepositGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResidentDepositGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ResidentDepositCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResidentDepositCountAggregateOutputType> | number
+        }
+      }
+    }
+    DepositTransaction: {
+      payload: Prisma.$DepositTransactionPayload<ExtArgs>
+      fields: Prisma.DepositTransactionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.DepositTransactionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.DepositTransactionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload>
+        }
+        findFirst: {
+          args: Prisma.DepositTransactionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.DepositTransactionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload>
+        }
+        findMany: {
+          args: Prisma.DepositTransactionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload>[]
+        }
+        create: {
+          args: Prisma.DepositTransactionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload>
+        }
+        createMany: {
+          args: Prisma.DepositTransactionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.DepositTransactionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload>[]
+        }
+        delete: {
+          args: Prisma.DepositTransactionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload>
+        }
+        update: {
+          args: Prisma.DepositTransactionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload>
+        }
+        deleteMany: {
+          args: Prisma.DepositTransactionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.DepositTransactionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.DepositTransactionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload>[]
+        }
+        upsert: {
+          args: Prisma.DepositTransactionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$DepositTransactionPayload>
+        }
+        aggregate: {
+          args: Prisma.DepositTransactionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateDepositTransaction>
+        }
+        groupBy: {
+          args: Prisma.DepositTransactionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepositTransactionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.DepositTransactionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.DepositTransactionCountAggregateOutputType> | number
         }
       }
     }
@@ -3401,6 +3551,38 @@ export const BookingScalarFieldEnum = {
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
 
 
+export const ResidentDepositScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  bookingId: 'bookingId',
+  requiredAmount: 'requiredAmount',
+  collectedAmount: 'collectedAmount',
+  deductedAmount: 'deductedAmount',
+  refundedAmount: 'refundedAmount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResidentDepositScalarFieldEnum = (typeof ResidentDepositScalarFieldEnum)[keyof typeof ResidentDepositScalarFieldEnum]
+
+
+export const DepositTransactionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  depositId: 'depositId',
+  type: 'type',
+  amount: 'amount',
+  reason: 'reason',
+  reference: 'reference',
+  performedBy: 'performedBy',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  createdAt: 'createdAt'
+} as const
+
+export type DepositTransactionScalarFieldEnum = (typeof DepositTransactionScalarFieldEnum)[keyof typeof DepositTransactionScalarFieldEnum]
+
+
 export const AdmissionScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -4114,6 +4296,20 @@ export type ListEnumPaymentStatusFieldRefInput<$PrismaModel> = FieldRefInputType
 
 
 /**
+ * Reference to a field of type 'DepositTransactionType'
+ */
+export type EnumDepositTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepositTransactionType'>
+    
+
+
+/**
+ * Reference to a field of type 'DepositTransactionType[]'
+ */
+export type ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepositTransactionType[]'>
+    
+
+
+/**
  * Reference to a field of type 'AdmissionStatus'
  */
 export type EnumAdmissionStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'AdmissionStatus'>
@@ -4526,6 +4722,8 @@ export type GlobalOmitConfig = {
   bed?: Prisma.BedOmit
   resident?: Prisma.ResidentOmit
   booking?: Prisma.BookingOmit
+  residentDeposit?: Prisma.ResidentDepositOmit
+  depositTransaction?: Prisma.DepositTransactionOmit
   admission?: Prisma.AdmissionOmit
   enquiry?: Prisma.EnquiryOmit
   enquiryFollowUp?: Prisma.EnquiryFollowUpOmit

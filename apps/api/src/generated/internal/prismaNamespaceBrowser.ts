@@ -62,6 +62,8 @@ export const ModelName = {
   Bed: 'Bed',
   Resident: 'Resident',
   Booking: 'Booking',
+  ResidentDeposit: 'ResidentDeposit',
+  DepositTransaction: 'DepositTransaction',
   Admission: 'Admission',
   Enquiry: 'Enquiry',
   EnquiryFollowUp: 'EnquiryFollowUp',
@@ -275,6 +277,38 @@ export const BookingScalarFieldEnum = {
 } as const
 
 export type BookingScalarFieldEnum = (typeof BookingScalarFieldEnum)[keyof typeof BookingScalarFieldEnum]
+
+
+export const ResidentDepositScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  bookingId: 'bookingId',
+  requiredAmount: 'requiredAmount',
+  collectedAmount: 'collectedAmount',
+  deductedAmount: 'deductedAmount',
+  refundedAmount: 'refundedAmount',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResidentDepositScalarFieldEnum = (typeof ResidentDepositScalarFieldEnum)[keyof typeof ResidentDepositScalarFieldEnum]
+
+
+export const DepositTransactionScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  depositId: 'depositId',
+  type: 'type',
+  amount: 'amount',
+  reason: 'reason',
+  reference: 'reference',
+  performedBy: 'performedBy',
+  idempotencyKey: 'idempotencyKey',
+  requestHash: 'requestHash',
+  createdAt: 'createdAt'
+} as const
+
+export type DepositTransactionScalarFieldEnum = (typeof DepositTransactionScalarFieldEnum)[keyof typeof DepositTransactionScalarFieldEnum]
 
 
 export const AdmissionScalarFieldEnum = {

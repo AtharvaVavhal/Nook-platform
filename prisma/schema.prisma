@@ -85,6 +85,7 @@ enum PaymentMethod {
   BANK_TRANSFER
 }
 model Organization {
+  residentDeposits ResidentDeposit[]
   assignmentReplacements StayAssignmentReplacement[]
   transferFinanceReviews TransferFinanceReview[]
   correctionProposals      CorrectionProposal[]
@@ -118,6 +119,7 @@ model Organization {
   @@map("organizations")
 }
 model User {
+  depositTransactions DepositTransaction[] @relation("DepositPerformer")
   assignmentReplacements StayAssignmentReplacement[]
   transferReviewRequests TransferFinanceReview[]
   transferReviewResolutions TransferFinanceResolution[]
@@ -147,6 +149,7 @@ model User {
   @@map("users")
 }
 model Membership {
+  depositTransactions DepositTransaction[] @relation("DepositMembership")
   id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId String           @map("organization_id") @db.Uuid
   userId         String           @map("user_id") @db.Uuid
@@ -306,6 +309,7 @@ model Resident {
   @@map("residents")
 }
 model Booking {
+  deposit ResidentDeposit?
   assignmentReplacements StayAssignmentReplacement[]
   effectiveAssignments EffectiveStayAssignment[]
   transferFinanceReviews TransferFinanceReview[]
@@ -336,6 +340,51 @@ model Booking {
   @@index([organizationId, status])
   @@index([bedId, startDate, endDate])
   @@map("bookings")
+}
+
+// Security deposit v1: separate from invoice/payment accounting. Bounds and append-only history are SQL-owned.
+enum DepositTransactionType {
+  COLLECTION
+  DEDUCTION
+  REFUND
+}
+
+model ResidentDeposit {
+  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId   String   @map("organization_id") @db.Uuid
+  bookingId        String   @map("booking_id") @db.Uuid
+  requiredAmount   Decimal  @map("required_amount") @db.Decimal(12, 2)
+  collectedAmount  Decimal  @default(0) @map("collected_amount") @db.Decimal(12, 2)
+  deductedAmount   Decimal  @default(0) @map("deducted_amount") @db.Decimal(12, 2)
+  refundedAmount   Decimal  @default(0) @map("refunded_amount") @db.Decimal(12, 2)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  transactions DepositTransaction[]
+  @@unique([id, organizationId])
+  @@unique([bookingId, organizationId])
+  @@map("resident_deposits")
+}
+
+model DepositTransaction {
+  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId   String                 @map("organization_id") @db.Uuid
+  depositId        String                 @map("deposit_id") @db.Uuid
+  type             DepositTransactionType
+  amount           Decimal                @db.Decimal(12, 2)
+  reason           String?
+  reference        String?
+  performedBy      String                 @map("performed_by") @db.Uuid
+  idempotencyKey   String                 @map("idempotency_key")
+  requestHash      String                 @map("request_hash")
+  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  deposit ResidentDeposit @relation(fields: [depositId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  performer User @relation("DepositPerformer", fields: [performedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  membership Membership @relation("DepositMembership", fields: [organizationId, performedBy], references: [organizationId, userId], onDelete: Restrict, onUpdate: Restrict)
+  @@unique([organizationId, idempotencyKey])
+  @@index([organizationId, depositId, createdAt, id])
+  @@map("deposit_transactions")
 }
 model Admission {
   correctionProposals CorrectionProposal[] @relation("CorrectionAdmissionTarget")

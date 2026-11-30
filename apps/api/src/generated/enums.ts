@@ -148,6 +148,15 @@ export const PaymentMethod = {
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
 
 
+export const DepositTransactionType = {
+  COLLECTION: 'COLLECTION',
+  DEDUCTION: 'DEDUCTION',
+  REFUND: 'REFUND'
+} as const
+
+export type DepositTransactionType = (typeof DepositTransactionType)[keyof typeof DepositTransactionType]
+
+
 export const CorrectionTargetType = {
   RESIDENT: 'RESIDENT',
   BOOKING: 'BOOKING',

@@ -272,6 +272,7 @@ export type BookingWhereInput = {
   notes?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
+  deposit?: Prisma.XOR<Prisma.ResidentDepositNullableScalarRelationFilter, Prisma.ResidentDepositWhereInput> | null
   assignmentReplacements?: Prisma.StayAssignmentReplacementListRelationFilter
   effectiveAssignments?: Prisma.EffectiveStayAssignmentListRelationFilter
   transferFinanceReviews?: Prisma.TransferFinanceReviewListRelationFilter
@@ -301,6 +302,7 @@ export type BookingOrderByWithRelationInput = {
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  deposit?: Prisma.ResidentDepositOrderByWithRelationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementOrderByRelationAggregateInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentOrderByRelationAggregateInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewOrderByRelationAggregateInput
@@ -334,6 +336,7 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   notes?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
+  deposit?: Prisma.XOR<Prisma.ResidentDepositNullableScalarRelationFilter, Prisma.ResidentDepositWhereInput> | null
   assignmentReplacements?: Prisma.StayAssignmentReplacementListRelationFilter
   effectiveAssignments?: Prisma.EffectiveStayAssignmentListRelationFilter
   transferFinanceReviews?: Prisma.TransferFinanceReviewListRelationFilter
@@ -398,6 +401,7 @@ export type BookingCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -427,6 +431,7 @@ export type BookingUncheckedCreateInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -450,6 +455,7 @@ export type BookingUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -479,6 +485,7 @@ export type BookingUncheckedUpdateInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -746,6 +753,20 @@ export type EnumPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PaymentStatus
 }
 
+export type BookingCreateNestedOneWithoutDepositInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutDepositInput, Prisma.BookingUncheckedCreateWithoutDepositInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutDepositInput
+  connect?: Prisma.BookingWhereUniqueInput
+}
+
+export type BookingUpdateOneRequiredWithoutDepositNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutDepositInput, Prisma.BookingUncheckedCreateWithoutDepositInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutDepositInput
+  upsert?: Prisma.BookingUpsertWithoutDepositInput
+  connect?: Prisma.BookingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutDepositInput, Prisma.BookingUpdateWithoutDepositInput>, Prisma.BookingUncheckedUpdateWithoutDepositInput>
+}
+
 export type BookingCreateNestedOneWithoutAdmissionInput = {
   create?: Prisma.XOR<Prisma.BookingCreateWithoutAdmissionInput, Prisma.BookingUncheckedCreateWithoutAdmissionInput>
   connectOrCreate?: Prisma.BookingCreateOrConnectWithoutAdmissionInput
@@ -916,6 +937,7 @@ export type BookingCreateWithoutOrganizationInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -943,6 +965,7 @@ export type BookingUncheckedCreateWithoutOrganizationInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1010,6 +1033,7 @@ export type BookingCreateWithoutBedInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -1036,6 +1060,7 @@ export type BookingUncheckedCreateWithoutBedInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1085,6 +1110,7 @@ export type BookingCreateWithoutResidentInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -1111,6 +1137,7 @@ export type BookingUncheckedCreateWithoutResidentInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1150,6 +1177,126 @@ export type BookingUpdateManyWithWhereWithoutResidentInput = {
   data: Prisma.XOR<Prisma.BookingUpdateManyMutationInput, Prisma.BookingUncheckedUpdateManyWithoutResidentInput>
 }
 
+export type BookingCreateWithoutDepositInput = {
+  id?: string
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.BookingStatus
+  paymentStatus?: $Enums.PaymentStatus
+  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
+  effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutBookingInput
+  correctionProposals?: Prisma.CorrectionProposalCreateNestedManyWithoutBookingInput
+  stayAssignments?: Prisma.StayAssignmentCreateNestedManyWithoutBookingInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutBookingInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutBookingsInput
+  resident: Prisma.ResidentCreateNestedOneWithoutBookingsInput
+  bed: Prisma.BedCreateNestedOneWithoutBookingsInput
+  admission?: Prisma.AdmissionCreateNestedOneWithoutBookingInput
+  checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
+  checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+}
+
+export type BookingUncheckedCreateWithoutDepositInput = {
+  id?: string
+  organizationId: string
+  residentId: string
+  bedId: string
+  startDate: Date | string
+  endDate: Date | string
+  status?: $Enums.BookingStatus
+  paymentStatus?: $Enums.PaymentStatus
+  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
+  effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutBookingInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutBookingInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedCreateNestedManyWithoutBookingInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutBookingInput
+  admission?: Prisma.AdmissionUncheckedCreateNestedOneWithoutBookingInput
+  checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
+  checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+}
+
+export type BookingCreateOrConnectWithoutDepositInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutDepositInput, Prisma.BookingUncheckedCreateWithoutDepositInput>
+}
+
+export type BookingUpsertWithoutDepositInput = {
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutDepositInput, Prisma.BookingUncheckedUpdateWithoutDepositInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutDepositInput, Prisma.BookingUncheckedCreateWithoutDepositInput>
+  where?: Prisma.BookingWhereInput
+}
+
+export type BookingUpdateToOneWithWhereWithoutDepositInput = {
+  where?: Prisma.BookingWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutDepositInput, Prisma.BookingUncheckedUpdateWithoutDepositInput>
+}
+
+export type BookingUpdateWithoutDepositInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
+  effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUpdateManyWithoutBookingNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUpdateManyWithoutBookingNestedInput
+  stayAssignments?: Prisma.StayAssignmentUpdateManyWithoutBookingNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutBookingNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBookingsNestedInput
+  resident?: Prisma.ResidentUpdateOneRequiredWithoutBookingsNestedInput
+  bed?: Prisma.BedUpdateOneRequiredWithoutBookingsNestedInput
+  admission?: Prisma.AdmissionUpdateOneWithoutBookingNestedInput
+  checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
+  checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutDepositInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  residentId?: Prisma.StringFieldUpdateOperationsInput | string
+  bedId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
+  effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutBookingNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutBookingNestedInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutBookingNestedInput
+  admission?: Prisma.AdmissionUncheckedUpdateOneWithoutBookingNestedInput
+  checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
+  checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+}
+
 export type BookingCreateWithoutAdmissionInput = {
   id?: string
   startDate: Date | string
@@ -1160,6 +1307,7 @@ export type BookingCreateWithoutAdmissionInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -1188,6 +1336,7 @@ export type BookingUncheckedCreateWithoutAdmissionInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1226,6 +1375,7 @@ export type BookingUpdateWithoutAdmissionInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -1254,6 +1404,7 @@ export type BookingUncheckedUpdateWithoutAdmissionInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -1276,6 +1427,7 @@ export type BookingCreateWithoutCheckInsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -1304,6 +1456,7 @@ export type BookingUncheckedCreateWithoutCheckInsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1342,6 +1495,7 @@ export type BookingUpdateWithoutCheckInsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -1370,6 +1524,7 @@ export type BookingUncheckedUpdateWithoutCheckInsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -1392,6 +1547,7 @@ export type BookingCreateWithoutCheckOutsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -1420,6 +1576,7 @@ export type BookingUncheckedCreateWithoutCheckOutsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1458,6 +1615,7 @@ export type BookingUpdateWithoutCheckOutsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -1486,6 +1644,7 @@ export type BookingUncheckedUpdateWithoutCheckOutsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -1508,6 +1667,7 @@ export type BookingCreateWithoutInvoicesInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -1536,6 +1696,7 @@ export type BookingUncheckedCreateWithoutInvoicesInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1574,6 +1735,7 @@ export type BookingUpdateWithoutInvoicesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -1602,6 +1764,7 @@ export type BookingUncheckedUpdateWithoutInvoicesInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -1624,6 +1787,7 @@ export type BookingCreateWithoutCorrectionProposalsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -1652,6 +1816,7 @@ export type BookingUncheckedCreateWithoutCorrectionProposalsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1690,6 +1855,7 @@ export type BookingUpdateWithoutCorrectionProposalsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -1718,6 +1884,7 @@ export type BookingUncheckedUpdateWithoutCorrectionProposalsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -1740,6 +1907,7 @@ export type BookingCreateWithoutCorrectionFinanceLinksInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -1768,6 +1936,7 @@ export type BookingUncheckedCreateWithoutCorrectionFinanceLinksInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1806,6 +1975,7 @@ export type BookingUpdateWithoutCorrectionFinanceLinksInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -1834,6 +2004,7 @@ export type BookingUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -1856,6 +2027,7 @@ export type BookingCreateWithoutStayAssignmentsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -1884,6 +2056,7 @@ export type BookingUncheckedCreateWithoutStayAssignmentsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -1922,6 +2095,7 @@ export type BookingUpdateWithoutStayAssignmentsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -1950,6 +2124,7 @@ export type BookingUncheckedUpdateWithoutStayAssignmentsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -1972,6 +2147,7 @@ export type BookingCreateWithoutTransfersInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
@@ -2000,6 +2176,7 @@ export type BookingUncheckedCreateWithoutTransfersInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
@@ -2038,6 +2215,7 @@ export type BookingUpdateWithoutTransfersInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -2066,6 +2244,7 @@ export type BookingUncheckedUpdateWithoutTransfersInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -2088,6 +2267,7 @@ export type BookingCreateWithoutAssignmentReplacementsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutBookingInput
@@ -2116,6 +2296,7 @@ export type BookingUncheckedCreateWithoutAssignmentReplacementsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutBookingInput
@@ -2154,6 +2335,7 @@ export type BookingUpdateWithoutAssignmentReplacementsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUpdateManyWithoutBookingNestedInput
@@ -2182,6 +2364,7 @@ export type BookingUncheckedUpdateWithoutAssignmentReplacementsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutBookingNestedInput
@@ -2204,6 +2387,7 @@ export type BookingCreateWithoutEffectiveAssignmentsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutBookingInput
@@ -2232,6 +2416,7 @@ export type BookingUncheckedCreateWithoutEffectiveAssignmentsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutBookingInput
@@ -2270,6 +2455,7 @@ export type BookingUpdateWithoutEffectiveAssignmentsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUpdateManyWithoutBookingNestedInput
@@ -2298,6 +2484,7 @@ export type BookingUncheckedUpdateWithoutEffectiveAssignmentsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutBookingNestedInput
@@ -2320,6 +2507,7 @@ export type BookingCreateWithoutTransferFinanceReviewsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutBookingInput
@@ -2348,6 +2536,7 @@ export type BookingUncheckedCreateWithoutTransferFinanceReviewsInput = {
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutBookingInput
@@ -2386,6 +2575,7 @@ export type BookingUpdateWithoutTransferFinanceReviewsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUpdateManyWithoutBookingNestedInput
@@ -2414,6 +2604,7 @@ export type BookingUncheckedUpdateWithoutTransferFinanceReviewsInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutBookingNestedInput
@@ -2450,6 +2641,7 @@ export type BookingUpdateWithoutOrganizationInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -2477,6 +2669,7 @@ export type BookingUncheckedUpdateWithoutOrganizationInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -2527,6 +2720,7 @@ export type BookingUpdateWithoutBedInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -2553,6 +2747,7 @@ export type BookingUncheckedUpdateWithoutBedInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -2602,6 +2797,7 @@ export type BookingUpdateWithoutResidentInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
@@ -2628,6 +2824,7 @@ export type BookingUncheckedUpdateWithoutResidentInput = {
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
   effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
@@ -2779,6 +2976,7 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  deposit?: boolean | Prisma.Booking$depositArgs<ExtArgs>
   assignmentReplacements?: boolean | Prisma.Booking$assignmentReplacementsArgs<ExtArgs>
   effectiveAssignments?: boolean | Prisma.Booking$effectiveAssignmentsArgs<ExtArgs>
   transferFinanceReviews?: boolean | Prisma.Booking$transferFinanceReviewsArgs<ExtArgs>
@@ -2849,6 +3047,7 @@ export type BookingSelectScalar = {
 
 export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "residentId" | "bedId" | "startDate" | "endDate" | "status" | "paymentStatus" | "monthlyPrice" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  deposit?: boolean | Prisma.Booking$depositArgs<ExtArgs>
   assignmentReplacements?: boolean | Prisma.Booking$assignmentReplacementsArgs<ExtArgs>
   effectiveAssignments?: boolean | Prisma.Booking$effectiveAssignmentsArgs<ExtArgs>
   transferFinanceReviews?: boolean | Prisma.Booking$transferFinanceReviewsArgs<ExtArgs>
@@ -2879,6 +3078,7 @@ export type BookingIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
 export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Booking"
   objects: {
+    deposit: Prisma.$ResidentDepositPayload<ExtArgs> | null
     assignmentReplacements: Prisma.$StayAssignmentReplacementPayload<ExtArgs>[]
     effectiveAssignments: Prisma.$EffectiveStayAssignmentPayload<ExtArgs>[]
     transferFinanceReviews: Prisma.$TransferFinanceReviewPayload<ExtArgs>[]
@@ -3301,6 +3501,7 @@ readonly fields: BookingFieldRefs;
  */
 export interface Prisma__BookingClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  deposit<T extends Prisma.Booking$depositArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$depositArgs<ExtArgs>>): Prisma.Prisma__ResidentDepositClient<runtime.Types.Result.GetResult<Prisma.$ResidentDepositPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   assignmentReplacements<T extends Prisma.Booking$assignmentReplacementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$assignmentReplacementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StayAssignmentReplacementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   effectiveAssignments<T extends Prisma.Booking$effectiveAssignmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$effectiveAssignmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$EffectiveStayAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transferFinanceReviews<T extends Prisma.Booking$transferFinanceReviewsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$transferFinanceReviewsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransferFinanceReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3754,6 +3955,25 @@ export type BookingDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Inter
    * Limit how many Bookings to delete.
    */
   limit?: number
+}
+
+/**
+ * Booking.deposit
+ */
+export type Booking$depositArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResidentDeposit
+   */
+  select?: Prisma.ResidentDepositSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResidentDeposit
+   */
+  omit?: Prisma.ResidentDepositOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResidentDepositInclude<ExtArgs> | null
+  where?: Prisma.ResidentDepositWhereInput
 }
 
 /**

@@ -97,6 +97,16 @@ export type Resident = Prisma.ResidentModel
  */
 export type Booking = Prisma.BookingModel
 /**
+ * Model ResidentDeposit
+ * 
+ */
+export type ResidentDeposit = Prisma.ResidentDepositModel
+/**
+ * Model DepositTransaction
+ * 
+ */
+export type DepositTransaction = Prisma.DepositTransactionModel
+/**
  * Model Admission
  * 
  */

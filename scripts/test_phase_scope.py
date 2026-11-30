@@ -259,6 +259,44 @@ class ScopeGuardTests(unittest.TestCase):
         )
         self.assertOnly("S4")
 
+    # S4: a trigger that fires on TRUNCATE or DELETE is a protection, not destructive SQL; real destructive SQL is still caught
+    PROTECTIVE_TRIGGER = 'CREATE TRIGGER "t" BEFORE TRUNCATE ON "organizations" FOR EACH STATEMENT EXECUTE FUNCTION "f"();'
+
+    def test_S4_protective_triggers_are_not_destructive(self):
+        for sql in (
+            self.PROTECTIVE_TRIGGER,
+            'CREATE TRIGGER "t" AFTER TRUNCATE ON "organizations" FOR EACH STATEMENT EXECUTE FUNCTION "f"();',
+            'CREATE TRIGGER t BEFORE UPDATE OR DELETE OR TRUNCATE ON public."organizations"\n  FOR EACH STATEMENT EXECUTE FUNCTION f();',
+            'CREATE OR REPLACE TRIGGER t\n  BEFORE\n  TRUNCATE\n  ON organizations EXECUTE FUNCTION f();',
+            'CREATE CONSTRAINT TRIGGER t AFTER DELETE ON organizations DEFERRABLE INITIALLY DEFERRED EXECUTE FUNCTION f();',
+        ):
+            with self.subTest(sql=sql):
+                self.migration("20260101000000_x", f"-- phase-scope: slice-2.2\n{sql}\n")
+                self.assertNotIn("S4", self.failed())
+
+    def test_S4_real_truncate_after_a_protective_trigger_still_fails(self):
+        for sql in (
+            self.PROTECTIVE_TRIGGER + '\nTRUNCATE "organizations";',
+            self.PROTECTIVE_TRIGGER + ' TRUNCATE TABLE "organizations";',
+            self.PROTECTIVE_TRIGGER + '\nDELETE FROM "organizations";',
+        ):
+            with self.subTest(sql=sql):
+                self.migration("20260101000000_x", f"-- phase-scope: slice-2.2\n{sql}\n")
+                self.assertIn("S4", self.failed())
+
+    def test_S4_destructive_statement_before_a_protective_trigger_still_fails(self):
+        self.migration("20260101000000_x", f'-- phase-scope: slice-2.2\nTRUNCATE "organizations";\n{self.PROTECTIVE_TRIGGER}\n')
+        self.assertIn("S4", self.failed())
+
+    def test_S4_destructive_sql_inside_a_function_body_still_fails(self):
+        for body in ('TRUNCATE "organizations";', 'DELETE FROM "organizations";', 'DROP TABLE "organizations";'):
+            with self.subTest(body=body):
+                self.migration(
+                    "20260101000000_x",
+                    f"-- phase-scope: slice-2.2\nCREATE FUNCTION f() RETURNS void AS $$ BEGIN {body} END; $$ LANGUAGE plpgsql;\n",
+                )
+                self.assertIn("S4", self.failed())
+
     # S5 migration immutability
     def test_S5_edited_committed_migration(self):
         self.migration("20260101000000_x", '-- phase-scope: slice-2.2\nCREATE TABLE "organizations" (id int);\n')
@@ -276,11 +314,12 @@ class ScopeGuardTests(unittest.TestCase):
 
     # S6 forbidden vocabulary
     def test_S6_forbidden_file_name(self):
-        self.write("apps/api/src/refund.controller.ts", "export class X {}\n")
+        # (refund became approved vocabulary with slice 5.3, so this uses a word no slice allows)
+        self.write("apps/api/src/settlement.controller.ts", "export class X {}\n")
         self.assertOnly("S6")
 
     def test_S6_forbidden_schema_identifier(self):
-        self.write("prisma/schema.prisma", "\nmodel Organization {\n  id String @id\n  refundStatus String\n}\n", "a")
+        self.write("prisma/schema.prisma", "\nmodel Organization {\n  id String @id\n  settlementStatus String\n}\n", "a")
         self.assertOnly("S6")
 
     def test_S6_words_beyond_the_approved_slices_stay_forbidden(self):
