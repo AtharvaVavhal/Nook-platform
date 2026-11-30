@@ -14,8 +14,10 @@ import {
   type SmsProvider,
 } from '../src/resident-auth/sms/sms.js';
 
-// Database-free tests of the SMS layer. No real provider exists: MSG91's request details could not be confirmed from its official
-// documentation (see PHASE_2 reports), so only the provider-neutral contract, the disabled default and the mock are covered here.
+// Database-free tests of the SMS layer: the provider-neutral contract, the dispatcher, the disabled default and the mock. The live
+// `renflair-whatsapp` adapter is covered in resident-renflair-whatsapp.rules.test.ts. No provider is verified against a live service:
+// MSG91's request details could not be confirmed from its official documentation (see PHASE_2 reports) and Renflair's WhatsApp
+// response contract is undocumented (docs/resident-portal/RENFLAIR_WHATSAPP_ADAPTER.md).
 
 const FAST = { timeoutMs: 40, maxAttempts: 2, retryDelayMs: 1 };
 const PHONE = '+919876543210';
@@ -75,7 +77,7 @@ test('missing configuration: the default provider is disabled, fails permanently
   });
 });
 
-test('live SMS cannot be switched on by configuration: only disabled and mock parse, mock is refused in production, msg91 is unknown', () => {
+test('configuration: the provider names that parse are disabled, mock and renflair-whatsapp; mock is refused in production; an unknown provider such as msg91 is rejected', () => {
   const origin = 'https://resident.example.invalid';
   const base = { RESIDENT_WEB_ORIGIN: origin, RESIDENT_OTP_SECRET: 'x'.repeat(40) };
   assert.equal(

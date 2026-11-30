@@ -487,6 +487,25 @@
       ],
       "allowsVocabulary": ["deposit", "refund"],
       "allowsTypes": []
+    },
+    "5.4": {
+      "status": "approved",
+      "approver": "Atharva Vavhal",
+      "date": "2026-11-30",
+      "ref": "docs/resident-portal/RENFLAIR_OWNER_DECISIONS.md#4-scope-slice-54-the-exact-approval-f2",
+      "description": "Temporary renflair-whatsapp provider adapter for resident one-time codes, behind the existing provider-independent SMS interface. No model, enum, table, function, extension, route, type or dependency, and no general vocabulary: the token whatsapp is tolerated only in the file names of the two listed adapter files (allowsFileIdentifiers), nowhere else. Approving this scope does not authorize activating the provider, configuring a credential, sending a message or deploying.",
+      "models": [],
+      "enums": [],
+      "tables": [],
+      "functions": [],
+      "extensions": [],
+      "routes": [],
+      "allowsVocabulary": [],
+      "allowsTypes": [],
+      "allowsFileIdentifiers": {
+        "resident-auth/sms/renflair-whatsapp.contract.ts": ["whatsapp"],
+        "resident-auth/sms/renflair-whatsapp.provider.ts": ["whatsapp"]
+      }
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],

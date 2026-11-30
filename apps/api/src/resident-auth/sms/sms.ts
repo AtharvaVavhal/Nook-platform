@@ -1,6 +1,8 @@
 /**
- * Provider-independent SMS contract. No real provider is selected yet: nothing here knows any provider's API. A future adapter
- * (MSG91, Exotel, ...) implements SmsProvider and throws SmsDeliveryError; the dispatcher owns timeouts and retries.
+ * Provider-independent SMS contract. Nothing in this file knows any provider's API: an adapter (disabled, mock, renflair-whatsapp,
+ * a future MSG91 ...) implements SmsProvider and throws SmsDeliveryError; the dispatcher owns timeouts and retries. Which adapters
+ * exist, which one is configured and whether any is verified against a live provider are separate facts: see
+ * docs/resident-portal/RENFLAIR_WHATSAPP_ADAPTER.md.
  */
 export interface SmsMessage {
   /** E.164 destination. */
@@ -28,6 +30,14 @@ export class SmsDeliveryError extends Error {
 
 export interface SmsProvider {
   readonly name: string;
+  /**
+   * Whether the dispatcher may send again after an attempt TIMED OUT. Default true. A provider that charges per message and has no
+   * idempotency key sets this to false: a timeout cannot tell "never accepted" from "accepted, answer lost", so a retry could deliver
+   * the same code twice. Other transient failures follow retryOnTransient, within the dispatcher's attempt limit.
+   */
+  readonly retryOnTimeout?: boolean;
+  /** False when an uncertain transient failure could already have caused a delivery without provider idempotency. */
+  readonly retryOnTransient?: boolean;
   /** Resolve when the provider ACCEPTED the message. Reject with SmsDeliveryError. Must honour options.signal. */
   send(
     message: SmsMessage,
@@ -62,8 +72,8 @@ export const DEFAULT_SMS_DISPATCH: SmsDispatchOptions = {
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 
 /**
- * Sends one message with a hard per-attempt timeout and a bounded, safe retry. Retrying an OTP is safe because every attempt
- * carries the same code: a duplicate delivery is harmless, a lost one is not. Permanent failures are never retried.
+ * Sends one message with a hard per-attempt timeout and bounded retries subject to the provider's duplicate-delivery policy.
+ * Permanent failures are never retried; providers without verified idempotency can refuse all automatic retries.
  */
 export class SmsDispatcher {
   constructor(
@@ -95,7 +105,11 @@ export class SmsDispatcher {
           error instanceof SmsDeliveryError
             ? { kind: error.kind, code: error.code }
             : { kind: 'transient', code: 'PROVIDER_ERROR' };
-        if (last.kind === 'permanent') {
+        if (
+          last.kind === 'permanent' ||
+          (last.kind === 'transient' && this.provider.retryOnTransient === false) ||
+          (last.kind === 'timeout' && this.provider.retryOnTimeout === false)
+        ) {
           return {
             status: 'FAILED',
             attempts: attempt,

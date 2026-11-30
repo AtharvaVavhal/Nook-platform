@@ -489,3 +489,18 @@ test('LOG_LEVEL: validated, with a quieter default under test', () => {
   assert.throws(() => parseLogLevel('verbose', 'production'), /LOG_LEVEL must be one of/);
   assert.throws(() => parseLogLevel('trace', 'test'), /LOG_LEVEL/);
 });
+
+test('redaction: resident session and CSRF cookies and named OTPs are scrubbed from free text and errors', () => {
+  const text =
+    'nook_resident_session=synthetic-session-secret; nook_resident_csrf=synthetic-csrf-secret; otp=654321 verification_code: 123456';
+  for (const out of [scrubString(text), JSON.stringify(serializeError(new Error(text)))]) {
+    for (const secret of ['synthetic-session-secret', 'synthetic-csrf-secret', '654321', '123456'])
+      assert.ok(!out.includes(secret));
+  }
+});
+
+test('redaction: error names cannot smuggle a resident session secret into logs', () => {
+  const error = new Error('failure');
+  error.name = 'nook_resident_session=synthetic-session-secret';
+  assert.ok(!JSON.stringify(serializeError(error)).includes('synthetic-session-secret'));
+});

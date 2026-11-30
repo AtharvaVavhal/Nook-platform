@@ -41,7 +41,7 @@ API (Railway), all required before resident sign-in can work:
 
 - `RESIDENT_WEB_ORIGIN` = `https://resident.trynook.in` (exact origin, https, no path, no trailing slash; must differ from `WEB_ORIGIN`). Absent means the portal is OFF and every resident route answers 404.
 - `RESIDENT_OTP_SECRET` = at least 32 random characters (secret). Required whenever `RESIDENT_WEB_ORIGIN` is set; the API refuses to start otherwise.
-- `RESIDENT_SMS_PROVIDER` = `disabled` until a real provider adapter exists. `mock` is refused in production.
+- `RESIDENT_SMS_PROVIDER` = `disabled` until a provider is verified and approved. `mock` is refused in production. `renflair-whatsapp` is implemented with its response contract from **observed evidence (2026-11-27)**, accepting only HTTP 200 + JSON with `status === "SUCCESS"`. It is not activated; do not select it in production without the owner's explicit authorization (`RENFLAIR_WHATSAPP_ADAPTER.md` section 9).
 - `TRUST_PROXY_HOPS` already mandatory in production; per-address rate limits depend on it being correct.
 
 ## 4. DNS and HTTPS (instructions only; not executed)
@@ -103,7 +103,7 @@ API (Railway), all required before resident sign-in can work:
 ## 11. Owner inputs and decisions
 
 - Frontend host choice and account (and DNS access for `trynook.in`).
-- MSG91 or another SMS provider. Needed for MSG91: the field-level API reference (endpoint, authentication header, request and response fields), the DLT entity ID, sender ID and approved template ID, and a decision on using MSG91 as transport only (Nook generates the code) versus MSG91's own OTP product. The official pages reachable on 2026-11-22 and 2026-11-23 did not state these, so no adapter was written and nothing was invented. Until then the provider stays `disabled` and live login cannot work.
+- MSG91 or another SMS provider. Needed for MSG91: the field-level API reference (endpoint, authentication header, request and response fields), the DLT entity ID, sender ID and approved template ID, and a decision on using MSG91 as transport only (Nook generates the code) versus MSG91's own OTP product. The official pages reachable on 2026-11-22 and 2026-11-23 did not state these, so no MSG91 adapter was written and nothing was invented. A temporary `renflair-whatsapp` adapter exists (implemented with its response contract from **observed evidence (2026-11-27)**, accepting only HTTP 200 + JSON with `status === "SUCCESS"`). It is not activated; do not select it without the owner's explicit authorization (`RENFLAIR_WHATSAPP_ADAPTER.md` section 9). Until a provider is verified and approved, keep `disabled`; live login cannot work.
 - Whether complaints, maintenance requests and notifications are wanted for the first release. Each needs a data model and API contract first.
 - Release scope and slice sign-offs (Phase 2 owner decisions) before any commit or push.
 
@@ -132,18 +132,18 @@ The portal may be called production-ready only when ALL of these have evidence:
 2. Clean `npm ci`, then typecheck, ESLint, Prettier, unit, build-output and browser tests all pass.
 3. PostgreSQL 17 integration suite, including cross-tenant tests, passes on a disposable database.
 4. The Phase 2 migration is applied to production under its own approved procedure.
-5. A real SMS provider adapter is implemented from official documentation, tested, and approved; `RESIDENT_SMS_PROVIDER` is not `disabled`.
+5. A real provider adapter is implemented from official documentation (response contract included) or from owner-captured observed evidence, tested against mocks, verified by one owner-authorized controlled live send, and approved; `RESIDENT_SMS_PROVIDER` is not `disabled`. For `renflair-whatsapp` the observed evidence contract (2026-11-27) is implemented; see `RENFLAIR_WHATSAPP_ADAPTER.md` section 9.
 6. API variables set; frontend deployed; DNS and HTTPS live.
 7. Smoke tests 1 to 8 pass on production.
 8. Monitoring and alerts from section 8 are active.
 9. An independent review has signed off.
 
-## 14. Non-production preview: reading the mock one-time code
+## 14. Non-production preview: secret-free mock diagnostics
 
 Preview only. Real SMS is NOT implemented and this section never applies to production (the API refuses `RESIDENT_SMS_PROVIDER=mock` when `APP_ENV=production`).
 
 - Preview API settings: `APP_ENV=development` (the API accepts only `development`, `test` and `production`; the preview line is written ONLY for `development`, `test` stays silent so CI logs never hold a code), `RESIDENT_SMS_PROVIDER=mock`.
-- When a code is requested for a provisioned account, the API writes ONE warning-level log line that starts with `PREVIEW-ONLY MOCK SMS (not delivered to any handset)` and contains the masked number (`+91******NNNN`), the expiry time (UTC) and the code (`otp=NNNNNN`).
-- A presenter with access to the preview API's logs (the hosting platform's log viewer) filters for `PREVIEW-ONLY MOCK SMS` and reads the newest line for the masked number. Codes are random per request, valid 5 minutes, and a new request replaces the previous code.
-- The code is never in an API response, a database row (only its hash), the browser, or this repository. Treat preview logs as sensitive and restrict who can read them.
+- When a code is requested for a provisioned account, the API writes ONE warning-level log line that starts with `PREVIEW-ONLY MOCK SMS (not delivered to any handset)` and contains only the masked number (`+91******NNNN`) and the expiry time (UTC). As of the 2026-11-26 security closure, no OTP enters this log sink.
+- Log-based mock sign-in is no longer available: the 2026-11-26 closure requires OTPs to stay out of logs in every environment. Automated tests use the mock's in-memory outbox with synthetic fixtures; this is not a production delivery mechanism. Codes remain random, valid for 5 minutes and superseded by a newer request.
+- The server never returns the code in an API response or stores it in a database row (only its hash). A resident may enter a received code in the sign-in field; the portal keeps it only in transient form state. Codes are not written to logs or browser storage. Restrict access to operational logs.
 - `APP_ENV=development` also turns off the `Secure` cookie flag and the production-only start-up checks; use it only for a short-lived, non-production preview. Cookies are `SameSite=Strict`, so the portal and the API must share a registrable domain (or run on localhost).

@@ -84,7 +84,10 @@ export class ResidentAuthService {
     // Every request counts against the sender's address. A request counts against the NUMBER only when it passes the resend
     // cooldown, i.e. when a code could actually be sent, so a burst of refused requests cannot use up (and lock) a number's hourly
     // allowance on its own.
-    await this.throttle.hit({ scope: 'OTP_REQUEST_ADDRESS', value: ip });
+    if (!(await this.throttle.hit({ scope: 'OTP_REQUEST_ADDRESS', value: ip }))) {
+      const until = await this.throttle.lockedUntil([{ scope: 'OTP_REQUEST_ADDRESS', value: ip }]);
+      throw this.rateLimited(until ?? new Date(Date.now() + 1000));
+    }
     if (
       !(await this.throttle.tryLock(
         { scope: 'OTP_COOLDOWN_PHONE', value: phone },
@@ -96,7 +99,10 @@ export class ResidentAuthService {
       ]);
       throw this.rateLimited(until ?? new Date(Date.now() + OTP_RESEND_COOLDOWN_SECONDS * 1000));
     }
-    await this.throttle.hit({ scope: 'OTP_REQUEST_PHONE', value: phone });
+    if (!(await this.throttle.hit({ scope: 'OTP_REQUEST_PHONE', value: phone }))) {
+      const until = await this.throttle.lockedUntil([{ scope: 'OTP_REQUEST_PHONE', value: phone }]);
+      throw this.rateLimited(until ?? new Date(Date.now() + 1000));
+    }
 
     const account = await this.findSignInAccount(phone);
     if (!account) {

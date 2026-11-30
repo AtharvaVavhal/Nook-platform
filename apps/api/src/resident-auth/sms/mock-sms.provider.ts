@@ -9,7 +9,7 @@ export interface MockSmsOptions {
   readonly appEnv: string;
   /**
    * Preview log sink. When given (and APP_ENV is not production) every accepted message is announced here as ONE line holding
-   * the marker, the masked number, the expiry and the code, so an authorised presenter can read it in the API server log.
+   * the marker, the masked number and the expiry. Codes never enter a log sink.
    * Omitted (the default, used by unit tests) the mock stays completely silent.
    */
   readonly previewLog?: (line: string) => void;
@@ -69,14 +69,14 @@ export class MockSmsProvider implements SmsProvider {
     return { providerMessageId: `mock-${this.outbox.length}` };
   }
 
-  /** One line: marker, masked number, expiry, code. Nothing else from the message, no full number, no reference. */
+  /** One line: marker, masked number and expiry. No code, message text, full number or reference. */
   private announce(message: SmsMessage): void {
     if (!this.previewLog) return;
     const code = message.body.match(/\b(\d{6})\b/)?.[1];
     if (!code) return;
     const expiry = message.expiresAt ? message.expiresAt.toISOString() : 'unknown';
     this.previewLog(
-      `${MOCK_SMS_LOG_MARKER} (not delivered to any handset) to=${maskPhone(message.to)} expires=${expiry} otp=${code}`,
+      `${MOCK_SMS_LOG_MARKER} (not delivered to any handset) to=${maskPhone(message.to)} expires=${expiry}`,
     );
   }
 }

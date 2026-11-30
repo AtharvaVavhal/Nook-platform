@@ -4,6 +4,7 @@ import { parseResidentConfig } from '../src/config.js';
 import { JsonLogger } from '../src/observability/json-logger.js';
 import { log } from '../src/observability/json-logger.js';
 import { ResidentAuthService } from '../src/resident-auth/resident-auth.service.js';
+import { otpMatches } from '../src/resident-auth/otp.js';
 import {
   MOCK_SMS_LOG_MARKER,
   MockSmsProvider,
@@ -39,7 +40,7 @@ async function captureOutput<T>(fn: () => Promise<T>): Promise<{ result: T; outp
   }
 }
 
-test('non-production: the mock announces ONE preview line with marker, masked number, expiry and code - through the real JSON logger', async () => {
+test('non-production: the mock announces ONE preview line with marker, masked number, expiry but no code - through the real JSON logger', async () => {
   const lines: string[] = [];
   const logger = new JsonLogger();
   logger.configure({ level: 'info', sink: (line) => lines.push(line) });
@@ -58,13 +59,13 @@ test('non-production: the mock announces ONE preview line with marker, masked nu
   );
   assert.match(entry.message, /to=\+91\*{6}3210/);
   assert.match(entry.message, /expires=2030-01-02T03:04:05\.000Z/);
-  assert.match(entry.message, /otp=482913(?!\d)/, 'the code survives the logger redaction');
+  assert.ok(!entry.message.includes('482913'), 'the code never reaches the log');
   assert.ok(!lines[0]?.includes('9876543210'), 'the full number is never logged');
   assert.ok(!lines[0]?.includes('challenge-1'), 'no internal reference is logged');
   assert.ok(!lines[0]?.includes('Do not share'), 'the message text is not logged');
 });
 
-test('non-production: the factory wires the mock to the real API logger; two sends give two different codes and lines', async () => {
+test('non-production: the factory wires the mock to the real API logger; two sends log no codes', async () => {
   const lines: string[] = [];
   log.configure({ sink: (line) => lines.push(line) });
   try {
@@ -78,8 +79,7 @@ test('non-production: the factory wires the mock to the real API logger; two sen
   }
   const mine = lines.filter((l) => l.includes(MOCK_SMS_LOG_MARKER));
   assert.equal(mine.length, 2);
-  assert.match(mine[0] as string, /otp=111111/);
-  assert.match(mine[1] as string, /otp=222222/);
+  assert.ok(mine.every((line) => !/111111|222222/.test(line)));
 });
 
 test('APP_ENV=test (automated runs, CI) stays silent: the factory wires no preview logging, so no OTP reaches a CI log', async () => {
@@ -158,7 +158,7 @@ test('production configuration still rejects RESIDENT_SMS_PROVIDER=mock (with an
   );
 });
 
-test('API response, database writes and process output never contain the OTP; only the preview log line does', async () => {
+test('API response, database writes and process output never contain the OTP; even the preview log sink is secret-free', async () => {
   const envKeys = [
     'APP_ENV',
     'WEB_ORIGIN',
@@ -194,7 +194,7 @@ test('API response, database writes and process output never contain the OTP; on
     };
     const throttle = {
       lockedUntil: async () => null,
-      hit: async () => undefined,
+      hit: async () => true,
       tryLock: async () => true,
     };
     const lines: string[] = [];
@@ -213,10 +213,21 @@ test('API response, database writes and process output never contain the OTP; on
       service.requestOtp(PHONE, '203.0.113.9'),
     );
 
-    assert.deepEqual(Object.keys(response).sort(), ['requested', 'resendAfterSeconds']);
+    assert.deepEqual(response, { requested: true, resendAfterSeconds: 30 });
+    assert.equal(provider.outbox.length, 1, 'one mock message is accepted');
+    assert.deepEqual(dbWrites.at(-1), {
+      where: { id: provider.outbox[0]!.reference },
+      data: { deliveryStatus: 'SENT' },
+    });
     assert.equal(lines.length, 1);
-    const code = /otp=(\d{6})/.exec(lines[0] as string)?.[1];
-    assert.ok(code, 'the preview line carries the code');
+    const code = provider.lastCodeFor(PHONE);
+    assert.ok(code, 'only the test-only in-memory outbox exposes the code');
+    const challenge = (dbWrites[1] as { data: { id: string; codeHash: string } }).data;
+    assert.ok(
+      otpMatches(challenge.codeHash, process.env.RESIDENT_OTP_SECRET!, challenge.id, 'acc-1', code),
+      'the persisted hash matches the generated mock code',
+    );
+    assert.ok(!lines[0]?.includes(code), 'the preview sink never receives the code');
     assert.ok(
       !JSON.stringify(response).includes(code),
       'the API response does not contain the OTP',

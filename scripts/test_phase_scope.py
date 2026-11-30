@@ -30,6 +30,7 @@ FILES = [
     "docs/phase-4/IMPLEMENTATION_AUTHORIZATION.md",
     "docs/resident-portal/PHASE_1_RESIDENT_AUTH_SCOPE.md",
     "docs/resident-portal/PHASE_2_RESIDENT_APIS.md",
+    "docs/resident-portal/RENFLAIR_OWNER_DECISIONS.md",
     "docs/security-deposit/P1_5_FINAL_CLOSURE_REPORT.md",
     "scripts/secret_scan.py", "scripts/verify_m0_scope.py", "scripts/verify_phase_scope.py",
     "scripts/phase_scope.json", "scripts/test_phase_scope.py", "scripts/db_guard.py",
@@ -139,7 +140,7 @@ class ScopeGuardTests(unittest.TestCase):
         self.assertEqual(self.failed(), [], [r for r in self.results() if not r.ok])
 
     def test_real_repository_passes(self):
-        """Real tree: only an EXPECTED governance failure (slice 5.2 pending) or the local .env may fail, and nothing else."""
+        """Real tree: only an EXPECTED governance failure (a slice pending owner sign-off) or the local .env may fail, and nothing else."""
         bad = [r for r in guard.run_checks(REAL) if not r.ok]
         # ENVIRONMENT-specific: a developer's git-ignored local .env is normal. A clean checkout (CI) has none, and
         # test_S1_env_file_present proves the rule, so only that one environment-dependent check is set aside, and only
@@ -149,15 +150,24 @@ class ScopeGuardTests(unittest.TestCase):
         if not ignored:
             self.assertEqual(env_failures, [], "a .env that is not git-ignored is a real failure")
         governance = [r for r in bad if r not in env_failures]
-        slice_52 = json.loads(REAL_MANIFEST.read_text())["slices"]["5.2"]
-        if slice_52["status"] == "approved":
+        slices = json.loads(REAL_MANIFEST.read_text())["slices"]
+        pending = [n for n in ("5.2", "5.4") if slices[n]["status"] != "approved"]
+        if not pending:
             self.assertEqual(governance, [], governance)
         else:
             # GOVERNANCE-expected: pending owner sign-off fails exactly the approval-dependent rules, for exactly that reason.
             by_rule = {r.rule: r for r in governance}
-            self.assertEqual(sorted(by_rule), ["S11", "S8"], governance)
-            self.assertEqual(by_rule["S11"].detail, "slice 5.2: status is not 'approved'")
-            self.assertEqual(set(by_rule["S8"].detail.split(", ")), RESIDENT_SELF_ROUTES)
+            expected = {"S11"} | ({"S8"} if "5.2" in pending else set()) | ({"S6"} if "5.4" in pending else set())
+            self.assertEqual(sorted(by_rule), sorted(expected), governance)
+            self.assertEqual(by_rule["S11"].detail, "; ".join(f"slice {n}: status is not 'approved'" for n in pending))
+            if "5.2" in pending:
+                self.assertEqual(set(by_rule["S8"].detail.split(", ")), RESIDENT_SELF_ROUTES)
+            if "5.4" in pending:
+                self.assertEqual(
+                    by_rule["S6"].detail,
+                    "file resident-auth/sms/renflair-whatsapp.contract.ts: whatsapp (whatsapp); "
+                    "file resident-auth/sms/renflair-whatsapp.provider.ts: whatsapp (whatsapp)",
+                )
 
     def test_real_slice_5_2_state_is_consistent_and_its_scope_is_exact(self):
         """Read-only: no half-approved state, no invented approval, and the approved scope is exactly what was reviewed."""
@@ -347,6 +357,81 @@ class ScopeGuardTests(unittest.TestCase):
     def test_S6_whole_word_matching_has_no_false_positive(self):
         self.write("apps/api/src/threshold.util.ts", "export const a = 1;\n")
         self.assertEqual(self.failed(), [])
+
+    # S6 slice 5.4: the token "whatsapp" in the names of exactly two adapter files, through one approved slice, and nowhere else
+    RENFLAIR_FILES = (
+        "apps/api/src/resident-auth/sms/renflair-whatsapp.contract.ts",
+        "apps/api/src/resident-auth/sms/renflair-whatsapp.provider.ts",
+    )
+
+    def add_renflair_files(self):
+        for rel in self.RENFLAIR_FILES:
+            self.write(rel, "export const a = 1;\n")
+
+    def test_S6_slice_5_4_adds_exactly_two_file_exceptions_and_nothing_else(self):
+        data = json.loads(REAL_MANIFEST.read_text())
+        sl = data["slices"]["5.4"]
+        # Holds before and after the owner signs: the scope is the same either way; only approval metadata differs.
+        self.assertIn(sl["status"], (PENDING_STATUS, "approved"))
+        if sl["status"] == "approved":
+            self.assertTrue(sl["approver"].strip() and sl["date"].strip(), "an approved slice names its approver and date")
+        for key in ("models", "enums", "tables", "functions", "extensions", "routes", "allowsVocabulary", "allowsTypes"):
+            self.assertEqual(sl[key], [], key)
+        self.assertEqual(
+            sl["allowsFileIdentifiers"],
+            {
+                "resident-auth/sms/renflair-whatsapp.contract.ts": ["whatsapp"],
+                "resident-auth/sms/renflair-whatsapp.provider.ts": ["whatsapp"],
+            },
+        )
+        self.assertEqual(data["allowedIdentifiers"], ["_api_v1_me_rent"], "no global identifier was added")
+        self.assertNotIn("whatsapp", [w for s5 in data["slices"].values() for w in s5.get("allowsVocabulary", [])])
+        self.assertIn("whatsapp", data["forbiddenWords"], "whatsapp stays a forbidden word")
+
+    def test_S6_the_two_adapter_files_pass_once_the_slice_is_approved(self):
+        self.add_renflair_files()
+        self.assertEqual(self.failed(), [])  # the fixture approves pending slices in its temporary copy only
+
+    def test_S6_the_adapter_files_fail_while_the_slice_is_unsigned(self):
+        self.add_renflair_files()
+        self.manifest(lambda d: d["slices"]["5.4"].update(status=PENDING_STATUS, approver="", date=""))
+        self.assertEqual(self.failed(), ["S11", "S6"])
+
+    def test_S6_a_broken_reference_or_blank_approver_withdraws_the_exception(self):
+        for change in ({"approver": ""}, {"date": ""}, {"ref": "docs/resident-portal/NO_SUCH_FILE.md#x"}):
+            with self.subTest(change=change):
+                self.add_renflair_files()
+                self.manifest(lambda d, c=change: d["slices"]["5.4"].update(c))
+                self.assertIn("S6", self.failed())
+                self.assertIn("S11", self.failed())
+
+    def test_S6_the_exception_covers_only_the_two_exact_paths(self):
+        self.add_renflair_files()
+        for rel in (
+            "apps/api/src/whatsapp.util.ts",
+            "apps/api/src/resident-auth/sms/whatsapp.provider.ts",
+            "apps/api/src/resident-auth/sms/renflair-whatsapp.other.ts",
+            "apps/api/src/other/renflair-whatsapp.provider.ts",
+            "apps/api/src/resident-auth/renflair-whatsapp.provider.ts",
+        ):
+            with self.subTest(path=rel):
+                self.write(rel, "export const a = 1;\n")
+                self.assertOnly("S6")
+                (self.root / rel).unlink()
+        self.assertEqual(self.failed(), [])
+
+    def test_S6_the_exception_does_not_reach_schema_sql_or_routes(self):
+        self.add_renflair_files()
+        self.write("prisma/schema.prisma", "\nmodel Organization {\n  id String @id\n  whatsapp String\n}\n", "a")
+        self.assertOnly("S6")
+        shutil.copy(REAL / "prisma/schema.prisma", self.root / "prisma/schema.prisma")
+        self.migration("20990101000000_x", 'CREATE TABLE "x" ("whatsapp" TEXT);\n')
+        self.assertIn("S6", self.failed())
+
+    def test_S6_removing_the_exception_fails_the_two_files_again(self):
+        self.add_renflair_files()
+        self.manifest(lambda d: d["slices"]["5.4"].pop("allowsFileIdentifiers"))
+        self.assertOnly("S6")
 
     # S7 money types
     def test_S7_decimal_and_float(self):

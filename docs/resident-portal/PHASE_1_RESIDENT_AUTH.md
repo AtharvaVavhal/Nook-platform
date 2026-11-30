@@ -3,6 +3,9 @@
 Status: implemented and tested against disposable local PostgreSQL 17.11 only. **Nothing here has touched production**: no
 production migration, no production grants, no Railway or Vercel change, no real SMS provider, and resident access is switched
 off in any environment that does not set `RESIDENT_WEB_ORIGIN`. Scope record: `PHASE_1_RESIDENT_AUTH_SCOPE.md` (scope slice 5.1).
+This describes the end of Phase 1. A temporary live adapter (`renflair-whatsapp`) was added later: it is implemented with its
+provider response contract from **observed evidence (2026-11-27)**, so it no longer fails closed with `PROVIDER_CONTRACT_UNVERIFIED`.
+It accepts only HTTP 200 + JSON with `status === "SUCCESS"`. It is not activated. Its status is in `RENFLAIR_WHATSAPP_ADAPTER.md`.
 
 ## 1. Identity
 
@@ -96,7 +99,9 @@ attempts, status and sessions; it never deletes) and `nook_backup` gets SELECT. 
 
 ## 9. Known gaps
 
-- No real SMS provider (selection, DLT sender and template registration, credentials) and no delivery receipts.
+- At the end of Phase 1: no real SMS provider (selection, DLT sender and template registration, credentials). Since then a temporary
+  `renflair-whatsapp` adapter exists with its contract implemented from **observed evidence (2026-11-27)**. It is not activated
+  (`RENFLAIR_WHATSAPP_ADAPTER.md`). Still no delivery receipts.
 - No scheduled cleanup of expired challenges, revoked sessions and old throttle rows (they accumulate slowly; indexes exist for it).
 - The `/me` resident APIs and the resident frontend are the next phase.
 

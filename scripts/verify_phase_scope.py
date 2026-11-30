@@ -234,10 +234,15 @@ def s5(root, m):
 def s6(root, m):
     forbidden = set(m["forbiddenWords"]) - union(approved(root, m), "allowsVocabulary")
     allowed = set(m.get("allowedIdentifiers", []))
+    # Exact-file exceptions: a token is tolerated in the NAME of one listed file, and only through an approved slice.
+    file_allowed: dict[str, set[str]] = {}
+    for sl in approved(root, m).values():
+        for rel, toks in sl.get("allowsFileIdentifiers", {}).items():
+            file_allowed.setdefault(rel, set()).update(toks)
     hits: list[str] = []
 
-    def scan(source: str, toks: set[str]):
-        for t in sorted(toks - allowed):
+    def scan(source: str, toks: set[str], extra: set[str] = frozenset()):
+        for t in sorted(toks - allowed - extra):
             bad = words(t) & forbidden
             if bad:
                 hits.append(f"{source}: {t} ({', '.join(sorted(bad))})")
@@ -247,7 +252,8 @@ def s6(root, m):
         scan(f"migration {f.parent.name}", tokens(strip_sql(f.read_text(encoding='utf-8', errors='replace'))))
     base = root / "apps/api/src"
     for f in api_sources(root):
-        scan(f"file {f.relative_to(base)}", tokens("_".join(f.relative_to(base).parts)))
+        scan(f"file {f.relative_to(base)}", tokens("_".join(f.relative_to(base).parts)),
+             file_allowed.get(f.relative_to(base).as_posix(), set()))
     for route in declared_routes(root):
         scan(f"route {route}", tokens(route.split(" ", 1)[1].replace("/", "_")))
     return [Result("S6", "no forbidden domain vocabulary in schema, SQL, files or routes", not hits, "; ".join(hits[:6]))]

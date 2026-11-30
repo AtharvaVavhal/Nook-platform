@@ -41,8 +41,10 @@
     "resident-self.rules",
     "resident-retention.rules",
     "resident-sms.rules",
+    "resident-renflair-whatsapp.rules",
     "resident-sms-preview.rules",
-    "resident-cache-control"
+    "resident-cache-control",
+    "resident-session.rules"
   ],
   "initial-migration": ["database-migration"],
   "full": [

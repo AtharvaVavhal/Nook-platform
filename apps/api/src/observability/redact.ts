@@ -83,9 +83,9 @@ export function scrubString(input: string): string {
   text = text.replace(/([a-z][a-z0-9+.-]*:\/\/)[^\s/@]+:[^\s@/]*@[^\s/?#]*/gi, `$1${REDACTED}`);
   text = text.replace(/\bBearer\s+[A-Za-z0-9._~+/=-]+/gi, `Bearer ${REDACTED}`);
   text = text.replace(/\beyJ[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]{8,}\.[A-Za-z0-9_-]*/g, REDACTED);
-  text = text.replace(/\b(nook_session|nook_csrf)=[^;\s,]+/g, `$1=${REDACTED}`);
+  text = text.replace(/\b(nook_(?:resident_)?(?:session|csrf))=[^;\s,]+/g, `$1=${REDACTED}`);
   text = text.replace(
-    /(["']?(?:password|passwd|pwd|passphrase|secret|token|authorization|api[-_]?key|csrf[-_]?token)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;&})]+)/gi,
+    /(["']?(?:password|passwd|pwd|passphrase|secret|token|authorization|api[-_]?key|csrf[-_]?token|otp|verification[-_]?code|one[-_]?time[-_]?code)["']?\s*[:=]\s*)("[^"]*"|'[^']*'|[^\s,;&})]+)/gi,
     `$1"${REDACTED}"`,
   );
   text = text.replace(
@@ -166,7 +166,7 @@ export function serializeError(error: unknown): SerializedError {
   );
   const firstLine = (error.message ?? '').split('\n').find((line) => line.trim() !== '') ?? '';
   const out: SerializedError = {
-    name: error.name,
+    name: scrubString(error.name),
     message: scrubString(isDatabaseClient ? firstLine.slice(0, 160) : (error.message ?? '')),
   };
   const code = (error as { code?: unknown }).code;

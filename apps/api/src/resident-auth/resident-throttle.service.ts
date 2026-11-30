@@ -33,13 +33,13 @@ export class ResidentThrottleService {
     return times.length ? new Date(Math.max(...times)) : null;
   }
 
-  /** Counts one event; once the window's limit is reached the key is locked for the rule's lock time. */
+  /** Atomically admits and counts an event, or returns false if the key was already locked. */
   async hit(
     target: ThrottleTarget & { scope: Exclude<ResidentThrottleScope, 'OTP_COOLDOWN_PHONE'> },
-  ): Promise<void> {
+  ): Promise<boolean> {
     const rule = RESIDENT_THROTTLE[target.scope];
     const hash = this.hash(target);
-    await this.prisma.db.$executeRaw`
+    const admitted = await this.prisma.db.$queryRaw<Array<{ ok: number }>>`
       INSERT INTO resident_auth_throttles (scope, key_hash, failures, window_started_at, locked_until, updated_at)
       VALUES (${target.scope}, ${hash}, 1, now(), NULL, now())
       ON CONFLICT (scope, key_hash) DO UPDATE SET
@@ -51,7 +51,10 @@ export class ResidentThrottleService {
                                        THEN 1 ELSE resident_auth_throttles.failures + 1 END) >= ${rule.limit}
                             THEN now() + (${rule.lockSeconds}::int * interval '1 second')
                             ELSE resident_auth_throttles.locked_until END,
-        updated_at = now()`;
+        updated_at = now()
+      WHERE resident_auth_throttles.locked_until IS NULL OR resident_auth_throttles.locked_until <= now()
+      RETURNING 1 AS ok`;
+    return admitted.length === 1;
   }
 
   /**

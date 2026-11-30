@@ -2,7 +2,11 @@ import { Inject, Injectable } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/client.js';
-import { RESIDENT_SESSION_ABSOLUTE_MS, RESIDENT_SESSION_IDLE_MS } from './policy.js';
+import {
+  PORTAL_ELIGIBLE,
+  RESIDENT_SESSION_ABSOLUTE_MS,
+  RESIDENT_SESSION_IDLE_MS,
+} from './policy.js';
 import type { ResidentAuthContext } from './resident-auth.types.js';
 
 export function hashResidentSessionSecret(secret: string): string {
@@ -101,8 +105,15 @@ export class ResidentSessionService {
       if (live) await this.revoke(session.id, 'PORTAL_INELIGIBLE');
       return null;
     }
-    await this.prisma.db.residentSession.update({
-      where: { id: session.id },
+    const renewed = await this.prisma.db.residentSession.updateMany({
+      // Re-check at the write: logout, expiry or a status change can happen after load().
+      where: {
+        id: session.id,
+        revokedAt: null,
+        idleExpiresAt: { gt: new Date(now) },
+        absoluteExpiresAt: { gt: new Date(now) },
+        account: PORTAL_ELIGIBLE,
+      },
       data: {
         lastSeenAt: new Date(now),
         idleExpiresAt: new Date(
@@ -110,7 +121,7 @@ export class ResidentSessionService {
         ),
       },
     });
-    return context;
+    return renewed.count === 1 ? context : null;
   }
 
   /** Same checks without touching the session: used to recognise a resident calling a staff route. */

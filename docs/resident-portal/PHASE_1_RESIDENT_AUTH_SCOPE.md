@@ -11,7 +11,8 @@ In scope (backend only):
 
 - Owner-provisioned resident portal accounts: one account per resident, identified by an Indian mobile number (E.164, +91).
 - Phone sign-in with a six-digit SMS code (hashed at rest, 5-minute expiry, 5 attempts, 30-second resend cooldown, rate limits).
-- A provider-independent SMS interface, a disabled default adapter and a test-only mock adapter. No real provider.
+- A provider-independent SMS interface, a disabled default adapter and a test-only mock adapter. No real provider in this slice
+  (a temporary live adapter was added afterwards and is described, with its status, in `RENFLAIR_WHATSAPP_ADAPTER.md`).
 - Resident sessions in their own table with their own cookie names, isolated from owner sessions.
 - A resident principal with a default-deny permission table; resident sessions are refused on every staff route.
 - An exact-match origin allowlist (owner app and resident portal) with the resident origin limited to resident routes.

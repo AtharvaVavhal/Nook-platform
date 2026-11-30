@@ -9,7 +9,17 @@ import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
 import { loadRuntimeConfig } from '../../src/config.js';
 import { MockSmsProvider } from '../../src/resident-auth/sms/mock-sms.provider.js';
-import { SMS_PROVIDER } from '../../src/resident-auth/sms/sms.js';
+import { SMS_PROVIDER, SmsDispatcher, type SmsProvider } from '../../src/resident-auth/sms/sms.js';
+import { RenflairWhatsappProvider } from '../../src/resident-auth/sms/renflair-whatsapp.provider.js';
+import { RENFLAIR_WHATSAPP_CONTRACT } from '../../src/resident-auth/sms/renflair-whatsapp.contract.js';
+import { ResidentAuthService } from '../../src/resident-auth/resident-auth.service.js';
+import { ResidentThrottleService } from '../../src/resident-auth/resident-throttle.service.js';
+import {
+  hashResidentSessionSecret,
+  ResidentSessionService,
+} from '../../src/resident-auth/resident-session.service.js';
+import { ResidentAuditService } from '../../src/resident-auth/resident-audit.service.js';
+import { PrismaService } from '../../src/database/prisma.service.js';
 import { withMigratorClient } from './helpers/db.js';
 import { hashTestPassword, TEST_PASSWORD } from './helpers/fixtures.js';
 import { requireTestDatabaseUrl } from './helpers/env.js';
@@ -1567,4 +1577,256 @@ test('origin and cookies: exact origins per audience, no wildcard, and resident 
   assert.equal(csrf.status, 200);
   assert.match(csrf.body.data.csrfToken, /^[A-Za-z0-9_-]{40,}$/);
   assert.equal(csrf.headers['cache-control'], 'no-store');
+});
+
+// Regression: read-before-write limiting used to admit an arbitrary concurrent burst across numbers.
+test('rate limit: concurrent requests across numbers admit at most the address allowance', async () => {
+  await sql('DELETE FROM resident_auth_throttles');
+  const replies = await Promise.all(
+    Array.from({ length: 40 }, () => requestOtp(newPhone(), '10.251.90.1')),
+  );
+  assert.equal(replies.filter((r) => r.status === 200).length, 20);
+  assert.equal(replies.filter((r) => r.status === 429).length, 20);
+  assert.ok(replies.every((r) => [200, 429].includes(r.status)));
+});
+
+// Explicit test-only injection: the application's configured provider stays mock.
+// No real credential, vendor contract or external fetch is used here.
+function withSyntheticRenflair(provider: SmsProvider) {
+  return new ResidentAuthService(
+    app.get(PrismaService),
+    app.get(ResidentThrottleService),
+    app.get(ResidentSessionService),
+    app.get(ResidentAuditService),
+    new SmsDispatcher(provider, { timeoutMs: 20, maxAttempts: 2, retryDelayMs: 1 }),
+  );
+}
+
+test('synthetic Renflair acceptance persists a hash, then real HTTP verification creates a session and logout revokes it', async () => {
+  const { phone, accountId } = await setup();
+  let code: string | undefined;
+  let calls = 0;
+  const adapter = new RenflairWhatsappProvider('RFTEST-local-integration-only-key', {
+    contract: { isAccepted: (status, body) => status === 200 && body === 'LOCAL-TEST-ACCEPTANCE' },
+    fetchImpl: async (input) => {
+      calls += 1;
+      code = new URL(input.toString()).searchParams.get('OTP') ?? undefined;
+      return new Response('LOCAL-TEST-ACCEPTANCE');
+    },
+  });
+  const reply = await withSyntheticRenflair(adapter).requestOtp(phone, '10.252.1.1');
+  assert.deepEqual(reply, { requested: true, resendAfterSeconds: 30 });
+  assert.equal(calls, 1);
+  assert.ok(code && /^\d{6}$/.test(code), 'only a generated six-digit test code was passed');
+  const [challenge] = await sql<{
+    code_hash: string;
+    delivery_status: string;
+    consumed_at: Date | null;
+  }>(
+    'SELECT code_hash, delivery_status, consumed_at FROM resident_otp_challenges WHERE resident_account_id=$1',
+    [accountId],
+  );
+  assert.ok(
+    challenge && /^[0-9a-f]{64}$/.test(challenge.code_hash) && challenge.code_hash !== code,
+    'stored hash only',
+  );
+  assert.equal(
+    challenge.delivery_status,
+    'SENT',
+    'legacy status records synthetic acceptance, not handset delivery',
+  );
+  assert.equal(challenge.consumed_at, null);
+  const verified = await verifyOtp(phone, code, '10.252.1.1');
+  assert.equal(verified.status, 200);
+  const cookies = cookiesOf(verified);
+  const session = {
+    cookie: `nook_resident_session=${cookies.nook_resident_session}; nook_resident_csrf=${cookies.nook_resident_csrf}`,
+    csrf: '',
+  };
+  assert.equal((await residentMe(session)).status, 200);
+  assert.equal((await server.get('/api/v1/me').set('Cookie', session.cookie)).status, 200);
+  assert.equal((await verifyOtp(phone, code, '10.252.1.1')).status, 401);
+  const logout = await server
+    .post('/api/v1/resident-auth/logout')
+    .set('Origin', RESIDENT_ORIGIN)
+    .set('Cookie', session.cookie)
+    .set('X-CSRF-Token', await resCsrf(session));
+  assert.equal(logout.status, 200);
+  assert.equal((await residentMe(session)).status, 401);
+  // Contract is now implemented from observed evidence (2026-11-27).
+  // The test uses RESIDENT_SMS_PROVIDER=mock, so the mock adapter is used.
+  assert.ok(RENFLAIR_WHATSAPP_CONTRACT !== null, 'contract is implemented from observed evidence');
+  assert.equal(process.env.RESIDENT_SMS_PROVIDER, 'mock');
+  assert.equal(sms.outbox.length, 0, 'the configured mock was not used as a fallback');
+});
+
+test('synthetic Renflair refusal invalidates the real database challenge without exposing provider outcomes', async (t) => {
+  for (const mode of [
+    'unverified-contract',
+    'error-body',
+    'timeout',
+    'network-failure',
+    'server-failure',
+    'rate-limit',
+  ] as const) {
+    await t.test(mode, async () => {
+      await resetThrottles();
+      const { phone, accountId } = await setup();
+      let code: string | undefined;
+      let calls = 0;
+      const adapter = new RenflairWhatsappProvider('RFTEST-local-integration-only-key', {
+        ...(mode === 'unverified-contract'
+          ? // `undefined` now selects the implemented observed-evidence contract; `null` is the explicit "no verified contract".
+            { contract: null }
+          : {
+              contract: {
+                isAccepted: (status: number, body: string) =>
+                  status === 200 && body === 'LOCAL-TEST-ACCEPTANCE',
+              },
+            }),
+        fetchImpl: async () => {
+          calls += 1;
+          if (mode === 'timeout') return new Promise<Response>(() => {});
+          if (mode === 'network-failure') throw new Error('synthetic transport failure');
+          if (mode === 'server-failure') return new Response('', { status: 500 });
+          if (mode === 'rate-limit') return new Response('', { status: 429 });
+          return new Response('LOCAL-TEST-ERROR');
+        },
+      });
+      const spy: SmsProvider = {
+        name: adapter.name,
+        retryOnTimeout: false,
+        retryOnTransient: adapter.retryOnTransient,
+        send: (message, options) => {
+          code = /\b(\d{6})\b/.exec(message.body)?.[1];
+          return adapter.send(message, options);
+        },
+      };
+      const reply = await withSyntheticRenflair(spy).requestOtp(phone, '10.252.2.1');
+      assert.deepEqual(reply, { requested: true, resendAfterSeconds: 30 });
+      const [row] = await sql<{
+        delivery_status: string;
+        invalidated_at: Date | null;
+        invalidated_reason: string;
+      }>(
+        'SELECT delivery_status, invalidated_at, invalidated_reason FROM resident_otp_challenges WHERE resident_account_id=$1',
+        [accountId],
+      );
+      assert.equal(row?.delivery_status, 'FAILED');
+      assert.ok(row?.invalidated_at);
+      assert.equal(row?.invalidated_reason, 'DELIVERY_FAILED');
+      assert.equal((await verifyOtp(phone, code, '10.252.2.1')).status, 401);
+      assert.equal(calls, mode === 'unverified-contract' ? 0 : 1);
+      assert.equal(sms.outbox.length, 0, 'no fallback');
+    });
+  }
+});
+
+// Regression: session renewal re-checks revocation in the write itself. authenticate() loads and validates a session and only then
+// renews it, so a logout that lands in that gap must win. A second service instance reads through the real database client but holds
+// ONLY the renewal write at a gate the test controls, which makes the interleaving exact (no sleeps, no timing). The logout is the
+// real endpoint, run on the application's own instance while the renewal is held.
+test('session renewal: a logout between the load and the renewal write wins; the session stays revoked and nothing renews or is issued', async () => {
+  const { phone, accountId } = await setup();
+  const s = await residentLogin(phone);
+  const secret = /nook_resident_session=([^;]+)/.exec(s.cookie)?.[1];
+  assert.ok(secret, 'the sign-in issued a session cookie');
+  const tokenHash = hashResidentSessionSecret(secret);
+  const row = async () =>
+    (
+      await sql<{
+        id: string;
+        revoked_at: Date | null;
+        revoked_reason: string | null;
+        last_seen_at: Date;
+        idle_expires_at: Date;
+      }>(
+        `SELECT id, revoked_at, revoked_reason, last_seen_at, idle_expires_at FROM resident_sessions WHERE token_hash = $1`,
+        [tokenHash],
+      )
+    )[0]!;
+  const sessionCount = async () =>
+    Number(
+      (
+        await sql<{ n: string }>(
+          `SELECT count(*)::text AS n FROM resident_sessions WHERE resident_account_id = $1`,
+          [accountId],
+        )
+      )[0]!.n,
+    );
+
+  const real = app.get(PrismaService);
+  let reached!: () => void;
+  const renewalWriteReached = new Promise<void>((resolve) => (reached = resolve));
+  let open!: () => void;
+  const gate = new Promise<void>((resolve) => (open = resolve));
+  let renewalWrites = 0;
+  // Only what ResidentSessionService.authenticate touches. The load is passed straight through; the write waits at the gate.
+  const gated = {
+    db: {
+      residentSession: {
+        findUnique: (args: unknown) => real.db.residentSession.findUnique(args as never),
+        updateMany: async (args: unknown) => {
+          renewalWrites += 1;
+          reached();
+          await gate;
+          return real.db.residentSession.updateMany(args as never);
+        },
+      },
+    },
+  } as unknown as PrismaService;
+
+  let watchdog: NodeJS.Timeout | undefined;
+  try {
+    const live = await row();
+    assert.equal(live.revoked_at, null, 'precondition: the session is live');
+
+    // 1-3. begin the renewal and let its load complete: it stops at the held write
+    const renewal = new ResidentSessionService(gated).authenticate(secret);
+    const neverReached = new Promise<never>((_resolve, reject) => {
+      // a failure guard only (a regression that skips the write must fail, not hang); it is not what orders the steps
+      watchdog = setTimeout(() => reject(new Error('the renewal write was never reached')), 15_000);
+    });
+    await Promise.race([renewalWriteReached, neverReached]);
+    assert.equal(
+      (await row()).revoked_at,
+      null,
+      'the session was still live when the renewal reached its write',
+    );
+
+    // 4. revoke it before the renewal write executes, through the real logout endpoint
+    const csrf = await resCsrf(s);
+    const out = await server
+      .post('/api/v1/resident-auth/logout')
+      .set('Origin', RESIDENT_ORIGIN)
+      .set('Cookie', s.cookie)
+      .set('X-CSRF-Token', csrf);
+    assert.equal(out.status, 200);
+    const revoked = await row();
+    assert.ok(revoked.revoked_at, 'logout revoked the session');
+    assert.equal(revoked.revoked_reason, 'logout');
+
+    // 5-6. let the renewal continue: it must be refused
+    open();
+    assert.equal(await renewal, null, 'a revoked session is not renewed');
+    assert.equal(renewalWrites, 1, 'the renewal reached its write exactly once');
+
+    // 7. the revoked session did not come back to life: nothing about the row changed, including its expiry and last-seen time
+    assert.deepEqual(await row(), revoked);
+    assert.equal(
+      await new ResidentSessionService(real).authenticate(secret),
+      null,
+      'a later authentication is refused too',
+    );
+    assert.deepEqual(await row(), revoked, 'and still nothing changed');
+
+    // 8. no replacement session, and the old cookie gets nothing: no access and no new or renewed cookie
+    assert.equal(await sessionCount(), 1, 'no replacement session was created');
+    const after = await residentMe(s);
+    assert.equal(after.status, 401);
+    assert.deepEqual(cookiesOf(after), {}, 'no cookie is issued or renewed');
+  } finally {
+    clearTimeout(watchdog);
+    open(); // never leave the held write pending
+  }
 });

@@ -21,6 +21,7 @@ import {
   OTP_TTL_MS,
   PORTAL_ELIGIBLE,
 } from '../src/resident-auth/policy.js';
+import { ResidentAuthService } from '../src/resident-auth/resident-auth.service.js';
 import { MockSmsProvider } from '../src/resident-auth/sms/mock-sms.provider.js';
 import {
   DisabledSmsProvider,
@@ -392,3 +393,32 @@ test('portal eligibility policy: an ACTIVE resident with an ACTIVE account in an
   // no negation such as "not ARCHIVED": INACTIVE and ARCHIVED can never match
   assert.equal(JSON.stringify(PORTAL_ELIGIBLE).includes('not'), false);
 });
+
+for (const deniedScope of ['OTP_REQUEST_ADDRESS', 'OTP_REQUEST_PHONE'] as const) {
+  test(`rate limiting: an atomic ${deniedScope} refusal stops the request before account lookup`, async () => {
+    const service = new ResidentAuthService(
+      {
+        db: {
+          residentAccount: {
+            findFirst: () => {
+              throw new Error('account lookup must not run');
+            },
+          },
+        },
+      } as never,
+      {
+        lockedUntil: async () => null,
+        tryLock: async () => true,
+        hit: async (target: { scope: string }) => target.scope !== deniedScope,
+      } as never,
+      {} as never,
+      {} as never,
+      {} as never,
+    );
+    await assert.rejects(
+      () => service.requestOtp('9876543210', '192.0.2.1'),
+      (e: { getStatus?: () => number; getResponse?: () => { code?: string } }) =>
+        e.getStatus?.() === 429 && e.getResponse?.().code === 'OTP_RATE_LIMITED',
+    );
+  });
+}
