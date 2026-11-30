@@ -127,8 +127,13 @@ cookies work. See [`docs/ops/WEB_API_TOPOLOGY.md`](docs/ops/WEB_API_TOPOLOGY.md)
 
 ### Prerequisites
 
-Node.js `24.22.1` (see `.nvmrc`), npm `11.6.2`, Docker (for the local database) and Python 3 (for the
-repository guard scripts).
+Node.js `24.22.1` (see `.nvmrc`), npm `11.6.2`, native Homebrew PostgreSQL `17.12`
+(`postgresql@17`) and Python 3 (for the repository guard scripts).
+
+**Native PostgreSQL is the primary local development database; Docker is not mandatory.** Use a
+dedicated Nook instance bound to loopback port `5433`, with the local database and roles provisioned
+before the steps below. See [`scripts/db/README.md`](scripts/db/README.md) for database guidance.
+Docker Compose is retained as an **unused fallback**, not part of the standard local startup.
 
 ### Run locally
 
@@ -142,10 +147,10 @@ npm ci
 
 # 3. configuration: copy the template, then set values locally (never commit .env)
 cp .env.example .env
-#    set POSTGRES_PASSWORD and a matching DATABASE_URL for 127.0.0.1:5433
+#    set DATABASE_URL for the dedicated native PostgreSQL 17.12 instance at 127.0.0.1:5433
+#    POSTGRES_PASSWORD is used only if the Compose fallback is explicitly selected
 
-# 4. database (loopback only, port 5433) and migrations
-docker compose up -d postgres
+# 4. migrations against the already-provisioned native local database (loopback only, port 5433)
 npx prisma migrate deploy
 
 # 5. two terminals
@@ -156,10 +161,15 @@ npm run dev:web       # http://localhost:5173
 Health endpoints: `GET /api/v1/health` and `GET /api/v1/health/database`. The database check reports a
 generic status and never returns connection details.
 
-> **Port 5433 is deliberate.** `5432` may belong to an unrelated PostgreSQL on your machine. Never point
+> **Port 5433 is deliberate for local development.** `5432` may belong to an unrelated PostgreSQL on your machine. Never point
 > this project at it. Before a migration or a seed, check the URL with
 > `python3 scripts/db_guard.py [URL]` (it defaults to `$DATABASE_URL`). It only parses the URL, never
 > connects, and accepts only the loopback `nook_dev` or `nook_test` database on port 5433.
+
+**Unused Compose fallback:** if explicitly selected instead of the native instance, the retained
+configuration uses `postgres:17.11-alpine` and `127.0.0.1:5433:5432`. Set `POSTGRES_PASSWORD` and a
+matching `DATABASE_URL` locally before using `docker compose up -d postgres`. The native instance and
+fallback cannot both listen on host port `5433`; do not start the fallback alongside the native instance.
 
 ### Create a first local user
 
@@ -194,9 +204,19 @@ script against the wrong database.
 
 ### Testing
 
-- **Unit tests** need no database: `npm test`.
+- **Unit tests** need no database: `npm test`. They also need **OpenSSL 3.x first on `PATH`**:
+  `pg-tls-proxy.test.ts` mints an already-expired certificate with `openssl x509 -req -days 0`, which OpenSSL 4.x and
+  macOS's LibreSSL reject. The test checks this up front and says so. CI uses `ubuntu-latest` (OpenSSL 3.x). On macOS
+  with Homebrew, use the keg without changing the system or default OpenSSL:
+
+  ```bash
+  PATH=/opt/homebrew/opt/openssl@3/bin:$PATH npm test
+  ```
+
 - **Integration tests** run against a disposable PostgreSQL provisioned by the CI scripts; point them only
-  at an isolated database, never at one that holds data you care about.
+  at an isolated database, never at one that holds data you care about. Without Docker, provision one natively
+  by following the addendum in `apps/api/test/integration/PHASE_2B_PROVISIONING_PLAN.md` (server timezone must
+  be UTC; port must not be 5432 or 5433).
 - **Browser end-to-end** (real Chrome, Vite, Nest and a disposable tmpfs PostgreSQL in Docker):
 
   ```bash

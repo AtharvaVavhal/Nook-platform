@@ -101,7 +101,12 @@ test and not a written contract:
 **Implemented from observed evidence (2026-11-27):**
 
 - `RenflairResponseContract.isAccepted` implemented in `renflair-whatsapp.contract.ts:31-43`.
-- Accepts only: HTTP 200 + JSON with `status === "SUCCESS"` (exact match).
+- **Documented success contract (reconciled with implementation):**
+  1. HTTP status **must be 200** (not just any 2xx).
+  2. Response **must be valid JSON**.
+  3. `status` field **must equal exactly `SUCCESS`** (case-sensitive exact match).
+  4. **HTTP 2xx alone is insufficient** — only 200 with the exact JSON structure is accepted.
+  5. **Provider acceptance does not guarantee handset delivery** — `status: "SUCCESS"` means Renflair accepted the request; delivery is not confirmed.
 - Rejects: non-200, non-JSON, empty, `status !== "SUCCESS"` (including `"FAILED"`, `"success"`, missing, etc.).
 - Tests built from the two captured replies (valid and invalid-key) in `resident-renflair-whatsapp.rules.test.ts`.
 
@@ -180,10 +185,10 @@ renamed to avoid the rule, and the manifest must not be edited without the owner
 
 **Two ways to approve** (full comparison, validation results and the approval record are in `RENFLAIR_OWNER_DECISIONS.md`, section 4):
 
-- **Narrow (recommended):** a new slice `5.3` with every list empty and **no** vocabulary, plus the exact token `whatsapp` in
+- **Narrow (recommended):** a new slice `5.4` with every list empty and **no** vocabulary, plus the exact token `whatsapp` in
   `allowedIdentifiers`. This is the mechanism slice 5.2 used for the single token `_api_v1_me_rent` ("no general vocabulary
   exception"). It allows only the exact standalone token; `whatsapp_messages`, `whatsappTemplate` and `send_whatsapp_otp` stay forbidden.
-- **Vocabulary:** slice `5.3` with `"allowsVocabulary": ["whatsapp"]`. Broader: the guard takes the union of approved slices' vocabulary,
+- **Vocabulary:** slice `5.4` with `"allowsVocabulary": ["whatsapp"]`. Broader: the guard takes the union of approved slices' vocabulary,
   so any token containing the word is allowed everywhere S6 looks.
 
 Either way no model, enum, table, function, extension, route, type or dependency is added, and every other slice, `forbiddenWords`, the
@@ -192,8 +197,12 @@ broken `ref` fails S11. Both packages were validated in throwaway copies of the 
 the real manifest and tests are untouched. Until the owner approves, F2 is **BLOCKED: OWNER SCOPE APPROVAL REQUIRED** and CI will fail at
 the scope gate.
 
-### Scope slice 5.3 Renflair WhatsApp OTP adapter
+### Scope slice 5.4 Renflair WhatsApp OTP adapter
 
-The approval being requested: a temporary provider adapter, `renflair-whatsapp`, for resident one-time codes, behind the existing
+The approved scope (2026-11-30): a temporary provider adapter, `renflair-whatsapp`, for resident one-time codes, behind the existing
 provider-independent SMS interface. It adds no data, route or dependency, fails closed until the provider's response contract is
 documented, and is not activated. Production use needs the separate authorization described in section 9.
+
+**Approved variant (path-scoped):** slice 5.4 with `allowsFileIdentifiers` limited to the two exact file names
+`resident-auth/sms/renflair-whatsapp.contract.ts` and `resident-auth/sms/renflair-whatsapp.provider.ts`. The token `whatsapp`
+stays forbidden everywhere else, and no `allowedIdentifiers` or `allowsVocabulary` entry is added.

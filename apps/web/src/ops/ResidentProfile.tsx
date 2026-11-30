@@ -16,6 +16,7 @@ import { dateOnly, label as formatLabel } from './opsFormat';
 import { Icon } from '../components/BrandIllustration';
 import { CorrectionHistory } from './Corrections';
 import { TransferWorkflow, TransferHistory } from './Transfers';
+import { PortalAccessCard } from './PortalAccess';
 import { financeApi } from '../finance/financeApi';
 import {
   formatDateTime as formatPaymentTime,
@@ -384,6 +385,13 @@ function OverviewTab({
   return (
     <div className="profile-overview">
       <ResidentRecordCards resident={resident} />
+
+      <PortalAccessCard
+        residentId={resident.id}
+        residentName={`${resident.firstName} ${resident.lastName}`.trim()}
+        residentStatus={resident.status}
+        residentPhone={resident.phone ?? null}
+      />
 
       {/* Current Stay */}
       <section className="profile-card" aria-labelledby="current-stay-heading">

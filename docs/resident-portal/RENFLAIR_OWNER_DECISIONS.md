@@ -9,7 +9,7 @@ owner's; none is recorded as made until the owner records it in this document or
 
 | Blocker                   | State                                                                                                                                                                                                                                  |
 | ------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| F1 provider contract      | **BLOCKED: RESPONSE CONTRACT UNDOCUMENTED.** The request shape is now evidenced by Renflair's own page and sample (section 2), but the success and error responses are not documented anywhere we have. The adapter stays fail-closed. |
+| F1 provider contract      | **IMPLEMENTED FROM OBSERVED EVIDENCE (2026-11-27).** The success contract accepts only HTTP 200 + valid JSON with `status === "SUCCESS"` (exact match). HTTP 2xx alone is insufficient. Provider acceptance does not guarantee handset delivery. Written contract from Renflair still preferred for production. |
 | F4 credentials in the URL | **OPEN: OWNER DECISION REQUIRED** (section 3). No safer method is documented.                                                                                                                                                          |
 | F2 scope slice 5.4        | **APPROVED 2026-11-30** by Atharva Vavhal (section 4): an exact-file exception for the two adapter file names only. It does not authorize activation, real delivery, credentials, acceptance of the F4 risk or deployment.             |
 | F3, F5, F6, F7            | Remediated and re-verified in this task (35 adapter tests, bounded retries, no retry after timeout, response-body cleanup, environment safeguards, fail-closed behaviour).                                                             |
@@ -35,7 +35,7 @@ codes (the sample generates `rand(111111,999999)`) and query-string credentials 
 They do **not** document the success or error responses (the sample echoes the raw reply and never reads a field), the status semantics,
 limits, acknowledgement, the template's expiry wording, idempotency or log retention.
 
-**Conclusion: the response contract is still missing.** Nothing may be inferred about it from the SMS documents or from the sample.
+**Conclusion: the response contract is implemented from observed evidence (2026-11-27).** It accepts only HTTP 200 + valid JSON with `status === "SUCCESS"` (exact match). HTTP 2xx alone is insufficient. Provider acceptance does not guarantee handset delivery. A written contract from Renflair is still preferred for production use.
 
 ### A faster way to see the real replies (the owner's own action, optional)
 

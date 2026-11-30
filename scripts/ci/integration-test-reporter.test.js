@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import reporter, { createTestProtocol } from './integration-test-reporter.js';
 const names = [
   'account-security',
@@ -21,13 +22,18 @@ const names = [
   'resident-document-isolation',
   'resident-enquiry',
   'resident-self',
+  'transfer-execution',
   'uuid-params',
 ];
 const FILE_COUNT = names.length;
-assert.equal(FILE_COUNT, 20, 'the full integration list is pinned at twenty files');
+assert.equal(FILE_COUNT, 21, 'the full integration list is pinned at twenty-one files');
+test('independent file fixture matches the full manifest in canonical order', () => {
+  const manifest = JSON.parse(readFileSync(new URL('./test-files.json', import.meta.url), 'utf8'));
+  assert.deepEqual(names, manifest.full);
+});
 const line = (event, data) => `NOOK_TEST_${event} ${JSON.stringify(data)}\n`;
 const result = { tests: 2, passed: 1, failed: 0, skipped: 1, todo: 0, cancelled: 0 };
-test('twenty independent files retain order and counts', () => {
+test('twenty-one independent files retain order and counts', () => {
   const output = [];
   const p = createTestProtocol((s) => output.push(s));
   for (const name of names) {
@@ -41,6 +47,21 @@ test('twenty independent files retain order and counts', () => {
   assert.equal(summary.tests, FILE_COUNT * 2);
   assert.equal(summary.passed, FILE_COUNT);
   assert.equal(summary.files_completed, FILE_COUNT);
+});
+test('omitting transfer-execution before uuid-params fails closed', () => {
+  const output = [];
+  const p = createTestProtocol((s) => output.push(s));
+  for (const name of names.slice(0, -2)) {
+    const file = `${name}.integration.test.ts`;
+    p.push(line('FILE_START', { file }));
+    p.push(line('FILE_RESULT', { file, status: 'completed', ...result }));
+    p.push(line('FILE_COMPLETE', { file }));
+  }
+  assert.throws(() => p.push(line('FILE_START', { file: 'uuid-params.integration.test.ts' })));
+  assert.throws(() => p.finish());
+  const summary = JSON.parse(output.at(-1).split(' ').slice(1).join(' '));
+  assert.equal(summary.files_completed, FILE_COUNT - 2);
+  assert.equal(summary.files_not_started, 2);
 });
 for (const [label, record] of [
   ['unknown file', line('FILE_START', { file: 'secret' })],

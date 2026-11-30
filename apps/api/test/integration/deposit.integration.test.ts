@@ -6,7 +6,8 @@ import { randomUUID } from 'node:crypto';
 import { NestFactory } from '@nestjs/core';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module.js';
-import { withMigratorClient, withRuntimeClient } from './helpers/db.js';
+import { DepositService } from '../../src/finance/deposit.service.js';
+import { assertFaultInjectionName, withMigratorClient, withRuntimeClient } from './helpers/db.js';
 import { requireTestDatabaseUrl } from './helpers/env.js';
 import { TEST_PASSWORD, hashTestPassword } from './helpers/fixtures.js';
 
@@ -730,12 +731,138 @@ test('deposit: different keys create separate transactions subject to balance', 
   assert.equal(summary.collectedAmount, '800.00');
 });
 
-test('deposit: rolled-back operation retry succeeds', async () => {
-  // This test would require fault injection which is complex
-  // The idempotency key is only stored on successful commit, so a rolled-back
-  // transaction would not store the key, allowing retry.
-  // Verified by code inspection of deposit.service.ts
-  assert.ok(true);
+test('deposit: rolled-back operation retry succeeds', async (t) => {
+  const org = await newOrg();
+  const ids = await seedResident(org);
+  const config = await configureDeposit(org, ids.booking, '1000.00');
+  assert.ok(config.status === 200 || config.status === 201);
+  const depositId = config.body.id;
+  const key = `rollback-retry-${randomUUID()}`;
+
+  const triggerName = `fin_test_rollback_${randomUUID().replace(/-/g, '').slice(0, 10)}`;
+  const functionName = `fin_test_rollbackfn_${randomUUID().replace(/-/g, '').slice(0, 10)}`;
+  assertFaultInjectionName(triggerName);
+  assertFaultInjectionName(functionName);
+  const marker = `ROLLBACK_TEST_${randomUUID().replace(/-/g, '')}`;
+  const summaryBefore = await getDepositSummary(org, depositId);
+  const persistedState = () =>
+    withMigratorClient(async (c) => ({
+      deposit: (
+        await c.query('SELECT * FROM resident_deposits WHERE id = $1 AND organization_id = $2', [
+          depositId,
+          org.orgId,
+        ])
+      ).rows,
+      transactions: (
+        await c.query('SELECT * FROM deposit_transactions WHERE organization_id = $1', [org.orgId])
+      ).rows,
+      audit: (
+        await c.query('SELECT * FROM audit_events WHERE organization_id = $1 ORDER BY id', [
+          org.orgId,
+        ])
+      ).rows,
+    }));
+  const stateBefore = await persistedState();
+  assert.equal(stateBefore.transactions.length, 0);
+  // A call-through spy observes the real database error before the HTTP filter sanitizes it.
+  // The test context restores the original method even if an assertion fails.
+  const record = t.mock.method(app.get(DepositService) as DepositService, 'record');
+
+  try {
+    await withMigratorClient(async (c) => {
+      await c.query(`
+      CREATE FUNCTION public.${functionName}() RETURNS trigger AS $$
+      BEGIN
+        IF NEW.action = 'finance.deposit.collection.recorded'
+           AND NEW.metadata->>'reference' = TG_ARGV[0]
+           AND NEW.target_id = TG_ARGV[1] THEN
+          -- Both financial writes must be visible inside this transaction before it fails.
+          IF NOT EXISTS (
+            SELECT 1 FROM public.deposit_transactions dt
+            JOIN public.resident_deposits d ON d.id = dt.deposit_id
+            WHERE dt.id = (NEW.metadata->>'transactionId')::uuid
+              AND dt.organization_id = NEW.organization_id
+              AND dt.deposit_id = TG_ARGV[1]::uuid
+              AND dt.reference = TG_ARGV[0] AND dt.amount = 500.00
+              AND d.collected_amount = 500.00
+          ) THEN
+            RAISE EXCEPTION 'TEST_ROLLBACK_WRITES_MISSING';
+          END IF;
+          RAISE EXCEPTION 'TEST_ROLLBACK_INJECTION:%', TG_ARGV[0] USING ERRCODE = 'P0001';
+        END IF;
+        RETURN NEW;
+      END;
+      $$ LANGUAGE plpgsql;
+    `);
+      // DDL cannot bind query parameters here; quote the generated trigger arguments as SQL literals.
+      await c.query(`
+      CREATE TRIGGER ${triggerName}
+      AFTER INSERT ON public.audit_events
+      FOR EACH ROW EXECUTE FUNCTION public.${functionName}(${c.escapeLiteral(marker)}, ${c.escapeLiteral(depositId)})
+    `);
+    });
+
+    const res = await collectDeposit(org, depositId, '500.00', 'Rollback test', marker, key);
+    assert.equal(res.status, 500);
+    assert.equal(res.body.message, 'Internal server error');
+    assert.equal(record.mock.callCount(), 1);
+    await assert.rejects(
+      record.mock.calls[0]!.result!,
+      new RegExp(`TEST_ROLLBACK_INJECTION:${marker}`),
+    );
+
+    assert.deepEqual(await persistedState(), stateBefore, 'all database writes rolled back');
+
+    let count = await getTransactionCount(org, depositId);
+    assert.equal(count, 0);
+
+    const summaryAfterFailure = await getDepositSummary(org, depositId);
+    assert.deepEqual(summaryAfterFailure, summaryBefore, 'the complete summary is unchanged');
+    assert.equal(summaryAfterFailure.collectedAmount, '0.00');
+    assert.equal(summaryAfterFailure.heldBalance, '0.00');
+    assert.equal(summaryAfterFailure.outstandingCollection, '1000.00');
+    t.diagnostic(
+      'Rollback verified after transaction insert and summary update: zero transactions; deposit and audit rows unchanged.',
+    );
+
+    // Remove the fault so the exact same request (including its key and payload) can succeed.
+    await withMigratorClient((c) => c.query(`DROP TRIGGER ${triggerName} ON public.audit_events`));
+    const retryRes = await collectDeposit(org, depositId, '500.00', 'Rollback test', marker, key);
+    assert.equal(retryRes.status, 201);
+    assert.equal(retryRes.body.idempotentReplay, false);
+
+    count = await getTransactionCount(org, depositId);
+    assert.equal(count, 1);
+
+    const summaryAfterRetry = await getDepositSummary(org, depositId);
+    assert.equal(summaryAfterRetry.collectedAmount, '500.00');
+    assert.equal(summaryAfterRetry.heldBalance, '500.00');
+    assert.equal(summaryAfterRetry.outstandingCollection, '500.00');
+
+    const thirdRes = await collectDeposit(org, depositId, '500.00', 'Rollback test', marker, key);
+    assert.equal(thirdRes.status, 201);
+    assert.equal(thirdRes.body.idempotentReplay, true);
+    assert.equal(thirdRes.body.transaction.id, retryRes.body.transaction.id);
+
+    count = await getTransactionCount(org, depositId);
+    assert.equal(count, 1);
+    assert.deepEqual(await getDepositSummary(org, depositId), summaryAfterRetry);
+    const finalState = await persistedState();
+    assert.equal(finalState.transactions[0].idempotency_key, key);
+    assert.equal(finalState.transactions[0].id, retryRes.body.transaction.id);
+    assert.equal(finalState.audit.length, stateBefore.audit.length + 1);
+    t.diagnostic(
+      'Identical-key retry: 201, new transaction; replay: 201, same transaction ID; exactly one transaction and collection audit event.',
+    );
+  } finally {
+    await withMigratorClient(async (c) => {
+      try {
+        await c.query(`DROP TRIGGER IF EXISTS ${triggerName} ON public.audit_events`);
+      } finally {
+        await c.query(`DROP FUNCTION IF EXISTS public.${functionName}()`);
+      }
+    });
+  }
 });
 
 // ============================================================
