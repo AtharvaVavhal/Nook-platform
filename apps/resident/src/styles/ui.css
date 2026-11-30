@@ -174,9 +174,12 @@
 }
 .rp-deflist__row {
   display: flex;
+  /* A row may wrap its value under its label. Without this, label + gap + an unbreakable amount set the row's min-content
+     width, and a grid card around it (.rp-receipt) grows wider than the screen when the fallback font is wide (Linux). */
+  flex-wrap: wrap;
   align-items: baseline;
   justify-content: space-between;
-  gap: var(--space-4);
+  gap: var(--space-1) var(--space-4);
   padding: var(--space-3) 0;
   border-top: 1px solid var(--color-border-subtle);
 }
@@ -196,6 +199,7 @@
 }
 .rp-deflist dd.rp-nowrap {
   flex: none;
+  margin-left: auto; /* stays right-aligned when it wraps onto its own line */
 }
 .rp-deflist dd {
   font-weight: 600;
