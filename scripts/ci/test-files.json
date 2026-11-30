@@ -44,7 +44,8 @@
     "resident-renflair-whatsapp.rules",
     "resident-sms-preview.rules",
     "resident-cache-control",
-    "resident-session.rules"
+    "resident-session.rules",
+    "restore-drill"
   ],
   "initial-migration": ["database-migration"],
   "full": [
@@ -69,5 +70,5 @@
     "resident-self",
     "uuid-params"
   ],
-  "manual": ["restore-drill"]
+  "manual": []
 }
