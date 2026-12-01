@@ -9,6 +9,7 @@ import { AppModule } from '../../src/app.module.js';
 import { assertFaultInjectionName, withMigratorClient, withRuntimeClient } from './helpers/db.js';
 import { requireTestDatabaseUrl } from './helpers/env.js';
 import { TEST_PASSWORD, hashTestPassword } from './helpers/fixtures.js';
+import { financeMonthClock } from './helpers/fixture-dates.js';
 
 // Requires: DATABASE_URL (runtime role), MIGRATOR_DATABASE_URL (schema owner, used only to
 // seed and to assert DB-level guarantees) and TEST_OWNER_PASSWORD, against a database that
@@ -32,14 +33,17 @@ let app: any;
 let server: ReturnType<typeof request>;
 let passwordHash: string;
 
+// The API buckets billing months by Asia/Kolkata calendar days (monthRangeIst), so the reporting month is the IST month
+// of `now`, not the UTC month: they differ for the last 5.5 UTC hours of every month. See helpers/fixture-dates.ts.
 const now = new Date();
-const monthStr = now.toISOString().slice(0, 7);
-const Y = Number(monthStr.slice(0, 4));
-const M = Number(monthStr.slice(5, 7));
-const monthStart = new Date(Date.UTC(Y, M - 1, 1));
-const future = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
+const FM = financeMonthClock(now);
+const monthStr = FM.monthStr;
+const Y = FM.year;
+const M = FM.month;
+const monthStart = FM.monthStart;
+const future = FM.future;
 const DAY = 86_400_000;
-const prevMonthStr = new Date(Date.UTC(Y, M - 2, 1)).toISOString().slice(0, 7);
+const prevMonthStr = FM.prevMonthStr;
 
 async function login(email: string): Promise<Cookies> {
   const res = await server

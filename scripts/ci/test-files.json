@@ -20,6 +20,7 @@
     "finance.rules",
     "finance.service",
     "finance.util",
+    "fixture-dates",
     "input",
     "integration-connection-paths",
     "integration-guard",
