@@ -142,10 +142,20 @@ test('ambiguous stay, missing assignment and same current bed are rejected', asy
 
 test('overlapping assignments and confirmed reservations make destination unavailable', async () => {
   const f = fixture();
+  let findManyCalls = 0;
   f.tx.effectiveStayAssignment.findMany = async ({ where }: any) => {
-    assert.equal(where.bedId, destination);
-    assert.deepEqual(where.startAt, { lt: new Date('2089-12-31T18:30:00Z') });
-    return [{ id: 'segment', startAt: date(2020), endAt: null }];
+    findManyCalls++;
+    if (where.bedId) {
+      // First call: destination bed conflict check
+      assert.equal(where.bedId, destination);
+      assert.deepEqual(where.startAt, { lt: new Date('2089-12-31T18:30:00Z') });
+      return [{ id: 'segment', startAt: date(2020), endAt: null }];
+    } else {
+      // Second call: resident overlap check (no bedId, checks residentId)
+      assert.equal(where.residentId, resident);
+      assert.ok(where.NOT); // Excludes source assignment
+      return [];
+    }
   };
   f.tx.booking.findMany = async ({ where }: any) => {
     assert.equal(where.status, 'CONFIRMED');
@@ -155,6 +165,7 @@ test('overlapping assignments and confirmed reservations make destination unavai
   const result = await f.preview();
   assert.equal(result.available, false);
   assert.equal(result.conflicts.length, 2);
+  assert.equal(findManyCalls, 2);
 });
 
 test('closed booking, out of service destination and invalid effective times cannot appear available', async () => {
@@ -453,4 +464,118 @@ test('execution rejects impossible calendar dates before the policy gate', () =>
       ),
     { status: 400 },
   );
+});
+
+// ───────────────────────────── P1.3: Resident-Level Transfer Overlap Protection ─────────────────────────────
+
+test('P1.3-A: same resident, overlapping transfer period on different bed — rejected in preview', async () => {
+  const f = fixture();
+  // Simulate another active stay assignment for the same resident on a different bed
+  // that overlaps with the transfer period [effectiveAt, bookingEndDate)
+  const otherBed = '00000000-0000-4000-8000-000000000005';
+  let findManyCalls = 0;
+  f.tx.effectiveStayAssignment.findMany = async ({ where }: any) => {
+    findManyCalls++;
+    if (where.bedId) {
+      // First call: destination bed conflict check (no conflicts)
+      return [];
+    } else {
+      // Second call: resident overlap check
+      assert.equal(where.residentId, resident);
+      assert.ok(where.NOT); // Excludes source assignment
+      // Return an overlapping assignment on a different bed
+      return [
+        {
+          id: 'other-assignment',
+          bedId: otherBed,
+          startAt: new Date('2020-01-01T00:00:00Z'),
+          endAt: null, // Active, open-ended
+        },
+      ];
+    }
+  };
+  const result = await f.preview();
+  assert.equal(result.available, false);
+  assert.ok(result.conflicts.some((c) => c.assignmentId === 'other-assignment'));
+  assert.equal(findManyCalls, 2);
+});
+
+test('P1.3-B: same resident, non-overlapping transfer period — accepted in preview', async () => {
+  const f = fixture();
+  // Simulate another stay assignment for the same resident that ENDED before the transfer period
+  // The checkResidentOverlap query filters for status: 'ACTIVE', so completed assignments are excluded
+  let findManyCalls = 0;
+  f.tx.effectiveStayAssignment.findMany = async ({ where }: any) => {
+    findManyCalls++;
+    if (where.bedId) {
+      // First call: destination bed conflict check (no conflicts)
+      return [];
+    } else {
+      // Second call: resident overlap check - query filters for ACTIVE only, so returns empty
+      assert.equal(where.residentId, resident);
+      assert.equal(where.status, 'ACTIVE');
+      return [];
+    }
+  };
+  const result = await f.preview();
+  assert.equal(result.available, true);
+  assert.equal(findManyCalls, 2);
+});
+
+test('P1.3-C: different residents, same destination bed, overlapping period — rejected (existing bed conflict)', async () => {
+  const f = fixture();
+  // This test verifies the existing destination bed conflict protection still works
+  f.tx.effectiveStayAssignment.findMany = async ({ where }: any) => {
+    if (where.bedId) {
+      // Destination bed has an active assignment
+      assert.equal(where.bedId, destination);
+      return [{ id: 'segment', startAt: new Date('2020-01-01T00:00:00Z'), endAt: null }];
+    } else {
+      // Resident overlap check - no conflicts for this resident
+      return [];
+    }
+  };
+  const result = await f.preview();
+  assert.equal(result.available, false);
+  assert.ok(result.conflicts.some((c) => c.assignmentId === 'segment'));
+});
+
+test('P1.3-D: cross-tenant transfer attempt — rejected without leaking tenant information', async () => {
+  const f = fixture();
+  // Resident not found in this organization
+  f.tx.resident.findFirst = async () => null;
+  await assert.rejects(f.preview(), { status: 404 });
+  // Destination bed not found in this organization
+  const g = fixture();
+  g.tx.bed.findFirst = async ({ where }: any) => (where.id === source ? g.bed(source) : null);
+  await assert.rejects(g.preview(), { status: 404 });
+  // Both return 404 without exposing cross-tenant data
+});
+
+test('P1.3-E: preview respects resident overlap exclusion of source assignment', async () => {
+  const f = fixture();
+  // The source assignment should be excluded from the resident overlap check
+  let residentOverlapCall = false;
+  f.tx.effectiveStayAssignment.findMany = async ({ where }: any) => {
+    if (!where.bedId) {
+      residentOverlapCall = true;
+      // Verify the NOT clause excludes the source assignment
+      assert.ok(where.NOT && where.NOT.id === 'assignment');
+      return [];
+    }
+    return [];
+  };
+  await f.preview();
+  assert.equal(residentOverlapCall, true);
+});
+
+test('P1.3: existing valid transfer preview workflow remains functional', async () => {
+  const f = fixture();
+  const result = await f.preview();
+  assert.equal(result.available, true);
+  assert.equal(result.currentAssignment.bedId, source);
+  assert.equal(result.destination.bedId, destination);
+  assert.equal(result.transferType, 'BED_TRANSFER');
+  assert.equal(result.executionEnabled, false);
+  assert.ok(result.conflicts.length === 0);
 });

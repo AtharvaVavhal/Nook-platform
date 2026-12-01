@@ -17,6 +17,20 @@ export interface RuntimeConfig {
   /** Sentry environment tag (SENTRY_ENVIRONMENT), default: APP_ENV. */
   readonly sentryEnvironment: string;
   readonly databaseUrl?: string;
+  /**
+   * Origin of the resident portal (RESIDENT_WEB_ORIGIN). Absent means the resident portal is switched off: every resident
+   * sign-in route answers 404. When present it must differ from WEB_ORIGIN and RESIDENT_OTP_SECRET must be set.
+   */
+  readonly residentWebOrigin?: string;
+  /** Key for the one-way OTP and rate-limit hashes (RESIDENT_OTP_SECRET, at least 32 characters). A secret: never log it. */
+  readonly residentOtpSecret?: string;
+  /**
+   * SMS provider adapter selected by RESIDENT_SMS_PROVIDER. `mock` is refused in production; `renflair-whatsapp` is a live provider,
+   * refused when APP_ENV=test and, in development, only with RESIDENT_ALLOW_LIVE_PROVIDER_IN_DEVELOPMENT=1.
+   */
+  readonly residentSmsProvider?: 'disabled' | 'mock' | 'renflair-whatsapp';
+  /** Secret API key for the temporary Renflair WhatsApp adapter. */
+  readonly residentRenflairWhatsappApiKey?: string;
 }
 
 const LOG_LEVEL_NAMES = ['debug', 'info', 'warn', 'error'] as const;
@@ -186,6 +200,104 @@ export function parseDatabaseUrl(raw: string | undefined, appEnv?: string): stri
   return raw;
 }
 
+export const RESIDENT_OTP_SECRET_MIN_LENGTH = 32;
+/** Shortest Renflair WhatsApp API key accepted (a sanity floor, not Renflair's format, which is undocumented). */
+export const RESIDENT_RENFLAIR_API_KEY_MIN_LENGTH = 16;
+const RESIDENT_SMS_PROVIDERS = ['disabled', 'mock', 'renflair-whatsapp'] as const;
+
+/** Resident-portal settings, validated. Nothing here enables resident access on its own: RESIDENT_WEB_ORIGIN must be set. */
+export function parseResidentConfig(
+  env: NodeJS.ProcessEnv,
+  appEnv: string,
+  webOrigin: string,
+): Pick<
+  RuntimeConfig,
+  | 'residentWebOrigin'
+  | 'residentOtpSecret'
+  | 'residentSmsProvider'
+  | 'residentRenflairWhatsappApiKey'
+> {
+  const rawProvider = (env.RESIDENT_SMS_PROVIDER ?? 'disabled').trim().toLowerCase();
+  if (!(RESIDENT_SMS_PROVIDERS as readonly string[]).includes(rawProvider)) {
+    throw new Error(`RESIDENT_SMS_PROVIDER must be one of: ${RESIDENT_SMS_PROVIDERS.join(', ')}.`);
+  }
+  if (rawProvider === 'mock' && appEnv === 'production') {
+    throw new Error('RESIDENT_SMS_PROVIDER=mock is refused in production.');
+  }
+  const residentSmsProvider = rawProvider as NonNullable<RuntimeConfig['residentSmsProvider']>;
+  // A live provider sends real messages. Production selects it on purpose (provider and key both set). Automated runs never may,
+  // and a developer machine may only with an explicit, exact opt-in (the repo's convention for such switches is a variable equal to 1).
+  if (residentSmsProvider === 'renflair-whatsapp') {
+    if (appEnv === 'test') {
+      throw new Error(
+        'RESIDENT_SMS_PROVIDER=renflair-whatsapp is refused when APP_ENV=test: automated runs never use a live provider.',
+      );
+    }
+    if (appEnv === 'development' && env.RESIDENT_ALLOW_LIVE_PROVIDER_IN_DEVELOPMENT !== '1') {
+      throw new Error(
+        'RESIDENT_SMS_PROVIDER=renflair-whatsapp sends real messages: in development it also needs RESIDENT_ALLOW_LIVE_PROVIDER_IN_DEVELOPMENT=1.',
+      );
+    }
+  }
+  const rawRenflairWhatsappApiKey = env.RESIDENT_RENFLAIR_WHATSAPP_API_KEY;
+  if (
+    residentSmsProvider === 'renflair-whatsapp' &&
+    (rawRenflairWhatsappApiKey === undefined ||
+      rawRenflairWhatsappApiKey.trim().length < RESIDENT_RENFLAIR_API_KEY_MIN_LENGTH)
+  ) {
+    throw new Error(
+      'RESIDENT_RENFLAIR_WHATSAPP_API_KEY must be set (at least 16 characters) when RESIDENT_SMS_PROVIDER=renflair-whatsapp.',
+    );
+  }
+  // The documented request puts the key, the number and the code in a GET query string. Real requests need the owner's recorded
+  // acceptance of that exposure (docs/resident-portal/RENFLAIR_OWNER_DECISIONS.md, section 3, Option B); this variable is that
+  // acknowledgement. It follows the repository's exact-1 convention and is not read for any other provider.
+  if (
+    residentSmsProvider === 'renflair-whatsapp' &&
+    env.RESIDENT_RENFLAIR_QUERY_STRING_RISK_ACCEPTED !== '1'
+  ) {
+    throw new Error(
+      'RESIDENT_SMS_PROVIDER=renflair-whatsapp sends the API key, number and code in a URL query string: it also needs RESIDENT_RENFLAIR_QUERY_STRING_RISK_ACCEPTED=1, set only after the owner has recorded that decision.',
+    );
+  }
+  const residentRenflairWhatsappApiKey =
+    residentSmsProvider === 'renflair-whatsapp' ? rawRenflairWhatsappApiKey?.trim() : undefined;
+  const raw = env.RESIDENT_WEB_ORIGIN;
+  if (raw === undefined || raw.trim() === '') {
+    return {
+      residentSmsProvider,
+      ...(residentRenflairWhatsappApiKey === undefined ? {} : { residentRenflairWhatsappApiKey }),
+    };
+  }
+  let origin: URL;
+  try {
+    origin = new URL(raw);
+  } catch {
+    throw new Error('RESIDENT_WEB_ORIGIN must be an absolute origin URL.');
+  }
+  if (!['http:', 'https:'].includes(origin.protocol) || origin.origin !== raw.replace(/\/$/, '')) {
+    throw new Error('RESIDENT_WEB_ORIGIN must be a valid HTTP(S) origin without a path.');
+  }
+  if (appEnv === 'production' && origin.protocol !== 'https:') {
+    throw new Error('RESIDENT_WEB_ORIGIN must use HTTPS in production.');
+  }
+  if (origin.origin === webOrigin) {
+    throw new Error('RESIDENT_WEB_ORIGIN must differ from WEB_ORIGIN.');
+  }
+  const secret = env.RESIDENT_OTP_SECRET;
+  if (typeof secret !== 'string' || secret.length < RESIDENT_OTP_SECRET_MIN_LENGTH) {
+    throw new Error(
+      `RESIDENT_OTP_SECRET must be set (at least ${RESIDENT_OTP_SECRET_MIN_LENGTH} characters) when RESIDENT_WEB_ORIGIN is set.`,
+    );
+  }
+  return {
+    residentWebOrigin: origin.origin,
+    residentOtpSecret: secret,
+    residentSmsProvider,
+    ...(residentRenflairWhatsappApiKey === undefined ? {} : { residentRenflairWhatsappApiKey }),
+  };
+}
+
 export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig {
   const rawEnv = env.APP_ENV;
   if (rawEnv === undefined) {
@@ -222,5 +334,6 @@ export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): Runtime
     ...(sentryDsn === undefined ? {} : { sentryDsn }),
     sentryEnvironment: parseSentryEnvironment(env.SENTRY_ENVIRONMENT, rawEnv),
     ...(databaseUrl === undefined ? {} : { databaseUrl }),
+    ...parseResidentConfig(env, rawEnv, origin.origin),
   };
 }

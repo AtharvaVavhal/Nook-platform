@@ -1,6 +1,7 @@
 # Phase 2B: provisioning plan for the disposable integration database
 
-**Status: PLAN ONLY. Nothing in this document has been executed.** It supersedes the plan in the Phase 2
+**Status: the Docker procedure (G1 to G8) is a plan and was not executed. The same cluster was provisioned natively
+on 2026-11-30; see the addendum at the end for what was run and the gotchas found.** It supersedes the plan in the Phase 2
 report. Every step that creates, writes or deletes something is behind its own approval gate; approving
 one gate does not approve the next. Nothing here touches `nook-postgres-1`, its volume, port 5433,
 `nook_dev` or `nook_test`.
@@ -48,7 +49,7 @@ The guard is stricter now, which changes what must be provisioned and how comman
 | G0   | Read-only prechecks (already done once; repeat before G1)                                                       | nothing                                                       |
 | G1   | Create the secrets file and the disposable container                                                            | a local file, one new container                               |
 | G2   | Create roles and the database; revoke default access; set the marker                                            | the disposable cluster                                        |
-| G3   | Apply the 18 migrations and the runtime grants                                                                  | the disposable database                                       |
+| G3   | Apply the 26 migrations and the runtime grants                                                                  | the disposable database                                       |
 | G3b  | Apply the first migration only, and the runtime grants, to the initial-migration database                       | the second disposable database                                |
 | G4   | Run the preflight (first execution of the untested identity SQL; read-only, takes then releases the suite lock) | nothing persistent                                            |
 | G5   | Run the booking integration tests (writes fixtures)                                                             | the disposable database                                       |
@@ -205,27 +206,42 @@ Verify the history (host `psql`, password in the environment, not in arguments):
 ```bash
 env -i PATH="$PATH" PGPASSWORD="$MIG_PW" psql -X -At -h 127.0.0.1 -p 55433 -U nook_it_migrator -d nook_integration_isolated \
   -c "select count(*), count(*) filter (where finished_at is not null), count(*) filter (where rolled_back_at is not null) from _prisma_migrations"
-# expect: 18 | 18 | 0
+# expect: 26 | 26 | 0
 ```
 
-Runtime grants, run as the migrator so the grantor is the table owner (matching the existing scratch
-databases). Reviewed against the privilege matrix of `nook_layer1_clean`:
+Runtime grants, run as the migrator so the grantor is the table owner. **Do not hard-code a table list**: it goes
+stale with every migration (the previous list predated the transfer, resident-authentication and deposit tables). Derive
+it from the catalog, exactly as `grantRuntime()` in `scripts/ci/integration.js` does: every application table except
+`_prisma_migrations` gets `SELECT, INSERT, UPDATE`, and the append-only tables get `SELECT, INSERT` only.
 
 ```bash
 env -i PATH="$PATH" PGPASSWORD="$MIG_PW" psql -X -v ON_ERROR_STOP=1 -h 127.0.0.1 -p 55433 -U nook_it_migrator -d nook_integration_isolated <<'SQL'
 REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO nook_it_runtime;
-GRANT SELECT, INSERT, UPDATE ON admissions, beds, bookings, check_ins, check_outs, enquiries,
-  enquiry_follow_ups, floors, invoice_adjustments, invoices, login_throttles, memberships,
-  organizations, payment_idempotency_keys, payment_reversals, payments, properties,
-  residents, rooms, sessions, users TO nook_it_runtime;
-GRANT SELECT, INSERT ON audit_events, invoice_voids TO nook_it_runtime;
+DO $$
+DECLARE t text;
+  -- CI's list plus deposit_transactions (append-only by trigger; also append-only by privilege, so two layers).
+  append_only text[] := ARRAY['transfers','transfer_command_receipts','stay_assignment_replacements',
+    'transfer_finance_reviews','transfer_finance_resolutions','audit_events','invoice_voids',
+    'correction_command_receipts','correction_finance_links','deposit_transactions'];
+BEGIN
+  FOR t IN SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations' LOOP
+    IF t = ANY(append_only) THEN EXECUTE format('GRANT SELECT, INSERT ON TABLE public.%I TO nook_it_runtime', t);
+    ELSE EXECUTE format('GRANT SELECT, INSERT, UPDATE ON TABLE public.%I TO nook_it_runtime', t); END IF;
+  END LOOP;
+END $$;
+GRANT SELECT ON TABLE public.effective_stay_assignments TO nook_it_runtime;   -- the view over stay_assignment_replacements
+GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO nook_it_runtime;
 SQL
 ```
 
-Expected result of a privilege check (as migrator): the runtime role has SELECT, INSERT and UPDATE on the 21
-tables; SELECT and INSERT only on `audit_events` and `invoice_voids`; no DELETE and no TRUNCATE anywhere;
-nothing on `_prisma_migrations`.
+> `scripts/ci/integration.js` does not yet list `deposit_transactions` as append-only, so CI leaves `UPDATE` granted on it
+> and relies on the trigger alone. The deposit integration tests accept both (they prove the trigger with the table owner),
+> but adding it to CI's `appendOnly` list would make CI match this plan.
+
+Expected result of a privilege check (as migrator): the runtime role has SELECT, INSERT and UPDATE on every application
+table except the append-only set above (SELECT and INSERT only); no DELETE, TRUNCATE, REFERENCES or TRIGGER anywhere; no
+UPDATE on any append-only table; nothing on `_prisma_migrations`; no CREATE on the schema; it owns no table.
 
 ## G3b. The initial-migration database (for the migration test only)
 
@@ -331,7 +347,7 @@ this plan. `nook-postgres-1` is never named in any command.
 ## Resources
 
 - No persistent disk and no image pull. Data lives on a 384 MB tmpfs inside a 1 GB container limit (Docker VM:
-  8.3 GB). An empty cluster plus 18 migrations is about 10 MB; earlier scratch databases reached 54 MB.
+  8.3 GB). An empty cluster plus 26 migrations is about 10 MB; earlier scratch databases reached 54 MB.
 - Roughly 100 to 300 MB of container memory in use; a few hundred MB for each Node test process, one at a time.
 
 ## Status of the Phase 2A.1 gaps
@@ -348,3 +364,41 @@ this plan. `nook-postgres-1` is never named in any command.
 
 **None of this has run against a server.** The SQL behind F5 and F6 and the lock behaviour are verified only
 by reading and by mock-based unit tests until G4.
+
+## Addendum: native macOS provisioning without Docker (executed 2026-11-30)
+
+Docker Desktop was unavailable, so the same disposable cluster was provisioned natively with Homebrew's keg-only
+`postgresql@17` (17.12). This follows G1 to G4 with these differences; every guard rule is unchanged.
+
+| Item      | Docker plan              | Native run                                                                                                                                                                            |
+| --------- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server    | container, tmpfs         | `initdb` in a new `~/nook-it-pg17/data` (refuses to reuse an existing directory), bootstrap superuser `nook_it_admin`, `--auth-local=trust --auth-host=scram-sha-256`                 |
+| Port      | 55433                    | **5434**, `listen_addresses=127.0.0.1` only. The guard refuses 5432 and 5433, and the dev cluster on 5433 hosts `nook_dev`, so it can never be the integration server                 |
+| Databases | `isolated` and `initial` | `nook_integration_isolated` only (full profile: 26 migrations, 38 application tables + `_prisma_migrations`). `initial` is provisioned the same way when the migration test is needed |
+| Secrets   | `--env-file`             | `~/nook-it-pg17/secrets.env`, mode 0600, outside the repository; never printed                                                                                                        |
+| Fixtures  | n/a                      | `scripts/ci/seed-fixtures.js`, as CI does, through the preflight                                                                                                                      |
+
+Results: preflight OK; 26 | 26 | 0 migrations; no `nook_dev` or `nook_test` on the server; runtime role has none of the
+elevated attributes, owns nothing and holds no DELETE/TRUNCATE/REFERENCES/TRIGGER.
+
+**Gotchas found (each cost a failing run before it was understood):**
+
+1. **The server timezone must be `UTC`.** `initdb` copies the host timezone (`Asia/Kolkata` on the development Mac). The
+   Prisma `pg` adapter reads and writes `timestamptz` assuming a UTC session, so every expiry window shifts by the host
+   offset: OTP codes that should have expired still verified, throttle cooldowns reported wrong retry times, and sessions
+   never reached their idle limit (5 resident-authentication tests, 1 resident-self test). CI's Postgres image is UTC.
+   Fix on the cluster, not in code: `ALTER SYSTEM SET timezone='UTC'; SELECT pg_reload_conf();` (or `initdb` with
+   `TZ=UTC`). The test helpers' own connections already `SET timezone = UTC`, which is why the problem only appeared
+   through the application.
+2. **TLS-proxy unit tests need OpenSSL 3.x on `PATH`.** `pg-tls-proxy.test.ts` runs `openssl x509 -req -days 0` to
+   make an already-expired certificate. OpenSSL 4.x (Homebrew's default) and macOS LibreSSL both reject `-days 0`.
+   Run the unit suite with `PATH=/opt/homebrew/opt/openssl@3/bin:$PATH`. `pg-tls-proxy.test.ts` now checks this
+   up front and fails once with that exact instruction instead of nine opaque TLS failures. This changes only the
+   `PATH` of the test process; the system and Homebrew default OpenSSL installations are left alone.
+3. **Run from `apps/api`.** Test files resolve paths relative to it; running one from the repository root fails for
+   reasons unrelated to the code under test.
+4. **Do not spoof CI to use `scripts/ci/integration.js`.** It deliberately requires a GitHub-hosted runner.
+5. **Never run two integration processes at once** against one database; the suite lock refuses the second.
+
+Teardown (G8 equivalent): `pg_ctl -D ~/nook-it-pg17/data -m fast stop`, then remove `~/nook-it-pg17` only after
+confirming it is the directory created for this purpose.

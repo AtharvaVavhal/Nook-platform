@@ -92,7 +92,28 @@ function makeCert(name: string, days: number): Material {
   };
 }
 
+/**
+ * makeCert() issues an already-expired certificate with `openssl x509 -req -days 0`. OpenSSL 3.x accepts that;
+ * OpenSSL 4.x and LibreSSL (macOS /usr/bin/openssl) reject `-days 0`, and the helper discards openssl's stderr, so without
+ * this check the failure shows up as nine unrelated TLS test failures. CI runs on ubuntu-latest, which ships OpenSSL 3.x.
+ */
+function assertOpenSsl3(): void {
+  let version = '';
+  try {
+    version = execFileSync('openssl', ['version'], { encoding: 'utf8' }).trim();
+  } catch {
+    // reported below
+  }
+  if (!/^OpenSSL 3\./.test(version)) {
+    throw new Error(
+      `These tests need OpenSSL 3.x first on PATH (found: ${version || 'no openssl'}). ` +
+        'On macOS with Homebrew: PATH=/opt/homebrew/opt/openssl@3/bin:$PATH npm test',
+    );
+  }
+}
+
 before(async () => {
+  assertOpenSsl3();
   dir = mkdtempSync(path.join(tmpdir(), 'nook-tls-proxy-'));
   good = makeCert('good', 30);
   other = makeCert('other', 30);

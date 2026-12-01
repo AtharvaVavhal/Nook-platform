@@ -14,10 +14,13 @@
     "corrections.service",
     "cors",
     "dashboard.rules",
+    "deposit.rules",
+    "deposit.service",
     "di",
     "finance.rules",
     "finance.service",
     "finance.util",
+    "fixture-dates",
     "input",
     "integration-connection-paths",
     "integration-guard",
@@ -34,7 +37,16 @@
     "transfer.preview",
     "stay-occupancy",
     "assignment-reconciliation",
-    "pg-tls-proxy"
+    "pg-tls-proxy",
+    "resident-auth.rules",
+    "resident-self.rules",
+    "resident-retention.rules",
+    "resident-sms.rules",
+    "resident-renflair-whatsapp.rules",
+    "resident-sms-preview.rules",
+    "resident-cache-control",
+    "resident-session.rules",
+    "restore-drill"
   ],
   "initial-migration": ["database-migration"],
   "full": [
@@ -46,14 +58,19 @@
     "corrections",
     "cross-origin",
     "dashboard",
+    "deposit",
     "finance",
     "hostel-scale",
     "inventory",
     "invoice-scheduler",
     "lifecycle",
     "observability",
+    "resident-auth",
+    "resident-document-isolation",
     "resident-enquiry",
+    "resident-self",
+    "transfer-execution",
     "uuid-params"
   ],
-  "manual": ["restore-drill"]
+  "manual": []
 }

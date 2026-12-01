@@ -198,6 +198,7 @@ export type MembershipWhereInput = {
   status?: Prisma.EnumMembershipStatusFilter<"Membership"> | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"Membership"> | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   sessions?: Prisma.SessionListRelationFilter
@@ -211,6 +212,7 @@ export type MembershipOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   revokedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  depositTransactions?: Prisma.DepositTransactionOrderByRelationAggregateInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   user?: Prisma.UserOrderByWithRelationInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
@@ -228,6 +230,7 @@ export type MembershipWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumMembershipStatusFilter<"Membership"> | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFilter<"Membership"> | Date | string
   revokedAt?: Prisma.DateTimeNullableFilter<"Membership"> | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionListRelationFilter
   organization?: Prisma.XOR<Prisma.OrganizationScalarRelationFilter, Prisma.OrganizationWhereInput>
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   sessions?: Prisma.SessionListRelationFilter
@@ -265,6 +268,7 @@ export type MembershipCreateInput = {
   status?: $Enums.MembershipStatus
   createdAt?: Date | string
   revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutMembershipInput
   organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
@@ -278,6 +282,7 @@ export type MembershipUncheckedCreateInput = {
   status?: $Enums.MembershipStatus
   createdAt?: Date | string
   revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
 }
 
@@ -287,6 +292,7 @@ export type MembershipUpdateInput = {
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutMembershipNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
@@ -300,6 +306,7 @@ export type MembershipUncheckedUpdateInput = {
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
 }
 
@@ -379,6 +386,11 @@ export type MembershipMinOrderByAggregateInput = {
 export type MembershipNullableScalarRelationFilter = {
   is?: Prisma.MembershipWhereInput | null
   isNot?: Prisma.MembershipWhereInput | null
+}
+
+export type MembershipScalarRelationFilter = {
+  is?: Prisma.MembershipWhereInput
+  isNot?: Prisma.MembershipWhereInput
 }
 
 export type MembershipCreateNestedManyWithoutOrganizationInput = {
@@ -489,12 +501,27 @@ export type MembershipUpdateOneWithoutSessionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutSessionsInput, Prisma.MembershipUpdateWithoutSessionsInput>, Prisma.MembershipUncheckedUpdateWithoutSessionsInput>
 }
 
+export type MembershipCreateNestedOneWithoutDepositTransactionsInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutDepositTransactionsInput, Prisma.MembershipUncheckedCreateWithoutDepositTransactionsInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutDepositTransactionsInput
+  connect?: Prisma.MembershipWhereUniqueInput
+}
+
+export type MembershipUpdateOneRequiredWithoutDepositTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutDepositTransactionsInput, Prisma.MembershipUncheckedCreateWithoutDepositTransactionsInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutDepositTransactionsInput
+  upsert?: Prisma.MembershipUpsertWithoutDepositTransactionsInput
+  connect?: Prisma.MembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutDepositTransactionsInput, Prisma.MembershipUpdateWithoutDepositTransactionsInput>, Prisma.MembershipUncheckedUpdateWithoutDepositTransactionsInput>
+}
+
 export type MembershipCreateWithoutOrganizationInput = {
   id?: string
   role: $Enums.MembershipRole
   status?: $Enums.MembershipStatus
   createdAt?: Date | string
   revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutMembershipInput
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
 }
@@ -506,6 +533,7 @@ export type MembershipUncheckedCreateWithoutOrganizationInput = {
   status?: $Enums.MembershipStatus
   createdAt?: Date | string
   revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
 }
 
@@ -554,6 +582,7 @@ export type MembershipCreateWithoutUserInput = {
   status?: $Enums.MembershipStatus
   createdAt?: Date | string
   revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutMembershipInput
   organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
   sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
 }
@@ -565,6 +594,7 @@ export type MembershipUncheckedCreateWithoutUserInput = {
   status?: $Enums.MembershipStatus
   createdAt?: Date | string
   revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
 }
 
@@ -600,6 +630,7 @@ export type MembershipCreateWithoutSessionsInput = {
   status?: $Enums.MembershipStatus
   createdAt?: Date | string
   revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutMembershipInput
   organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
 }
@@ -612,6 +643,7 @@ export type MembershipUncheckedCreateWithoutSessionsInput = {
   status?: $Enums.MembershipStatus
   createdAt?: Date | string
   revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
 }
 
 export type MembershipCreateOrConnectWithoutSessionsInput = {
@@ -636,6 +668,7 @@ export type MembershipUpdateWithoutSessionsInput = {
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutMembershipNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
 }
@@ -648,6 +681,67 @@ export type MembershipUncheckedUpdateWithoutSessionsInput = {
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
+}
+
+export type MembershipCreateWithoutDepositTransactionsInput = {
+  id?: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
+  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
+}
+
+export type MembershipUncheckedCreateWithoutDepositTransactionsInput = {
+  id?: string
+  organizationId: string
+  userId: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
+}
+
+export type MembershipCreateOrConnectWithoutDepositTransactionsInput = {
+  where: Prisma.MembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutDepositTransactionsInput, Prisma.MembershipUncheckedCreateWithoutDepositTransactionsInput>
+}
+
+export type MembershipUpsertWithoutDepositTransactionsInput = {
+  update: Prisma.XOR<Prisma.MembershipUpdateWithoutDepositTransactionsInput, Prisma.MembershipUncheckedUpdateWithoutDepositTransactionsInput>
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutDepositTransactionsInput, Prisma.MembershipUncheckedCreateWithoutDepositTransactionsInput>
+  where?: Prisma.MembershipWhereInput
+}
+
+export type MembershipUpdateToOneWithWhereWithoutDepositTransactionsInput = {
+  where?: Prisma.MembershipWhereInput
+  data: Prisma.XOR<Prisma.MembershipUpdateWithoutDepositTransactionsInput, Prisma.MembershipUncheckedUpdateWithoutDepositTransactionsInput>
+}
+
+export type MembershipUpdateWithoutDepositTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
+}
+
+export type MembershipUncheckedUpdateWithoutDepositTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
 }
 
 export type MembershipCreateManyOrganizationInput = {
@@ -665,6 +759,7 @@ export type MembershipUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutMembershipNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
 }
@@ -676,6 +771,7 @@ export type MembershipUncheckedUpdateWithoutOrganizationInput = {
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
 }
 
@@ -703,6 +799,7 @@ export type MembershipUpdateWithoutUserInput = {
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutMembershipNestedInput
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
 }
@@ -714,6 +811,7 @@ export type MembershipUncheckedUpdateWithoutUserInput = {
   status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
 }
 
@@ -732,10 +830,12 @@ export type MembershipUncheckedUpdateManyWithoutUserInput = {
  */
 
 export type MembershipCountOutputType = {
+  depositTransactions: number
   sessions: number
 }
 
 export type MembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  depositTransactions?: boolean | MembershipCountOutputTypeCountDepositTransactionsArgs
   sessions?: boolean | MembershipCountOutputTypeCountSessionsArgs
 }
 
@@ -747,6 +847,13 @@ export type MembershipCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.E
    * Select specific fields to fetch from the MembershipCountOutputType
    */
   select?: Prisma.MembershipCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeCountDepositTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DepositTransactionWhereInput
 }
 
 /**
@@ -765,6 +872,7 @@ export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   status?: boolean
   createdAt?: boolean
   revokedAt?: boolean
+  depositTransactions?: boolean | Prisma.Membership$depositTransactionsArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.Membership$sessionsArgs<ExtArgs>
@@ -807,6 +915,7 @@ export type MembershipSelectScalar = {
 
 export type MembershipOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "userId" | "role" | "status" | "createdAt" | "revokedAt", ExtArgs["result"]["membership"]>
 export type MembershipInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  depositTransactions?: boolean | Prisma.Membership$depositTransactionsArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.Membership$sessionsArgs<ExtArgs>
@@ -824,6 +933,7 @@ export type MembershipIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 export type $MembershipPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Membership"
   objects: {
+    depositTransactions: Prisma.$DepositTransactionPayload<ExtArgs>[]
     organization: Prisma.$OrganizationPayload<ExtArgs>
     user: Prisma.$UserPayload<ExtArgs>
     sessions: Prisma.$SessionPayload<ExtArgs>[]
@@ -1230,6 +1340,7 @@ readonly fields: MembershipFieldRefs;
  */
 export interface Prisma__MembershipClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  depositTransactions<T extends Prisma.Membership$depositTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$depositTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepositTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   organization<T extends Prisma.OrganizationDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OrganizationDefaultArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sessions<T extends Prisma.Membership$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -1667,6 +1778,30 @@ export type MembershipDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many Memberships to delete.
    */
   limit?: number
+}
+
+/**
+ * Membership.depositTransactions
+ */
+export type Membership$depositTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DepositTransaction
+   */
+  select?: Prisma.DepositTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DepositTransaction
+   */
+  omit?: Prisma.DepositTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepositTransactionInclude<ExtArgs> | null
+  where?: Prisma.DepositTransactionWhereInput
+  orderBy?: Prisma.DepositTransactionOrderByWithRelationInput | Prisma.DepositTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.DepositTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DepositTransactionScalarFieldEnum | Prisma.DepositTransactionScalarFieldEnum[]
 }
 
 /**

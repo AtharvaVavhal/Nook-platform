@@ -75,7 +75,7 @@ SELECT 'acl', c.relname, md5(coalesce(c.relacl::text, ''))
 SELECT 'runtime_priv', t.relname || '.' || p.priv,
        CASE WHEN has_table_privilege(:'runtime_role', format('public.%I', t.relname), p.priv) THEN 'yes' ELSE 'no' END
   FROM (VALUES ('audit_events'), ('payments'), ('payment_reversals'), ('invoice_adjustments'), ('invoice_voids'),
-               ('invoices'), ('residents'), ('bookings'), ('sessions')) AS t(relname)
+               ('invoices'), ('residents'), ('bookings'), ('sessions'), ('deposit_transactions')) AS t(relname)
   JOIN pg_class c ON c.relname = t.relname AND c.relnamespace = 'public'::regnamespace
   CROSS JOIN (VALUES ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE')) AS p(priv);
 \endif
@@ -134,6 +134,32 @@ SELECT 'ledger', k, v FROM (
   SELECT 'reversals_without_payment', count(*)::text FROM payment_reversals r
    WHERE NOT EXISTS (SELECT 1 FROM payments p WHERE p.id = r.payment_id)
 ) x;
+
+-- Security deposit v1: the stored totals on resident_deposits must equal the sum of the append-only ledger (the application
+-- reconciles before every write; the database does not enforce it). Every line is a COUNT of drifting deposits and must be 0.
+-- Skipped on a database restored from before migration 20261128100000_security_deposit_v1.
+SELECT to_regclass('public.deposit_transactions') IS NOT NULL AND to_regclass('public.resident_deposits') IS NOT NULL AS has_deposits \gset
+\if :has_deposits
+WITH sums AS (
+  SELECT d.id,
+         coalesce(sum(t.amount) FILTER (WHERE t.type = 'COLLECTION'), 0) AS c,
+         coalesce(sum(t.amount) FILTER (WHERE t.type = 'DEDUCTION'), 0) AS d,
+         coalesce(sum(t.amount) FILTER (WHERE t.type = 'REFUND'), 0) AS r
+    FROM resident_deposits d
+    LEFT JOIN deposit_transactions t ON t.deposit_id = d.id AND t.organization_id = d.organization_id
+   GROUP BY d.id
+)
+SELECT 'ledger', k, v FROM (
+  SELECT 'deposit_collected_drift' AS k, count(*)::text AS v FROM resident_deposits d JOIN sums s ON s.id = d.id WHERE d.collected_amount <> s.c
+  UNION ALL
+  SELECT 'deposit_deducted_drift', count(*)::text FROM resident_deposits d JOIN sums s ON s.id = d.id WHERE d.deducted_amount <> s.d
+  UNION ALL
+  SELECT 'deposit_refunded_drift', count(*)::text FROM resident_deposits d JOIN sums s ON s.id = d.id WHERE d.refunded_amount <> s.r
+  UNION ALL
+  SELECT 'deposit_transactions_without_deposit', count(*)::text FROM deposit_transactions t
+   WHERE NOT EXISTS (SELECT 1 FROM resident_deposits d WHERE d.id = t.deposit_id AND d.organization_id = t.organization_id)
+) y;
+\endif
 
 -- ------------------------------------------------------------------ money totals
 SELECT 'total', 'invoices_non_draft_amount', coalesce(sum(amount), 0)::text FROM invoices WHERE status NOT IN ('DRAFT', 'CANCELLED');

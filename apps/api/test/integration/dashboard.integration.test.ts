@@ -22,6 +22,7 @@ import type { Dashboard } from '../../src/dashboard/dashboard.types.js';
 import { withMigratorClient } from './helpers/db.js';
 import { requireTestDatabaseUrl } from './helpers/env.js';
 import { TEST_PASSWORD, hashTestPassword } from './helpers/fixtures.js';
+import { clampDueDay, isOverdueDay, paymentInstantMinutesAgo } from './helpers/fixture-dates.js';
 
 // Owner dashboard (GET /api/v1/properties/:propertyId/dashboard), SYNTHETIC DATA ONLY.
 // Date-window and arithmetic tests call the service with a FIXED `now` so every boundary is deterministic; the HTTP and
@@ -1651,7 +1652,19 @@ const realToday = () => todayIst();
 const rel = (days: number) => dateKey(addDays(realToday(), days));
 const thisMonth = () => `${dateKey(realToday()).slice(0, 7)}`;
 const monthStart = () => `${thisMonth()}-01`;
-const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
+/**
+ * A due date `days` from today (negative: past) that is never earlier than the first day of this month. These invoices
+ * have `period: monthStart()`, and the database requires `due_date >= period_start`, so on the first |days| days of a
+ * month a past due date is the period start itself. Overdue expectations must be derived with `isOverdue`, not assumed.
+ */
+const clampDue = (days: number) => clampDueDay(dateKey(realToday()), days);
+const isOverdue = (due: string) => isOverdueDay(due, dateKey(realToday()));
+/**
+ * A payment `m` minutes ago that is still in this month's report: the monthly report buckets by `receivedAt` in IST
+ * months, so shortly after IST midnight on the 1st a plain `now - m` would land in the previous month. The helper never
+ * returns an instant before the IST month start and keeps the payments' order.
+ */
+const minutesAgo = (m: number) => paymentInstantMinutesAgo(new Date(), m).toISOString();
 
 async function seedBilledStay(org: Org, prop: Prop, bedLabel: string, first: string) {
   const resident = await seedResident(org, first);
@@ -1676,7 +1689,7 @@ test('reconciliation: a one-property organization equals the existing monthly re
     bookingId: a.booking,
     period: monthStart(),
     amount: '10000.00',
-    due: rel(-3),
+    due: clampDue(-3),
   });
   const i2 = await seedInvoice(org, {
     resident: b.resident,
@@ -1694,7 +1707,7 @@ test('reconciliation: a one-property organization equals the existing monthly re
     amount: '6000.00',
     paid: '6000.00',
     status: 'PAID',
-    due: rel(-2),
+    due: clampDue(-2),
   });
   await seedInvoice(org, {
     resident: c.resident,
@@ -1770,7 +1783,7 @@ test('reconciliation: two properties, an archived one, and unattributed invoices
     amount: '2000.00',
     paid: '500.00',
     status: 'PARTIALLY_PAID',
-    due: rel(-9),
+    due: clampDue(-9),
   });
   await seedPayment(org, {
     invoiceId: qi,
@@ -1785,7 +1798,7 @@ test('reconciliation: two properties, an archived one, and unattributed invoices
     amount: '4000.00',
     paid: '1000.00',
     status: 'PARTIALLY_PAID',
-    due: rel(-10),
+    due: clampDue(-10),
   });
   await seedPayment(org, {
     invoiceId: zi,
@@ -1800,7 +1813,7 @@ test('reconciliation: two properties, an archived one, and unattributed invoices
     amount: '800.00',
     paid: '100.00',
     status: 'PARTIALLY_PAID',
-    due: rel(-1),
+    due: clampDue(-1),
   });
   await seedPayment(org, {
     invoiceId: ui,
@@ -1838,11 +1851,16 @@ test('reconciliation: two properties, an archived one, and unattributed invoices
     invoiced: '800.00',
     collected: '100.00',
     outstanding: '700.00',
-    overdue: '700.00',
+    overdue: isOverdue(clampDue(-1)) ? '700.00' : '0.00',
   });
 
   const cents = (v: string) => Math.round(Number(v) * 100);
-  const zeta = { invoiced: 400000, collected: 100000, outstanding: 300000, overdue: 300000 }; // archived Zeta, from the fixture, in cents
+  const zeta = {
+    invoiced: 400000,
+    collected: 100000,
+    outstanding: 300000,
+    overdue: isOverdue(clampDue(-10)) ? 300000 : 0,
+  }; // archived Zeta, from the fixture, in cents
   const sum = (key: 'invoiced' | 'collected' | 'outstanding') =>
     cents(dp[key]) + cents(dq[key]) + zeta[key] + cents(un[key]);
   assert.equal(
@@ -2590,7 +2608,7 @@ test('a realistic 100-bed hostel: correct figures, one request, timing printed a
           month,
           i % 2 === 0 ? '6000.00' : '0.00',
           i % 2 === 0 ? 'PAID' : 'ISSUED',
-          dateKey(addDays(today, i % 2 === 0 ? -5 : 10)),
+          i % 2 === 0 ? clampDue(-5) : rel(+10),
         ],
       );
     }

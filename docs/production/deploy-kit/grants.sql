@@ -1,7 +1,7 @@
 -- Explicit grants for the Nook production database. Run AFTER every `prisma migrate deploy`, as nook_migrator (the owner)
 -- or as the operator. Idempotent. Derived from scripts/ci/integration.js grantRuntime(): the matrix CI proves the
 -- application runs under. Review before use; nothing here is blanket or default-privilege based.
---   nook_app    : SELECT, INSERT, UPDATE on application tables, EXCEPT the append-only set (SELECT, INSERT only; 13 tables);
+--   nook_app    : SELECT, INSERT, UPDATE on application tables, EXCEPT the append-only set (SELECT, INSERT only; 14 tables);
 --                 SELECT on the view effective_stay_assignments; USAGE, SELECT on sequences; NO DELETE, NO DDL.
 --   nook_backup : SELECT on every table (including _prisma_migrations), the view and sequences; nothing else.
 DO $grants$
@@ -14,7 +14,10 @@ DECLARE
     -- Beyond CI's nine: the four financial tables below have an unconditional BEFORE UPDATE OR DELETE trigger that
     -- raises, and no application path updates or row-locks them (static search + the full integration suite passed
     -- twice with UPDATE removed). The privilege is removed as well, so immutability does not rest on a trigger alone.
-    'payments', 'payment_reversals', 'invoice_adjustments', 'payment_idempotency_keys'
+    'payments', 'payment_reversals', 'invoice_adjustments', 'payment_idempotency_keys',
+    -- Security deposit v1 ledger: BEFORE UPDATE OR DELETE and BEFORE TRUNCATE triggers raise, and the service never updates or
+    -- row-locks it (its writes lock bookings and resident_deposits). Privilege removed too, so immutability is not trigger-only.
+    'deposit_transactions'
   ];
 BEGIN
   FOR t IN

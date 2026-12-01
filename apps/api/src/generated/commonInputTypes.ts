@@ -511,6 +511,23 @@ export type EnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
 }
 
+export type EnumDepositTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositTransactionType | Prisma.EnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel> | $Enums.DepositTransactionType
+}
+
+export type EnumDepositTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositTransactionType | Prisma.EnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepositTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.DepositTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel>
+}
+
 export type EnumAdmissionStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.AdmissionStatus | Prisma.EnumAdmissionStatusFieldRefInput<$PrismaModel>
   in?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
@@ -835,6 +852,23 @@ export type EnumTransferTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTransferTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTransferTypeFilter<$PrismaModel>
+}
+
+export type EnumResidentAccountStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ResidentAccountStatus | Prisma.EnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ResidentAccountStatus[] | Prisma.ListEnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ResidentAccountStatus[] | Prisma.ListEnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumResidentAccountStatusFilter<$PrismaModel> | $Enums.ResidentAccountStatus
+}
+
+export type EnumResidentAccountStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ResidentAccountStatus | Prisma.EnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ResidentAccountStatus[] | Prisma.ListEnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ResidentAccountStatus[] | Prisma.ListEnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumResidentAccountStatusWithAggregatesFilter<$PrismaModel> | $Enums.ResidentAccountStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumResidentAccountStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumResidentAccountStatusFilter<$PrismaModel>
 }
 
 export type NestedUuidFilter<$PrismaModel = never> = {
@@ -1289,6 +1323,23 @@ export type NestedEnumPaymentStatusWithAggregatesFilter<$PrismaModel = never> = 
   _max?: Prisma.NestedEnumPaymentStatusFilter<$PrismaModel>
 }
 
+export type NestedEnumDepositTransactionTypeFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositTransactionType | Prisma.EnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel> | $Enums.DepositTransactionType
+}
+
+export type NestedEnumDepositTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositTransactionType | Prisma.EnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  in?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  notIn?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumDepositTransactionTypeWithAggregatesFilter<$PrismaModel> | $Enums.DepositTransactionType
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel>
+}
+
 export type NestedEnumAdmissionStatusFilter<$PrismaModel = never> = {
   equals?: $Enums.AdmissionStatus | Prisma.EnumAdmissionStatusFieldRefInput<$PrismaModel>
   in?: $Enums.AdmissionStatus[] | Prisma.ListEnumAdmissionStatusFieldRefInput<$PrismaModel>
@@ -1613,6 +1664,23 @@ export type NestedEnumTransferTypeWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumTransferTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumTransferTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumResidentAccountStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.ResidentAccountStatus | Prisma.EnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ResidentAccountStatus[] | Prisma.ListEnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ResidentAccountStatus[] | Prisma.ListEnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumResidentAccountStatusFilter<$PrismaModel> | $Enums.ResidentAccountStatus
+}
+
+export type NestedEnumResidentAccountStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.ResidentAccountStatus | Prisma.EnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.ResidentAccountStatus[] | Prisma.ListEnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.ResidentAccountStatus[] | Prisma.ListEnumResidentAccountStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumResidentAccountStatusWithAggregatesFilter<$PrismaModel> | $Enums.ResidentAccountStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumResidentAccountStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumResidentAccountStatusFilter<$PrismaModel>
 }
 
 

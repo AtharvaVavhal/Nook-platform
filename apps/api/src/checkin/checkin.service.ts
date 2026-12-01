@@ -166,11 +166,16 @@ export class CheckInService {
 
         assertCanCheckIn({
           admission,
-          booking,
+          booking: {
+            status: booking.status,
+            startDate: booking.startDate,
+            endDate: booking.endDate,
+          },
           bed,
           existingForAdmission,
           activeOnBed: onBed > 0,
           activeForResident: forResident > 0,
+          checkInAt,
         });
         // A new stay is open-ended, so it overlaps any recorded stay of this bed or resident that ended after its start.
         // Corrections may move a completed stay's check-out (corrections.apply.ts); both writers hold the organization

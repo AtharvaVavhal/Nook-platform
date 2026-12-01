@@ -6,6 +6,7 @@ Run: python3 -m unittest scripts/test_phase_scope.py
 Each test builds a scratch copy of the files the guard reads, applies ONE violation and
 asserts that exactly the intended rule fails. The clean copy must pass. No network, no database.
 """
+import hashlib
 import json
 import shutil
 import subprocess
@@ -27,11 +28,38 @@ FILES = [
     "docs/MILESTONE_0_SCOPE.md", "docs/nook-phase-2/PHASE_2_DECISION_LOG.md",
     "docs/nook-phase-3/PHASE_3_SCOPE_REGISTER.md",
     "docs/phase-4/IMPLEMENTATION_AUTHORIZATION.md",
+    "docs/resident-portal/PHASE_1_RESIDENT_AUTH_SCOPE.md",
+    "docs/resident-portal/PHASE_2_RESIDENT_APIS.md",
+    "docs/resident-portal/RENFLAIR_OWNER_DECISIONS.md",
+    "docs/security-deposit/P1_5_FINAL_CLOSURE_REPORT.md",
     "scripts/secret_scan.py", "scripts/verify_m0_scope.py", "scripts/verify_phase_scope.py",
     "scripts/phase_scope.json", "scripts/test_phase_scope.py", "scripts/db_guard.py",
     "package.json", "apps/api/package.json", "apps/web/package.json",
 ]
 APPROVED_REF = "docs/nook-phase-2/PHASE_2_DECISION_LOG.md"
+
+# Governance states are tested in isolated temporary copies only. The real manifest is never written by these tests:
+# its hash is taken at import and checked again when the module finishes (tearDownModule), pass or fail.
+REAL_MANIFEST = REAL / "scripts/phase_scope.json"
+REAL_MANIFEST_SHA256 = hashlib.sha256(REAL_MANIFEST.read_bytes()).hexdigest()
+PENDING_STATUS = "pending-owner-signoff"
+# Obviously fake approval metadata, used ONLY inside a temporary fixture to build the approved state. It is not an approval.
+FIXTURE_APPROVER = "TEST FIXTURE ONLY - not an owner approval"
+FIXTURE_DATE = "2000-01-01"
+RESIDENT_SELF_ROUTES = {
+    "GET /api/v1/me",
+    "GET /api/v1/me/stay",
+    "GET /api/v1/me/rent-summary",
+    "GET /api/v1/me/invoices",
+    "GET /api/v1/me/invoices/:id",
+    "GET /api/v1/me/payments",
+    "GET /api/v1/me/receipts/:id",
+}
+
+
+def tearDownModule():
+    now = hashlib.sha256(REAL_MANIFEST.read_bytes()).hexdigest()
+    assert now == REAL_MANIFEST_SHA256, "the self-tests modified the real scripts/phase_scope.json"
 
 
 def git(root, *args):
@@ -49,12 +77,38 @@ class ScopeGuardTests(unittest.TestCase):
             dest = self.root / rel
             dest.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(REAL / rel, dest)
+        self.addCleanup(self.tmp.cleanup)  # restored even when setUp or an assertion fails
+        # Baseline = the real manifest with any slice that is still pending owner sign-off APPROVED IN THIS TEMPORARY COPY ONLY,
+        # so that each test can apply ONE violation and see exactly one rule fail. Pending behaviour has its own tests below.
+        self.manifest(self.approve_pending_in_fixture)
         git(self.root, "init", "-q")
         git(self.root, "add", "-A")
         git(self.root, "commit", "-q", "-m", "base")
 
-    def tearDown(self):
-        self.tmp.cleanup()
+    @staticmethod
+    def approve_pending_in_fixture(data):
+        for sl in data["slices"].values():
+            if sl.get("status") != "approved":
+                sl.update(status="approved", approver=FIXTURE_APPROVER, date=FIXTURE_DATE)
+
+    def pend(self, with_metadata=False):
+        """Put slice 5.2 into the pending state inside the temporary fixture (the real manifest is untouched)."""
+        def mutate(d):
+            sl = d["slices"]["5.2"]
+            sl["status"] = PENDING_STATUS
+            sl["approver"] = FIXTURE_APPROVER if with_metadata else ""
+            sl["date"] = FIXTURE_DATE if with_metadata else ""
+        self.manifest(mutate)
+
+    def add_resident_self_routes(self):
+        """Copy the real resident self-service controller so the guard sees the real seven routes."""
+        src = REAL / "apps/api/src/resident-self/resident-self.controller.ts"
+        dest = self.root / "apps/api/src/resident-self/resident-self.controller.ts"
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(src, dest)
+
+    def failures(self):
+        return {r.rule: r for r in self.results() if not r.ok}
 
     # helpers
     def results(self):
@@ -86,13 +140,51 @@ class ScopeGuardTests(unittest.TestCase):
         self.assertEqual(self.failed(), [], [r for r in self.results() if not r.ok])
 
     def test_real_repository_passes(self):
+        """Real tree: only an EXPECTED governance failure (a slice pending owner sign-off) or the local .env may fail, and nothing else."""
         bad = [r for r in guard.run_checks(REAL) if not r.ok]
-        # A developer's git-ignored local .env is normal. A clean checkout (CI) has none, and
-        # test_S1_env_file_present proves the rule, so only that one environment-dependent check is skipped.
+        # ENVIRONMENT-specific: a developer's git-ignored local .env is normal. A clean checkout (CI) has none, and
+        # test_S1_env_file_present proves the rule, so only that one environment-dependent check is set aside, and only
+        # when the file really is git-ignored.
         ignored = subprocess.run(["git", "-C", str(REAL), "check-ignore", "-q", ".env"]).returncode == 0
-        if ignored:
-            bad = [r for r in bad if r.name != "no real .env file"]
-        self.assertEqual(bad, [], bad)
+        env_failures = [r for r in bad if r.name == "no real .env file"]
+        if not ignored:
+            self.assertEqual(env_failures, [], "a .env that is not git-ignored is a real failure")
+        governance = [r for r in bad if r not in env_failures]
+        slices = json.loads(REAL_MANIFEST.read_text())["slices"]
+        pending = [n for n in ("5.2", "5.4") if slices[n]["status"] != "approved"]
+        if not pending:
+            self.assertEqual(governance, [], governance)
+        else:
+            # GOVERNANCE-expected: pending owner sign-off fails exactly the approval-dependent rules, for exactly that reason.
+            by_rule = {r.rule: r for r in governance}
+            expected = {"S11"} | ({"S8"} if "5.2" in pending else set()) | ({"S6"} if "5.4" in pending else set())
+            self.assertEqual(sorted(by_rule), sorted(expected), governance)
+            self.assertEqual(by_rule["S11"].detail, "; ".join(f"slice {n}: status is not 'approved'" for n in pending))
+            if "5.2" in pending:
+                self.assertEqual(set(by_rule["S8"].detail.split(", ")), RESIDENT_SELF_ROUTES)
+            if "5.4" in pending:
+                self.assertEqual(
+                    by_rule["S6"].detail,
+                    "file resident-auth/sms/renflair-whatsapp.contract.ts: whatsapp (whatsapp); "
+                    "file resident-auth/sms/renflair-whatsapp.provider.ts: whatsapp (whatsapp)",
+                )
+
+    def test_real_slice_5_2_state_is_consistent_and_its_scope_is_exact(self):
+        """Read-only: no half-approved state, no invented approval, and the approved scope is exactly what was reviewed."""
+        data = json.loads(REAL_MANIFEST.read_text())
+        sl = data["slices"]["5.2"]
+        self.assertIn(sl["status"], ("approved", PENDING_STATUS))
+        if sl["status"] == PENDING_STATUS:
+            self.assertEqual((sl["approver"], sl["date"]), ("", ""), "pending means no approver and no date")
+        else:
+            self.assertTrue(sl["approver"].strip() and sl["date"].strip())
+            self.assertNotEqual(sl["approver"], FIXTURE_APPROVER, "fixture metadata must never reach the real manifest")
+            self.assertNotEqual(sl["date"], FIXTURE_DATE)
+        self.assertEqual(set(sl["routes"]), RESIDENT_SELF_ROUTES)
+        self.assertEqual(len(sl["routes"]), 7)
+        for key in ("models", "enums", "tables", "functions", "extensions", "allowsVocabulary", "allowsTypes"):
+            self.assertEqual(sl[key], [], key)
+        self.assertEqual(data["allowedIdentifiers"], ["_api_v1_me_rent"])
 
     # S1 retained Milestone 0 checks
     def test_S1_env_file_present(self):
@@ -178,6 +270,44 @@ class ScopeGuardTests(unittest.TestCase):
         )
         self.assertOnly("S4")
 
+    # S4: a trigger that fires on TRUNCATE or DELETE is a protection, not destructive SQL; real destructive SQL is still caught
+    PROTECTIVE_TRIGGER = 'CREATE TRIGGER "t" BEFORE TRUNCATE ON "organizations" FOR EACH STATEMENT EXECUTE FUNCTION "f"();'
+
+    def test_S4_protective_triggers_are_not_destructive(self):
+        for sql in (
+            self.PROTECTIVE_TRIGGER,
+            'CREATE TRIGGER "t" AFTER TRUNCATE ON "organizations" FOR EACH STATEMENT EXECUTE FUNCTION "f"();',
+            'CREATE TRIGGER t BEFORE UPDATE OR DELETE OR TRUNCATE ON public."organizations"\n  FOR EACH STATEMENT EXECUTE FUNCTION f();',
+            'CREATE OR REPLACE TRIGGER t\n  BEFORE\n  TRUNCATE\n  ON organizations EXECUTE FUNCTION f();',
+            'CREATE CONSTRAINT TRIGGER t AFTER DELETE ON organizations DEFERRABLE INITIALLY DEFERRED EXECUTE FUNCTION f();',
+        ):
+            with self.subTest(sql=sql):
+                self.migration("20260101000000_x", f"-- phase-scope: slice-2.2\n{sql}\n")
+                self.assertNotIn("S4", self.failed())
+
+    def test_S4_real_truncate_after_a_protective_trigger_still_fails(self):
+        for sql in (
+            self.PROTECTIVE_TRIGGER + '\nTRUNCATE "organizations";',
+            self.PROTECTIVE_TRIGGER + ' TRUNCATE TABLE "organizations";',
+            self.PROTECTIVE_TRIGGER + '\nDELETE FROM "organizations";',
+        ):
+            with self.subTest(sql=sql):
+                self.migration("20260101000000_x", f"-- phase-scope: slice-2.2\n{sql}\n")
+                self.assertIn("S4", self.failed())
+
+    def test_S4_destructive_statement_before_a_protective_trigger_still_fails(self):
+        self.migration("20260101000000_x", f'-- phase-scope: slice-2.2\nTRUNCATE "organizations";\n{self.PROTECTIVE_TRIGGER}\n')
+        self.assertIn("S4", self.failed())
+
+    def test_S4_destructive_sql_inside_a_function_body_still_fails(self):
+        for body in ('TRUNCATE "organizations";', 'DELETE FROM "organizations";', 'DROP TABLE "organizations";'):
+            with self.subTest(body=body):
+                self.migration(
+                    "20260101000000_x",
+                    f"-- phase-scope: slice-2.2\nCREATE FUNCTION f() RETURNS void AS $$ BEGIN {body} END; $$ LANGUAGE plpgsql;\n",
+                )
+                self.assertIn("S4", self.failed())
+
     # S5 migration immutability
     def test_S5_edited_committed_migration(self):
         self.migration("20260101000000_x", '-- phase-scope: slice-2.2\nCREATE TABLE "organizations" (id int);\n')
@@ -195,20 +325,27 @@ class ScopeGuardTests(unittest.TestCase):
 
     # S6 forbidden vocabulary
     def test_S6_forbidden_file_name(self):
-        self.write("apps/api/src/refund.controller.ts", "export class X {}\n")
+        # (refund became approved vocabulary with slice 5.3, so this uses a word no slice allows)
+        self.write("apps/api/src/settlement.controller.ts", "export class X {}\n")
         self.assertOnly("S6")
 
     def test_S6_forbidden_schema_identifier(self):
-        self.write("prisma/schema.prisma", "\nmodel Organization {\n  id String @id\n  refundStatus String\n}\n", "a")
+        self.write("prisma/schema.prisma", "\nmodel Organization {\n  id String @id\n  settlementStatus String\n}\n", "a")
         self.assertOnly("S6")
 
     def test_S6_words_beyond_the_approved_slices_stay_forbidden(self):
-        # ledger, settlement, kyc, aadhaar, otp, sms and whatsapp are not declared by any slice
-        for word in ("ledger", "settlement", "kyc", "aadhaar", "otp", "sms", "whatsapp"):
+        # ledger, settlement, kyc, aadhaar and whatsapp are not declared by any slice (otp and sms are, by slice 5.1 only)
+        for word in ("ledger", "settlement", "kyc", "aadhaar", "whatsapp"):
             with self.subTest(word=word):
                 self.write("apps/api/src/" + word + ".util.ts", "export const a = 1;\n")
                 self.assertOnly("S6")
                 (self.root / "apps/api/src" / (word + ".util.ts")).unlink()
+
+    def test_S6_otp_and_sms_are_allowed_only_through_slice_5_1(self):
+        def drop(d):
+            d["slices"]["5.1"]["allowsVocabulary"] = [w for w in d["slices"]["5.1"]["allowsVocabulary"] if w not in ("otp", "sms")]
+        self.manifest(drop)
+        self.assertIn("S6", self.failed())
 
     def test_S6_approved_vocabulary_is_allowed_only_through_a_slice(self):
         def drop(d):
@@ -220,6 +357,81 @@ class ScopeGuardTests(unittest.TestCase):
     def test_S6_whole_word_matching_has_no_false_positive(self):
         self.write("apps/api/src/threshold.util.ts", "export const a = 1;\n")
         self.assertEqual(self.failed(), [])
+
+    # S6 slice 5.4: the token "whatsapp" in the names of exactly two adapter files, through one approved slice, and nowhere else
+    RENFLAIR_FILES = (
+        "apps/api/src/resident-auth/sms/renflair-whatsapp.contract.ts",
+        "apps/api/src/resident-auth/sms/renflair-whatsapp.provider.ts",
+    )
+
+    def add_renflair_files(self):
+        for rel in self.RENFLAIR_FILES:
+            self.write(rel, "export const a = 1;\n")
+
+    def test_S6_slice_5_4_adds_exactly_two_file_exceptions_and_nothing_else(self):
+        data = json.loads(REAL_MANIFEST.read_text())
+        sl = data["slices"]["5.4"]
+        # Holds before and after the owner signs: the scope is the same either way; only approval metadata differs.
+        self.assertIn(sl["status"], (PENDING_STATUS, "approved"))
+        if sl["status"] == "approved":
+            self.assertTrue(sl["approver"].strip() and sl["date"].strip(), "an approved slice names its approver and date")
+        for key in ("models", "enums", "tables", "functions", "extensions", "routes", "allowsVocabulary", "allowsTypes"):
+            self.assertEqual(sl[key], [], key)
+        self.assertEqual(
+            sl["allowsFileIdentifiers"],
+            {
+                "resident-auth/sms/renflair-whatsapp.contract.ts": ["whatsapp"],
+                "resident-auth/sms/renflair-whatsapp.provider.ts": ["whatsapp"],
+            },
+        )
+        self.assertEqual(data["allowedIdentifiers"], ["_api_v1_me_rent"], "no global identifier was added")
+        self.assertNotIn("whatsapp", [w for s5 in data["slices"].values() for w in s5.get("allowsVocabulary", [])])
+        self.assertIn("whatsapp", data["forbiddenWords"], "whatsapp stays a forbidden word")
+
+    def test_S6_the_two_adapter_files_pass_once_the_slice_is_approved(self):
+        self.add_renflair_files()
+        self.assertEqual(self.failed(), [])  # the fixture approves pending slices in its temporary copy only
+
+    def test_S6_the_adapter_files_fail_while_the_slice_is_unsigned(self):
+        self.add_renflair_files()
+        self.manifest(lambda d: d["slices"]["5.4"].update(status=PENDING_STATUS, approver="", date=""))
+        self.assertEqual(self.failed(), ["S11", "S6"])
+
+    def test_S6_a_broken_reference_or_blank_approver_withdraws_the_exception(self):
+        for change in ({"approver": ""}, {"date": ""}, {"ref": "docs/resident-portal/NO_SUCH_FILE.md#x"}):
+            with self.subTest(change=change):
+                self.add_renflair_files()
+                self.manifest(lambda d, c=change: d["slices"]["5.4"].update(c))
+                self.assertIn("S6", self.failed())
+                self.assertIn("S11", self.failed())
+
+    def test_S6_the_exception_covers_only_the_two_exact_paths(self):
+        self.add_renflair_files()
+        for rel in (
+            "apps/api/src/whatsapp.util.ts",
+            "apps/api/src/resident-auth/sms/whatsapp.provider.ts",
+            "apps/api/src/resident-auth/sms/renflair-whatsapp.other.ts",
+            "apps/api/src/other/renflair-whatsapp.provider.ts",
+            "apps/api/src/resident-auth/renflair-whatsapp.provider.ts",
+        ):
+            with self.subTest(path=rel):
+                self.write(rel, "export const a = 1;\n")
+                self.assertOnly("S6")
+                (self.root / rel).unlink()
+        self.assertEqual(self.failed(), [])
+
+    def test_S6_the_exception_does_not_reach_schema_sql_or_routes(self):
+        self.add_renflair_files()
+        self.write("prisma/schema.prisma", "\nmodel Organization {\n  id String @id\n  whatsapp String\n}\n", "a")
+        self.assertOnly("S6")
+        shutil.copy(REAL / "prisma/schema.prisma", self.root / "prisma/schema.prisma")
+        self.migration("20990101000000_x", 'CREATE TABLE "x" ("whatsapp" TEXT);\n')
+        self.assertIn("S6", self.failed())
+
+    def test_S6_removing_the_exception_fails_the_two_files_again(self):
+        self.add_renflair_files()
+        self.manifest(lambda d: d["slices"]["5.4"].pop("allowsFileIdentifiers"))
+        self.assertOnly("S6")
 
     # S7 money types
     def test_S7_decimal_and_float(self):
@@ -242,6 +454,83 @@ class ScopeGuardTests(unittest.TestCase):
         self.write("apps/api/src/extra.controller.ts",
                    "@Controller('extras')\nexport class E {\n  @Get('list')\n  l() {}\n}\n")
         self.assertOnly("S8")
+
+    # S8 / S11 governance states of the resident self-service slice (5.2), each in an isolated temporary fixture
+    def test_S8_pending_slice_fails_approval_rules_only_for_the_approval_reason(self):
+        self.add_resident_self_routes()
+        self.pend()
+        failures = self.failures()
+        self.assertEqual(sorted(failures), ["S11", "S8"], "no unrelated rule may fail")
+        self.assertEqual(failures["S11"].detail, "slice 5.2: status is not 'approved'")
+        self.assertEqual(set(failures["S8"].detail.split(", ")), RESIDENT_SELF_ROUTES)
+        # the .env protection is not involved: it neither fails here nor is it weakened
+        self.assertFalse(any(r.name == "no real .env file" and not r.ok for r in self.results()))
+        # and the guard never approves anything by itself
+        self.assertEqual(json.loads((self.root / "scripts/phase_scope.json").read_text())["slices"]["5.2"]["status"], PENDING_STATUS)
+
+    def test_S11_pending_slice_stays_unapproved_even_with_metadata_filled_in(self):
+        self.add_resident_self_routes()
+        self.pend(with_metadata=True)  # approver and date present but status is not approved
+        failures = self.failures()
+        self.assertEqual(sorted(failures), ["S11", "S8"])
+        self.assertEqual(failures["S11"].detail, "slice 5.2: status is not 'approved'")
+
+    def test_S11_approved_slice_without_approver_or_date_fails(self):
+        for field in ("approver", "date"):
+            with self.subTest(field=field):
+                self.manifest(lambda d, f=field: d["slices"]["5.2"].update({f: ""}))
+                self.assertIn("S11", self.failed())
+                self.manifest(lambda d: self.approve_pending_in_fixture(d) or d["slices"]["5.2"].update(approver=FIXTURE_APPROVER, date=FIXTURE_DATE))
+
+    def test_S8_approved_fixture_allows_exactly_the_seven_resident_routes(self):
+        self.add_resident_self_routes()
+        self.assertEqual({r for r in guard.declared_routes(self.root) if "/me" in r}, RESIDENT_SELF_ROUTES)
+        self.assertEqual(self.failed(), [], [r for r in self.results() if not r.ok])
+
+    def test_S8_approved_fixture_still_rejects_routes_and_verbs_beyond_the_seven(self):
+        self.add_resident_self_routes()
+        self.write("apps/api/src/resident-self/extra.controller.ts", (
+            "@Controller('me')\nexport class Extra {\n"
+            "  @Get('rent-history')\n  a() {}\n"
+            "  @Post('payments')\n  b() {}\n"
+            "  @Put('stay')\n  c() {}\n"
+            "  @Patch()\n  d() {}\n"
+            "  @Delete('invoices/:id')\n  e() {}\n}\n"))
+        failures = self.failures()
+        self.assertEqual(sorted(failures), ["S8"])
+        self.assertEqual(set(failures["S8"].detail.split(", ")), {
+            "GET /api/v1/me/rent-history", "POST /api/v1/me/payments", "PUT /api/v1/me/stay",
+            "PATCH /api/v1/me", "DELETE /api/v1/me/invoices/:id"})
+
+    def test_S6_rent_exception_is_the_exact_route_token_and_nothing_broader(self):
+        self.add_resident_self_routes()
+        data = json.loads((self.root / "scripts/phase_scope.json").read_text())
+        self.assertEqual(data["slices"]["5.2"]["allowsVocabulary"], [], "no broad vocabulary exception")
+        self.assertEqual(data["allowedIdentifiers"], ["_api_v1_me_rent"])
+        self.assertEqual(self.failed(), [])
+        # remove the exact-token exception: the rent-summary route is rejected again
+        self.manifest(lambda d: d.update(allowedIdentifiers=[]))
+        self.assertOnly("S6")
+
+    def test_S6_rent_stays_forbidden_everywhere_else_while_the_exception_exists(self):
+        self.add_resident_self_routes()
+        self.manifest(lambda d: d["slices"]["5.2"]["routes"].append("GET /api/v1/rent"))
+        self.write("apps/api/src/rent.controller.ts", "@Controller('rent')\nexport class R {\n  @Get()\n  a() {}\n}\n")
+        failures = self.failures()
+        self.assertEqual(sorted(failures), ["S6"])  # the route is listed (S8 passes) but the vocabulary is still forbidden
+        self.assertIn("_api_v1_rent", failures["S6"].detail)
+        self.assertNotIn("_api_v1_me_rent", failures["S6"].detail)
+
+    def test_S8_S11_cli_pending_fails_nonzero_for_approval_and_approved_fixture_passes(self):
+        script = str(HERE / "verify_phase_scope.py")
+        self.add_resident_self_routes()
+        approved = subprocess.run([sys.executable, script, "--root", str(self.root)], capture_output=True, text=True)
+        self.assertEqual(approved.returncode, 0, approved.stdout)
+        self.pend()
+        pending = subprocess.run([sys.executable, script, "--root", str(self.root)], capture_output=True, text=True)
+        self.assertEqual(pending.returncode, 1)
+        failing = sorted(line.split("\t")[1] for line in pending.stdout.splitlines() if line.startswith("FAIL"))
+        self.assertEqual(failing, ["S11", "S8"])
 
     # S9 raw SQL
     def test_S9_raw_sql(self):

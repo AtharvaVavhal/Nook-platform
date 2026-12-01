@@ -24,6 +24,17 @@ import { sqlStates, classifyFailure } from '../../src/common/tx-errors.js';
 import os from 'node:os';
 import { performance } from 'node:perf_hooks';
 import pg from 'pg';
+import { fixtureClock, todayIstKey } from './helpers/fixture-dates.js';
+
+/**
+ * Stay and invoice fixture dates are derived from today's Asia/Kolkata calendar day, never hard-coded: a correction
+ * older than NORMAL_WINDOW_DAYS (90) needs an owner exceptionRationale, so a literal date silently expires. `T.shift`
+ * maps the original September-2026 timeline (booking start, early-arrival proposals, October/November invoices) by
+ * whole months onto the month before today, keeping every day-of-month, time, order and month end. The same helper is
+ * swept over every day of 2026-2028 by `test/fixture-dates.test.ts`, which needs no database.
+ */
+const T = fixtureClock(todayIstKey());
+const I = { first: T.invoice('first'), issued: T.invoice('issued'), draft: T.invoice('draft') };
 
 /**
  * P4-2 corrections against a REAL PostgreSQL (the disposable integration database). These tests exercise the HTTP API, the
@@ -148,22 +159,26 @@ async function newOrg(): Promise<Org> {
   return { orgId, residentId, bedId, owner: owner!, owner2: owner2!, pm: pm!, pm2: pm2! };
 }
 
-/** A stay: booking 1 Sep 2026 - 1 Jan 2027 at 5000, admitted, ACTIVE check-in on 1 Oct 2026. */
+/**
+ * A stay at 5000, admitted, with an ACTIVE check-in. Dates are relative (see `T`): the booking and admission start on the
+ * first day of last month (at most ~61 days old, well inside the 90-day window), the booking runs four months, and the
+ * check-in is on the first day of this month. Originally 1 Sep 2026 - 1 Jan 2027 with a check-in on 1 Oct 2026.
+ */
 async function seedStay(org: Org) {
   const bookingId = randomUUID();
   const admissionId = randomUUID();
   const checkInId = randomUUID();
   await withMigratorClient(async (c) => {
     await c.query(
-      `INSERT INTO bookings (id, organization_id, resident_id, bed_id, start_date, end_date, monthly_price, updated_at) VALUES ($1,$2,$3,$4,'2026-09-01','2027-01-01',5000,now())`,
+      `INSERT INTO bookings (id, organization_id, resident_id, bed_id, start_date, end_date, monthly_price, updated_at) VALUES ($1,$2,$3,$4,'${T.shift('2026-09-01')}','${T.shift('2027-01-01')}',5000,now())`,
       [bookingId, org.orgId, org.residentId, org.bedId],
     );
     await c.query(
-      `INSERT INTO admissions (id, organization_id, booking_id, resident_id, bed_id, admission_date, status, updated_at) VALUES ($1,$2,$3,$4,$5,'2026-09-01','ADMITTED',now())`,
+      `INSERT INTO admissions (id, organization_id, booking_id, resident_id, bed_id, admission_date, status, updated_at) VALUES ($1,$2,$3,$4,$5,'${T.shift('2026-09-01')}','ADMITTED',now())`,
       [admissionId, org.orgId, bookingId, org.residentId, org.bedId],
     );
     await c.query(
-      `INSERT INTO check_ins (id, organization_id, admission_id, resident_id, bed_id, booking_id, check_in_at, status, updated_at) VALUES ($1,$2,$3,$4,$5,$6,'2026-10-01 04:00:00+00','ACTIVE',now())`,
+      `INSERT INTO check_ins (id, organization_id, admission_id, resident_id, bed_id, booking_id, check_in_at, status, updated_at) VALUES ($1,$2,$3,$4,$5,$6,'${T.shift('2026-10-01 04:00:00+00')}','ACTIVE',now())`,
       [checkInId, org.orgId, admissionId, org.residentId, org.bedId, bookingId],
     );
   });
@@ -408,8 +423,8 @@ test(
                 {
                   residentId: org.residentId,
                   bedId: org.bedId,
-                  startDate: '2027-02-01',
-                  endDate: '2027-03-01',
+                  startDate: T.shift('2027-02-01'),
+                  endDate: T.shift('2027-03-01'),
                   monthlyPrice: 5000,
                 },
                 null,
@@ -519,7 +534,7 @@ test(
         const checkout = randomUUID();
         await db("UPDATE check_ins SET status='CHECKED_OUT' WHERE id=$1", [allTargets[5].checkin]);
         await db(
-          `INSERT INTO check_outs(id,organization_id,check_in_id,resident_id,bed_id,booking_id,check_out_at,updated_at) SELECT $1,organization_id,id,resident_id,bed_id,booking_id,'2026-10-15',now() FROM check_ins WHERE id=$2`,
+          `INSERT INTO check_outs(id,organization_id,check_in_id,resident_id,bed_id,booking_id,check_out_at,updated_at) SELECT $1,organization_id,id,resident_id,bed_id,booking_id,'${T.shift('2026-10-15')}',now() FROM check_ins WHERE id=$2`,
           [checkout, allTargets[5].checkin],
         );
         const fields = [
@@ -527,13 +542,13 @@ test(
             targetType: 'BOOKING',
             targetId: allTargets[0].booking,
             fieldKey: 'startDate',
-            proposedValue: '2026-08-31',
+            proposedValue: T.shift('2026-08-31'),
           },
           {
             targetType: 'BOOKING',
             targetId: allTargets[1].booking,
             fieldKey: 'endDate',
-            proposedValue: '2026-12-31',
+            proposedValue: T.shift('2026-12-31'),
           },
           {
             targetType: 'BOOKING',
@@ -545,19 +560,19 @@ test(
             targetType: 'ADMISSION',
             targetId: allTargets[3].admission,
             fieldKey: 'admissionDate',
-            proposedValue: '2026-09-02',
+            proposedValue: T.shift('2026-09-02'),
           },
           {
             targetType: 'CHECK_IN',
             targetId: allTargets[4].checkin,
             fieldKey: 'checkInAt',
-            proposedValue: '2026-10-02T00:00:00Z',
+            proposedValue: T.shift('2026-10-02T00:00:00Z'),
           },
           {
             targetType: 'CHECK_OUT',
             targetId: checkout,
             fieldKey: 'checkOutAt',
-            proposedValue: '2026-10-16T00:00:00Z',
+            proposedValue: T.shift('2026-10-16T00:00:00Z'),
           },
         ];
         const fullProposals = await Promise.all(
@@ -596,7 +611,7 @@ test(
           scheduler
             .run({
               organizationIds: [org.orgId],
-              now: new Date('2026-11-10T04:00:00Z'),
+              now: new Date(T.shift('2026-11-10T04:00:00Z')),
               lookbackMonths: 0,
               maxAttempts: 1,
             })
@@ -608,8 +623,8 @@ test(
               {
                 residentId: org.residentId,
                 bedId: org.bedId,
-                startDate: '2026-09-01',
-                endDate: '2027-01-01',
+                startDate: T.shift('2026-09-01'),
+                endDate: T.shift('2027-01-01'),
                 monthlyPrice: 5000,
               },
               null,
@@ -964,7 +979,7 @@ test(
             const response = await post(
               org.owner,
               '/finance/invoices/generate-monthly',
-              { month: '2026-11', issue: false },
+              { month: T.shift('2026-11'), issue: false },
               null,
             ).expect(201);
             generation.push(response.body);
@@ -1081,13 +1096,16 @@ test('historical withdrawal constraint reproduces rollback and 500; corrected co
   const created = await post(org.pm, '/corrections', nameBody(org)).expect(201);
   const key = randomUUID();
   const constraint = 'correction_proposals_self_review_check';
-  const replace = async (expression: string) =>
+  // Re-creating the historical constraint must not re-validate the rows other tests (or an earlier run of this one) left in
+  // the shared table: a requester's own WITHDRAWN row is legal under the corrected constraint and would make a validating
+  // ADD CONSTRAINT fail. NOT VALID still enforces the check on every row this test inserts or updates (23514, the 500).
+  const replace = async (expression: string, notValid = false) =>
     withMigratorClient(async (c) => {
       await c.query('BEGIN');
       try {
         await c.query(`ALTER TABLE correction_proposals DROP CONSTRAINT ${constraint}`);
         await c.query(
-          `ALTER TABLE correction_proposals ADD CONSTRAINT ${constraint} CHECK (${expression})`,
+          `ALTER TABLE correction_proposals ADD CONSTRAINT ${constraint} CHECK (${expression})${notValid ? ' NOT VALID' : ''}`,
         );
         await c.query('COMMIT');
       } catch (error) {
@@ -1096,7 +1114,7 @@ test('historical withdrawal constraint reproduces rollback and 500; corrected co
       }
     });
   try {
-    await replace('requested_by <> decided_by OR decided_by IS NULL');
+    await replace('requested_by <> decided_by OR decided_by IS NULL', true);
     let observed: any;
     try {
       await app.get(PrismaService).db.correctionProposal.update({
@@ -1535,7 +1553,7 @@ test('database: a terminal proposal cannot be rewritten or deleted, even by the 
 test('check-in correction: sub-millisecond precision is preserved, the gap is recorded, issued/draft rules hold, and scheduler/manual generation cannot bypass the review', async () => {
   const org = await newOrg();
   const stay = await seedStay(org);
-  const proposed = '2026-09-05T09:30:15.123456+05:30';
+  const proposed = T.shift('2026-09-05T09:30:15.123456+05:30');
   const created = await post(org.pm, '/corrections', {
     targetType: 'CHECK_IN',
     targetId: stay.checkInId,
@@ -1563,7 +1581,11 @@ test('check-in correction: sub-millisecond precision is preserved, the gap is re
     `SELECT to_char(check_in_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US') t FROM check_ins WHERE id = $1`,
     [stay.checkInId],
   );
-  assert.equal(stored.t, '2026-09-05T04:00:15.123456', 'microseconds survive the correction');
+  assert.equal(
+    stored.t,
+    T.shift('2026-09-05T04:00:15.123456'),
+    'microseconds survive the correction',
+  );
 
   // September became billable and has no invoice: a billing gap is recorded, no invoice is created
   const gaps = await db(
@@ -1572,7 +1594,7 @@ test('check-in correction: sub-millisecond precision is preserved, the gap is re
   );
   assert.deepEqual(
     gaps.map((g) => [g.kind, g.outcome, g.m]),
-    [['BILLING_GAP', 'REVIEW_REQUIRED', '2026-09']],
+    [['BILLING_GAP', 'REVIEW_REQUIRED', T.shift('2026-09')]],
   );
   assert.equal(approved.body.financeReviewStatus, 'REVIEW_REQUIRED');
   assert.equal(
@@ -1585,7 +1607,7 @@ test('check-in correction: sub-millisecond precision is preserved, the gap is re
     const gen = await post(
       org.owner,
       '/finance/invoices/generate-monthly',
-      { month: '2026-09', issue },
+      { month: T.shift('2026-09'), issue },
       null,
     ).expect(201);
     assert.equal(gen.body.created, 0, `issue=${issue}`);
@@ -1594,13 +1616,13 @@ test('check-in correction: sub-millisecond precision is preserved, the gap is re
   await post(
     org.owner,
     '/finance/invoices',
-    { residentId: org.residentId, bookingId: stay.bookingId, month: '2026-09' },
+    { residentId: org.residentId, bookingId: stay.bookingId, month: T.shift('2026-09') },
     null,
   ).expect(409);
   assert.equal(
     (
       await db(
-        `SELECT 1 FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '2026-09'`,
+        `SELECT 1 FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '${T.shift('2026-09')}'`,
         [org.orgId],
       )
     ).length,
@@ -1630,14 +1652,14 @@ test('check-in correction: sub-millisecond precision is preserved, the gap is re
   const issuing = await post(
     org.owner,
     '/finance/invoices/generate-monthly',
-    { month: '2026-09', issue: true },
+    { month: T.shift('2026-09'), issue: true },
     null,
   ).expect(201);
   assert.equal(issuing.body.created, 0);
   const draftRun = await post(
     org.owner,
     '/finance/invoices/generate-monthly',
-    { month: '2026-09' },
+    { month: T.shift('2026-09') },
     null,
   ).expect(201);
   assert.equal(draftRun.body.created, 1);
@@ -1711,7 +1733,7 @@ test('invariants: a check-in in the future, a price without evidence and a booki
     targetType: 'BOOKING',
     targetId: stay.bookingId,
     fieldKey: 'endDate',
-    proposedValue: '2027-02-01',
+    proposedValue: T.shift('2027-02-01'),
     evidenceReference: 'e',
   }).expect(409);
   assert.equal(c.body.code, 'LIFECYCLE_CONFLICT');
@@ -1727,11 +1749,11 @@ test('price correction: draft recalculated, issued invoice untouched and flagged
     const draft = randomUUID();
     await withMigratorClient(async (c) => {
       await c.query(
-        `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000001','2026-10-01','2026-10-31',5000,'2026-10-05','ISSUED',now(),now())`,
+        `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000001','${I.issued.periodStart}','${I.issued.periodEnd}',5000,'${I.issued.dueDate}','ISSUED',now(),now())`,
         [issued, org.orgId, org.residentId, stay.bookingId],
       );
       await c.query(
-        `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000002','2026-11-01','2026-11-30',5000,'2026-11-05','DRAFT',now())`,
+        `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000002','${I.draft.periodStart}','${I.draft.periodEnd}',5000,'${I.draft.dueDate}','DRAFT',now())`,
         [draft, org.orgId, org.residentId, stay.bookingId],
       );
     });
@@ -1782,7 +1804,7 @@ test('race 9/10: a correction racing monthly generation never lets an unreviewed
       targetType: 'CHECK_IN',
       targetId: stay.checkInId,
       fieldKey: 'checkInAt',
-      proposedValue: '2026-09-05T09:30:00+05:30',
+      proposedValue: T.shift('2026-09-05T09:30:00+05:30'),
       reason: 'Early arrival',
       effectiveAt: new Date().toISOString(),
       evidenceReference: 'Register',
@@ -1792,7 +1814,7 @@ test('race 9/10: a correction racing monthly generation never lets an unreviewed
       post(
         org.owner2,
         '/finance/invoices/generate-monthly',
-        { month: '2026-09', issue: true },
+        { month: T.shift('2026-09'), issue: true },
         null,
       ),
     ]);
@@ -1801,7 +1823,7 @@ test('race 9/10: a correction racing monthly generation never lets an unreviewed
     assert.equal(
       (
         await db(
-          `SELECT 1 FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '2026-09'`,
+          `SELECT 1 FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '${T.shift('2026-09')}'`,
           [org.orgId],
         )
       ).length,
@@ -1873,7 +1895,7 @@ test('A6: a mixed concurrent workload (corrections, bookings, generation, paymen
     const stay = await seedStay(org);
     const issued = randomUUID();
     await db(
-      `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000001','2026-10-01','2026-10-31',5000,'2026-10-05','ISSUED',now(),now())`,
+      `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000001','${I.issued.periodStart}','${I.issued.periodEnd}',5000,'${I.issued.dueDate}','ISSUED',now(),now())`,
       [issued, org.orgId, org.residentId, stay.bookingId],
     );
     const price = await post(org.pm, '/corrections', {
@@ -1889,7 +1911,7 @@ test('A6: a mixed concurrent workload (corrections, bookings, generation, paymen
     const results = await Promise.all([
       post(org.owner, `/corrections/${price.body.id}/approve`, { decisionReason: 'ok' }),
       post(org.owner2, `/corrections/${name.body.id}/approve`, { decisionReason: 'ok' }),
-      post(org.owner, '/finance/invoices/generate-monthly', { month: '2026-11' }, null),
+      post(org.owner, '/finance/invoices/generate-monthly', { month: T.shift('2026-11') }, null),
       post(org.owner2, '/finance/payments', { invoiceId: issued, amount: 500, method: 'CASH' }),
       server
         .put(`/api/v1/residents/${org.residentId}`)
@@ -1901,8 +1923,8 @@ test('A6: a mixed concurrent workload (corrections, bookings, generation, paymen
         {
           residentId: org.residentId,
           bedId: org.bedId,
-          startDate: '2027-02-01',
-          endDate: '2027-03-01',
+          startDate: T.shift('2027-02-01'),
+          endDate: T.shift('2027-03-01'),
           monthlyPrice: 5000,
         },
         null,
@@ -1937,7 +1959,7 @@ test('race 7: a check-in correction racing a check-out ends consistent (applied,
       targetType: 'CHECK_IN',
       targetId: stay.checkInId,
       fieldKey: 'checkInAt',
-      proposedValue: '2026-09-20T10:00:00Z',
+      proposedValue: T.shift('2026-09-20T10:00:00Z'),
       reason: 'Early arrival',
       effectiveAt: new Date().toISOString(),
       evidenceReference: 'Register',
@@ -1947,7 +1969,7 @@ test('race 7: a check-in correction racing a check-out ends consistent (applied,
       post(
         org.owner2,
         `/check-ins/${stay.checkInId}/check-out`,
-        { checkOutAt: '2026-11-01T10:00:00Z' },
+        { checkOutAt: T.shift('2026-11-01T10:00:00Z') },
         null,
       ),
     ]);
@@ -1965,7 +1987,7 @@ test('race 7: a check-in correction racing a check-out ends consistent (applied,
     const applied = approve.status === 200;
     assert.equal(
       row.check_in_at.toISOString(),
-      applied ? '2026-09-20T10:00:00.000Z' : '2026-10-01T04:00:00.000Z',
+      applied ? T.shift('2026-09-20T10:00:00.000Z') : T.shift('2026-10-01T04:00:00.000Z'),
     );
     assert.equal(
       (await one(`SELECT status FROM correction_proposals WHERE id = $1`, [created.body.id]))
@@ -1985,7 +2007,7 @@ test('race 11: a price correction racing invoice issue ends either applied-and-f
     const stay = await seedStay(org);
     const draftId = randomUUID();
     await db(
-      `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000002','2026-11-01','2026-11-30',5000,'2026-11-05','DRAFT',now())`,
+      `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000002','${I.draft.periodStart}','${I.draft.periodEnd}',5000,'${I.draft.dueDate}','DRAFT',now())`,
       [draftId, org.orgId, org.residentId, stay.bookingId],
     );
     const created = await priceProposal(org.pm, stay.bookingId);
@@ -2046,7 +2068,7 @@ test('race 9: a price correction racing manual draft creation ends applied with 
       post(
         org.owner2,
         '/finance/invoices',
-        { residentId: org.residentId, bookingId: stay.bookingId, month: '2026-11' },
+        { residentId: org.residentId, bookingId: stay.bookingId, month: T.shift('2026-11') },
         null,
       ),
     ]);
@@ -2056,7 +2078,7 @@ test('race 9: a price correction racing manual draft creation ends applied with 
       JSON.stringify(approve.body),
     );
     const inv = await one(
-      `SELECT status, amount FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '2026-11'`,
+      `SELECT status, amount FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '${T.shift('2026-11')}'`,
       [org.orgId],
     );
     assert.equal(inv.status, 'DRAFT');
@@ -2766,7 +2788,7 @@ a6('scenario 7: check-in correction vs check-out', () =>
       targetType: 'CHECK_IN',
       targetId: stay.checkInId,
       fieldKey: 'checkInAt',
-      proposedValue: '2026-09-20T10:00:00Z',
+      proposedValue: T.shift('2026-09-20T10:00:00Z'),
       reason: 'Early arrival',
       effectiveAt: new Date().toISOString(),
       evidenceReference: 'Register',
@@ -2777,7 +2799,7 @@ a6('scenario 7: check-in correction vs check-out', () =>
         post(
           org.owner2,
           `/check-ins/${stay.checkInId}/check-out`,
-          { checkOutAt: '2026-11-01T10:00:00Z' },
+          { checkOutAt: T.shift('2026-11-01T10:00:00Z') },
           null,
         ),
       check: async (a, b) => {
@@ -2793,7 +2815,9 @@ a6('scenario 7: check-in correction vs check-out', () =>
         assert.ok(row.check_in_at <= row.check_out_at);
         assert.equal(
           row.check_in_at.toISOString(),
-          a.status === 200 ? '2026-09-20T10:00:00.000Z' : '2026-10-01T04:00:00.000Z',
+          a.status === 200
+            ? T.shift('2026-09-20T10:00:00.000Z')
+            : T.shift('2026-10-01T04:00:00.000Z'),
         );
         return a.status === 200 ? 'applied' : 'stale';
       },
@@ -2801,7 +2825,7 @@ a6('scenario 7: check-in correction vs check-out', () =>
   }),
 );
 
-const draftSql = `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000002','2026-11-01','2026-11-30',5000,'2026-11-05','DRAFT',now())`;
+const draftSql = `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000002','${I.draft.periodStart}','${I.draft.periodEnd}',5000,'${I.draft.dueDate}','DRAFT',now())`;
 
 a6('scenario 9: price correction vs createDraft', () =>
   interleave('scenario 9', async () => {
@@ -2815,7 +2839,7 @@ a6('scenario 9: price correction vs createDraft', () =>
         post(
           org.owner2,
           '/finance/invoices',
-          { residentId: org.residentId, bookingId: stay.bookingId, month: '2026-11' },
+          { residentId: org.residentId, bookingId: stay.bookingId, month: T.shift('2026-11') },
           null,
         ),
       check: async (a, b) => {
@@ -2825,7 +2849,7 @@ a6('scenario 9: price correction vs createDraft', () =>
           JSON.stringify(a.body),
         );
         const inv = await one(
-          `SELECT status, amount FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '2026-11'`,
+          `SELECT status, amount FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '${T.shift('2026-11')}'`,
           [org.orgId],
         );
         const price = Number(
@@ -2848,7 +2872,7 @@ a6('scenario 10: check-in correction vs monthly generation (billing gap)', () =>
       targetType: 'CHECK_IN',
       targetId: stay.checkInId,
       fieldKey: 'checkInAt',
-      proposedValue: '2026-09-05T09:30:00+05:30',
+      proposedValue: T.shift('2026-09-05T09:30:00+05:30'),
       reason: 'Early arrival',
       effectiveAt: new Date().toISOString(),
       evidenceReference: 'Register',
@@ -2859,7 +2883,7 @@ a6('scenario 10: check-in correction vs monthly generation (billing gap)', () =>
         post(
           org.owner2,
           '/finance/invoices/generate-monthly',
-          { month: '2026-09', issue: true },
+          { month: T.shift('2026-09'), issue: true },
           null,
         ),
       check: async (a, b) => {
@@ -2868,7 +2892,7 @@ a6('scenario 10: check-in correction vs monthly generation (billing gap)', () =>
         assert.equal(
           (
             await db(
-              `SELECT 1 FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '2026-09'`,
+              `SELECT 1 FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '${T.shift('2026-09')}'`,
               [org.orgId],
             )
           ).length,
@@ -2928,7 +2952,7 @@ a6('scenario 12: price correction vs payment (Resident-Invoice lock order)', () 
     const stay = await seedStay(org);
     const issued = randomUUID();
     await db(
-      `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000001','2026-10-01','2026-10-31',5000,'2026-10-05','ISSUED',now(),now())`,
+      `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000001','${I.issued.periodStart}','${I.issued.periodEnd}',5000,'${I.issued.dueDate}','ISSUED',now(),now())`,
       [issued, org.orgId, org.residentId, stay.bookingId],
     );
     const created = await priceProposal(org.pm, stay.bookingId);
@@ -3104,11 +3128,11 @@ test('finance: applying a price correction never rewrites an issued or paid invo
   const issued = randomUUID();
   const paid = randomUUID();
   await db(
-    `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000001','2026-10-01','2026-10-31',5000,'2026-10-05','ISSUED',now(),now())`,
+    `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000001','${I.issued.periodStart}','${I.issued.periodEnd}',5000,'${I.issued.dueDate}','ISSUED',now(),now())`,
     [issued, org.orgId, org.residentId, stay.bookingId],
   );
   await db(
-    `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, paid_amount, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000002','2026-09-01','2026-09-30',5000,'2026-09-05','PAID',now(),5000,now())`,
+    `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, paid_amount, updated_at) VALUES ($1,$2,$3,$4,'INV-2026-000002','${I.first.periodStart}','${I.first.periodEnd}',5000,'${I.first.dueDate}','PAID',now(),5000,now())`,
     [paid, org.orgId, org.residentId, stay.bookingId],
   );
   const snapshot = async () =>
@@ -3129,7 +3153,7 @@ test('finance: applying a price correction never rewrites an issued or paid invo
     targetType: 'CHECK_IN',
     targetId: gapStay.checkInId,
     fieldKey: 'checkInAt',
-    proposedValue: '2026-09-05T09:30:00+05:30',
+    proposedValue: T.shift('2026-09-05T09:30:00+05:30'),
     reason: 'Early arrival',
     effectiveAt: new Date().toISOString(),
     evidenceReference: 'Register',
@@ -3139,12 +3163,12 @@ test('finance: applying a price correction never rewrites an issued or paid invo
   const scheduler = schedulerApp.get(InvoiceSchedulerService);
   const run = await scheduler.run({
     organizationIds: [gapOrg.orgId],
-    now: new Date('2026-10-05T04:00:00Z'),
+    now: new Date(T.shift('2026-10-05T04:00:00Z')),
     lookbackMonths: 1,
     backoffMs: 1,
   });
   assert.equal(run.failed, 0);
-  const septemberRun = run.results.filter((r: { month: string }) => r.month === '2026-09');
+  const septemberRun = run.results.filter((r: { month: string }) => r.month === T.shift('2026-09'));
   assert.ok(septemberRun.length >= 1);
   assert.ok(
     septemberRun.every((r: { created?: number }) => (r.created ?? 0) === 0),
@@ -3156,21 +3180,21 @@ test('finance: applying a price correction never rewrites an issued or paid invo
   );
   const sept = () =>
     db(
-      `SELECT 1 FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '2026-09'`,
+      `SELECT 1 FROM invoices WHERE organization_id = $1 AND to_char(period_start,'YYYY-MM') = '${T.shift('2026-09')}'`,
       [gapOrg.orgId],
     );
   assert.equal((await sept()).length, 0);
   const manual = await post(
     gapOrg.owner,
     '/finance/invoices/generate-monthly',
-    { month: '2026-09', issue: true },
+    { month: T.shift('2026-09'), issue: true },
     null,
   ).expect(201);
   assert.equal(manual.body.created, 0);
   await post(
     gapOrg.owner,
     '/finance/invoices',
-    { residentId: gapOrg.residentId, bookingId: gapStay.bookingId, month: '2026-09' },
+    { residentId: gapOrg.residentId, bookingId: gapStay.bookingId, month: T.shift('2026-09') },
     null,
   ).expect(409);
   assert.equal((await sept()).length, 0, 'no invoice by any of the three paths');
@@ -3184,7 +3208,7 @@ test('finance: a billing review is resolved only by an independent OWNER, once, 
     targetType: 'CHECK_IN',
     targetId: stay.checkInId,
     fieldKey: 'checkInAt',
-    proposedValue: '2026-09-05T09:30:00+05:30',
+    proposedValue: T.shift('2026-09-05T09:30:00+05:30'),
     reason: 'Early arrival',
     effectiveAt: new Date().toISOString(),
     evidenceReference: 'Register',
@@ -3294,7 +3318,7 @@ for (const operation of ['reversal', 'credit', 'void'] as const) {
       const invoiceId = randomUUID();
       await db(
         `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, issued_at, updated_at)
-        VALUES ($1,$2,$3,$4,'INV-2026-000001','2026-10-01','2026-10-31',5000,'2026-10-05','ISSUED',now(),now())`,
+        VALUES ($1,$2,$3,$4,'INV-2026-000001','${I.issued.periodStart}','${I.issued.periodEnd}',5000,'${I.issued.dueDate}','ISSUED',now(),now())`,
         [invoiceId, org.orgId, org.residentId, stay.bookingId],
       );
       let paymentId: string | undefined;
@@ -3375,7 +3399,7 @@ a6('scenario 10-scheduler: check-in correction vs real scheduler with a billing 
       targetType: 'CHECK_IN',
       targetId: stay.checkInId,
       fieldKey: 'checkInAt',
-      proposedValue: '2026-09-05T09:30:00+05:30',
+      proposedValue: T.shift('2026-09-05T09:30:00+05:30'),
       reason: 'Register correction',
       effectiveAt: new Date().toISOString(),
       evidenceReference: 'Register',
@@ -3385,7 +3409,7 @@ a6('scenario 10-scheduler: check-in correction vs real scheduler with a billing 
       b: async () => {
         const result = await schedulerApp.get(InvoiceSchedulerService).run({
           organizationIds: [org.orgId],
-          now: new Date('2026-10-05T04:00:00Z'),
+          now: new Date(T.shift('2026-10-05T04:00:00Z')),
           lookbackMonths: 1,
           maxAttempts: 1,
         });
@@ -3397,7 +3421,7 @@ a6('scenario 10-scheduler: check-in correction vs real scheduler with a billing 
         assert.equal(
           (
             await one(
-              "SELECT count(*)::int n FROM invoices WHERE organization_id=$1 AND period_start='2026-09-01'",
+              `SELECT count(*)::int n FROM invoices WHERE organization_id=$1 AND period_start='${T.shift('2026-09-01')}'`,
               [org.orgId],
             )
           ).n,
@@ -3406,7 +3430,7 @@ a6('scenario 10-scheduler: check-in correction vs real scheduler with a billing 
         assert.equal(
           (
             await one(
-              "SELECT count(*)::int n FROM correction_finance_links WHERE proposal_id=$1 AND kind='BILLING_GAP' AND period_start='2026-09-01'",
+              `SELECT count(*)::int n FROM correction_finance_links WHERE proposal_id=$1 AND kind='BILLING_GAP' AND period_start='${T.shift('2026-09-01')}'`,
               [created.body.id],
             )
           ).n,
@@ -3418,3 +3442,182 @@ a6('scenario 10-scheduler: check-in correction vs real scheduler with a billing 
     };
   }),
 );
+
+// ------------------------------------------------------- check-in corrections stay inside the booking period
+// The booking runs 2026-09-01 to 2026-10-01 (the end date is exclusive), so its last booked day is 2026-09-30. It has ended, and the
+// resident is still checked in (an overstay). All instants are written in Asia/Kolkata. The same rule as a new check-in applies.
+
+/** A booking [2026-09-01, 2026-10-01) with an ACTIVE check-in at 2026-09-10 09:30 IST; the admission date is configurable. */
+async function seedPeriodStay(org: Org, admissionDate = '2026-09-01') {
+  const bookingId = randomUUID();
+  const admissionId = randomUUID();
+  const checkInId = randomUUID();
+  await db(
+    `INSERT INTO bookings (id, organization_id, resident_id, bed_id, start_date, end_date, monthly_price, updated_at)
+     VALUES ($1,$2,$3,$4,'2026-09-01','2026-10-01',5000,now())`,
+    [bookingId, org.orgId, org.residentId, org.bedId],
+  );
+  await db(
+    `INSERT INTO admissions (id, organization_id, booking_id, resident_id, bed_id, admission_date, status, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,'ADMITTED',now())`,
+    [admissionId, org.orgId, bookingId, org.residentId, org.bedId, admissionDate],
+  );
+  await db(
+    `INSERT INTO check_ins (id, organization_id, admission_id, resident_id, bed_id, booking_id, check_in_at, status, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,'2026-09-10 04:00:00+00','ACTIVE',now())`,
+    [checkInId, org.orgId, admissionId, org.residentId, org.bedId, bookingId],
+  );
+  return { bookingId, admissionId, checkInId };
+}
+const ORIGINAL_CHECK_IN_MS = Date.parse('2026-09-10T04:00:00Z');
+const checkInMs = async (checkInId: string) =>
+  Number(
+    (
+      await one(
+        `SELECT (extract(epoch from check_in_at) * 1000)::bigint AS ms FROM check_ins WHERE id = $1`,
+        [checkInId],
+      )
+    ).ms,
+  );
+const checkInCorrection = (checkInId: string, proposedValue: string) => ({
+  targetType: 'CHECK_IN',
+  targetId: checkInId,
+  fieldKey: 'checkInAt',
+  proposedValue,
+  reason: 'Arrival time was recorded wrongly',
+  effectiveAt: new Date().toISOString(),
+  evidenceReference: 'Check-in register',
+});
+
+for (const [label, value] of [
+  ['the first instant of the booking start date (00:00 IST)', '2026-09-01T00:00:00+05:30'],
+  ['a mid-period time', '2026-09-15T10:00:00+05:30'],
+  ['the last second of the final booked day (23:59:59 IST on 30 Sep)', '2026-09-30T23:59:59+05:30'],
+] as const) {
+  test(`check-in correction inside the booking period is accepted and applied: ${label}`, async () => {
+    const org = await newOrg();
+    const stay = await seedPeriodStay(org);
+    const created = await submit(org, checkInCorrection(stay.checkInId, value));
+    const approved = await approve(org, created.body.id).expect(200);
+    assert.equal(approved.body.status, 'APPLIED');
+    assert.equal(
+      await checkInMs(stay.checkInId),
+      Date.parse(value),
+      'the corrected instant is stored',
+    );
+  });
+}
+
+for (const [label, value, reason, admissionDate] of [
+  [
+    'one second before the booking start, with the admission rule firing first',
+    '2026-08-31T23:59:59+05:30',
+    'A check-in cannot precede the admission date',
+    '2026-09-01',
+  ],
+  [
+    'one second before the booking start, with the admission dated earlier (the period rule alone)',
+    '2026-08-31T23:59:59+05:30',
+    'A check-in must fall inside the booking period',
+    '2026-08-15',
+  ],
+  [
+    'midnight IST on the exclusive booking end date',
+    '2026-10-01T00:00:00+05:30',
+    'A check-in must fall inside the booking period',
+    '2026-09-01',
+  ],
+  [
+    'the same instant written in UTC (18:30Z on 30 Sep)',
+    '2026-09-30T18:30:00Z',
+    'A check-in must fall inside the booking period',
+    '2026-09-01',
+  ],
+  [
+    '01:30 IST on the end date, which is still 30 Sep in UTC (IST days, not UTC days)',
+    '2026-09-30T20:00:00Z',
+    'A check-in must fall inside the booking period',
+    '2026-09-01',
+  ],
+  [
+    'an overstayed check-in moved beyond the booking end',
+    '2026-10-15T10:00:00+05:30',
+    'A check-in must fall inside the booking period',
+    '2026-09-01',
+  ],
+] as const) {
+  test(`check-in correction outside the booking period is refused and stores nothing: ${label}`, async () => {
+    const before = await deadlocks();
+    const org = await newOrg();
+    const stay = await seedPeriodStay(org, admissionDate);
+    const refused = await post(
+      org.pm,
+      '/corrections',
+      checkInCorrection(stay.checkInId, value),
+    ).expect(409);
+    assert.equal(refused.body.code, 'LIFECYCLE_CONFLICT');
+    assert.ok(JSON.stringify(refused.body).includes(reason), JSON.stringify(refused.body));
+    assert.equal(await proposalCount(org.orgId), 0, 'a refused submission stores nothing');
+    assert.equal(
+      await checkInMs(stay.checkInId),
+      ORIGINAL_CHECK_IN_MS,
+      'the check-in is unchanged',
+    );
+    assert.equal(await deadlocks(), before, 'no deadlock');
+  });
+}
+
+test('check-in correction: a cancelled booking is still refused, even for a value inside the period', async () => {
+  const org = await newOrg();
+  const stay = await seedPeriodStay(org);
+  await db(`UPDATE bookings SET status = 'CANCELLED' WHERE id = $1`, [stay.bookingId]);
+  const refused = await post(
+    org.pm,
+    '/corrections',
+    checkInCorrection(stay.checkInId, '2026-09-15T10:00:00+05:30'),
+  ).expect(409);
+  assert.equal(refused.body.code, 'LIFECYCLE_CONFLICT');
+  assert.ok(
+    JSON.stringify(refused.body).includes('cancelled booking'),
+    JSON.stringify(refused.body),
+  );
+  assert.equal(await checkInMs(stay.checkInId), ORIGINAL_CHECK_IN_MS);
+});
+
+test('check-in correction: a collision with another stay of the bed is still refused; a value clear of it is accepted', async () => {
+  const org = await newOrg();
+  const stay = await seedPeriodStay(org);
+  // another resident occupied the same bed from 2 Sep to 9 Sep 2026 and was checked out
+  const other = await addResident(org, 'Earlier');
+  const second = await addBooking(org, other, '2026-09-01', '2026-10-01', '2026-09-01');
+  const secondCheckIn = randomUUID();
+  await db(
+    `INSERT INTO check_ins (id, organization_id, admission_id, resident_id, bed_id, booking_id, check_in_at, status, updated_at)
+     VALUES ($1,$2,$3,$4,$5,$6,'2026-09-02 04:00:00+00','CHECKED_OUT',now())`,
+    [secondCheckIn, org.orgId, second.admissionId, other, org.bedId, second.bookingId],
+  );
+  await db(
+    `INSERT INTO check_outs (organization_id, check_in_id, resident_id, bed_id, booking_id, check_out_at, updated_at)
+     VALUES ($1,$2,$3,$4,$5,'2026-09-09 04:00:00+00',now())`,
+    [org.orgId, secondCheckIn, other, org.bedId, second.bookingId],
+  );
+  const refused = await post(
+    org.pm,
+    '/corrections',
+    checkInCorrection(stay.checkInId, '2026-09-05T10:00:00+05:30'),
+  ).expect(409);
+  assert.equal(refused.body.code, 'LIFECYCLE_CONFLICT');
+  assert.ok(
+    JSON.stringify(refused.body).includes('overlap another recorded stay'),
+    JSON.stringify(refused.body),
+  );
+  assert.equal(await checkInMs(stay.checkInId), ORIGINAL_CHECK_IN_MS);
+  // 10:00 IST on 9 Sep is 04:30Z, after the other resident left at 04:00Z: inside the period and clear of the other stay
+  const accepted = await submit(
+    org,
+    checkInCorrection(stay.checkInId, '2026-09-09T10:00:00+05:30'),
+  );
+  const approved = await approve(org, accepted.body.id).expect(200);
+  assert.equal(approved.body.status, 'APPLIED');
+  assert.equal(await checkInMs(stay.checkInId), Date.parse('2026-09-09T10:00:00+05:30'));
+});

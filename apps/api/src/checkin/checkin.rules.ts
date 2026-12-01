@@ -5,6 +5,7 @@ import { BadRequestException, ConflictException } from '@nestjs/common';
  * service) and either return or throw, so they can be unit-tested without a database.
  */
 
+import { periodContains } from '../booking/booking.input.js';
 import { istDateOf } from '../common/time.js';
 
 export { resolveInstant } from '../common/time.js';
@@ -34,7 +35,7 @@ export function optionalText(value: unknown, field: string, max: number): string
 
 export interface CheckInFacts {
   admission: { status: string };
-  booking: { status: string };
+  booking: { status: string; startDate: Date; endDate: Date };
   bed: {
     archivedAt: Date | null;
     operationalStatus: string;
@@ -49,6 +50,8 @@ export interface CheckInFacts {
   activeOnBed: boolean;
   /** Another ACTIVE check-in for the same resident. */
   activeForResident: boolean;
+  /** The instant the check-in is being recorded (already normalized to an instant). */
+  checkInAt: Date;
 }
 
 /** Throws the first rule that is violated. Every failure is a 409 (state) so the UI can explain it. */
@@ -81,6 +84,13 @@ export function assertCanCheckIn(f: CheckInFacts): void {
     throw new ConflictException('This bed is currently occupied by another check-in');
   if (f.activeForResident) {
     throw new ConflictException('This resident already has an active check-in');
+  }
+  // Check-in must fall within the booking period [startDate, endDate) using Asia/Kolkata calendar days.
+  // The end date is exclusive: a check-in on the end date is already outside the booked period.
+  if (!periodContains(f.booking.startDate, f.booking.endDate, f.checkInAt)) {
+    throw new ConflictException(
+      'Check-in date must fall within the booking period (from the start date up to, not including, the end date)',
+    );
   }
 }
 

@@ -417,6 +417,19 @@ export class BookingService {
               : 'This booking has check-in history and can no longer be cancelled.',
           );
         }
+        // Also refuse cancellation if there is a non-cancelled admission: an admitted admission
+        // would be left on a cancelled booking, and a pending admission would be stranded.
+        const admission = await tx.admission.findFirst({
+          where: { bookingId: id, organizationId, status: { not: 'CANCELLED' } },
+          select: { id: true, status: true },
+        });
+        if (admission) {
+          throw new ConflictException(
+            admission.status === 'ADMITTED'
+              ? 'This booking has an admitted admission. Cancel the admission first.'
+              : 'This booking has a pending admission. Cancel the admission first.',
+          );
+        }
         await tx.booking.update({ where: { id }, data });
         await tx.auditEvent.create({
           data: {

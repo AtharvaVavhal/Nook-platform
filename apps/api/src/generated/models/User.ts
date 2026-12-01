@@ -214,6 +214,7 @@ export type UserWhereInput = {
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  depositTransactions?: Prisma.DepositTransactionListRelationFilter
   assignmentReplacements?: Prisma.StayAssignmentReplacementListRelationFilter
   transferReviewRequests?: Prisma.TransferFinanceReviewListRelationFilter
   transferReviewResolutions?: Prisma.TransferFinanceResolutionListRelationFilter
@@ -229,6 +230,7 @@ export type UserWhereInput = {
   paymentReversals?: Prisma.PaymentReversalListRelationFilter
   invoiceAdjustments?: Prisma.InvoiceAdjustmentListRelationFilter
   invoiceVoids?: Prisma.InvoiceVoidListRelationFilter
+  residentAccountsCreated?: Prisma.ResidentAccountListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -241,6 +243,7 @@ export type UserOrderByWithRelationInput = {
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  depositTransactions?: Prisma.DepositTransactionOrderByRelationAggregateInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementOrderByRelationAggregateInput
   transferReviewRequests?: Prisma.TransferFinanceReviewOrderByRelationAggregateInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionOrderByRelationAggregateInput
@@ -256,6 +259,7 @@ export type UserOrderByWithRelationInput = {
   paymentReversals?: Prisma.PaymentReversalOrderByRelationAggregateInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentOrderByRelationAggregateInput
   invoiceVoids?: Prisma.InvoiceVoidOrderByRelationAggregateInput
+  residentAccountsCreated?: Prisma.ResidentAccountOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -271,6 +275,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
+  depositTransactions?: Prisma.DepositTransactionListRelationFilter
   assignmentReplacements?: Prisma.StayAssignmentReplacementListRelationFilter
   transferReviewRequests?: Prisma.TransferFinanceReviewListRelationFilter
   transferReviewResolutions?: Prisma.TransferFinanceResolutionListRelationFilter
@@ -286,6 +291,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   paymentReversals?: Prisma.PaymentReversalListRelationFilter
   invoiceAdjustments?: Prisma.InvoiceAdjustmentListRelationFilter
   invoiceVoids?: Prisma.InvoiceVoidListRelationFilter
+  residentAccountsCreated?: Prisma.ResidentAccountListRelationFilter
 }, "id" | "loginIdentifier">
 
 export type UserOrderByWithAggregationInput = {
@@ -328,6 +334,7 @@ export type UserCreateInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -343,6 +350,7 @@ export type UserCreateInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -355,6 +363,7 @@ export type UserUncheckedCreateInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -370,6 +379,7 @@ export type UserUncheckedCreateInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUpdateInput = {
@@ -382,6 +392,7 @@ export type UserUpdateInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -397,6 +408,7 @@ export type UserUpdateInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -409,6 +421,7 @@ export type UserUncheckedUpdateInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -424,6 +437,7 @@ export type UserUncheckedUpdateInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -562,6 +576,20 @@ export type UserUpdateOneWithoutAuditEventsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditEventsInput, Prisma.UserUpdateWithoutAuditEventsInput>, Prisma.UserUncheckedUpdateWithoutAuditEventsInput>
+}
+
+export type UserCreateNestedOneWithoutDepositTransactionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepositTransactionsInput, Prisma.UserUncheckedCreateWithoutDepositTransactionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepositTransactionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutDepositTransactionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutDepositTransactionsInput, Prisma.UserUncheckedCreateWithoutDepositTransactionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutDepositTransactionsInput
+  upsert?: Prisma.UserUpsertWithoutDepositTransactionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutDepositTransactionsInput, Prisma.UserUpdateWithoutDepositTransactionsInput>, Prisma.UserUncheckedUpdateWithoutDepositTransactionsInput>
 }
 
 export type UserCreateNestedOneWithoutEnquiryFollowUpsInput = {
@@ -736,6 +764,22 @@ export type UserUpdateOneRequiredWithoutTransferReviewResolutionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutTransferReviewResolutionsInput, Prisma.UserUpdateWithoutTransferReviewResolutionsInput>, Prisma.UserUncheckedUpdateWithoutTransferReviewResolutionsInput>
 }
 
+export type UserCreateNestedOneWithoutResidentAccountsCreatedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutResidentAccountsCreatedInput, Prisma.UserUncheckedCreateWithoutResidentAccountsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutResidentAccountsCreatedInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutResidentAccountsCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutResidentAccountsCreatedInput, Prisma.UserUncheckedCreateWithoutResidentAccountsCreatedInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutResidentAccountsCreatedInput
+  upsert?: Prisma.UserUpsertWithoutResidentAccountsCreatedInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutResidentAccountsCreatedInput, Prisma.UserUpdateWithoutResidentAccountsCreatedInput>, Prisma.UserUncheckedUpdateWithoutResidentAccountsCreatedInput>
+}
+
 export type UserCreateWithoutMembershipsInput = {
   id?: string
   loginIdentifier: string
@@ -746,6 +790,7 @@ export type UserCreateWithoutMembershipsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -760,6 +805,7 @@ export type UserCreateWithoutMembershipsInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -772,6 +818,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -786,6 +833,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -814,6 +862,7 @@ export type UserUpdateWithoutMembershipsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -828,6 +877,7 @@ export type UserUpdateWithoutMembershipsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -840,6 +890,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -854,6 +905,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -866,6 +918,7 @@ export type UserCreateWithoutSessionsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -880,6 +933,7 @@ export type UserCreateWithoutSessionsInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -892,6 +946,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -906,6 +961,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -934,6 +990,7 @@ export type UserUpdateWithoutSessionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -948,6 +1005,7 @@ export type UserUpdateWithoutSessionsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -960,6 +1018,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -974,6 +1033,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAuditEventsInput = {
@@ -986,6 +1046,7 @@ export type UserCreateWithoutAuditEventsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -1000,6 +1061,7 @@ export type UserCreateWithoutAuditEventsInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditEventsInput = {
@@ -1012,6 +1074,7 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -1026,6 +1089,7 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditEventsInput = {
@@ -1054,6 +1118,7 @@ export type UserUpdateWithoutAuditEventsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -1068,6 +1133,7 @@ export type UserUpdateWithoutAuditEventsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditEventsInput = {
@@ -1080,6 +1146,7 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -1094,9 +1161,10 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
-export type UserCreateWithoutEnquiryFollowUpsInput = {
+export type UserCreateWithoutDepositTransactionsInput = {
   id?: string
   loginIdentifier: string
   passwordHash: string
@@ -1117,12 +1185,14 @@ export type UserCreateWithoutEnquiryFollowUpsInput = {
   memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpCreateNestedManyWithoutUserInput
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
-export type UserUncheckedCreateWithoutEnquiryFollowUpsInput = {
+export type UserUncheckedCreateWithoutDepositTransactionsInput = {
   id?: string
   loginIdentifier: string
   passwordHash: string
@@ -1143,9 +1213,139 @@ export type UserUncheckedCreateWithoutEnquiryFollowUpsInput = {
   memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedCreateNestedManyWithoutUserInput
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutDepositTransactionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepositTransactionsInput, Prisma.UserUncheckedCreateWithoutDepositTransactionsInput>
+}
+
+export type UserUpsertWithoutDepositTransactionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutDepositTransactionsInput, Prisma.UserUncheckedUpdateWithoutDepositTransactionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutDepositTransactionsInput, Prisma.UserUncheckedCreateWithoutDepositTransactionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutDepositTransactionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutDepositTransactionsInput, Prisma.UserUncheckedUpdateWithoutDepositTransactionsInput>
+}
+
+export type UserUpdateWithoutDepositTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  loginIdentifier?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
+  correctionsRequested?: Prisma.CorrectionProposalUpdateManyWithoutRequesterNestedInput
+  correctionsDecided?: Prisma.CorrectionProposalUpdateManyWithoutDeciderNestedInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUpdateManyWithoutActorNestedInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkUpdateManyWithoutResolverNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutActorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpUpdateManyWithoutUserNestedInput
+  paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
+  invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutDepositTransactionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  loginIdentifier?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
+  correctionsRequested?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutRequesterNestedInput
+  correctionsDecided?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutDeciderNestedInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedUpdateManyWithoutActorNestedInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutResolverNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutActorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedUpdateManyWithoutUserNestedInput
+  paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutEnquiryFollowUpsInput = {
+  id?: string
+  loginIdentifier: string
+  passwordHash: string
+  displayName: string
+  status?: $Enums.UserStatus
+  passwordChangeRequired?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
+  correctionsRequested?: Prisma.CorrectionProposalCreateNestedManyWithoutRequesterInput
+  correctionsDecided?: Prisma.CorrectionProposalCreateNestedManyWithoutDeciderInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptCreateNestedManyWithoutActorInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutResolverInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutActorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
+  invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutEnquiryFollowUpsInput = {
+  id?: string
+  loginIdentifier: string
+  passwordHash: string
+  displayName: string
+  status?: $Enums.UserStatus
+  passwordChangeRequired?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
+  correctionsRequested?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutRequesterInput
+  correctionsDecided?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutDeciderInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedCreateNestedManyWithoutActorInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutResolverInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutActorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutEnquiryFollowUpsInput = {
@@ -1174,6 +1374,7 @@ export type UserUpdateWithoutEnquiryFollowUpsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -1188,6 +1389,7 @@ export type UserUpdateWithoutEnquiryFollowUpsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnquiryFollowUpsInput = {
@@ -1200,6 +1402,7 @@ export type UserUncheckedUpdateWithoutEnquiryFollowUpsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -1214,6 +1417,7 @@ export type UserUncheckedUpdateWithoutEnquiryFollowUpsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPaymentReversalsInput = {
@@ -1226,6 +1430,7 @@ export type UserCreateWithoutPaymentReversalsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -1240,6 +1445,7 @@ export type UserCreateWithoutPaymentReversalsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpCreateNestedManyWithoutUserInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPaymentReversalsInput = {
@@ -1252,6 +1458,7 @@ export type UserUncheckedCreateWithoutPaymentReversalsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -1266,6 +1473,7 @@ export type UserUncheckedCreateWithoutPaymentReversalsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedCreateNestedManyWithoutUserInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPaymentReversalsInput = {
@@ -1294,6 +1502,7 @@ export type UserUpdateWithoutPaymentReversalsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -1308,6 +1517,7 @@ export type UserUpdateWithoutPaymentReversalsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpUpdateManyWithoutUserNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentReversalsInput = {
@@ -1320,6 +1530,7 @@ export type UserUncheckedUpdateWithoutPaymentReversalsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -1334,6 +1545,7 @@ export type UserUncheckedUpdateWithoutPaymentReversalsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedUpdateManyWithoutUserNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutInvoiceAdjustmentsInput = {
@@ -1346,6 +1558,7 @@ export type UserCreateWithoutInvoiceAdjustmentsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -1360,6 +1573,7 @@ export type UserCreateWithoutInvoiceAdjustmentsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpCreateNestedManyWithoutUserInput
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutInvoiceAdjustmentsInput = {
@@ -1372,6 +1586,7 @@ export type UserUncheckedCreateWithoutInvoiceAdjustmentsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -1386,6 +1601,7 @@ export type UserUncheckedCreateWithoutInvoiceAdjustmentsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedCreateNestedManyWithoutUserInput
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutInvoiceAdjustmentsInput = {
@@ -1414,6 +1630,7 @@ export type UserUpdateWithoutInvoiceAdjustmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -1428,6 +1645,7 @@ export type UserUpdateWithoutInvoiceAdjustmentsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpUpdateManyWithoutUserNestedInput
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
@@ -1440,6 +1658,7 @@ export type UserUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -1454,6 +1673,7 @@ export type UserUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedUpdateManyWithoutUserNestedInput
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutInvoiceVoidsInput = {
@@ -1466,6 +1686,7 @@ export type UserCreateWithoutInvoiceVoidsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -1480,6 +1701,7 @@ export type UserCreateWithoutInvoiceVoidsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpCreateNestedManyWithoutUserInput
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutInvoiceVoidsInput = {
@@ -1492,6 +1714,7 @@ export type UserUncheckedCreateWithoutInvoiceVoidsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -1506,6 +1729,7 @@ export type UserUncheckedCreateWithoutInvoiceVoidsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedCreateNestedManyWithoutUserInput
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutInvoiceVoidsInput = {
@@ -1534,6 +1758,7 @@ export type UserUpdateWithoutInvoiceVoidsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -1548,6 +1773,7 @@ export type UserUpdateWithoutInvoiceVoidsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpUpdateManyWithoutUserNestedInput
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvoiceVoidsInput = {
@@ -1560,6 +1786,7 @@ export type UserUncheckedUpdateWithoutInvoiceVoidsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -1574,6 +1801,7 @@ export type UserUncheckedUpdateWithoutInvoiceVoidsInput = {
   enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedUpdateManyWithoutUserNestedInput
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCorrectionsRequestedInput = {
@@ -1586,6 +1814,7 @@ export type UserCreateWithoutCorrectionsRequestedInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -1600,6 +1829,7 @@ export type UserCreateWithoutCorrectionsRequestedInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCorrectionsRequestedInput = {
@@ -1612,6 +1842,7 @@ export type UserUncheckedCreateWithoutCorrectionsRequestedInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -1626,6 +1857,7 @@ export type UserUncheckedCreateWithoutCorrectionsRequestedInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCorrectionsRequestedInput = {
@@ -1643,6 +1875,7 @@ export type UserCreateWithoutCorrectionsDecidedInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -1657,6 +1890,7 @@ export type UserCreateWithoutCorrectionsDecidedInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCorrectionsDecidedInput = {
@@ -1669,6 +1903,7 @@ export type UserUncheckedCreateWithoutCorrectionsDecidedInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -1683,6 +1918,7 @@ export type UserUncheckedCreateWithoutCorrectionsDecidedInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCorrectionsDecidedInput = {
@@ -1711,6 +1947,7 @@ export type UserUpdateWithoutCorrectionsRequestedInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -1725,6 +1962,7 @@ export type UserUpdateWithoutCorrectionsRequestedInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCorrectionsRequestedInput = {
@@ -1737,6 +1975,7 @@ export type UserUncheckedUpdateWithoutCorrectionsRequestedInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -1751,6 +1990,7 @@ export type UserUncheckedUpdateWithoutCorrectionsRequestedInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCorrectionsDecidedInput = {
@@ -1774,6 +2014,7 @@ export type UserUpdateWithoutCorrectionsDecidedInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -1788,6 +2029,7 @@ export type UserUpdateWithoutCorrectionsDecidedInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCorrectionsDecidedInput = {
@@ -1800,6 +2042,7 @@ export type UserUncheckedUpdateWithoutCorrectionsDecidedInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -1814,6 +2057,7 @@ export type UserUncheckedUpdateWithoutCorrectionsDecidedInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCorrectionReceiptsInput = {
@@ -1826,6 +2070,7 @@ export type UserCreateWithoutCorrectionReceiptsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -1840,6 +2085,7 @@ export type UserCreateWithoutCorrectionReceiptsInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCorrectionReceiptsInput = {
@@ -1852,6 +2098,7 @@ export type UserUncheckedCreateWithoutCorrectionReceiptsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -1866,6 +2113,7 @@ export type UserUncheckedCreateWithoutCorrectionReceiptsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCorrectionReceiptsInput = {
@@ -1894,6 +2142,7 @@ export type UserUpdateWithoutCorrectionReceiptsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -1908,6 +2157,7 @@ export type UserUpdateWithoutCorrectionReceiptsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCorrectionReceiptsInput = {
@@ -1920,6 +2170,7 @@ export type UserUncheckedUpdateWithoutCorrectionReceiptsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -1934,6 +2185,7 @@ export type UserUncheckedUpdateWithoutCorrectionReceiptsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCorrectionLinksResolvedInput = {
@@ -1946,6 +2198,7 @@ export type UserCreateWithoutCorrectionLinksResolvedInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -1960,6 +2213,7 @@ export type UserCreateWithoutCorrectionLinksResolvedInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCorrectionLinksResolvedInput = {
@@ -1972,6 +2226,7 @@ export type UserUncheckedCreateWithoutCorrectionLinksResolvedInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -1986,6 +2241,7 @@ export type UserUncheckedCreateWithoutCorrectionLinksResolvedInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCorrectionLinksResolvedInput = {
@@ -2014,6 +2270,7 @@ export type UserUpdateWithoutCorrectionLinksResolvedInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -2028,6 +2285,7 @@ export type UserUpdateWithoutCorrectionLinksResolvedInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCorrectionLinksResolvedInput = {
@@ -2040,6 +2298,7 @@ export type UserUncheckedUpdateWithoutCorrectionLinksResolvedInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -2054,6 +2313,7 @@ export type UserUncheckedUpdateWithoutCorrectionLinksResolvedInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutTransfersInput = {
@@ -2066,6 +2326,7 @@ export type UserCreateWithoutTransfersInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
@@ -2080,6 +2341,7 @@ export type UserCreateWithoutTransfersInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTransfersInput = {
@@ -2092,6 +2354,7 @@ export type UserUncheckedCreateWithoutTransfersInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
@@ -2106,6 +2369,7 @@ export type UserUncheckedCreateWithoutTransfersInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTransfersInput = {
@@ -2134,6 +2398,7 @@ export type UserUpdateWithoutTransfersInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
@@ -2148,6 +2413,7 @@ export type UserUpdateWithoutTransfersInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransfersInput = {
@@ -2160,6 +2426,7 @@ export type UserUncheckedUpdateWithoutTransfersInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
@@ -2174,6 +2441,7 @@ export type UserUncheckedUpdateWithoutTransfersInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAssignmentReplacementsInput = {
@@ -2186,6 +2454,7 @@ export type UserCreateWithoutAssignmentReplacementsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
   correctionsRequested?: Prisma.CorrectionProposalCreateNestedManyWithoutRequesterInput
@@ -2200,6 +2469,7 @@ export type UserCreateWithoutAssignmentReplacementsInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignmentReplacementsInput = {
@@ -2212,6 +2482,7 @@ export type UserUncheckedCreateWithoutAssignmentReplacementsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
   correctionsRequested?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutRequesterInput
@@ -2226,6 +2497,7 @@ export type UserUncheckedCreateWithoutAssignmentReplacementsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignmentReplacementsInput = {
@@ -2254,6 +2526,7 @@ export type UserUpdateWithoutAssignmentReplacementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
   correctionsRequested?: Prisma.CorrectionProposalUpdateManyWithoutRequesterNestedInput
@@ -2268,6 +2541,7 @@ export type UserUpdateWithoutAssignmentReplacementsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignmentReplacementsInput = {
@@ -2280,6 +2554,7 @@ export type UserUncheckedUpdateWithoutAssignmentReplacementsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
   correctionsRequested?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutRequesterNestedInput
@@ -2294,6 +2569,7 @@ export type UserUncheckedUpdateWithoutAssignmentReplacementsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutTransferReviewRequestsInput = {
@@ -2306,6 +2582,7 @@ export type UserCreateWithoutTransferReviewRequestsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
   correctionsRequested?: Prisma.CorrectionProposalCreateNestedManyWithoutRequesterInput
@@ -2320,6 +2597,7 @@ export type UserCreateWithoutTransferReviewRequestsInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTransferReviewRequestsInput = {
@@ -2332,6 +2610,7 @@ export type UserUncheckedCreateWithoutTransferReviewRequestsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
   correctionsRequested?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutRequesterInput
@@ -2346,6 +2625,7 @@ export type UserUncheckedCreateWithoutTransferReviewRequestsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTransferReviewRequestsInput = {
@@ -2374,6 +2654,7 @@ export type UserUpdateWithoutTransferReviewRequestsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
   correctionsRequested?: Prisma.CorrectionProposalUpdateManyWithoutRequesterNestedInput
@@ -2388,6 +2669,7 @@ export type UserUpdateWithoutTransferReviewRequestsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransferReviewRequestsInput = {
@@ -2400,6 +2682,7 @@ export type UserUncheckedUpdateWithoutTransferReviewRequestsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
   correctionsRequested?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutRequesterNestedInput
@@ -2414,6 +2697,7 @@ export type UserUncheckedUpdateWithoutTransferReviewRequestsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutTransferReviewResolutionsInput = {
@@ -2426,6 +2710,7 @@ export type UserCreateWithoutTransferReviewResolutionsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
   correctionsRequested?: Prisma.CorrectionProposalCreateNestedManyWithoutRequesterInput
@@ -2440,6 +2725,7 @@ export type UserCreateWithoutTransferReviewResolutionsInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTransferReviewResolutionsInput = {
@@ -2452,6 +2738,7 @@ export type UserUncheckedCreateWithoutTransferReviewResolutionsInput = {
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
   correctionsRequested?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutRequesterInput
@@ -2466,6 +2753,7 @@ export type UserUncheckedCreateWithoutTransferReviewResolutionsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTransferReviewResolutionsInput = {
@@ -2494,6 +2782,7 @@ export type UserUpdateWithoutTransferReviewResolutionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
   correctionsRequested?: Prisma.CorrectionProposalUpdateManyWithoutRequesterNestedInput
@@ -2508,6 +2797,7 @@ export type UserUpdateWithoutTransferReviewResolutionsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransferReviewResolutionsInput = {
@@ -2520,8 +2810,138 @@ export type UserUncheckedUpdateWithoutTransferReviewResolutionsInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
   transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
+  correctionsRequested?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutRequesterNestedInput
+  correctionsDecided?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutDeciderNestedInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedUpdateManyWithoutActorNestedInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutResolverNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutActorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedUpdateManyWithoutUserNestedInput
+  paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutResidentAccountsCreatedInput = {
+  id?: string
+  loginIdentifier: string
+  passwordHash: string
+  displayName: string
+  status?: $Enums.UserStatus
+  passwordChangeRequired?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
+  correctionsRequested?: Prisma.CorrectionProposalCreateNestedManyWithoutRequesterInput
+  correctionsDecided?: Prisma.CorrectionProposalCreateNestedManyWithoutDeciderInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptCreateNestedManyWithoutActorInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutResolverInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutActorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpCreateNestedManyWithoutUserInput
+  paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
+  invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+}
+
+export type UserUncheckedCreateWithoutResidentAccountsCreatedInput = {
+  id?: string
+  loginIdentifier: string
+  passwordHash: string
+  displayName: string
+  status?: $Enums.UserStatus
+  passwordChangeRequired?: boolean
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
+  correctionsRequested?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutRequesterInput
+  correctionsDecided?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutDeciderInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedCreateNestedManyWithoutActorInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutResolverInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutActorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedCreateNestedManyWithoutUserInput
+  paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+}
+
+export type UserCreateOrConnectWithoutResidentAccountsCreatedInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutResidentAccountsCreatedInput, Prisma.UserUncheckedCreateWithoutResidentAccountsCreatedInput>
+}
+
+export type UserUpsertWithoutResidentAccountsCreatedInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutResidentAccountsCreatedInput, Prisma.UserUncheckedUpdateWithoutResidentAccountsCreatedInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutResidentAccountsCreatedInput, Prisma.UserUncheckedCreateWithoutResidentAccountsCreatedInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutResidentAccountsCreatedInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutResidentAccountsCreatedInput, Prisma.UserUncheckedUpdateWithoutResidentAccountsCreatedInput>
+}
+
+export type UserUpdateWithoutResidentAccountsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  loginIdentifier?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
+  correctionsRequested?: Prisma.CorrectionProposalUpdateManyWithoutRequesterNestedInput
+  correctionsDecided?: Prisma.CorrectionProposalUpdateManyWithoutDeciderNestedInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUpdateManyWithoutActorNestedInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkUpdateManyWithoutResolverNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutActorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpUpdateManyWithoutUserNestedInput
+  paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
+  invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+}
+
+export type UserUncheckedUpdateWithoutResidentAccountsCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  loginIdentifier?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
   correctionsRequested?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutRequesterNestedInput
   correctionsDecided?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutDeciderNestedInput
   correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedUpdateManyWithoutActorNestedInput
@@ -2542,6 +2962,7 @@ export type UserUncheckedUpdateWithoutTransferReviewResolutionsInput = {
  */
 
 export type UserCountOutputType = {
+  depositTransactions: number
   assignmentReplacements: number
   transferReviewRequests: number
   transferReviewResolutions: number
@@ -2557,9 +2978,11 @@ export type UserCountOutputType = {
   paymentReversals: number
   invoiceAdjustments: number
   invoiceVoids: number
+  residentAccountsCreated: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  depositTransactions?: boolean | UserCountOutputTypeCountDepositTransactionsArgs
   assignmentReplacements?: boolean | UserCountOutputTypeCountAssignmentReplacementsArgs
   transferReviewRequests?: boolean | UserCountOutputTypeCountTransferReviewRequestsArgs
   transferReviewResolutions?: boolean | UserCountOutputTypeCountTransferReviewResolutionsArgs
@@ -2575,6 +2998,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   paymentReversals?: boolean | UserCountOutputTypeCountPaymentReversalsArgs
   invoiceAdjustments?: boolean | UserCountOutputTypeCountInvoiceAdjustmentsArgs
   invoiceVoids?: boolean | UserCountOutputTypeCountInvoiceVoidsArgs
+  residentAccountsCreated?: boolean | UserCountOutputTypeCountResidentAccountsCreatedArgs
 }
 
 /**
@@ -2585,6 +3009,13 @@ export type UserCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensi
    * Select specific fields to fetch from the UserCountOutputType
    */
   select?: Prisma.UserCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountDepositTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DepositTransactionWhereInput
 }
 
 /**
@@ -2692,6 +3123,13 @@ export type UserCountOutputTypeCountInvoiceVoidsArgs<ExtArgs extends runtime.Typ
   where?: Prisma.InvoiceVoidWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountResidentAccountsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResidentAccountWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2703,6 +3141,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  depositTransactions?: boolean | Prisma.User$depositTransactionsArgs<ExtArgs>
   assignmentReplacements?: boolean | Prisma.User$assignmentReplacementsArgs<ExtArgs>
   transferReviewRequests?: boolean | Prisma.User$transferReviewRequestsArgs<ExtArgs>
   transferReviewResolutions?: boolean | Prisma.User$transferReviewResolutionsArgs<ExtArgs>
@@ -2718,6 +3157,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   paymentReversals?: boolean | Prisma.User$paymentReversalsArgs<ExtArgs>
   invoiceAdjustments?: boolean | Prisma.User$invoiceAdjustmentsArgs<ExtArgs>
   invoiceVoids?: boolean | Prisma.User$invoiceVoidsArgs<ExtArgs>
+  residentAccountsCreated?: boolean | Prisma.User$residentAccountsCreatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -2759,6 +3199,7 @@ export type UserSelectScalar = {
 
 export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "loginIdentifier" | "passwordHash" | "displayName" | "status" | "passwordChangeRequired" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  depositTransactions?: boolean | Prisma.User$depositTransactionsArgs<ExtArgs>
   assignmentReplacements?: boolean | Prisma.User$assignmentReplacementsArgs<ExtArgs>
   transferReviewRequests?: boolean | Prisma.User$transferReviewRequestsArgs<ExtArgs>
   transferReviewResolutions?: boolean | Prisma.User$transferReviewResolutionsArgs<ExtArgs>
@@ -2774,6 +3215,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   paymentReversals?: boolean | Prisma.User$paymentReversalsArgs<ExtArgs>
   invoiceAdjustments?: boolean | Prisma.User$invoiceAdjustmentsArgs<ExtArgs>
   invoiceVoids?: boolean | Prisma.User$invoiceVoidsArgs<ExtArgs>
+  residentAccountsCreated?: boolean | Prisma.User$residentAccountsCreatedArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -2782,6 +3224,7 @@ export type UserIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensi
 export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "User"
   objects: {
+    depositTransactions: Prisma.$DepositTransactionPayload<ExtArgs>[]
     assignmentReplacements: Prisma.$StayAssignmentReplacementPayload<ExtArgs>[]
     transferReviewRequests: Prisma.$TransferFinanceReviewPayload<ExtArgs>[]
     transferReviewResolutions: Prisma.$TransferFinanceResolutionPayload<ExtArgs>[]
@@ -2797,6 +3240,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     paymentReversals: Prisma.$PaymentReversalPayload<ExtArgs>[]
     invoiceAdjustments: Prisma.$InvoiceAdjustmentPayload<ExtArgs>[]
     invoiceVoids: Prisma.$InvoiceVoidPayload<ExtArgs>[]
+    residentAccountsCreated: Prisma.$ResidentAccountPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3205,6 +3649,7 @@ readonly fields: UserFieldRefs;
  */
 export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  depositTransactions<T extends Prisma.User$depositTransactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$depositTransactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DepositTransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   assignmentReplacements<T extends Prisma.User$assignmentReplacementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$assignmentReplacementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$StayAssignmentReplacementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transferReviewRequests<T extends Prisma.User$transferReviewRequestsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$transferReviewRequestsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransferFinanceReviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transferReviewResolutions<T extends Prisma.User$transferReviewResolutionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$transferReviewResolutionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransferFinanceResolutionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -3220,6 +3665,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   paymentReversals<T extends Prisma.User$paymentReversalsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$paymentReversalsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentReversalPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoiceAdjustments<T extends Prisma.User$invoiceAdjustmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoiceAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceAdjustmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoiceVoids<T extends Prisma.User$invoiceVoidsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoiceVoidsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceVoidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  residentAccountsCreated<T extends Prisma.User$residentAccountsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$residentAccountsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3651,6 +4097,30 @@ export type UserDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
 }
 
 /**
+ * User.depositTransactions
+ */
+export type User$depositTransactionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DepositTransaction
+   */
+  select?: Prisma.DepositTransactionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the DepositTransaction
+   */
+  omit?: Prisma.DepositTransactionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DepositTransactionInclude<ExtArgs> | null
+  where?: Prisma.DepositTransactionWhereInput
+  orderBy?: Prisma.DepositTransactionOrderByWithRelationInput | Prisma.DepositTransactionOrderByWithRelationInput[]
+  cursor?: Prisma.DepositTransactionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DepositTransactionScalarFieldEnum | Prisma.DepositTransactionScalarFieldEnum[]
+}
+
+/**
  * User.assignmentReplacements
  */
 export type User$assignmentReplacementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -4008,6 +4478,30 @@ export type User$invoiceVoidsArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.InvoiceVoidScalarFieldEnum | Prisma.InvoiceVoidScalarFieldEnum[]
+}
+
+/**
+ * User.residentAccountsCreated
+ */
+export type User$residentAccountsCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResidentAccount
+   */
+  select?: Prisma.ResidentAccountSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResidentAccount
+   */
+  omit?: Prisma.ResidentAccountOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResidentAccountInclude<ExtArgs> | null
+  where?: Prisma.ResidentAccountWhereInput
+  orderBy?: Prisma.ResidentAccountOrderByWithRelationInput | Prisma.ResidentAccountOrderByWithRelationInput[]
+  cursor?: Prisma.ResidentAccountWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResidentAccountScalarFieldEnum | Prisma.ResidentAccountScalarFieldEnum[]
 }
 
 /**

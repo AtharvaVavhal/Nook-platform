@@ -349,6 +349,14 @@ export class AdmissionService {
       }
 
       if (isApproval) {
+        // The booking must still be confirmed: a cancelled booking cannot be admitted.
+        const booking = await tx.booking.findFirst({
+          where: { id: existing.bookingId, organizationId },
+        });
+        if (!booking) throw new NotFoundException('Booking not found');
+        if (booking.status !== 'CONFIRMED') {
+          throw new ConflictException('Cannot admit: the booking is not confirmed');
+        }
         const updated = await tx.admission.update({ where: { id }, data });
         await tx.auditEvent.create({
           data: {

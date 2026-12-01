@@ -148,6 +148,15 @@ export const PaymentMethod = {
 export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
 
 
+export const DepositTransactionType = {
+  COLLECTION: 'COLLECTION',
+  DEDUCTION: 'DEDUCTION',
+  REFUND: 'REFUND'
+} as const
+
+export type DepositTransactionType = (typeof DepositTransactionType)[keyof typeof DepositTransactionType]
+
+
 export const CorrectionTargetType = {
   RESIDENT: 'RESIDENT',
   BOOKING: 'BOOKING',
@@ -245,3 +254,12 @@ export const TransferType = {
 } as const
 
 export type TransferType = (typeof TransferType)[keyof typeof TransferType]
+
+
+export const ResidentAccountStatus = {
+  ACTIVE: 'ACTIVE',
+  SUSPENDED: 'SUSPENDED',
+  REVOKED: 'REVOKED'
+} as const
+
+export type ResidentAccountStatus = (typeof ResidentAccountStatus)[keyof typeof ResidentAccountStatus]

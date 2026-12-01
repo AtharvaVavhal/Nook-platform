@@ -186,13 +186,28 @@ def s3(root, m):
     return [Result("S3", "migration SQL touches only approved objects and is slice-tagged", not bad, "; ".join(bad))]
 
 
+_TRIGGER_EVENTS = re.compile(
+    r"(\bCREATE\s+(?:OR\s+REPLACE\s+)?(?:CONSTRAINT\s+)?TRIGGER\s+(?:\"[^\"]*\"|\w+)\s+(?:BEFORE|AFTER|INSTEAD\s+OF)\s+)"
+    r"[^;]*?(\s+ON\s)", re.I)
+
+
+def neutralize_trigger_events(sql: str) -> str:
+    """Blank only the event list of a CREATE TRIGGER header (e.g. 'BEFORE TRUNCATE ON t').
+
+    A trigger that fires on TRUNCATE or DELETE is a protection, not a destructive operation, so the event keyword must not
+    count as destructive SQL. The match never crosses a semicolon, so a real TRUNCATE/DELETE statement after the trigger,
+    or inside a dollar-quoted function body, is still detected.
+    """
+    return _TRIGGER_EVENTS.sub(r"\1EVENTS\2", sql)
+
+
 def s4(root, m):
     destructive = re.compile(
         r"\bDROP\s+(?:TABLE|COLUMN|TYPE)\b|\bTRUNCATE\b|\bDELETE\s+FROM\b|\bALTER\s+COLUMN\b[^;]*?\bTYPE\b", re.I)
     bad = []
     for f in migrations(root):
         raw = f.read_text(encoding="utf-8", errors="replace")
-        if not destructive.search(strip_sql(raw)):
+        if not destructive.search(neutralize_trigger_events(strip_sql(raw))):
             continue
         marker = re.search(r"^--\s*destructive-approved:\s*(\S+)", raw, flags=re.M)
         ok, why = resolve_ref(root, marker.group(1)) if marker else (False, "no '-- destructive-approved: <ref>' marker")
@@ -219,10 +234,15 @@ def s5(root, m):
 def s6(root, m):
     forbidden = set(m["forbiddenWords"]) - union(approved(root, m), "allowsVocabulary")
     allowed = set(m.get("allowedIdentifiers", []))
+    # Exact-file exceptions: a token is tolerated in the NAME of one listed file, and only through an approved slice.
+    file_allowed: dict[str, set[str]] = {}
+    for sl in approved(root, m).values():
+        for rel, toks in sl.get("allowsFileIdentifiers", {}).items():
+            file_allowed.setdefault(rel, set()).update(toks)
     hits: list[str] = []
 
-    def scan(source: str, toks: set[str]):
-        for t in sorted(toks - allowed):
+    def scan(source: str, toks: set[str], extra: set[str] = frozenset()):
+        for t in sorted(toks - allowed - extra):
             bad = words(t) & forbidden
             if bad:
                 hits.append(f"{source}: {t} ({', '.join(sorted(bad))})")
@@ -232,7 +252,8 @@ def s6(root, m):
         scan(f"migration {f.parent.name}", tokens(strip_sql(f.read_text(encoding='utf-8', errors='replace'))))
     base = root / "apps/api/src"
     for f in api_sources(root):
-        scan(f"file {f.relative_to(base)}", tokens("_".join(f.relative_to(base).parts)))
+        scan(f"file {f.relative_to(base)}", tokens("_".join(f.relative_to(base).parts)),
+             file_allowed.get(f.relative_to(base).as_posix(), set()))
     for route in declared_routes(root):
         scan(f"route {route}", tokens(route.split(" ", 1)[1].replace("/", "_")))
     return [Result("S6", "no forbidden domain vocabulary in schema, SQL, files or routes", not hits, "; ".join(hits[:6]))]

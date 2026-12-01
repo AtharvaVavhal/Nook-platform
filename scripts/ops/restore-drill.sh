@@ -145,7 +145,10 @@ check_runner() {
 check_passphrase_file() {
   [ -n "$PASS_FILE" ] || die "--passphrase-file is required"
   [ -f "$PASS_FILE" ] || die "the passphrase file does not exist"
-  local mode; mode="$(stat -f '%Lp' "$PASS_FILE" 2>/dev/null || stat -c '%a' "$PASS_FILE")"
+  # GNU stat (Linux) takes -c; BSD stat (macOS) rejects -c and takes -f. Never try -f first: on GNU, `stat -f` succeeds
+  # but reports filesystem status, not the file mode, so a fallback after it would never run.
+  local mode; mode="$(stat -c '%a' "$PASS_FILE" 2>/dev/null || stat -f '%Lp' "$PASS_FILE" 2>/dev/null || true)"
+  [[ "$mode" =~ ^[0-7]{3,4}$ ]] || die "could not read the passphrase file mode"
   [ "$mode" = 600 ] || die "the passphrase file must have mode 600 (it has $mode)"
   [ "$(wc -c < "$PASS_FILE")" -ge 24 ] || die "the passphrase must be at least 24 characters"
 }
@@ -305,7 +308,9 @@ if [ "$WITH_ACL" = 1 ]; then SECTIONS+=(owner acl); fi
   for s in "${SECTIONS[@]}"; do compare_section "$s" "$OUT_DIR/source.fingerprint" "$OUT_DIR/restored.fingerprint" || fail=1; done
   [ "$WITH_ACL" = 1 ] || printf 'SKIP  %-14s dumped with --no-owner --no-acl: owners and privileges NOT VERIFIED\n' 'owner/acl'
   [ -n "$RUNTIME_ROLE" ] || printf 'SKIP  %-14s no --runtime-role given\n' 'runtime_priv'
-} | tee "$OUT_DIR/comparison.txt"
+} > "$OUT_DIR/comparison.txt"
+# Keep the comparison loop in this shell: piping it to tee runs it in a subshell and loses fail=1 on a mismatch.
+cat "$OUT_DIR/comparison.txt"
 
 D_TOTAL=$((SECONDS - T0))
 {
