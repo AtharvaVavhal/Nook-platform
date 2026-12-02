@@ -46,7 +46,9 @@
     "resident-sms-preview.rules",
     "resident-cache-control",
     "resident-session.rules",
-    "restore-drill"
+    "restore-drill",
+    "backup-tooling",
+    "backup-restore-adversarial"
   ],
   "initial-migration": ["database-migration"],
   "full": [

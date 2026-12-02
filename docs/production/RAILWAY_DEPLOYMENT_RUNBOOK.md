@@ -11,12 +11,12 @@ store. Placeholders look like `<this>`.
 
 ## 1. Services
 
-| Service        | Purpose                                                         | Public endpoint                                   |
-| -------------- | --------------------------------------------------------------- | ------------------------------------------------- |
-| `postgres`     | PostgreSQL 17.x, database `nook`                                | None. No TCP proxy; private networking only       |
-| `nook-migrate` | One-off job: authenticated-TLS proxy + `prisma migrate deploy`  | None                                              |
-| `nook-api`     | NestJS API                                                      | Platform-generated hostname, then your own domain |
-| `nook-backup`  | Optional cron job: dump, encrypt, upload (`deploy-kit/backup/`) | None                                              |
+| Service        | Purpose                                                             | Public endpoint                                   |
+| -------------- | ------------------------------------------------------------------- | ------------------------------------------------- |
+| `postgres-17`  | Intended PostgreSQL 17.11, database `nook`                          | None. No TCP proxy; private networking only       |
+| `nook-migrate` | One-off job: authenticated-TLS proxy + `prisma migrate deploy`      | None                                              |
+| `nook-api`     | NestJS API                                                          | Platform-generated hostname, then your own domain |
+| `nook-backup`  | Proposed disabled job: dump, encrypt, publish approved volume pairs | None                                              |
 
 Put the database and the API in the same region. Never let a service reference another service's `DATABASE_URL`: a
 database template's own URL belongs to the superuser.
@@ -132,12 +132,12 @@ test after every restart, redeploy and image change, and treat a missing rule as
 
 ## 4. Roles and privileges
 
-| Role            | Privileges                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `postgres`      | superuser; provisioning and emergencies only; in no service variable except the database service's own                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
-| `nook_migrator` | owns the database and its objects; non-superuser; runs `prisma migrate deploy`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Role            | Privileges                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `postgres`      | superuser; provisioning and emergencies only; in no service variable except the database service's own                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `nook_migrator` | owns the database and its objects; non-superuser; runs `prisma migrate deploy`                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | `nook_app`      | `SELECT, INSERT, UPDATE` on application tables; **`SELECT, INSERT` only** on 14 append-only tables (`transfers`, `transfer_command_receipts`, `stay_assignment_replacements`, `transfer_finance_reviews`, `transfer_finance_resolutions`, `audit_events`, `invoice_voids`, `correction_command_receipts`, `correction_finance_links`, `deposit_transactions`, `payments`, `payment_reversals`, `invoice_adjustments`, `payment_idempotency_keys`); `SELECT` on the view `effective_stay_assignments`; `USAGE, SELECT` on sequences; no `DELETE`, `TRUNCATE`, DDL, ownership, or access to `_prisma_migrations` |
-| `nook_backup`   | `SELECT` on every table including `_prisma_migrations`, the view and sequences                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `nook_backup`   | `SELECT` on every table including `_prisma_migrations`, the view and sequences                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 Create the roles with `deploy-kit/provision.sql` (passwords travel as SCRAM verifiers produced by
 `deploy-kit/scram_verifier.py`, never as plaintext), apply `deploy-kit/grants.sql` as `nook_migrator` after every
@@ -165,31 +165,46 @@ The migration job needs `tsx` and `prisma` (devDependencies), so do not prune th
 
 ## 6. Backups
 
-`deploy-kit/backup/` holds an image (PostgreSQL 17.11 client, `age`, AWS CLI) and `backup.sh`: logical dump as the read-only
-role over verified TLS (`verify-ca` against the root CA in `DB_CA_PEM`), client-side `age` encryption (public keys only), upload to object storage with a SHA-256 manifest. A
-backup is not verified until an encrypted copy exists off-platform **and** a restore from it succeeds
-(`restore-acl-verification.sql` checks ownership and privileges of a restored copy against the CI matrix).
+**Architecture: Railway only. AWS S3 is not part of Nook's approved infrastructure.** Layer 1 is Railway's own volume backups
+(PITR deferred under the required 17.11 pin); Layer 2 is the proposed, disabled `nook-backup` cron service below. The complete design, the failure scenarios each layer
+covers, retention and what Railway's documentation does and does not guarantee are in `docs/ops/BACKUP_RESTORE.md`
+(sections 1.1, 2.1, 3 and 4.1). Do not treat any of it as verified on Railway.
+
+`deploy-kit/backup/` holds an image (PostgreSQL 17.11 client, `age`) and `backup.sh`: logical dump as the read-only role over
+verified TLS (`verify-ca` against the root CA in `DB_CA_PEM`), client-side `age` encryption (public keys only), written with a
+SHA-256 manifest as an atomically published directory pair on a **volume mounted on the backup service**
+(`BACKUP_DIR`, refused unless it is a real mount). A writer lock and random IDs prevent concurrent publication and overwrite, keeping
+14 daily / 8 weekly / 12 monthly artifacts through local count-based logic. Operational retention is NOT VERIFIED.
+Restore through `scripts/ops/restore-age-artifact.sh`; roles come from `provision.sql`, grants from `grants.sql`, and
+`verify_privileges.sql` must return zero rows. The backup job also runs this unchanged verifier before dumping.
+No second privilege matrix is introduced. Restore requires a private local disposable cluster, separate provisioning and
+direct owner login, explicit cluster identifiers and receipt-bound cleanup. Remote restores are refused. Raw diagnostics
+are not retained; full remediated age restore remains NOT VERIFIED (see `BACKUP_RESTORE.md` section 6.5).
+
+Service settings for `nook-backup` (names only; values are set in Railway and never committed): `BACKUP_DB_HOST`,
+`BACKUP_DB_PORT`, `BACKUP_DB_NAME`, `BACKUP_DB_USER` (`nook_backup`), `BACKUP_DB_PASSWORD`, `DB_CA_PEM`, `AGE_RECIPIENTS`,
+`BACKUP_DIR`, `BACKUP_STORAGE_APPROVAL`, `RAILWAY_VOLUME_MOUNT_PATH`, `BACKUP_EXPECTED_MIGRATIONS_SHA256`, optional `BACKUP_KEEP_DAILY`/`_WEEKLY`/`_MONTHLY` and `HEARTBEAT_URL`. It must not reference the application's
+`DATABASE_URL` or any migrator or superuser credential.
+
+**Build context.** The image uses `docs/production/deploy-kit` so it can copy the approved verifier unchanged.
+Local build: `docker build -f docs/production/deploy-kit/backup/Dockerfile -t nook-backup:local docs/production/deploy-kit`.
+A future backup service would use deploy-kit as its root and `backup/Dockerfile`; how Railway resolves the context is
+not yet verified. `backup.sh` refuses a database whose schema is not initialized (it must run after the migration job), and
+`scripts/ops/restore-age-artifact.sh` is the restore tool for its `.dump.age` output (`docs/ops/BACKUP_RESTORE.md` 6.5).
+It requires a digest from a record outside Railway and the backup volume, made from the job's `NOOK-ARTIFACT-DIGEST` log
+line (section 5.2). That record is not configured yet and is a gate before the job is enabled.
 
 Status of the backup tooling (this is **not** a backup or restore readiness claim):
 
 - The image is based on `postgres:17.11`, the same minor as the target server; any 17.x client works against a 17.x
   server (`pg_dump` cannot dump a newer major version, which is why the script requires server major 17).
-- `backup.sh` was rehearsed locally against PostgreSQL 17.11 with stand-ins for `age` and `aws`: `verify-ca` with the root
-  CA, the role and version checks, the checksum and manifest logic, and a restore of the dump into a scratch database
-  (data, tables and immutability triggers intact).
-- **Verified locally on linux/arm64:** the exact committed `backup/Dockerfile` built successfully on `linux/arm64`
-  (Docker Desktop, 2026-11-15). The build took about 67 minutes because the package mirrors were very slow (roughly 7 to 15
-  kB/s; they were reachable, not blocked). Inside the image: `pg_dump`, `psql` and `pg_restore` 17.11, `age` 1.2.1 and
-  AWS CLI 2.23.6; the script in the image is identical to the committed `backup.sh`. The container started safely: run
-  through the base image's entrypoint with no network, missing configuration or a forbidden role (`nook_app`,
-  `nook_migrator`, `postgres`) makes the script exit non-zero with a short message and without echoing secrets (checked
-  with canary values), and it contacts neither a database nor AWS. An offline `age` encryption and decryption roundtrip
-  with a throwaway key passed (the ciphertext contains no plaintext and a different key is refused). The local image was
-  not pushed to any registry and not deployed.
-- **Not verified:** the `linux/amd64` build (the build Railway runs); a real encrypted backup of a real database; the S3
-  upload; a restore of a real backup from off-platform storage; and key custody (who holds the `age` private keys, and
-  their recovery). No Railway or AWS infrastructure validation has taken place. Do not store real data until a real backup
-  and a restore from it have succeeded.
+- No exact Railway-managed artifact destination is approved. Keep the job disabled until the destination and synthetic
+  recovery rehearsal pass the gates in `BACKUP_RESTORE.md` section 4.1. A mount is not an independent backup system.
+- Required target: database `nook` on intended `postgres-17`, PostgreSQL 17.11. This task did not inspect it. Leave the legacy PostgreSQL 18 service untouched.
+- **Not verified:** the current image on any platform, including the `linux/amd64` build Railway runs; a cron service with a
+  mounted volume; `BACKUP_DIR` mount detection and file permissions on Railway; a real encrypted backup of a real database;
+  a restore of a real backup; and key custody (who holds the `age` private keys, and their recovery). No Railway
+  infrastructure validation has taken place. Do not store real data until a real backup and a restore from it have succeeded.
 
 ## 7. Determining `TRUST_PROXY_HOPS`
 

@@ -140,6 +140,14 @@ interface Fake {
   seen: { startup: Buffer | null; viaTls: boolean };
   close: () => Promise<void>;
 }
+/**
+ * Stream 'data' events are typed `string | Buffer` by some @types/node releases (26.x, hoisted when
+ * apps/api's pinned 24.10.0 is not installed). None of these sockets calls setEncoding(), so a string
+ * is unreachable at runtime; convert explicitly instead of casting so the test stays type-safe.
+ */
+const asBuffer = (chunk: string | Buffer): Buffer =>
+  typeof chunk === 'string' ? Buffer.from(chunk) : chunk;
+
 /** A minimal stand-in for PostgreSQL: answers SSLRequest, optionally upgrades to TLS, records the startup packet. */
 async function fakePostgres(
   mode: 'tls' | 'plaintext' | 'inject',
@@ -153,7 +161,7 @@ async function fakePostgres(
     socket.once('data', () => {
       if (mode === 'plaintext') {
         socket.write('N');
-        socket.on('data', (chunk) => (seen.startup = chunk));
+        socket.on('data', (chunk) => (seen.startup = asBuffer(chunk)));
         return;
       }
       if (mode === 'inject') {
@@ -168,7 +176,7 @@ async function fakePostgres(
       });
       secure.on('error', () => undefined);
       secure.once('data', (chunk) => {
-        seen.startup = chunk;
+        seen.startup = asBuffer(chunk);
         seen.viaTls = true;
         secure.write(AUTH_OK);
       });
@@ -196,7 +204,7 @@ function talk(port: number, packets: Buffer[]): Promise<Buffer> {
       resolve(Buffer.concat(received));
     }
     client.on('data', (chunk) => {
-      received.push(chunk);
+      received.push(asBuffer(chunk));
       clearTimeout(timer);
       timer = setTimeout(done, 400);
     });
