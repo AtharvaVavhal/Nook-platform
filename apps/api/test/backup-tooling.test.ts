@@ -420,6 +420,8 @@ ${c.restoreFail ? `echo 'pg_restore: error: ${PRIVATE}' >&2; echo 'CONTEXT: ${PR
     'age',
     `[ -z "\${PGPASSWORD+x}" ] && [ -z "\${DRILL_ADMIN_URL+x}" ] && [ -z "\${DRILL_RESTORE_URL+x}" ] || exit 94
 echo age >> ${q(log)}
+# Real age reads the identity (age -d -i PATH) first; exiting without doing so breaks the writer's pipe.
+cat "$3" > /dev/null
 ${c.ageFail ? `echo 'age: ${PRIVATE}' >&2; exit 6` : 'printf SYNTHETIC_DECRYPTED_PAYLOAD'}`,
   );
   const url = (user: string, password: string) =>
