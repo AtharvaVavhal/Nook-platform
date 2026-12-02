@@ -22,6 +22,7 @@
     "finance.service",
     "finance.util",
     "fixture-dates",
+    "import-residents",
     "input",
     "integration-connection-paths",
     "integration-guard",
