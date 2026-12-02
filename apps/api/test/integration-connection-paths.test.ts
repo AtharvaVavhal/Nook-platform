@@ -33,8 +33,15 @@ const CLIENT_BUILDERS = [
  *  - restore-drill.test.ts runs a shell script against fake, unreachable hosts and touches no database.
  *  - pg-tls-proxy.test.ts runs the `openssl` CLI to generate throwaway certificates (no key material is committed)
  *    and talks only to in-process fake servers on loopback; it never reaches a database.
+ *  - backup-tooling.test.ts runs the backup and restore shell scripts with stand-in psql, pg_dump, pg_restore and age
+ *    programs on PATH, plus synthetic local retention files; it contacts no database or external service.
+ *  - backup-restore-adversarial.test.ts runs the same scripts against the same stand-in programs while simulating
+ *    file replacement, symlink, directory-swap and process-kill races inside freshly created temporary directories;
+ *    it contacts no database, network or external service and never reads an environment file.
  */
 const CHILD_PROCESS_USERS = [
+  'backup-restore-adversarial.test.ts',
+  'backup-tooling.test.ts',
   'integration/account-security.integration.test.ts',
   'integration/invoice-scheduler.integration.test.ts',
   'pg-tls-proxy.test.ts',

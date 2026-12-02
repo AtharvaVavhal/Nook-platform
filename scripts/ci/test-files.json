@@ -16,11 +16,13 @@
     "dashboard.rules",
     "deposit.rules",
     "deposit.service",
+    "database-pool",
     "di",
     "finance.rules",
     "finance.service",
     "finance.util",
     "fixture-dates",
+    "import-residents",
     "input",
     "integration-connection-paths",
     "integration-guard",
@@ -46,7 +48,9 @@
     "resident-sms-preview.rules",
     "resident-cache-control",
     "resident-session.rules",
-    "restore-drill"
+    "restore-drill",
+    "backup-tooling",
+    "backup-restore-adversarial"
   ],
   "initial-migration": ["database-migration"],
   "full": [
