@@ -16,6 +16,7 @@
     "dashboard.rules",
     "deposit.rules",
     "deposit.service",
+    "database-pool",
     "di",
     "finance.rules",
     "finance.service",
