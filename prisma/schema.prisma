@@ -118,6 +118,10 @@ model Organization {
   residentAccounts         ResidentAccount[]
   residentOtpChallenges    ResidentOtpChallenge[]
   residentSessions         ResidentSession[]
+  registrationSettings     RegistrationSettings?
+  registrationApplications RegistrationApplication[]
+  registrationCodes        RegistrationCode[]
+  registrationSessions     RegistrationSession[]
   @@map("organizations")
 }
 model User {
@@ -307,6 +311,8 @@ model Resident {
   invoices                   Invoice[]
   payments                   Payment[]
   portalAccounts             ResidentAccount[]
+  registrations            RegistrationApplication[] @relation("RegistrationResident")
+  registrationMatches      RegistrationApplication[] @relation("RegistrationExistingResident")
   @@unique([id, organizationId])
   @@map("residents")
 }
@@ -1081,4 +1087,69 @@ model ResidentAuthThrottle {
   @@id([scope, keyHash])
   @@index([lockedUntil])
   @@map("resident_auth_throttles")
+}
+
+/// Whether a hostel accepts new self-registrations, and how many codes it may send to new numbers each day.
+model RegistrationSettings {
+  organizationId String       @id @map("organization_id") @db.Uuid
+  enabled        Boolean      @default(false)
+  dailyCodeLimit Int          @default(30) @map("daily_code_limit")
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("registration_settings")
+}
+
+/// A self-registration. Not a resident until approved.
+model RegistrationApplication {
+  id                 String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId     String       @map("organization_id") @db.Uuid
+  phoneE164          String       @map("phone_e164")
+  status             String       @default("DRAFT")
+  details            Json         @default("{}") @db.JsonB
+  reviewNote         String?      @map("review_note")
+  existingResidentId String?      @map("existing_resident_id") @db.Uuid
+  residentId         String?      @map("resident_id") @db.Uuid
+  approvingUntil     DateTime?    @map("approving_until") @db.Timestamptz(6)
+  version            Int          @default(1)
+  submittedAt        DateTime?    @map("submitted_at") @db.Timestamptz(6)
+  decidedAt          DateTime?    @map("decided_at") @db.Timestamptz(6)
+  decidedByUserId    String?      @map("decided_by_user_id") @db.Uuid
+  createdAt          DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization       Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident           Resident?    @relation("RegistrationResident", fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict, map: "registration_applications_resident_fkey")
+  existingResident   Resident?    @relation("RegistrationExistingResident", fields: [existingResidentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict, map: "registration_applications_existing_resident_fkey")
+
+  @@unique([organizationId, phoneE164])
+  @@index([organizationId, status])
+  @@map("registration_applications")
+}
+
+model RegistrationCode {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
+  phoneE164      String       @map("phone_e164")
+  codeHash       String       @map("code_hash")
+  attempts       Int          @default(0)
+  expiresAt      DateTime     @map("expires_at") @db.Timestamptz(6)
+  consumedAt     DateTime?    @map("consumed_at") @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([organizationId, phoneE164, createdAt], map: "registration_codes_organization_id_phone_e164_idx")
+  @@map("registration_codes")
+}
+
+model RegistrationSession {
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  tokenHash      String       @unique @map("token_hash")
+  organizationId String       @map("organization_id") @db.Uuid
+  phoneE164      String       @map("phone_e164")
+  expiresAt      DateTime     @map("expires_at") @db.Timestamptz(6)
+  revokedAt      DateTime?    @map("revoked_at") @db.Timestamptz(6)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("registration_sessions")
 }

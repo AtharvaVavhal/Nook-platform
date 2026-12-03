@@ -15,6 +15,7 @@ import { CorrectionsModule } from './corrections/corrections.module.js';
 import { TransferModule } from './transfer/transfer.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { ResidentAuthModule } from './resident-auth/resident-auth.module.js';
+import { RegistrationModule } from './registration/registration.module.js';
 import { ResidentAccountModule } from './resident-account/resident-account.module.js';
 import { ResidentSelfModule } from './resident-self/resident-self.module.js';
 
@@ -35,6 +36,7 @@ import { ResidentSelfModule } from './resident-self/resident-self.module.js';
     DashboardModule,
     ResidentAuthModule,
     ResidentAccountModule,
+    RegistrationModule,
     ResidentSelfModule,
   ],
   controllers: [HealthController],

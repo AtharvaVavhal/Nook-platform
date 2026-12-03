@@ -70,6 +70,7 @@
     "invoice-scheduler",
     "lifecycle",
     "observability",
+    "registration",
     "resident-auth",
     "resident-document-isolation",
     "resident-enquiry",

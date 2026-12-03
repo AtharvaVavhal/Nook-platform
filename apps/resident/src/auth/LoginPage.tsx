@@ -22,6 +22,7 @@ import {
 } from '../lib/phone.js';
 import { useCountdown } from '../lib/useCountdown.js';
 import { useAuth } from './AuthContext.js';
+import { RegistrationPage } from '../features/registration/RegistrationPage.js';
 
 const PHONE_HELP = 'Enter a valid 10-digit mobile number starting with 6, 7, 8 or 9.';
 
@@ -59,6 +60,8 @@ export function LoginPage({
   const submittedCode = useRef<string | null>(null);
   const wait = useCountdown(resendAt);
   const [hostelName, setHostelName] = useState<string | null>(null);
+  const [joining, setJoining] = useState<'OPEN' | 'CLOSED' | null>(null);
+  const [showJoin, setShowJoin] = useState(false);
 
   // Opened from a hostel's QR code: show whose portal this is. Any failure leaves the ordinary sign-in page.
   useEffect(() => {
@@ -67,7 +70,10 @@ export function LoginPage({
     const controller = new AbortController();
     api
       .hostel(id, controller.signal)
-      .then((hostel) => setHostelName(hostel.name))
+      .then((hostel) => {
+        setHostelName(hostel.name);
+        setJoining(hostel.registration ?? null);
+      })
       .catch(() => undefined);
     return () => controller.abort();
   }, []);
@@ -174,6 +180,16 @@ export function LoginPage({
       void verify(code);
     }
   };
+
+  const hostelId = hostelIdFromSearch(window.location.search);
+  if (showJoin && hostelId)
+    return (
+      <RegistrationPage
+        hostelId={hostelId}
+        hostelName={hostelName}
+        onExit={() => setShowJoin(false)}
+      />
+    );
 
   return (
     <div className="rp-auth">
@@ -345,6 +361,11 @@ export function LoginPage({
             Access is set up by your hostel. If you can't sign in, ask your hostel manager to check
             your access.
           </p>
+          {joining && step === 'phone' ? (
+            <Button variant="ghost" onClick={() => setShowJoin(true)}>
+              {joining === 'OPEN' ? 'New here? Register' : 'Check your registration'}
+            </Button>
+          ) : null}
         </div>
       </main>
     </div>

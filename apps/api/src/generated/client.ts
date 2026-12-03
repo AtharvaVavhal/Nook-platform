@@ -242,3 +242,23 @@ export type ResidentSession = Prisma.ResidentSessionModel
  * Rate-limit state for resident sign-in, kept apart from the owner `login_throttles` table. Keys are keyed hashes, never a phone number or address.
  */
 export type ResidentAuthThrottle = Prisma.ResidentAuthThrottleModel
+/**
+ * Model RegistrationSettings
+ * Whether a hostel accepts new self-registrations, and how many codes it may send to new numbers each day.
+ */
+export type RegistrationSettings = Prisma.RegistrationSettingsModel
+/**
+ * Model RegistrationApplication
+ * A self-registration. Not a resident until approved.
+ */
+export type RegistrationApplication = Prisma.RegistrationApplicationModel
+/**
+ * Model RegistrationCode
+ * 
+ */
+export type RegistrationCode = Prisma.RegistrationCodeModel
+/**
+ * Model RegistrationSession
+ * 
+ */
+export type RegistrationSession = Prisma.RegistrationSessionModel

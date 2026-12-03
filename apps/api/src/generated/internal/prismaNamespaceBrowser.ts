@@ -89,7 +89,11 @@ export const ModelName = {
   ResidentAccount: 'ResidentAccount',
   ResidentOtpChallenge: 'ResidentOtpChallenge',
   ResidentSession: 'ResidentSession',
-  ResidentAuthThrottle: 'ResidentAuthThrottle'
+  ResidentAuthThrottle: 'ResidentAuthThrottle',
+  RegistrationSettings: 'RegistrationSettings',
+  RegistrationApplication: 'RegistrationApplication',
+  RegistrationCode: 'RegistrationCode',
+  RegistrationSession: 'RegistrationSession'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -765,6 +769,64 @@ export const ResidentAuthThrottleScalarFieldEnum = {
 } as const
 
 export type ResidentAuthThrottleScalarFieldEnum = (typeof ResidentAuthThrottleScalarFieldEnum)[keyof typeof ResidentAuthThrottleScalarFieldEnum]
+
+
+export const RegistrationSettingsScalarFieldEnum = {
+  organizationId: 'organizationId',
+  enabled: 'enabled',
+  dailyCodeLimit: 'dailyCodeLimit',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistrationSettingsScalarFieldEnum = (typeof RegistrationSettingsScalarFieldEnum)[keyof typeof RegistrationSettingsScalarFieldEnum]
+
+
+export const RegistrationApplicationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  phoneE164: 'phoneE164',
+  status: 'status',
+  details: 'details',
+  reviewNote: 'reviewNote',
+  existingResidentId: 'existingResidentId',
+  residentId: 'residentId',
+  approvingUntil: 'approvingUntil',
+  version: 'version',
+  submittedAt: 'submittedAt',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistrationApplicationScalarFieldEnum = (typeof RegistrationApplicationScalarFieldEnum)[keyof typeof RegistrationApplicationScalarFieldEnum]
+
+
+export const RegistrationCodeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  phoneE164: 'phoneE164',
+  codeHash: 'codeHash',
+  attempts: 'attempts',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistrationCodeScalarFieldEnum = (typeof RegistrationCodeScalarFieldEnum)[keyof typeof RegistrationCodeScalarFieldEnum]
+
+
+export const RegistrationSessionScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  organizationId: 'organizationId',
+  phoneE164: 'phoneE164',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistrationSessionScalarFieldEnum = (typeof RegistrationSessionScalarFieldEnum)[keyof typeof RegistrationSessionScalarFieldEnum]
 
 
 export const SortOrder = {

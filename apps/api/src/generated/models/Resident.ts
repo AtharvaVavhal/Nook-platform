@@ -297,6 +297,8 @@ export type ResidentWhereInput = {
   invoices?: Prisma.InvoiceListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   portalAccounts?: Prisma.ResidentAccountListRelationFilter
+  registrations?: Prisma.RegistrationApplicationListRelationFilter
+  registrationMatches?: Prisma.RegistrationApplicationListRelationFilter
 }
 
 export type ResidentOrderByWithRelationInput = {
@@ -333,6 +335,8 @@ export type ResidentOrderByWithRelationInput = {
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
   payments?: Prisma.PaymentOrderByRelationAggregateInput
   portalAccounts?: Prisma.ResidentAccountOrderByRelationAggregateInput
+  registrations?: Prisma.RegistrationApplicationOrderByRelationAggregateInput
+  registrationMatches?: Prisma.RegistrationApplicationOrderByRelationAggregateInput
 }
 
 export type ResidentWhereUniqueInput = Prisma.AtLeast<{
@@ -373,6 +377,8 @@ export type ResidentWhereUniqueInput = Prisma.AtLeast<{
   invoices?: Prisma.InvoiceListRelationFilter
   payments?: Prisma.PaymentListRelationFilter
   portalAccounts?: Prisma.ResidentAccountListRelationFilter
+  registrations?: Prisma.RegistrationApplicationListRelationFilter
+  registrationMatches?: Prisma.RegistrationApplicationListRelationFilter
 }, "id" | "id_organizationId">
 
 export type ResidentOrderByWithAggregationInput = {
@@ -456,6 +462,8 @@ export type ResidentCreateInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateInput = {
@@ -491,6 +499,8 @@ export type ResidentUncheckedCreateInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUpdateInput = {
@@ -526,6 +536,8 @@ export type ResidentUpdateInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateInput = {
@@ -561,6 +573,8 @@ export type ResidentUncheckedUpdateInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateManyInput = {
@@ -961,6 +975,38 @@ export type ResidentUpdateOneRequiredWithoutPortalAccountsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ResidentUpdateToOneWithWhereWithoutPortalAccountsInput, Prisma.ResidentUpdateWithoutPortalAccountsInput>, Prisma.ResidentUncheckedUpdateWithoutPortalAccountsInput>
 }
 
+export type ResidentCreateNestedOneWithoutRegistrationsInput = {
+  create?: Prisma.XOR<Prisma.ResidentCreateWithoutRegistrationsInput, Prisma.ResidentUncheckedCreateWithoutRegistrationsInput>
+  connectOrCreate?: Prisma.ResidentCreateOrConnectWithoutRegistrationsInput
+  connect?: Prisma.ResidentWhereUniqueInput
+}
+
+export type ResidentCreateNestedOneWithoutRegistrationMatchesInput = {
+  create?: Prisma.XOR<Prisma.ResidentCreateWithoutRegistrationMatchesInput, Prisma.ResidentUncheckedCreateWithoutRegistrationMatchesInput>
+  connectOrCreate?: Prisma.ResidentCreateOrConnectWithoutRegistrationMatchesInput
+  connect?: Prisma.ResidentWhereUniqueInput
+}
+
+export type ResidentUpdateOneWithoutRegistrationsNestedInput = {
+  create?: Prisma.XOR<Prisma.ResidentCreateWithoutRegistrationsInput, Prisma.ResidentUncheckedCreateWithoutRegistrationsInput>
+  connectOrCreate?: Prisma.ResidentCreateOrConnectWithoutRegistrationsInput
+  upsert?: Prisma.ResidentUpsertWithoutRegistrationsInput
+  disconnect?: Prisma.ResidentWhereInput | boolean
+  delete?: Prisma.ResidentWhereInput | boolean
+  connect?: Prisma.ResidentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ResidentUpdateToOneWithWhereWithoutRegistrationsInput, Prisma.ResidentUpdateWithoutRegistrationsInput>, Prisma.ResidentUncheckedUpdateWithoutRegistrationsInput>
+}
+
+export type ResidentUpdateOneWithoutRegistrationMatchesNestedInput = {
+  create?: Prisma.XOR<Prisma.ResidentCreateWithoutRegistrationMatchesInput, Prisma.ResidentUncheckedCreateWithoutRegistrationMatchesInput>
+  connectOrCreate?: Prisma.ResidentCreateOrConnectWithoutRegistrationMatchesInput
+  upsert?: Prisma.ResidentUpsertWithoutRegistrationMatchesInput
+  disconnect?: Prisma.ResidentWhereInput | boolean
+  delete?: Prisma.ResidentWhereInput | boolean
+  connect?: Prisma.ResidentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ResidentUpdateToOneWithWhereWithoutRegistrationMatchesInput, Prisma.ResidentUpdateWithoutRegistrationMatchesInput>, Prisma.ResidentUncheckedUpdateWithoutRegistrationMatchesInput>
+}
+
 export type ResidentCreateWithoutOrganizationInput = {
   id?: string
   firstName: string
@@ -993,6 +1039,8 @@ export type ResidentCreateWithoutOrganizationInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutOrganizationInput = {
@@ -1027,6 +1075,8 @@ export type ResidentUncheckedCreateWithoutOrganizationInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutOrganizationInput = {
@@ -1111,6 +1161,8 @@ export type ResidentCreateWithoutBookingsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutBookingsInput = {
@@ -1145,6 +1197,8 @@ export type ResidentUncheckedCreateWithoutBookingsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutBookingsInput = {
@@ -1195,6 +1249,8 @@ export type ResidentUpdateWithoutBookingsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutBookingsInput = {
@@ -1229,6 +1285,8 @@ export type ResidentUncheckedUpdateWithoutBookingsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutAdmissionsInput = {
@@ -1263,6 +1321,8 @@ export type ResidentCreateWithoutAdmissionsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutAdmissionsInput = {
@@ -1297,6 +1357,8 @@ export type ResidentUncheckedCreateWithoutAdmissionsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutAdmissionsInput = {
@@ -1347,6 +1409,8 @@ export type ResidentUpdateWithoutAdmissionsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutAdmissionsInput = {
@@ -1381,6 +1445,8 @@ export type ResidentUncheckedUpdateWithoutAdmissionsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutEnquiryInput = {
@@ -1415,6 +1481,8 @@ export type ResidentCreateWithoutEnquiryInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutEnquiryInput = {
@@ -1449,6 +1517,8 @@ export type ResidentUncheckedCreateWithoutEnquiryInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutEnquiryInput = {
@@ -1499,6 +1569,8 @@ export type ResidentUpdateWithoutEnquiryInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutEnquiryInput = {
@@ -1533,6 +1605,8 @@ export type ResidentUncheckedUpdateWithoutEnquiryInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutCheckInsInput = {
@@ -1567,6 +1641,8 @@ export type ResidentCreateWithoutCheckInsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutCheckInsInput = {
@@ -1601,6 +1677,8 @@ export type ResidentUncheckedCreateWithoutCheckInsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutCheckInsInput = {
@@ -1651,6 +1729,8 @@ export type ResidentUpdateWithoutCheckInsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutCheckInsInput = {
@@ -1685,6 +1765,8 @@ export type ResidentUncheckedUpdateWithoutCheckInsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutCheckOutsInput = {
@@ -1719,6 +1801,8 @@ export type ResidentCreateWithoutCheckOutsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutCheckOutsInput = {
@@ -1753,6 +1837,8 @@ export type ResidentUncheckedCreateWithoutCheckOutsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutCheckOutsInput = {
@@ -1803,6 +1889,8 @@ export type ResidentUpdateWithoutCheckOutsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutCheckOutsInput = {
@@ -1837,6 +1925,8 @@ export type ResidentUncheckedUpdateWithoutCheckOutsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutInvoicesInput = {
@@ -1871,6 +1961,8 @@ export type ResidentCreateWithoutInvoicesInput = {
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutInvoicesInput = {
@@ -1905,6 +1997,8 @@ export type ResidentUncheckedCreateWithoutInvoicesInput = {
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutInvoicesInput = {
@@ -1955,6 +2049,8 @@ export type ResidentUpdateWithoutInvoicesInput = {
   checkOuts?: Prisma.CheckOutUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutInvoicesInput = {
@@ -1989,6 +2085,8 @@ export type ResidentUncheckedUpdateWithoutInvoicesInput = {
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutPaymentsInput = {
@@ -2023,6 +2121,8 @@ export type ResidentCreateWithoutPaymentsInput = {
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutResidentInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutPaymentsInput = {
@@ -2057,6 +2157,8 @@ export type ResidentUncheckedCreateWithoutPaymentsInput = {
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutResidentInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutPaymentsInput = {
@@ -2107,6 +2209,8 @@ export type ResidentUpdateWithoutPaymentsInput = {
   checkOuts?: Prisma.CheckOutUpdateManyWithoutResidentNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutPaymentsInput = {
@@ -2141,6 +2245,8 @@ export type ResidentUncheckedUpdateWithoutPaymentsInput = {
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutResidentNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutCorrectionProposalsInput = {
@@ -2175,6 +2281,8 @@ export type ResidentCreateWithoutCorrectionProposalsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutCorrectionProposalsInput = {
@@ -2209,6 +2317,8 @@ export type ResidentUncheckedCreateWithoutCorrectionProposalsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutCorrectionProposalsInput = {
@@ -2259,6 +2369,8 @@ export type ResidentUpdateWithoutCorrectionProposalsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutCorrectionProposalsInput = {
@@ -2293,6 +2405,8 @@ export type ResidentUncheckedUpdateWithoutCorrectionProposalsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutCorrectionFinanceLinksInput = {
@@ -2327,6 +2441,8 @@ export type ResidentCreateWithoutCorrectionFinanceLinksInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutCorrectionFinanceLinksInput = {
@@ -2361,6 +2477,8 @@ export type ResidentUncheckedCreateWithoutCorrectionFinanceLinksInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutCorrectionFinanceLinksInput = {
@@ -2411,6 +2529,8 @@ export type ResidentUpdateWithoutCorrectionFinanceLinksInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
@@ -2445,6 +2565,8 @@ export type ResidentUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutStayAssignmentsInput = {
@@ -2479,6 +2601,8 @@ export type ResidentCreateWithoutStayAssignmentsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutStayAssignmentsInput = {
@@ -2513,6 +2637,8 @@ export type ResidentUncheckedCreateWithoutStayAssignmentsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutStayAssignmentsInput = {
@@ -2563,6 +2689,8 @@ export type ResidentUpdateWithoutStayAssignmentsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutStayAssignmentsInput = {
@@ -2597,6 +2725,8 @@ export type ResidentUncheckedUpdateWithoutStayAssignmentsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutTransfersInput = {
@@ -2631,6 +2761,8 @@ export type ResidentCreateWithoutTransfersInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutTransfersInput = {
@@ -2665,6 +2797,8 @@ export type ResidentUncheckedCreateWithoutTransfersInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutTransfersInput = {
@@ -2715,6 +2849,8 @@ export type ResidentUpdateWithoutTransfersInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutTransfersInput = {
@@ -2749,6 +2885,8 @@ export type ResidentUncheckedUpdateWithoutTransfersInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutAssignmentReplacementsInput = {
@@ -2783,6 +2921,8 @@ export type ResidentCreateWithoutAssignmentReplacementsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutAssignmentReplacementsInput = {
@@ -2817,6 +2957,8 @@ export type ResidentUncheckedCreateWithoutAssignmentReplacementsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutAssignmentReplacementsInput = {
@@ -2867,6 +3009,8 @@ export type ResidentUpdateWithoutAssignmentReplacementsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutAssignmentReplacementsInput = {
@@ -2901,6 +3045,8 @@ export type ResidentUncheckedUpdateWithoutAssignmentReplacementsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutTransferFinanceReviewsInput = {
@@ -2935,6 +3081,8 @@ export type ResidentCreateWithoutTransferFinanceReviewsInput = {
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutTransferFinanceReviewsInput = {
@@ -2969,6 +3117,8 @@ export type ResidentUncheckedCreateWithoutTransferFinanceReviewsInput = {
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
   portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutTransferFinanceReviewsInput = {
@@ -3019,6 +3169,8 @@ export type ResidentUpdateWithoutTransferFinanceReviewsInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutTransferFinanceReviewsInput = {
@@ -3053,6 +3205,8 @@ export type ResidentUncheckedUpdateWithoutTransferFinanceReviewsInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentCreateWithoutPortalAccountsInput = {
@@ -3087,6 +3241,8 @@ export type ResidentCreateWithoutPortalAccountsInput = {
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutResidentInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentUncheckedCreateWithoutPortalAccountsInput = {
@@ -3121,6 +3277,8 @@ export type ResidentUncheckedCreateWithoutPortalAccountsInput = {
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutResidentInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
   payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
 }
 
 export type ResidentCreateOrConnectWithoutPortalAccountsInput = {
@@ -3171,6 +3329,8 @@ export type ResidentUpdateWithoutPortalAccountsInput = {
   checkOuts?: Prisma.CheckOutUpdateManyWithoutResidentNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutPortalAccountsInput = {
@@ -3205,6 +3365,328 @@ export type ResidentUncheckedUpdateWithoutPortalAccountsInput = {
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutResidentNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
+}
+
+export type ResidentCreateWithoutRegistrationsInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelation?: string | null
+  documentMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentUrl?: string | null
+  documentVerificationStatus?: $Enums.DocumentVerificationStatus
+  status?: $Enums.ResidentStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutResidentInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutResidentInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutResidentInput
+  correctionProposals?: Prisma.CorrectionProposalCreateNestedManyWithoutResidentInput
+  stayAssignments?: Prisma.StayAssignmentCreateNestedManyWithoutResidentInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutResidentInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutResidentsInput
+  enquiry?: Prisma.EnquiryCreateNestedOneWithoutResidentInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutResidentInput
+  admissions?: Prisma.AdmissionCreateNestedManyWithoutResidentInput
+  checkIns?: Prisma.CheckInCreateNestedManyWithoutResidentInput
+  checkOuts?: Prisma.CheckOutCreateNestedManyWithoutResidentInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
+  portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationCreateNestedManyWithoutExistingResidentInput
+}
+
+export type ResidentUncheckedCreateWithoutRegistrationsInput = {
+  id?: string
+  organizationId: string
+  firstName: string
+  lastName: string
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelation?: string | null
+  documentMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentUrl?: string | null
+  documentVerificationStatus?: $Enums.DocumentVerificationStatus
+  status?: $Enums.ResidentStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutResidentInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutResidentInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutResidentInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutResidentInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedCreateNestedManyWithoutResidentInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutResidentInput
+  enquiry?: Prisma.EnquiryUncheckedCreateNestedOneWithoutResidentInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutResidentInput
+  admissions?: Prisma.AdmissionUncheckedCreateNestedManyWithoutResidentInput
+  checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutResidentInput
+  checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutResidentInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
+  portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutExistingResidentInput
+}
+
+export type ResidentCreateOrConnectWithoutRegistrationsInput = {
+  where: Prisma.ResidentWhereUniqueInput
+  create: Prisma.XOR<Prisma.ResidentCreateWithoutRegistrationsInput, Prisma.ResidentUncheckedCreateWithoutRegistrationsInput>
+}
+
+export type ResidentCreateWithoutRegistrationMatchesInput = {
+  id?: string
+  firstName: string
+  lastName: string
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelation?: string | null
+  documentMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentUrl?: string | null
+  documentVerificationStatus?: $Enums.DocumentVerificationStatus
+  status?: $Enums.ResidentStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutResidentInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutResidentInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutResidentInput
+  correctionProposals?: Prisma.CorrectionProposalCreateNestedManyWithoutResidentInput
+  stayAssignments?: Prisma.StayAssignmentCreateNestedManyWithoutResidentInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutResidentInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutResidentsInput
+  enquiry?: Prisma.EnquiryCreateNestedOneWithoutResidentInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutResidentInput
+  admissions?: Prisma.AdmissionCreateNestedManyWithoutResidentInput
+  checkIns?: Prisma.CheckInCreateNestedManyWithoutResidentInput
+  checkOuts?: Prisma.CheckOutCreateNestedManyWithoutResidentInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutResidentInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutResidentInput
+  portalAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationCreateNestedManyWithoutResidentInput
+}
+
+export type ResidentUncheckedCreateWithoutRegistrationMatchesInput = {
+  id?: string
+  organizationId: string
+  firstName: string
+  lastName: string
+  dateOfBirth?: Date | string | null
+  gender?: string | null
+  phone?: string | null
+  email?: string | null
+  address?: string | null
+  emergencyContactName?: string | null
+  emergencyContactPhone?: string | null
+  emergencyContactRelation?: string | null
+  documentMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentUrl?: string | null
+  documentVerificationStatus?: $Enums.DocumentVerificationStatus
+  status?: $Enums.ResidentStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutResidentInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutResidentInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutResidentInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutResidentInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedCreateNestedManyWithoutResidentInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutResidentInput
+  enquiry?: Prisma.EnquiryUncheckedCreateNestedOneWithoutResidentInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutResidentInput
+  admissions?: Prisma.AdmissionUncheckedCreateNestedManyWithoutResidentInput
+  checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutResidentInput
+  checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutResidentInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutResidentInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutResidentInput
+  portalAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutResidentInput
+  registrations?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutResidentInput
+}
+
+export type ResidentCreateOrConnectWithoutRegistrationMatchesInput = {
+  where: Prisma.ResidentWhereUniqueInput
+  create: Prisma.XOR<Prisma.ResidentCreateWithoutRegistrationMatchesInput, Prisma.ResidentUncheckedCreateWithoutRegistrationMatchesInput>
+}
+
+export type ResidentUpsertWithoutRegistrationsInput = {
+  update: Prisma.XOR<Prisma.ResidentUpdateWithoutRegistrationsInput, Prisma.ResidentUncheckedUpdateWithoutRegistrationsInput>
+  create: Prisma.XOR<Prisma.ResidentCreateWithoutRegistrationsInput, Prisma.ResidentUncheckedCreateWithoutRegistrationsInput>
+  where?: Prisma.ResidentWhereInput
+}
+
+export type ResidentUpdateToOneWithWhereWithoutRegistrationsInput = {
+  where?: Prisma.ResidentWhereInput
+  data: Prisma.XOR<Prisma.ResidentUpdateWithoutRegistrationsInput, Prisma.ResidentUncheckedUpdateWithoutRegistrationsInput>
+}
+
+export type ResidentUpdateWithoutRegistrationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentVerificationStatus?: Prisma.EnumDocumentVerificationStatusFieldUpdateOperationsInput | $Enums.DocumentVerificationStatus
+  status?: Prisma.EnumResidentStatusFieldUpdateOperationsInput | $Enums.ResidentStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutResidentNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutResidentNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUpdateManyWithoutResidentNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUpdateManyWithoutResidentNestedInput
+  stayAssignments?: Prisma.StayAssignmentUpdateManyWithoutResidentNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutResidentNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutResidentsNestedInput
+  enquiry?: Prisma.EnquiryUpdateOneWithoutResidentNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutResidentNestedInput
+  admissions?: Prisma.AdmissionUpdateManyWithoutResidentNestedInput
+  checkIns?: Prisma.CheckInUpdateManyWithoutResidentNestedInput
+  checkOuts?: Prisma.CheckOutUpdateManyWithoutResidentNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
+  portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
+}
+
+export type ResidentUncheckedUpdateWithoutRegistrationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentVerificationStatus?: Prisma.EnumDocumentVerificationStatusFieldUpdateOperationsInput | $Enums.DocumentVerificationStatus
+  status?: Prisma.EnumResidentStatusFieldUpdateOperationsInput | $Enums.ResidentStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutResidentNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutResidentNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutResidentNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutResidentNestedInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedUpdateManyWithoutResidentNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutResidentNestedInput
+  enquiry?: Prisma.EnquiryUncheckedUpdateOneWithoutResidentNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutResidentNestedInput
+  admissions?: Prisma.AdmissionUncheckedUpdateManyWithoutResidentNestedInput
+  checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutResidentNestedInput
+  checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutResidentNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
+  portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
+}
+
+export type ResidentUpsertWithoutRegistrationMatchesInput = {
+  update: Prisma.XOR<Prisma.ResidentUpdateWithoutRegistrationMatchesInput, Prisma.ResidentUncheckedUpdateWithoutRegistrationMatchesInput>
+  create: Prisma.XOR<Prisma.ResidentCreateWithoutRegistrationMatchesInput, Prisma.ResidentUncheckedCreateWithoutRegistrationMatchesInput>
+  where?: Prisma.ResidentWhereInput
+}
+
+export type ResidentUpdateToOneWithWhereWithoutRegistrationMatchesInput = {
+  where?: Prisma.ResidentWhereInput
+  data: Prisma.XOR<Prisma.ResidentUpdateWithoutRegistrationMatchesInput, Prisma.ResidentUncheckedUpdateWithoutRegistrationMatchesInput>
+}
+
+export type ResidentUpdateWithoutRegistrationMatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentVerificationStatus?: Prisma.EnumDocumentVerificationStatusFieldUpdateOperationsInput | $Enums.DocumentVerificationStatus
+  status?: Prisma.EnumResidentStatusFieldUpdateOperationsInput | $Enums.ResidentStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutResidentNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutResidentNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUpdateManyWithoutResidentNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUpdateManyWithoutResidentNestedInput
+  stayAssignments?: Prisma.StayAssignmentUpdateManyWithoutResidentNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutResidentNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutResidentsNestedInput
+  enquiry?: Prisma.EnquiryUpdateOneWithoutResidentNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutResidentNestedInput
+  admissions?: Prisma.AdmissionUpdateManyWithoutResidentNestedInput
+  checkIns?: Prisma.CheckInUpdateManyWithoutResidentNestedInput
+  checkOuts?: Prisma.CheckOutUpdateManyWithoutResidentNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
+  portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+}
+
+export type ResidentUncheckedUpdateWithoutRegistrationMatchesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  firstName?: Prisma.StringFieldUpdateOperationsInput | string
+  lastName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  gender?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  phone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  email?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  address?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  emergencyContactRelation?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentMetadata?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  documentUrl?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  documentVerificationStatus?: Prisma.EnumDocumentVerificationStatusFieldUpdateOperationsInput | $Enums.DocumentVerificationStatus
+  status?: Prisma.EnumResidentStatusFieldUpdateOperationsInput | $Enums.ResidentStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutResidentNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutResidentNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutResidentNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutResidentNestedInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedUpdateManyWithoutResidentNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutResidentNestedInput
+  enquiry?: Prisma.EnquiryUncheckedUpdateOneWithoutResidentNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutResidentNestedInput
+  admissions?: Prisma.AdmissionUncheckedUpdateManyWithoutResidentNestedInput
+  checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutResidentNestedInput
+  checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutResidentNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
+  portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
 }
 
 export type ResidentCreateManyOrganizationInput = {
@@ -3259,6 +3741,8 @@ export type ResidentUpdateWithoutOrganizationInput = {
   invoices?: Prisma.InvoiceUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateWithoutOrganizationInput = {
@@ -3293,6 +3777,8 @@ export type ResidentUncheckedUpdateWithoutOrganizationInput = {
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutResidentNestedInput
   payments?: Prisma.PaymentUncheckedUpdateManyWithoutResidentNestedInput
   portalAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutResidentNestedInput
+  registrations?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutResidentNestedInput
+  registrationMatches?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutExistingResidentNestedInput
 }
 
 export type ResidentUncheckedUpdateManyWithoutOrganizationInput = {
@@ -3334,6 +3820,8 @@ export type ResidentCountOutputType = {
   invoices: number
   payments: number
   portalAccounts: number
+  registrations: number
+  registrationMatches: number
 }
 
 export type ResidentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3350,6 +3838,8 @@ export type ResidentCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   invoices?: boolean | ResidentCountOutputTypeCountInvoicesArgs
   payments?: boolean | ResidentCountOutputTypeCountPaymentsArgs
   portalAccounts?: boolean | ResidentCountOutputTypeCountPortalAccountsArgs
+  registrations?: boolean | ResidentCountOutputTypeCountRegistrationsArgs
+  registrationMatches?: boolean | ResidentCountOutputTypeCountRegistrationMatchesArgs
 }
 
 /**
@@ -3453,6 +3943,20 @@ export type ResidentCountOutputTypeCountPortalAccountsArgs<ExtArgs extends runti
   where?: Prisma.ResidentAccountWhereInput
 }
 
+/**
+ * ResidentCountOutputType without action
+ */
+export type ResidentCountOutputTypeCountRegistrationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistrationApplicationWhereInput
+}
+
+/**
+ * ResidentCountOutputType without action
+ */
+export type ResidentCountOutputTypeCountRegistrationMatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RegistrationApplicationWhereInput
+}
+
 
 export type ResidentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3488,6 +3992,8 @@ export type ResidentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   invoices?: boolean | Prisma.Resident$invoicesArgs<ExtArgs>
   payments?: boolean | Prisma.Resident$paymentsArgs<ExtArgs>
   portalAccounts?: boolean | Prisma.Resident$portalAccountsArgs<ExtArgs>
+  registrations?: boolean | Prisma.Resident$registrationsArgs<ExtArgs>
+  registrationMatches?: boolean | Prisma.Resident$registrationMatchesArgs<ExtArgs>
   _count?: boolean | Prisma.ResidentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["resident"]>
 
@@ -3573,6 +4079,8 @@ export type ResidentInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   invoices?: boolean | Prisma.Resident$invoicesArgs<ExtArgs>
   payments?: boolean | Prisma.Resident$paymentsArgs<ExtArgs>
   portalAccounts?: boolean | Prisma.Resident$portalAccountsArgs<ExtArgs>
+  registrations?: boolean | Prisma.Resident$registrationsArgs<ExtArgs>
+  registrationMatches?: boolean | Prisma.Resident$registrationMatchesArgs<ExtArgs>
   _count?: boolean | Prisma.ResidentCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ResidentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3600,6 +4108,8 @@ export type $ResidentPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
     payments: Prisma.$PaymentPayload<ExtArgs>[]
     portalAccounts: Prisma.$ResidentAccountPayload<ExtArgs>[]
+    registrations: Prisma.$RegistrationApplicationPayload<ExtArgs>[]
+    registrationMatches: Prisma.$RegistrationApplicationPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4029,6 +4539,8 @@ export interface Prisma__ResidentClient<T, Null = never, ExtArgs extends runtime
   invoices<T extends Prisma.Resident$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resident$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   payments<T extends Prisma.Resident$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resident$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   portalAccounts<T extends Prisma.Resident$portalAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resident$portalAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  registrations<T extends Prisma.Resident$registrationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resident$registrationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistrationApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  registrationMatches<T extends Prisma.Resident$registrationMatchesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Resident$registrationMatchesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistrationApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4805,6 +5317,54 @@ export type Resident$portalAccountsArgs<ExtArgs extends runtime.Types.Extensions
   take?: number
   skip?: number
   distinct?: Prisma.ResidentAccountScalarFieldEnum | Prisma.ResidentAccountScalarFieldEnum[]
+}
+
+/**
+ * Resident.registrations
+ */
+export type Resident$registrationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistrationApplication
+   */
+  select?: Prisma.RegistrationApplicationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistrationApplication
+   */
+  omit?: Prisma.RegistrationApplicationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationApplicationInclude<ExtArgs> | null
+  where?: Prisma.RegistrationApplicationWhereInput
+  orderBy?: Prisma.RegistrationApplicationOrderByWithRelationInput | Prisma.RegistrationApplicationOrderByWithRelationInput[]
+  cursor?: Prisma.RegistrationApplicationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistrationApplicationScalarFieldEnum | Prisma.RegistrationApplicationScalarFieldEnum[]
+}
+
+/**
+ * Resident.registrationMatches
+ */
+export type Resident$registrationMatchesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RegistrationApplication
+   */
+  select?: Prisma.RegistrationApplicationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RegistrationApplication
+   */
+  omit?: Prisma.RegistrationApplicationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RegistrationApplicationInclude<ExtArgs> | null
+  where?: Prisma.RegistrationApplicationWhereInput
+  orderBy?: Prisma.RegistrationApplicationOrderByWithRelationInput | Prisma.RegistrationApplicationOrderByWithRelationInput[]
+  cursor?: Prisma.RegistrationApplicationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RegistrationApplicationScalarFieldEnum | Prisma.RegistrationApplicationScalarFieldEnum[]
 }
 
 /**

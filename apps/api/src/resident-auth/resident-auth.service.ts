@@ -282,18 +282,22 @@ export class ResidentAuthService {
   }
 
   /**
-   * The name behind a QR link, and nothing else. It starts no session, sends no code and changes nothing; an unknown,
+   * The name behind a QR link, and whether it takes new registrations; nothing else. It starts no session, sends no code and changes nothing; an unknown,
    * malformed or inactive hostel is one and the same 404.
    */
-  async hostelName(publicId: string): Promise<{ name: string }> {
+  async hostelName(publicId: string): Promise<{ name: string; registration?: 'OPEN' | 'CLOSED' }> {
     const hostel = /^[0-9a-f]{12}$/.test(publicId)
       ? await this.prisma.db.organization.findFirst({
           where: { publicId, status: 'ACTIVE' },
-          select: { name: true },
+          select: { name: true, registrationSettings: { select: { enabled: true } } },
         })
       : null;
     if (!hostel) throw new NotFoundException({ code: 'HOSTEL_NOT_FOUND' });
-    return { name: hostel.name };
+    // Absent for a hostel that never used registration, so its sign-in page is unchanged.
+    const settings = hostel.registrationSettings;
+    return settings
+      ? { name: hostel.name, registration: settings.enabled ? 'OPEN' : 'CLOSED' }
+      : { name: hostel.name };
   }
 
   me(context: ResidentAuthContext) {

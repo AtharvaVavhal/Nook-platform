@@ -15,13 +15,24 @@ import type {
  * The complete list of API calls this app makes. Reads are GET only. The writes are the three sign-in/out calls; there is no
  * payment, edit or registration call anywhere. A test asserts this list against the source.
  */
+export type JoinState = 'SIGNED_IN' | 'APPLICATION' | 'INACTIVE' | 'OTHER_HOSTEL' | 'CLOSED';
+export interface Application {
+  hostelName: string;
+  phone: string;
+  status: 'DRAFT' | 'SUBMITTED' | 'UNDER_REVIEW' | 'CORRECTION_REQUIRED' | 'APPROVED' | 'REJECTED';
+  inRecords: boolean;
+  details: Record<string, string>;
+  note: string | null;
+  version: number;
+}
+
 export function createResidentApi(client: ApiClient) {
   const paged = (path: string, page: number, limit: number) =>
     `${path}?page=${page}&limit=${limit}`;
   return {
     // The name shown above sign-in when the portal was opened from a hostel's QR link. Public, read-only.
     hostel: (publicId: string, signal?: AbortSignal) =>
-      client.get<{ name: string }>(
+      client.get<{ name: string; registration?: 'OPEN' | 'CLOSED' }>(
         `/resident-auth/hostels/${encodeURIComponent(publicId)}`,
         signal,
       ),
@@ -48,6 +59,46 @@ export function createResidentApi(client: ApiClient) {
       });
       client.clearCsrf();
       return result;
+    },
+
+    // Joining a hostel. These use the applicant's own session, which reaches no resident data.
+    joinCode: (hostel: string, phone: string) =>
+      client.post<OtpRequested>(
+        '/resident-auth/registration/otp/request',
+        { hostel, phone },
+        { authenticated: false },
+      ),
+    joinVerify: async (hostel: string, phone: string, code: string) => {
+      const result = await client.post<{ state: JoinState }>(
+        '/resident-auth/registration/otp/verify',
+        { hostel, phone, code },
+        { authenticated: false },
+      );
+      client.clearCsrf();
+      return result;
+    },
+    application: () =>
+      client.get<Application>('/resident-auth/registration/application', undefined, {
+        authenticated: false,
+      }),
+    saveApplication: (details: Record<string, string>, version: number) =>
+      client.put<Application>(
+        '/resident-auth/registration/application',
+        { details, version },
+        { authenticated: false, csrf: true },
+      ),
+    submitApplication: (version: number) =>
+      client.post<Application>(
+        '/resident-auth/registration/application/submit',
+        { version },
+        { authenticated: false, csrf: true },
+      ),
+    endApplication: async () => {
+      await client.post<{ ended: true }>('/resident-auth/registration/end', undefined, {
+        authenticated: false,
+        csrf: true,
+      });
+      client.clearCsrf();
     },
 
     profile: (signal?: AbortSignal) => client.get<Profile>('/me', signal),

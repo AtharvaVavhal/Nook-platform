@@ -1,7 +1,7 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { PrismaService } from '../database/prisma.service.js';
 import { keyedHash, requireOtpSecret } from './otp.js';
-import { RESIDENT_THROTTLE, type ResidentThrottleScope } from './policy.js';
+import { RESIDENT_THROTTLE, type ResidentThrottleScope, type ThrottleRule } from './policy.js';
 
 export interface ThrottleTarget {
   readonly scope: ResidentThrottleScope;
@@ -36,8 +36,10 @@ export class ResidentThrottleService {
   /** Atomically admits and counts an event, or returns false if the key was already locked. */
   async hit(
     target: ThrottleTarget & { scope: Exclude<ResidentThrottleScope, 'OTP_COOLDOWN_PHONE'> },
+    /** Needed only for a scope whose limit is a hostel's own setting. */
+    override?: ThrottleRule,
   ): Promise<boolean> {
-    const rule = RESIDENT_THROTTLE[target.scope];
+    const rule = override ?? RESIDENT_THROTTLE[target.scope as keyof typeof RESIDENT_THROTTLE];
     const hash = this.hash(target);
     const admitted = await this.prisma.db.$queryRaw<Array<{ ok: number }>>`
       INSERT INTO resident_auth_throttles (scope, key_hash, failures, window_started_at, locked_until, updated_at)

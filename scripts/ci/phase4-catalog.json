@@ -107,6 +107,10 @@
     {
       "name": "20261203090000_hostel_public_id",
       "checksum": "30280f4e1f78f37118d797c2988177690e0307a0d5f64f656158f1f06740c099"
+    },
+    {
+      "name": "20261204090000_resident_registration",
+      "checksum": "e1f7e271c38cdeb6ffc5a28941e9f54df7675bc782d6c6886473f552b8891dad"
     }
   ],
   "catalog": {
@@ -297,6 +301,38 @@
       },
       {
         "name": "properties",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "registration_applications",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "registration_codes",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "registration_sessions",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "registration_settings",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -3084,6 +3120,346 @@
         "identity": "",
         "generated": "",
         "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "phone_e164",
+        "position": 3,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "status",
+        "position": 4,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "'DRAFT'::text"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "details",
+        "position": 5,
+        "type": "jsonb",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "'{}'::jsonb"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "review_note",
+        "position": 6,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "existing_resident_id",
+        "position": 7,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "resident_id",
+        "position": 8,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "approving_until",
+        "position": 9,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "version",
+        "position": 10,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "1"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "submitted_at",
+        "position": 11,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "decided_at",
+        "position": 12,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "decided_by_user_id",
+        "position": 13,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_applications",
+        "name": "created_at",
+        "position": 14,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "updated_at",
+        "position": 15,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "relation": "registration_codes",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "registration_codes",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_codes",
+        "name": "phone_e164",
+        "position": 3,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_codes",
+        "name": "code_hash",
+        "position": 4,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_codes",
+        "name": "attempts",
+        "position": 5,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "0"
+      },
+      {
+        "relation": "registration_codes",
+        "name": "expires_at",
+        "position": 6,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_codes",
+        "name": "consumed_at",
+        "position": 7,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_codes",
+        "name": "created_at",
+        "position": 8,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "token_hash",
+        "position": 2,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "organization_id",
+        "position": 3,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "phone_e164",
+        "position": 4,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "expires_at",
+        "position": 5,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "revoked_at",
+        "position": 6,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "created_at",
+        "position": 7,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "relation": "registration_settings",
+        "name": "organization_id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "registration_settings",
+        "name": "enabled",
+        "position": 2,
+        "type": "boolean",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "false"
+      },
+      {
+        "relation": "registration_settings",
+        "name": "daily_code_limit",
+        "position": 3,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "30"
+      },
+      {
+        "relation": "registration_settings",
+        "name": "updated_at",
+        "position": 4,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "CURRENT_TIMESTAMP"
       },
       {
         "relation": "resident_accounts",
@@ -5938,6 +6314,114 @@
         "definition": "PRIMARY KEY (id)"
       },
       {
+        "relation": "registration_applications",
+        "name": "registration_applications_existing_resident_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (existing_resident_id, organization_id) REFERENCES residents(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "registration_applications_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "registration_applications_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "registration_applications_resident_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (resident_id, organization_id) REFERENCES residents(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "registration_applications_status_valid",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((status = ANY (ARRAY['DRAFT'::text, 'SUBMITTED'::text, 'UNDER_REVIEW'::text, 'CORRECTION_REQUIRED'::text, 'APPROVED'::text, 'REJECTED'::text])))"
+      },
+      {
+        "relation": "registration_codes",
+        "name": "registration_codes_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "registration_codes",
+        "name": "registration_codes_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "registration_sessions_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "registration_sessions_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "registration_settings",
+        "name": "registration_settings_limit_valid",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((daily_code_limit >= 1) AND (daily_code_limit <= 500)))"
+      },
+      {
+        "relation": "registration_settings",
+        "name": "registration_settings_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "registration_settings",
+        "name": "registration_settings_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (organization_id)"
+      },
+      {
         "relation": "resident_accounts",
         "name": "resident_accounts_created_by_user_id_fkey",
         "type": "f",
@@ -6007,7 +6491,7 @@
         "validated": true,
         "deferrable": false,
         "deferred": false,
-        "definition": "CHECK ((scope = ANY (ARRAY['OTP_REQUEST_PHONE'::text, 'OTP_REQUEST_ADDRESS'::text, 'OTP_COOLDOWN_PHONE'::text, 'OTP_VERIFY_PHONE'::text, 'OTP_VERIFY_ADDRESS'::text])))"
+        "definition": "CHECK ((scope = ANY (ARRAY['OTP_REQUEST_PHONE'::text, 'OTP_REQUEST_ADDRESS'::text, 'OTP_COOLDOWN_PHONE'::text, 'OTP_VERIFY_PHONE'::text, 'OTP_VERIFY_ADDRESS'::text, 'REG_DAILY_HOSTEL'::text])))"
       },
       {
         "relation": "resident_deposits",
@@ -7612,6 +8096,78 @@
         "valid": true,
         "ready": true,
         "definition": "CREATE UNIQUE INDEX properties_pkey ON public.properties USING btree (id)"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "registration_applications_organization_id_phone_e164_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX registration_applications_organization_id_phone_e164_key ON public.registration_applications USING btree (organization_id, phone_e164)"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "registration_applications_organization_id_status_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX registration_applications_organization_id_status_idx ON public.registration_applications USING btree (organization_id, status)"
+      },
+      {
+        "relation": "registration_applications",
+        "name": "registration_applications_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX registration_applications_pkey ON public.registration_applications USING btree (id)"
+      },
+      {
+        "relation": "registration_codes",
+        "name": "registration_codes_organization_id_phone_e164_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX registration_codes_organization_id_phone_e164_idx ON public.registration_codes USING btree (organization_id, phone_e164, created_at)"
+      },
+      {
+        "relation": "registration_codes",
+        "name": "registration_codes_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX registration_codes_pkey ON public.registration_codes USING btree (id)"
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "registration_sessions_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX registration_sessions_pkey ON public.registration_sessions USING btree (id)"
+      },
+      {
+        "relation": "registration_sessions",
+        "name": "registration_sessions_token_hash_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX registration_sessions_token_hash_key ON public.registration_sessions USING btree (token_hash)"
+      },
+      {
+        "relation": "registration_settings",
+        "name": "registration_settings_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX registration_settings_pkey ON public.registration_settings USING btree (organization_id)"
       },
       {
         "relation": "resident_accounts",
@@ -12041,6 +12597,38 @@
         "extension": null
       },
       {
+        "name": "_registration_applications",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "_registration_codes",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "_registration_sessions",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "_registration_settings",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_resident_accounts",
         "type": "b",
         "category": "A",
@@ -12394,6 +12982,38 @@
       },
       {
         "name": "properties",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "registration_applications",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "registration_codes",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "registration_sessions",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "registration_settings",
         "type": "c",
         "category": "C",
         "owner": "nook_ci_full_migrator",
