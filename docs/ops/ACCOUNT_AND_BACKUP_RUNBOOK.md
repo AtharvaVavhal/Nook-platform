@@ -38,8 +38,9 @@ without it and the script prints the value and stops without connecting.
 
 `PROPERTY_MANAGER` can do almost everything an owner can. Reset clears sign-in lockouts for all accounts.
 
-**Rehearsal status:** the scripts' integration tests pass locally with real PostgreSQL. The `railway ssh` route above has
-**not** been run against production yet.
+**Rehearsal status:** the scripts' integration tests pass locally with real PostgreSQL. The in-container route above has
+**not** been run against production: it needs Railway CLI 4.43 or later (and may need an SSH key registered with
+Railway). Treat it as unproven until that check passes.
 
 **Not available yet:** suspending a hostel or disabling a user entirely (Superadmin Phase 2). Do not improvise with SQL.
 
