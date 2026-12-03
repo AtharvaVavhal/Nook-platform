@@ -563,6 +563,25 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.7": {
+      "status": "approved",
+      "approver": "Repository owner (explicit request in conversation)",
+      "date": "2026-12-03",
+      "ref": "docs/designer/HOSTEL_DESIGNER.md#scope-approval",
+      "description": "Floor drawings (draft and published) and their 2D/3D editor. Publishing changes no inventory.",
+      "models": ["HostelLayout"],
+      "enums": [],
+      "tables": ["hostel_layouts"],
+      "functions": [],
+      "extensions": [],
+      "routes": [
+        "GET /api/v1/properties/:propertyId/floors/:floorId/layout",
+        "PUT /api/v1/properties/:propertyId/floors/:floorId/layout",
+        "POST /api/v1/properties/:propertyId/floors/:floorId/layout/publish"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],
@@ -604,6 +623,24 @@
     }
   },
   "approvedDependencyAdditions": [
+    {
+      "file": "apps/web/package.json",
+      "name": "lucide-react",
+      "version": "0.545.0",
+      "ref": "docs/designer/HOSTEL_DESIGNER.md#scope-approval"
+    },
+    {
+      "file": "apps/web/package.json",
+      "name": "three",
+      "version": "0.180.0",
+      "ref": "docs/designer/HOSTEL_DESIGNER.md#scope-approval"
+    },
+    {
+      "file": "apps/web/package.json",
+      "name": "@types/three",
+      "version": "0.180.0",
+      "ref": "docs/designer/HOSTEL_DESIGNER.md#scope-approval"
+    },
     {
       "file": "apps/web/package.json",
       "name": "qrcode-generator",

@@ -113,6 +113,10 @@
     {
       "name": "20261204090000_resident_registration",
       "checksum": "e1f7e271c38cdeb6ffc5a28941e9f54df7675bc782d6c6886473f552b8891dad"
+    },
+    {
+      "name": "20261205090000_hostel_layouts",
+      "checksum": "82408ff16a20f7068cdc0d360581a70fb8f99c1ec803cc6f1d0f5b1497765072"
     }
   ]
 }

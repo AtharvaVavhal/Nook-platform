@@ -202,9 +202,9 @@ for (const file of [
 const history = JSON.parse(read('scripts/ci/g6b-migrations.json'));
 assert.equal(history.version, 1);
 assert.equal(history.provider, 'postgresql');
-assert.equal(history.migrations.length, 28);
+assert.equal(history.migrations.length, 29);
 const migrationNames = history.migrations.map((m) => m.name);
-assert.equal(new Set(migrationNames).size, 28);
+assert.equal(new Set(migrationNames).size, 29);
 assert.deepEqual(migrationNames, [...migrationNames].sort());
 assert.deepEqual(
   fs.readdirSync('prisma/migrations').sort(),

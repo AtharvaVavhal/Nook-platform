@@ -68,6 +68,7 @@
     "hostel-scale",
     "inventory",
     "invoice-scheduler",
+    "layout",
     "lifecycle",
     "observability",
     "registration",

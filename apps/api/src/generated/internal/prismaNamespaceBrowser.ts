@@ -93,7 +93,8 @@ export const ModelName = {
   RegistrationSettings: 'RegistrationSettings',
   RegistrationApplication: 'RegistrationApplication',
   RegistrationCode: 'RegistrationCode',
-  RegistrationSession: 'RegistrationSession'
+  RegistrationSession: 'RegistrationSession',
+  HostelLayout: 'HostelLayout'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -827,6 +828,22 @@ export const RegistrationSessionScalarFieldEnum = {
 } as const
 
 export type RegistrationSessionScalarFieldEnum = (typeof RegistrationSessionScalarFieldEnum)[keyof typeof RegistrationSessionScalarFieldEnum]
+
+
+export const HostelLayoutScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  propertyId: 'propertyId',
+  floorId: 'floorId',
+  draft: 'draft',
+  version: 'version',
+  published: 'published',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HostelLayoutScalarFieldEnum = (typeof HostelLayoutScalarFieldEnum)[keyof typeof HostelLayoutScalarFieldEnum]
 
 
 export const SortOrder = {

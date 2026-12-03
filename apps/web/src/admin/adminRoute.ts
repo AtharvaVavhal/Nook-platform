@@ -3,6 +3,7 @@ export type AdminRoute =
   | { name: 'staff' }
   | { name: 'portal-qr' }
   | { name: 'registrations' }
+  | { name: 'designer' }
   | { name: 'notifications' }
   | { name: 'transfers' }
   | { name: 'transfer'; id: string };
@@ -18,7 +19,15 @@ export const SETTINGS_SECTIONS = [
 export type SettingsSection = (typeof SETTINGS_SECTIONS)[number];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const ROOTS = ['settings', 'staff', 'notifications', 'transfers', 'portal-qr', 'registrations'];
+const ROOTS = [
+  'settings',
+  'staff',
+  'notifications',
+  'transfers',
+  'portal-qr',
+  'registrations',
+  'designer',
+];
 
 export function isAdminHash(hash: string): boolean {
   return ROOTS.some((root) => hash === `#${root}` || hash.startsWith(`#${root}/`));
@@ -29,6 +38,7 @@ export function parseAdminRoute(hash: string): AdminRoute {
   if (first === 'staff') return { name: 'staff' };
   if (first === 'portal-qr') return { name: 'portal-qr' };
   if (first === 'registrations') return { name: 'registrations' };
+  if (first === 'designer') return { name: 'designer' };
   if (first === 'notifications') return { name: 'notifications' };
   if (first === 'transfers') {
     return second && UUID.test(second) ? { name: 'transfer', id: second } : { name: 'transfers' };
@@ -42,6 +52,7 @@ export const adminLinks = {
   staff: '#staff',
   portalQr: '#portal-qr',
   registrations: '#registrations',
+  designer: '#designer',
   notifications: '#notifications',
   transfers: '#transfers',
   transfer: (id: string) => `#transfers/${id}`,

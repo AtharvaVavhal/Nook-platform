@@ -238,3 +238,8 @@ export type RegistrationCode = Prisma.RegistrationCodeModel
  * 
  */
 export type RegistrationSession = Prisma.RegistrationSessionModel
+/**
+ * Model HostelLayout
+ * A drawing of one floor. Operational rooms and beds stay the source of truth; this only refers to them.
+ */
+export type HostelLayout = Prisma.HostelLayoutModel

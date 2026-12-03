@@ -422,3 +422,28 @@ test('a resident already in the records waits, and approval only gives access', 
   assert.equal(await count('bookings', hostel.id), 0);
   assert.equal(await count('resident_accounts', hostel.id), 1);
 });
+
+test('a resident-side session cannot read, save or publish the floor drawing', async () => {
+  const hostel = await makeHostel();
+  const applicant = await enter(hostel.publicId, newPhone());
+  const [floor] = await sql<{ id: string; property_id: string }>(
+    `SELECT id, property_id FROM floors WHERE organization_id=$1`,
+    [hostel.id],
+  );
+  const url = `/api/v1/properties/${floor!.property_id}/floors/${floor!.id}/layout`;
+  // As issued, and with the resident token dressed up as a staff cookie.
+  const token = /nook_resident[a-z_]*=([^;]+)/.exec(applicant.cookie)![1]!;
+  for (const cookie of [applicant.cookie, `nook_session=${token}`]) {
+    assert.equal((await server.get(url).set('Cookie', cookie)).status, 401);
+    for (const [method, path] of [
+      ['put', url],
+      ['post', `${url}/publish`],
+    ] as const) {
+      const res = await server[method](path)
+        .set('Origin', RESIDENT_ORIGIN)
+        .set('Cookie', cookie)
+        .send({ version: 0 });
+      assert.ok([401, 403].includes(res.status), `${method} ${res.status}`);
+    }
+  }
+});

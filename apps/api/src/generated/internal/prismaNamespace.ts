@@ -439,7 +439,8 @@ export const ModelName = {
   RegistrationSettings: 'RegistrationSettings',
   RegistrationApplication: 'RegistrationApplication',
   RegistrationCode: 'RegistrationCode',
-  RegistrationSession: 'RegistrationSession'
+  RegistrationSession: 'RegistrationSession',
+  HostelLayout: 'HostelLayout'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -455,7 +456,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "residentDeposit" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession"
+    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "residentDeposit" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession" | "hostelLayout"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3641,6 +3642,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    HostelLayout: {
+      payload: Prisma.$HostelLayoutPayload<ExtArgs>
+      fields: Prisma.HostelLayoutFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.HostelLayoutFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.HostelLayoutFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload>
+        }
+        findFirst: {
+          args: Prisma.HostelLayoutFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.HostelLayoutFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload>
+        }
+        findMany: {
+          args: Prisma.HostelLayoutFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload>[]
+        }
+        create: {
+          args: Prisma.HostelLayoutCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload>
+        }
+        createMany: {
+          args: Prisma.HostelLayoutCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.HostelLayoutCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload>[]
+        }
+        delete: {
+          args: Prisma.HostelLayoutDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload>
+        }
+        update: {
+          args: Prisma.HostelLayoutUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload>
+        }
+        deleteMany: {
+          args: Prisma.HostelLayoutDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.HostelLayoutUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.HostelLayoutUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload>[]
+        }
+        upsert: {
+          args: Prisma.HostelLayoutUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$HostelLayoutPayload>
+        }
+        aggregate: {
+          args: Prisma.HostelLayoutAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateHostelLayout>
+        }
+        groupBy: {
+          args: Prisma.HostelLayoutGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HostelLayoutGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.HostelLayoutCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.HostelLayoutCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4397,6 +4472,22 @@ export const RegistrationSessionScalarFieldEnum = {
 export type RegistrationSessionScalarFieldEnum = (typeof RegistrationSessionScalarFieldEnum)[keyof typeof RegistrationSessionScalarFieldEnum]
 
 
+export const HostelLayoutScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  propertyId: 'propertyId',
+  floorId: 'floorId',
+  draft: 'draft',
+  version: 'version',
+  published: 'published',
+  publishedAt: 'publishedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type HostelLayoutScalarFieldEnum = (typeof HostelLayoutScalarFieldEnum)[keyof typeof HostelLayoutScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5113,6 +5204,7 @@ export type GlobalOmitConfig = {
   registrationApplication?: Prisma.RegistrationApplicationOmit
   registrationCode?: Prisma.RegistrationCodeOmit
   registrationSession?: Prisma.RegistrationSessionOmit
+  hostelLayout?: Prisma.HostelLayoutOmit
 }
 
 /* Types for Logging */

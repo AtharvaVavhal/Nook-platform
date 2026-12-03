@@ -111,6 +111,10 @@
     {
       "name": "20261204090000_resident_registration",
       "checksum": "e1f7e271c38cdeb6ffc5a28941e9f54df7675bc782d6c6886473f552b8891dad"
+    },
+    {
+      "name": "20261205090000_hostel_layouts",
+      "checksum": "82408ff16a20f7068cdc0d360581a70fb8f99c1ec803cc6f1d0f5b1497765072"
     }
   ],
   "catalog": {
@@ -221,6 +225,14 @@
       },
       {
         "name": "floors",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "hostel_layouts",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -2250,6 +2262,106 @@
         "identity": "",
         "generated": "",
         "default": null
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "property_id",
+        "position": 3,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "floor_id",
+        "position": 4,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "draft",
+        "position": 5,
+        "type": "jsonb",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "version",
+        "position": 6,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "1"
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "published",
+        "position": 7,
+        "type": "jsonb",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "published_at",
+        "position": 8,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "created_at",
+        "position": 9,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "updated_at",
+        "position": 10,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "CURRENT_TIMESTAMP"
       },
       {
         "relation": "invoice_adjustments",
@@ -5792,6 +5904,42 @@
         "definition": "FOREIGN KEY (property_id, organization_id) REFERENCES properties(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
       },
       {
+        "relation": "hostel_layouts",
+        "name": "hostel_layouts_draft_size",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((octet_length((draft)::text) <= 600000))"
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "hostel_layouts_floor_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (floor_id, property_id, organization_id) REFERENCES floors(id, property_id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "hostel_layouts_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "hostel_layouts_published_consistent",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((published IS NULL) = (published_at IS NULL)))"
+      },
+      {
         "relation": "invoice_adjustments",
         "name": "invoice_adjustments_created_by_fkey",
         "type": "f",
@@ -7718,6 +7866,24 @@
         "valid": true,
         "ready": true,
         "definition": "CREATE INDEX floors_property_id_organization_id_idx ON public.floors USING btree (property_id, organization_id)"
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "hostel_layouts_floor_id_organization_id_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX hostel_layouts_floor_id_organization_id_key ON public.hostel_layouts USING btree (floor_id, organization_id)"
+      },
+      {
+        "relation": "hostel_layouts",
+        "name": "hostel_layouts_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX hostel_layouts_pkey ON public.hostel_layouts USING btree (id)"
       },
       {
         "relation": "invoice_adjustments",
@@ -12517,6 +12683,14 @@
         "extension": "btree_gist"
       },
       {
+        "name": "_hostel_layouts",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_invoice_adjustments",
         "type": "b",
         "category": "A",
@@ -12907,6 +13081,14 @@
         "owner": "postgres",
         "labels": null,
         "extension": "btree_gist"
+      },
+      {
+        "name": "hostel_layouts",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
       },
       {
         "name": "invoice_adjustments",

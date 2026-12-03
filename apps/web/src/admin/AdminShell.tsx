@@ -14,6 +14,7 @@ import {
   type AdminRoute,
   type SettingsSection,
 } from './adminRoute';
+import { DesignerPage } from '../designer/DesignerPage';
 import { PortalQrPage } from './PortalQrPage';
 import { RegistrationsPage } from './RegistrationsPage';
 
@@ -294,6 +295,10 @@ const HEADINGS: Record<AdminRoute['name'], { title: string; lede: string }> = {
     title: 'Notifications',
     lede: 'Updates about bookings, payments and documents.',
   },
+  designer: {
+    title: 'Hostel designer',
+    lede: 'Draw each floor and link it to your rooms and beds.',
+  },
   registrations: {
     title: 'Registrations',
     lede: 'Applications from people who scanned your QR.',
@@ -316,14 +321,20 @@ export function AdminShell() {
   const head = HEADINGS[route.name];
   return (
     <div className="fin-shell">
-      <div className="fin-page-head">
-        <p className="eyebrow violet">WORKSPACE</p>
-        <h1>{head.title}</h1>
-        <p className="fin-lede">{head.lede}</p>
-      </div>
+      {route.name === 'designer' ? (
+        // The studio fills the screen; the heading stays for screen readers.
+        <h1 className="hd-sr">{head.title}</h1>
+      ) : (
+        <div className="fin-page-head">
+          <p className="eyebrow violet">WORKSPACE</p>
+          <h1>{head.title}</h1>
+          <p className="fin-lede">{head.lede}</p>
+        </div>
+      )}
       {route.name === 'settings' ? <SettingsPage section={route.section} /> : null}
       {route.name === 'staff' ? <StaffAccess /> : null}
       {route.name === 'portal-qr' ? <PortalQrPage /> : null}
+      {route.name === 'designer' ? <DesignerPage /> : null}
       {route.name === 'registrations' ? <RegistrationsPage /> : null}
       {route.name === 'notifications' ? <NotificationCenter /> : null}
       {route.name === 'transfers' ? <TransferQueue id={null} /> : null}
