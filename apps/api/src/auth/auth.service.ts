@@ -13,6 +13,7 @@ import { SessionService } from './session.service.js';
 import { AuthAuditService } from './auth-audit.service.js';
 import { LoginThrottleService } from './throttle.service.js';
 import {
+  ACCOUNT_WIDE_LIMIT,
   checkNewPassword,
   describePasswordProblem,
   identifierTag,
@@ -50,10 +51,9 @@ export class AuthService {
     readonly context: AuthenticatedContext;
   }> {
     const identifier = normalizeLoginIdentifier(email);
-    const keys = [
-      { scope: 'IDENTIFIER', value: identifier },
-      { scope: 'ADDRESS', value: address },
-    ] as const;
+    const pair = { scope: 'IDENTIFIER', value: `${identifier}\n${address}` } as const;
+    const account = { scope: 'IDENTIFIER', value: identifier, limit: ACCOUNT_WIDE_LIMIT } as const;
+    const keys = [pair, account, { scope: 'ADDRESS', value: address } as const];
 
     // Locked keys are refused before any password is checked, so the answer never depends on whether
     // the account exists or the password is right.
@@ -81,7 +81,7 @@ export class AuthService {
       });
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS' });
     }
-    await this.throttle.reset(keys[0]);
+    await Promise.all([pair, account].map((key) => this.throttle.reset(key)));
     const session = await this.sessions.create(user.id, membership.organizationId);
     await this.repository.updateLastLogin(user.id, new Date());
     await this.audit.record('auth.login.succeeded', {

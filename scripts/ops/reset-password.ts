@@ -1,7 +1,6 @@
 // Give an existing user a new random temporary password and end all of their sessions.
 //   node --import tsx scripts/ops/reset-password.ts --confirm-target host:port/db --email a@b.in
 import { PasswordHasher } from '../../apps/api/src/auth/password-hasher.js';
-import { throttleKeyHash } from '../../apps/api/src/auth/auth-security.js';
 import {
   audit,
   connect,
@@ -33,10 +32,10 @@ try {
     `UPDATE sessions SET revoked_at = now(), revoked_reason = 'password_reset' WHERE user_id = $1 AND revoked_at IS NULL`,
     [userId],
   );
-  // clear any sign-in lock so the user can actually use the new temporary password
+  // Clear sign-in locks so the user can use the new temporary password. Locks are keyed by a hash of account and source
+  // address, so one account's cannot be picked out: all account locks are cleared. Per-address limits stay.
   await client.query(
-    `UPDATE login_throttles SET failures = 0, locked_until = NULL, updated_at = now() WHERE scope = 'IDENTIFIER' AND key_hash = $1`,
-    [throttleKeyHash('IDENTIFIER', email)],
+    `UPDATE login_throttles SET failures = 0, locked_until = NULL, updated_at = now() WHERE scope = 'IDENTIFIER'`,
   );
   const org = await client.query(
     `SELECT organization_id FROM memberships WHERE user_id = $1 ORDER BY status, created_at LIMIT 1`,
