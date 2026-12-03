@@ -217,6 +217,7 @@ export const FULL_APPLICATION_TABLES: readonly string[] = [
   'enquiries',
   'enquiry_follow_ups',
   'floors',
+  'hostel_layouts',
   'invoice_adjustments',
   'invoice_voids',
   'invoices',

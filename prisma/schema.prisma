@@ -229,6 +229,7 @@ model Floor {
   updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
   property       Property  @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
   rooms          Room[]
+  layouts        HostelLayout[]
   @@unique([id, propertyId, organizationId])
   @@index([propertyId, organizationId])
   @@map("floors")
@@ -1152,4 +1153,22 @@ model RegistrationSession {
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@map("registration_sessions")
+}
+
+/// A drawing of one floor. Operational rooms and beds stay the source of truth; this only refers to them.
+model HostelLayout {
+  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String    @map("organization_id") @db.Uuid
+  propertyId     String    @map("property_id") @db.Uuid
+  floorId        String    @map("floor_id") @db.Uuid
+  draft          Json      @db.JsonB
+  version        Int       @default(1)
+  published      Json?     @db.JsonB
+  publishedAt    DateTime? @map("published_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  floor          Floor     @relation(fields: [floorId, propertyId, organizationId], references: [id, propertyId, organizationId], onDelete: Restrict, onUpdate: Restrict, map: "hostel_layouts_floor_fkey")
+
+  @@unique([floorId, organizationId])
+  @@map("hostel_layouts")
 }

@@ -16,6 +16,7 @@ const names = [
   'hostel-scale',
   'inventory',
   'invoice-scheduler',
+  'layout',
   'lifecycle',
   'observability',
   'registration',
@@ -28,7 +29,7 @@ const names = [
   'uuid-params',
 ];
 const FILE_COUNT = names.length;
-assert.equal(FILE_COUNT, 23, 'the full integration list is pinned at twenty-three files');
+assert.equal(FILE_COUNT, 24, 'the full integration list is pinned at twenty-four files');
 test('independent file fixture matches the full manifest in canonical order', () => {
   const manifest = JSON.parse(readFileSync(new URL('./test-files.json', import.meta.url), 'utf8'));
   assert.deepEqual(names, manifest.full);
