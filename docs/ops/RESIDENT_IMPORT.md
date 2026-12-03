@@ -39,6 +39,9 @@ node --import tsx scripts/ops/import-residents.ts --file residents.csv \
 3. Repeat with `--commit --confirm-plan=<plan>`, adding `--accept-balances-outside-nook` if there are balances or deposits.
 4. Keep `summary-<plan>.json`. Spot-check rooms and residents in the staff portal.
 
+Only one person imports, from one computer. A second run on the same computer is refused; a run on another computer
+cannot be detected.
+
 ## If it stops part-way
 
 Run the same command again with the **same file and `--out` directory**: the journal resumes and repeats nothing.

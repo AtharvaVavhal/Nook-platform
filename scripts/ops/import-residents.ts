@@ -2,7 +2,17 @@
 //   NOOK_IMPORT_EMAIL=... NOOK_IMPORT_PASSWORD=... node --import tsx scripts/ops/import-residents.ts \
 //     --file residents.csv --api https://api.example/api/v1 --origin https://app.example --out /private/dir
 //   Add --commit --confirm-plan <id from the preview> to write. See docs/ops/RESIDENT_IMPORT.md.
-import { closeSync, fsyncSync, mkdirSync, openSync, readFileSync, writeSync } from 'node:fs';
+import {
+  closeSync,
+  fsyncSync,
+  mkdirSync,
+  openSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+  writeSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { parseArgs } from 'node:util';
 import {
@@ -109,6 +119,20 @@ const all = async (path: string) => {
     if (Array.isArray(data) || page >= (data.totalPages ?? 1)) return found;
   }
 };
+
+// One import at a time per server on this machine: two runs would both pass the checks and create the same residents.
+// It cannot see an import running on another machine.
+const lock = join(tmpdir(), `nook-import-${url.host.replace(/[^a-z0-9.-]/gi, '_')}.lock`);
+try {
+  writeFileSync(lock, String(process.pid), { flag: 'wx' });
+} catch {
+  stop(
+    `another import may be running. If you are sure none is (for example after a crash), delete ${lock}`,
+  );
+}
+process.on('exit', () => rmSync(lock, { force: true }));
+process.on('SIGINT', () => process.exit(130));
+process.on('SIGTERM', () => process.exit(143));
 
 const login = await request('POST', '/auth/login', { email, password });
 const set = login.response.headers.getSetCookie().map((c) => c.split(';')[0]!);
