@@ -57,6 +57,11 @@
   font-weight: 800;
   letter-spacing: -0.02em;
 }
+.rp-auth__hostel {
+  color: var(--color-primary);
+  margin-top: var(--space-2);
+  font-weight: 700;
+}
 .rp-auth__lead {
   color: var(--color-text-secondary);
   margin-top: var(--space-2);

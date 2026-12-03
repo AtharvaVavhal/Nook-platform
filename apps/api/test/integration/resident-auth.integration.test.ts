@@ -1830,3 +1830,77 @@ test('session renewal: a logout between the load and the renewal write wins; the
     open(); // never leave the held write pending
   }
 });
+
+// ------------------------------------------------------------------ hostel QR link
+const publicIdOf = async (orgId: string) =>
+  (
+    await sql<{ public_id: string }>(`SELECT public_id FROM organizations WHERE id = $1`, [orgId])
+  )[0]!.public_id;
+const lookup = (publicId: string, address = '10.9.0.1') =>
+  server
+    .get(`/api/v1/resident-auth/hostels/${publicId}`)
+    .set('Origin', RESIDENT_ORIGIN)
+    .set('X-Forwarded-For', address);
+
+test('hostel public id: every new hostel gets its own random one, and it can never change or repeat', async () => {
+  const a = await makeOrg('QR Org');
+  const b = await makeOrg('QR Org');
+  const idA = await publicIdOf(a.id);
+  const idB = await publicIdOf(b.id);
+  assert.match(idA, /^[0-9a-f]{12}$/);
+  assert.notEqual(idA, idB);
+  await assert.rejects(
+    sql(`UPDATE organizations SET public_id = 'aaaaaaaaaaaa' WHERE id = $1`, [a.id]),
+    /permanent/,
+  );
+  await assert.rejects(
+    sql(`INSERT INTO organizations (name, public_id, updated_at) VALUES ('Copy', $1, now())`, [
+      idA,
+    ]),
+    /organizations_public_id_key/,
+  );
+  await sql(`UPDATE organizations SET name = 'Renamed', updated_at = now() WHERE id = $1`, [a.id]);
+  assert.equal(await publicIdOf(a.id), idA);
+});
+
+test('hostel lookup: returns only the name, grants nothing, and hides unknown or inactive hostels', async () => {
+  const org = await makeOrg('Lookup Org');
+  const publicId = await publicIdOf(org.id);
+  const found = await lookup(publicId);
+  assert.equal(found.status, 200);
+  assert.deepEqual(Object.keys(found.body.data), ['name']);
+  assert.ok(String(found.body.data.name).startsWith('Lookup Org'));
+  assert.equal(found.headers['set-cookie'], undefined);
+  assert.equal(found.headers['cache-control'], 'no-store');
+  assert.equal(found.headers['access-control-allow-origin'], RESIDENT_ORIGIN);
+  assert.equal(sms.outbox.length, 0);
+  for (const bad of ['ffffffffffff', 'nonsense', org.id]) {
+    const res = await lookup(bad);
+    assert.equal(res.status, 404, bad);
+    assert.equal(res.body.code, 'HOSTEL_NOT_FOUND');
+  }
+  await sql(`UPDATE organizations SET status = 'DISABLED', updated_at = now() WHERE id = $1`, [
+    org.id,
+  ]);
+  assert.equal((await lookup(publicId)).status, 404);
+  assert.equal((await server.get('/api/v1/me').set('Cookie', `hostel=${publicId}`)).status, 401);
+});
+
+test('hostel lookup: limited per address', async () => {
+  for (let i = 0; i < 60; i++) assert.equal((await lookup('ffffffffffff', '10.9.1.1')).status, 404);
+  assert.equal((await lookup('ffffffffffff', '10.9.1.1')).status, 429);
+  assert.equal((await lookup('ffffffffffff', '10.9.1.2')).status, 404);
+});
+
+test('staff see their own hostel public id only, owner and manager alike', async () => {
+  const a = await makeOrg('Own Org');
+  const b = await makeOrg('Their Org');
+  for (const org of [a, b])
+    for (const email of [org.ownerEmail, org.managerEmail]) {
+      const staff = await login(email);
+      const me = await server.get('/api/v1/auth/me').set('Cookie', staff.cookie);
+      assert.equal(me.status, 200);
+      assert.equal(me.body.data.user.organization.publicId, await publicIdOf(org.id));
+      assert.equal(me.body.data.user.organization.id, org.id);
+    }
+});

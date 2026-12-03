@@ -105,6 +105,10 @@
     {
       "name": "20261128100000_security_deposit_v1",
       "checksum": "8ffc25fdee70d043ddfa2441f048550f5cebf44337327c9c0196aa2d671ceefb"
+    },
+    {
+      "name": "20261203090000_hostel_public_id",
+      "checksum": "30280f4e1f78f37118d797c2988177690e0307a0d5f64f656158f1f06740c099"
     }
   ]
 }

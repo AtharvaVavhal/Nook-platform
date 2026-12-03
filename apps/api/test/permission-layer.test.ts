@@ -147,6 +147,7 @@ test('every route declares its access, and the declarations are exactly the expe
     'GET /health',
     'GET /health/database',
     'GET /resident-auth/csrf',
+    'GET /resident-auth/hostels/:publicId',
     'POST /auth/login',
     'POST /resident-auth/otp/request',
     'POST /resident-auth/otp/verify',

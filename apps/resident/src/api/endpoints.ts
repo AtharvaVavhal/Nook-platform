@@ -19,6 +19,12 @@ export function createResidentApi(client: ApiClient) {
   const paged = (path: string, page: number, limit: number) =>
     `${path}?page=${page}&limit=${limit}`;
   return {
+    // The name shown above sign-in when the portal was opened from a hostel's QR link. Public, read-only.
+    hostel: (publicId: string, signal?: AbortSignal) =>
+      client.get<{ name: string }>(
+        `/resident-auth/hostels/${encodeURIComponent(publicId)}`,
+        signal,
+      ),
     requestOtp: (phoneE164: string) =>
       client.post<OtpRequested>(
         '/resident-auth/otp/request',

@@ -112,6 +112,7 @@ export const OrganizationScalarFieldEnum = {
   id: 'id',
   name: 'name',
   status: 'status',
+  publicId: 'publicId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

@@ -11,6 +11,7 @@ import {
   describeVerifyError,
   type Message,
 } from '../lib/errorCopy.js';
+import { hostelIdFromSearch } from '../lib/hostelLink.js';
 import { formatDuration } from '../lib/format.js';
 import {
   formatNational,
@@ -57,6 +58,19 @@ export function LoginPage({
   const codeRef = useRef<HTMLInputElement>(null);
   const submittedCode = useRef<string | null>(null);
   const wait = useCountdown(resendAt);
+  const [hostelName, setHostelName] = useState<string | null>(null);
+
+  // Opened from a hostel's QR code: show whose portal this is. Any failure leaves the ordinary sign-in page.
+  useEffect(() => {
+    const id = hostelIdFromSearch(window.location.search);
+    if (!id) return;
+    const controller = new AbortController();
+    api
+      .hostel(id, controller.signal)
+      .then((hostel) => setHostelName(hostel.name))
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, []);
 
   const phoneValid = isValidIndianMobile(digits);
   const phoneInvalid = touched && !phoneValid;
@@ -170,6 +184,7 @@ export function LoginPage({
         <div className="rp-auth__inner">
           <div>
             <h1 className="rp-auth__title">Welcome home.</h1>
+            {hostelName ? <p className="rp-auth__hostel">{hostelName}</p> : null}
             <p className="rp-auth__lead">
               Your stay, invoices and payment records — all in one place.
             </p>

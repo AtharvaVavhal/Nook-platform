@@ -133,6 +133,7 @@ function publicContext(context: AuthenticatedContext) {
     organization: {
       id: context.organizationId,
       name: context.organizationName,
+      publicId: context.organizationPublicId,
     },
     role: context.role,
     passwordChangeRequired: context.passwordChangeRequired,

@@ -4,6 +4,7 @@ import {
   HttpStatus,
   Inject,
   Injectable,
+  NotFoundException,
   UnauthorizedException,
 } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
@@ -278,6 +279,21 @@ export class ResidentAuthService {
       organizationId: context.organizationId,
       accountId: context.accountId,
     });
+  }
+
+  /**
+   * The name behind a QR link, and nothing else. It starts no session, sends no code and changes nothing; an unknown,
+   * malformed or inactive hostel is one and the same 404.
+   */
+  async hostelName(publicId: string): Promise<{ name: string }> {
+    const hostel = /^[0-9a-f]{12}$/.test(publicId)
+      ? await this.prisma.db.organization.findFirst({
+          where: { publicId, status: 'ACTIVE' },
+          select: { name: true },
+        })
+      : null;
+    if (!hostel) throw new NotFoundException({ code: 'HOSTEL_NOT_FOUND' });
+    return { name: hostel.name };
   }
 
   me(context: ResidentAuthContext) {

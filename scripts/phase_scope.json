@@ -506,6 +506,21 @@
         "resident-auth/sms/renflair-whatsapp.contract.ts": ["whatsapp"],
         "resident-auth/sms/renflair-whatsapp.provider.ts": ["whatsapp"]
       }
+    },
+    "5.5": {
+      "status": "approved",
+      "approver": "Repository owner (explicit approval in conversation)",
+      "date": "2026-12-03",
+      "ref": "docs/resident-portal/HOSTEL_QR_PHASE_1.md#scope-approval",
+      "description": "Hostel QR infrastructure: one column on organizations with its immutability function and trigger, and one public hostel-name route. No registration.",
+      "models": [],
+      "enums": [],
+      "tables": ["organizations"],
+      "functions": ["organizations_public_id_immutable"],
+      "extensions": [],
+      "routes": ["GET /api/v1/resident-auth/hostels/:publicId"],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],
@@ -547,6 +562,12 @@
     }
   },
   "approvedDependencyAdditions": [
+    {
+      "file": "apps/web/package.json",
+      "name": "qrcode-generator",
+      "version": "2.0.4",
+      "ref": "docs/resident-portal/HOSTEL_QR_PHASE_1.md#scope-approval"
+    },
     {
       "file": "apps/api/package.json",
       "name": "@prisma/adapter-pg",

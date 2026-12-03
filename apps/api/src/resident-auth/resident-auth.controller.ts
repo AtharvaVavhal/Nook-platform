@@ -4,6 +4,7 @@ import {
   HttpCode,
   HttpStatus,
   Inject,
+  Param,
   Post,
   Req,
   Res,
@@ -26,6 +27,7 @@ import {
   ResidentOriginGuard,
   ResidentPortalEnabledGuard,
 } from './resident-auth.guards.js';
+import { HostelLookupLimitGuard } from './hostel-lookup.guard.js';
 import { ResidentAuthService } from './resident-auth.service.js';
 import type { ResidentAuthenticatedRequest } from './resident-auth.types.js';
 
@@ -61,6 +63,17 @@ export class ResidentAuthController {
     });
     response.setHeader('Cache-Control', 'no-store');
     return { data: { csrfToken: token } };
+  }
+
+  @Public()
+  @Get('hostels/:publicId')
+  @UseGuards(HostelLookupLimitGuard)
+  async hostel(
+    @Param('publicId') publicId: string,
+    @Res({ passthrough: true }) response: HttpResponse,
+  ) {
+    response.setHeader('Cache-Control', 'no-store');
+    return { data: await this.auth.hostelName(publicId) };
   }
 
   @Public()

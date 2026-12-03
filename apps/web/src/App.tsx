@@ -48,7 +48,9 @@ export function App() {
       ? 'Dashboard'
       : section === 'inventory'
         ? 'Inventory overview'
-        : section.replace(/-/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
+        : section === 'portal-qr'
+          ? 'Resident Portal QR'
+          : section.replace(/-/g, ' ').replace(/^./, (letter) => letter.toUpperCase());
   useEffect(() => {
     const onHash = () => {
       setHash(window.location.hash);
@@ -192,6 +194,14 @@ export function App() {
             >
               <Icon name="layers" />
               Transfers
+            </a>
+            <a
+              className="nav-item"
+              href={adminLinks.portalQr}
+              aria-current={section === 'portal-qr' ? 'page' : undefined}
+            >
+              <Icon name="grid" />
+              Resident Portal QR
             </a>
             <a
               className="nav-item"
