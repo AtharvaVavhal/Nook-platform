@@ -1,0 +1,16 @@
+.portal-qr {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+.portal-qr__preview {
+  max-width: 100%;
+  height: auto;
+}
+.portal-qr__url {
+  overflow-wrap: anywhere;
+  user-select: all;
+  font-weight: 600;
+}

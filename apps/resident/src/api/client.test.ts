@@ -208,6 +208,7 @@ test('this app calls only the documented endpoints: no payment, edit, registrati
       '/me/rent-summary',
       '/me/stay',
       '/resident-auth/csrf',
+      '/resident-auth/hostels/',
       '/resident-auth/logout',
       '/resident-auth/otp/request',
       '/resident-auth/otp/verify',

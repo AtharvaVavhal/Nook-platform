@@ -96,6 +96,8 @@ model Organization {
   id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                     String
   status                   OrganizationStatus         @default(ACTIVE)
+  /// Permanent public identifier carried by the hostel's Resident Portal QR link. Immutable (database trigger); grants nothing.
+  publicId                 String                     @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)")) @map("public_id")
   createdAt                DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
   memberships              Membership[]

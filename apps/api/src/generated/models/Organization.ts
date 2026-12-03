@@ -28,6 +28,7 @@ export type OrganizationMinAggregateOutputType = {
   id: string | null
   name: string | null
   status: $Enums.OrganizationStatus | null
+  publicId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -36,6 +37,7 @@ export type OrganizationMaxAggregateOutputType = {
   id: string | null
   name: string | null
   status: $Enums.OrganizationStatus | null
+  publicId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -44,6 +46,7 @@ export type OrganizationCountAggregateOutputType = {
   id: number
   name: number
   status: number
+  publicId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -54,6 +57,7 @@ export type OrganizationMinAggregateInputType = {
   id?: true
   name?: true
   status?: true
+  publicId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -62,6 +66,7 @@ export type OrganizationMaxAggregateInputType = {
   id?: true
   name?: true
   status?: true
+  publicId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -70,6 +75,7 @@ export type OrganizationCountAggregateInputType = {
   id?: true
   name?: true
   status?: true
+  publicId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -151,6 +157,7 @@ export type OrganizationGroupByOutputType = {
   id: string
   name: string
   status: $Enums.OrganizationStatus
+  publicId: string
   createdAt: Date
   updatedAt: Date
   _count: OrganizationCountAggregateOutputType | null
@@ -180,6 +187,7 @@ export type OrganizationWhereInput = {
   id?: Prisma.UuidFilter<"Organization"> | string
   name?: Prisma.StringFilter<"Organization"> | string
   status?: Prisma.EnumOrganizationStatusFilter<"Organization"> | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   residentDeposits?: Prisma.ResidentDepositListRelationFilter
@@ -214,6 +222,7 @@ export type OrganizationOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   residentDeposits?: Prisma.ResidentDepositOrderByRelationAggregateInput
@@ -246,6 +255,7 @@ export type OrganizationOrderByWithRelationInput = {
 
 export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  publicId?: string
   AND?: Prisma.OrganizationWhereInput | Prisma.OrganizationWhereInput[]
   OR?: Prisma.OrganizationWhereInput[]
   NOT?: Prisma.OrganizationWhereInput | Prisma.OrganizationWhereInput[]
@@ -279,12 +289,13 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   residentAccounts?: Prisma.ResidentAccountListRelationFilter
   residentOtpChallenges?: Prisma.ResidentOtpChallengeListRelationFilter
   residentSessions?: Prisma.ResidentSessionListRelationFilter
-}, "id">
+}, "id" | "publicId">
 
 export type OrganizationOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
@@ -299,6 +310,7 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   id?: Prisma.UuidWithAggregatesFilter<"Organization"> | string
   name?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   status?: Prisma.EnumOrganizationStatusWithAggregatesFilter<"Organization"> | $Enums.OrganizationStatus
+  publicId?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
 }
@@ -307,6 +319,7 @@ export type OrganizationCreateInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -341,6 +354,7 @@ export type OrganizationUncheckedCreateInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -375,6 +389,7 @@ export type OrganizationUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -409,6 +424,7 @@ export type OrganizationUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -443,6 +459,7 @@ export type OrganizationCreateManyInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -451,6 +468,7 @@ export type OrganizationUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -459,6 +477,7 @@ export type OrganizationUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -467,6 +486,7 @@ export type OrganizationCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -475,6 +495,7 @@ export type OrganizationMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -483,6 +504,7 @@ export type OrganizationMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   name?: Prisma.SortOrder
   status?: Prisma.SortOrder
+  publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -879,6 +901,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -912,6 +935,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -961,6 +985,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -994,6 +1019,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1027,6 +1053,7 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -1060,6 +1087,7 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1109,6 +1137,7 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -1142,6 +1171,7 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1175,6 +1205,7 @@ export type OrganizationCreateWithoutPropertiesInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -1208,6 +1239,7 @@ export type OrganizationUncheckedCreateWithoutPropertiesInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1257,6 +1289,7 @@ export type OrganizationUpdateWithoutPropertiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -1290,6 +1323,7 @@ export type OrganizationUncheckedUpdateWithoutPropertiesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1323,6 +1357,7 @@ export type OrganizationCreateWithoutResidentsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -1356,6 +1391,7 @@ export type OrganizationUncheckedCreateWithoutResidentsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1405,6 +1441,7 @@ export type OrganizationUpdateWithoutResidentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -1438,6 +1475,7 @@ export type OrganizationUncheckedUpdateWithoutResidentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1471,6 +1509,7 @@ export type OrganizationCreateWithoutBookingsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -1504,6 +1543,7 @@ export type OrganizationUncheckedCreateWithoutBookingsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1553,6 +1593,7 @@ export type OrganizationUpdateWithoutBookingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -1586,6 +1627,7 @@ export type OrganizationUncheckedUpdateWithoutBookingsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1619,6 +1661,7 @@ export type OrganizationCreateWithoutResidentDepositsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -1652,6 +1695,7 @@ export type OrganizationUncheckedCreateWithoutResidentDepositsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1701,6 +1745,7 @@ export type OrganizationUpdateWithoutResidentDepositsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -1734,6 +1779,7 @@ export type OrganizationUncheckedUpdateWithoutResidentDepositsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1767,6 +1813,7 @@ export type OrganizationCreateWithoutAdmissionsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -1800,6 +1847,7 @@ export type OrganizationUncheckedCreateWithoutAdmissionsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1849,6 +1897,7 @@ export type OrganizationUpdateWithoutAdmissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -1882,6 +1931,7 @@ export type OrganizationUncheckedUpdateWithoutAdmissionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1915,6 +1965,7 @@ export type OrganizationCreateWithoutEnquiriesInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -1948,6 +1999,7 @@ export type OrganizationUncheckedCreateWithoutEnquiriesInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1997,6 +2049,7 @@ export type OrganizationUpdateWithoutEnquiriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -2030,6 +2083,7 @@ export type OrganizationUncheckedUpdateWithoutEnquiriesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2063,6 +2117,7 @@ export type OrganizationCreateWithoutCheckInsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -2096,6 +2151,7 @@ export type OrganizationUncheckedCreateWithoutCheckInsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2145,6 +2201,7 @@ export type OrganizationUpdateWithoutCheckInsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -2178,6 +2235,7 @@ export type OrganizationUncheckedUpdateWithoutCheckInsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2211,6 +2269,7 @@ export type OrganizationCreateWithoutCheckOutsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -2244,6 +2303,7 @@ export type OrganizationUncheckedCreateWithoutCheckOutsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2293,6 +2353,7 @@ export type OrganizationUpdateWithoutCheckOutsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -2326,6 +2387,7 @@ export type OrganizationUncheckedUpdateWithoutCheckOutsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2359,6 +2421,7 @@ export type OrganizationCreateWithoutInvoicesInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -2392,6 +2455,7 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2441,6 +2505,7 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -2474,6 +2539,7 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2507,6 +2573,7 @@ export type OrganizationCreateWithoutPaymentsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -2540,6 +2607,7 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2589,6 +2657,7 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -2622,6 +2691,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2655,6 +2725,7 @@ export type OrganizationCreateWithoutPaymentReversalsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -2688,6 +2759,7 @@ export type OrganizationUncheckedCreateWithoutPaymentReversalsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2737,6 +2809,7 @@ export type OrganizationUpdateWithoutPaymentReversalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -2770,6 +2843,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentReversalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2803,6 +2877,7 @@ export type OrganizationCreateWithoutInvoiceAdjustmentsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -2836,6 +2911,7 @@ export type OrganizationUncheckedCreateWithoutInvoiceAdjustmentsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2885,6 +2961,7 @@ export type OrganizationUpdateWithoutInvoiceAdjustmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -2918,6 +2995,7 @@ export type OrganizationUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2951,6 +3029,7 @@ export type OrganizationCreateWithoutInvoiceVoidsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -2984,6 +3063,7 @@ export type OrganizationUncheckedCreateWithoutInvoiceVoidsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3033,6 +3113,7 @@ export type OrganizationUpdateWithoutInvoiceVoidsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -3066,6 +3147,7 @@ export type OrganizationUncheckedUpdateWithoutInvoiceVoidsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3099,6 +3181,7 @@ export type OrganizationCreateWithoutPaymentIdempotencyKeysInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -3132,6 +3215,7 @@ export type OrganizationUncheckedCreateWithoutPaymentIdempotencyKeysInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3181,6 +3265,7 @@ export type OrganizationUpdateWithoutPaymentIdempotencyKeysInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -3214,6 +3299,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentIdempotencyKeysInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3247,6 +3333,7 @@ export type OrganizationCreateWithoutCorrectionProposalsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -3280,6 +3367,7 @@ export type OrganizationUncheckedCreateWithoutCorrectionProposalsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3329,6 +3417,7 @@ export type OrganizationUpdateWithoutCorrectionProposalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -3362,6 +3451,7 @@ export type OrganizationUncheckedUpdateWithoutCorrectionProposalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3395,6 +3485,7 @@ export type OrganizationCreateWithoutCorrectionReceiptsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -3428,6 +3519,7 @@ export type OrganizationUncheckedCreateWithoutCorrectionReceiptsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3477,6 +3569,7 @@ export type OrganizationUpdateWithoutCorrectionReceiptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -3510,6 +3603,7 @@ export type OrganizationUncheckedUpdateWithoutCorrectionReceiptsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3543,6 +3637,7 @@ export type OrganizationCreateWithoutCorrectionFinanceLinksInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -3576,6 +3671,7 @@ export type OrganizationUncheckedCreateWithoutCorrectionFinanceLinksInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3625,6 +3721,7 @@ export type OrganizationUpdateWithoutCorrectionFinanceLinksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -3658,6 +3755,7 @@ export type OrganizationUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3691,6 +3789,7 @@ export type OrganizationCreateWithoutStayAssignmentsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -3724,6 +3823,7 @@ export type OrganizationUncheckedCreateWithoutStayAssignmentsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3773,6 +3873,7 @@ export type OrganizationUpdateWithoutStayAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -3806,6 +3907,7 @@ export type OrganizationUncheckedUpdateWithoutStayAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3839,6 +3941,7 @@ export type OrganizationCreateWithoutTransfersInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -3872,6 +3975,7 @@ export type OrganizationUncheckedCreateWithoutTransfersInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3921,6 +4025,7 @@ export type OrganizationUpdateWithoutTransfersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -3954,6 +4059,7 @@ export type OrganizationUncheckedUpdateWithoutTransfersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3987,6 +4093,7 @@ export type OrganizationCreateWithoutAssignmentReplacementsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -4020,6 +4127,7 @@ export type OrganizationUncheckedCreateWithoutAssignmentReplacementsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4069,6 +4177,7 @@ export type OrganizationUpdateWithoutAssignmentReplacementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -4102,6 +4211,7 @@ export type OrganizationUncheckedUpdateWithoutAssignmentReplacementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4135,6 +4245,7 @@ export type OrganizationCreateWithoutTransferFinanceReviewsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -4168,6 +4279,7 @@ export type OrganizationUncheckedCreateWithoutTransferFinanceReviewsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4217,6 +4329,7 @@ export type OrganizationUpdateWithoutTransferFinanceReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -4250,6 +4363,7 @@ export type OrganizationUncheckedUpdateWithoutTransferFinanceReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4283,6 +4397,7 @@ export type OrganizationCreateWithoutResidentAccountsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -4316,6 +4431,7 @@ export type OrganizationUncheckedCreateWithoutResidentAccountsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4365,6 +4481,7 @@ export type OrganizationUpdateWithoutResidentAccountsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -4398,6 +4515,7 @@ export type OrganizationUncheckedUpdateWithoutResidentAccountsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4431,6 +4549,7 @@ export type OrganizationCreateWithoutResidentOtpChallengesInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -4464,6 +4583,7 @@ export type OrganizationUncheckedCreateWithoutResidentOtpChallengesInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4513,6 +4633,7 @@ export type OrganizationUpdateWithoutResidentOtpChallengesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -4546,6 +4667,7 @@ export type OrganizationUncheckedUpdateWithoutResidentOtpChallengesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4579,6 +4701,7 @@ export type OrganizationCreateWithoutResidentSessionsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
@@ -4612,6 +4735,7 @@ export type OrganizationUncheckedCreateWithoutResidentSessionsInput = {
   id?: string
   name: string
   status?: $Enums.OrganizationStatus
+  publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4661,6 +4785,7 @@ export type OrganizationUpdateWithoutResidentSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
@@ -4694,6 +4819,7 @@ export type OrganizationUncheckedUpdateWithoutResidentSessionsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4983,6 +5109,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   id?: boolean
   name?: boolean
   status?: boolean
+  publicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   residentDeposits?: boolean | Prisma.Organization$residentDepositsArgs<ExtArgs>
@@ -5018,6 +5145,7 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   name?: boolean
   status?: boolean
+  publicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["organization"]>
@@ -5026,6 +5154,7 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   id?: boolean
   name?: boolean
   status?: boolean
+  publicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }, ExtArgs["result"]["organization"]>
@@ -5034,11 +5163,12 @@ export type OrganizationSelectScalar = {
   id?: boolean
   name?: boolean
   status?: boolean
+  publicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "status" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "status" | "publicId" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   residentDeposits?: boolean | Prisma.Organization$residentDepositsArgs<ExtArgs>
   assignmentReplacements?: boolean | Prisma.Organization$assignmentReplacementsArgs<ExtArgs>
@@ -5105,6 +5235,10 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     id: string
     name: string
     status: $Enums.OrganizationStatus
+    /**
+     * Permanent public identifier carried by the hostel's Resident Portal QR link. Immutable (database trigger); grants nothing.
+     */
+    publicId: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["organization"]>
@@ -5559,6 +5693,7 @@ export interface OrganizationFieldRefs {
   readonly id: Prisma.FieldRef<"Organization", 'String'>
   readonly name: Prisma.FieldRef<"Organization", 'String'>
   readonly status: Prisma.FieldRef<"Organization", 'OrganizationStatus'>
+  readonly publicId: Prisma.FieldRef<"Organization", 'String'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Organization", 'DateTime'>
 }

@@ -103,6 +103,10 @@
     {
       "name": "20261128100000_security_deposit_v1",
       "checksum": "8ffc25fdee70d043ddfa2441f048550f5cebf44337327c9c0196aa2d671ceefb"
+    },
+    {
+      "name": "20261203090000_hostel_public_id",
+      "checksum": "30280f4e1f78f37118d797c2988177690e0307a0d5f64f656158f1f06740c099"
     }
   ],
   "catalog": {
@@ -2720,6 +2724,16 @@
         "identity": "",
         "generated": "",
         "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "public_id",
+        "position": 6,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)"
       },
       {
         "relation": "payment_idempotency_keys",
@@ -5726,6 +5740,15 @@
         "definition": "PRIMARY KEY (id)"
       },
       {
+        "relation": "organizations",
+        "name": "organizations_public_id_format",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((public_id ~ '^[0-9a-f]{12}$'::text))"
+      },
+      {
         "relation": "payment_idempotency_keys",
         "name": "payment_idempotency_keys_hash_format_check",
         "type": "c",
@@ -7418,6 +7441,15 @@
         "valid": true,
         "ready": true,
         "definition": "CREATE UNIQUE INDEX organizations_pkey ON public.organizations USING btree (id)"
+      },
+      {
+        "relation": "organizations",
+        "name": "organizations_public_id_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX organizations_public_id_key ON public.organizations USING btree (public_id)"
       },
       {
         "relation": "payment_idempotency_keys",
@@ -11175,6 +11207,21 @@
         "extension": "btree_gist"
       },
       {
+        "signature": "organizations_public_id_immutable()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nBEGIN\n  IF NEW.\"public_id\" IS DISTINCT FROM OLD.\"public_id\" THEN\n    RAISE EXCEPTION 'organizations.public_id is permanent' USING ERRCODE = '23001';\n  END IF;\n  RETURN NEW;\nEND;\n",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
+      },
+      {
         "signature": "phase4_append_only()",
         "owner": "nook_ci_full_migrator",
         "language": "plpgsql",
@@ -12570,6 +12617,12 @@
         "name": "invoices_guard",
         "enabled": "O",
         "definition": "CREATE TRIGGER invoices_guard BEFORE DELETE OR UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION finance_guard_invoice()"
+      },
+      {
+        "relation": "organizations",
+        "name": "organizations_public_id_immutable",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER organizations_public_id_immutable BEFORE UPDATE ON public.organizations FOR EACH ROW EXECUTE FUNCTION organizations_public_id_immutable()"
       },
       {
         "relation": "payment_idempotency_keys",

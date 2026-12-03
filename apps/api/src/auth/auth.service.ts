@@ -96,6 +96,7 @@ export class AuthService {
         userId: user.id,
         organizationId: membership.organizationId,
         organizationName: membership.organization.name,
+        organizationPublicId: membership.organization.publicId,
         displayName: user.displayName,
         role: membership.role,
         passwordChangeRequired: user.passwordChangeRequired,

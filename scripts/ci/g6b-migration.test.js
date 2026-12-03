@@ -66,7 +66,7 @@ function migrationCopy(t) {
   copyFileSync(join(source, 'migration_lock.toml'), join(directory, 'migration_lock.toml'));
   return directory;
 }
-test('approved source migration set has exactly 26 lexically ordered hashes', () =>
+test('approved source migration set has exactly 27 lexically ordered hashes', () =>
   verifyMigrationFiles(source, manifest));
 for (const [name, mutate] of [
   ['count', (m) => m.migrations.pop()],

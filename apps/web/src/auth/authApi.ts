@@ -6,7 +6,7 @@ import type { AuthErrorCode } from './authHelpers';
 export interface AuthUser {
   id: string;
   displayName: string;
-  organization: { id: string; name: string };
+  organization: { id: string; name: string; publicId?: string };
   role: string;
   /** True while a temporary password is in use: the user must choose their own. */
   passwordChangeRequired: boolean;

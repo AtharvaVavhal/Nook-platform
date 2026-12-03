@@ -61,6 +61,7 @@ export class SessionService {
       userId: session.user.id,
       organizationId: session.membership.organizationId,
       organizationName: session.membership.organization.name,
+      organizationPublicId: session.membership.organization.publicId,
       displayName: session.user.displayName,
       role: session.membership.role,
       passwordChangeRequired: session.user.passwordChangeRequired,

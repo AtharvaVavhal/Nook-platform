@@ -14,6 +14,7 @@ import {
   type AdminRoute,
   type SettingsSection,
 } from './adminRoute';
+import { PortalQrPage } from './PortalQrPage';
 
 /**
  * Honest unavailable state. It states what is missing in the backend, so the screen can never be
@@ -292,6 +293,10 @@ const HEADINGS: Record<AdminRoute['name'], { title: string; lede: string }> = {
     title: 'Notifications',
     lede: 'Updates about bookings, payments and documents.',
   },
+  'portal-qr': {
+    title: 'Resident Portal QR',
+    lede: 'One permanent code for residents to open the portal.',
+  },
   transfers: { title: 'Transfers', lede: 'Transfer requests. Execution is disabled.' },
   transfer: { title: 'Transfers', lede: 'Transfer requests. Execution is disabled.' },
 };
@@ -313,6 +318,7 @@ export function AdminShell() {
       </div>
       {route.name === 'settings' ? <SettingsPage section={route.section} /> : null}
       {route.name === 'staff' ? <StaffAccess /> : null}
+      {route.name === 'portal-qr' ? <PortalQrPage /> : null}
       {route.name === 'notifications' ? <NotificationCenter /> : null}
       {route.name === 'transfers' ? <TransferQueue id={null} /> : null}
       {route.name === 'transfer' ? <TransferQueue id={route.id} /> : null}

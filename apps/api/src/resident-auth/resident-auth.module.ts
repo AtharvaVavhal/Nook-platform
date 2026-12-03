@@ -7,10 +7,17 @@ import {
   ResidentOriginGuard,
   ResidentPortalEnabledGuard,
 } from './resident-auth.guards.js';
+import { HostelLookupLimitGuard } from './hostel-lookup.guard.js';
 
 @Module({
   imports: [ResidentAuthCoreModule],
   controllers: [ResidentAuthController],
-  providers: [CsrfService, ResidentPortalEnabledGuard, ResidentOriginGuard, ResidentCsrfGuard],
+  providers: [
+    CsrfService,
+    ResidentPortalEnabledGuard,
+    ResidentOriginGuard,
+    ResidentCsrfGuard,
+    HostelLookupLimitGuard,
+  ],
 })
 export class ResidentAuthModule {}

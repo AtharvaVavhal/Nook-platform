@@ -20,6 +20,8 @@ export interface AuthenticatedContext {
   readonly userId: string;
   readonly organizationId: string;
   readonly organizationName: string;
+  /** The hostel's permanent public identifier (for its Resident Portal QR link). */
+  readonly organizationPublicId?: string | undefined;
   readonly displayName: string;
   readonly role: 'OWNER' | 'PROPERTY_MANAGER';
   readonly passwordChangeRequired: boolean;
@@ -47,6 +49,7 @@ export interface AuthMembershipRecord {
     readonly id: string;
     readonly name: string;
     readonly status: 'ACTIVE' | 'DISABLED';
+    readonly publicId?: string;
   };
 }
 
