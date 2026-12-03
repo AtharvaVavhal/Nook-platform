@@ -69,6 +69,11 @@ import signal
 received=[]
 for s in (signal.SIGTERM,signal.SIGINT,signal.SIGHUP): signal.signal(s,lambda n,_: received.append(n))
 import datetime,os,shutil,subprocess,sys,tempfile,time
+# If standard input, output or error arrived closed, hold the slot so that no pipe below can land in it and be
+# overwritten. Read-only and not inherited: writing still fails, and the job still sees the stream closed.
+for fd in (0,1,2):
+    try: os.fstat(fd)
+    except OSError: os.open(os.devnull,os.O_RDONLY)
 script=sys.argv[1];env=dict(os.environ)
 def say(m): print(m,file=sys.stderr,flush=True)
 # One reaper for every child, so that no exit status can be taken from whoever is waiting for it.
