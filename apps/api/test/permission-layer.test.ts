@@ -148,9 +148,16 @@ test('every route declares its access, and the declarations are exactly the expe
     'GET /health/database',
     'GET /resident-auth/csrf',
     'GET /resident-auth/hostels/:publicId',
+    // An applicant is neither staff nor resident: these authenticate the applicant's own session themselves.
+    'GET /resident-auth/registration/application',
     'POST /auth/login',
     'POST /resident-auth/otp/request',
     'POST /resident-auth/otp/verify',
+    'POST /resident-auth/registration/application/submit',
+    'POST /resident-auth/registration/end',
+    'POST /resident-auth/registration/otp/request',
+    'POST /resident-auth/registration/otp/verify',
+    'PUT /resident-auth/registration/application',
   ]);
   const residentRoutes = routes
     .filter((r) => accessOf(r)?.kind === 'resident')

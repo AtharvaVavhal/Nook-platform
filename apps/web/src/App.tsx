@@ -197,6 +197,14 @@ export function App() {
             </a>
             <a
               className="nav-item"
+              href={adminLinks.registrations}
+              aria-current={section === 'registrations' ? 'page' : undefined}
+            >
+              <Icon name="layers" />
+              Registrations
+            </a>
+            <a
+              className="nav-item"
               href={adminLinks.portalQr}
               aria-current={section === 'portal-qr' ? 'page' : undefined}
             >

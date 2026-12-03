@@ -435,7 +435,11 @@ export const ModelName = {
   ResidentAccount: 'ResidentAccount',
   ResidentOtpChallenge: 'ResidentOtpChallenge',
   ResidentSession: 'ResidentSession',
-  ResidentAuthThrottle: 'ResidentAuthThrottle'
+  ResidentAuthThrottle: 'ResidentAuthThrottle',
+  RegistrationSettings: 'RegistrationSettings',
+  RegistrationApplication: 'RegistrationApplication',
+  RegistrationCode: 'RegistrationCode',
+  RegistrationSession: 'RegistrationSession'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -451,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "residentDeposit" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle"
+    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "residentDeposit" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3341,6 +3345,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RegistrationSettings: {
+      payload: Prisma.$RegistrationSettingsPayload<ExtArgs>
+      fields: Prisma.RegistrationSettingsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RegistrationSettingsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RegistrationSettingsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload>
+        }
+        findFirst: {
+          args: Prisma.RegistrationSettingsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RegistrationSettingsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload>
+        }
+        findMany: {
+          args: Prisma.RegistrationSettingsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload>[]
+        }
+        create: {
+          args: Prisma.RegistrationSettingsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload>
+        }
+        createMany: {
+          args: Prisma.RegistrationSettingsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RegistrationSettingsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload>[]
+        }
+        delete: {
+          args: Prisma.RegistrationSettingsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload>
+        }
+        update: {
+          args: Prisma.RegistrationSettingsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload>
+        }
+        deleteMany: {
+          args: Prisma.RegistrationSettingsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RegistrationSettingsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RegistrationSettingsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload>[]
+        }
+        upsert: {
+          args: Prisma.RegistrationSettingsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSettingsPayload>
+        }
+        aggregate: {
+          args: Prisma.RegistrationSettingsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRegistrationSettings>
+        }
+        groupBy: {
+          args: Prisma.RegistrationSettingsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationSettingsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RegistrationSettingsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationSettingsCountAggregateOutputType> | number
+        }
+      }
+    }
+    RegistrationApplication: {
+      payload: Prisma.$RegistrationApplicationPayload<ExtArgs>
+      fields: Prisma.RegistrationApplicationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RegistrationApplicationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RegistrationApplicationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload>
+        }
+        findFirst: {
+          args: Prisma.RegistrationApplicationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RegistrationApplicationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload>
+        }
+        findMany: {
+          args: Prisma.RegistrationApplicationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload>[]
+        }
+        create: {
+          args: Prisma.RegistrationApplicationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload>
+        }
+        createMany: {
+          args: Prisma.RegistrationApplicationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RegistrationApplicationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload>[]
+        }
+        delete: {
+          args: Prisma.RegistrationApplicationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload>
+        }
+        update: {
+          args: Prisma.RegistrationApplicationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload>
+        }
+        deleteMany: {
+          args: Prisma.RegistrationApplicationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RegistrationApplicationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RegistrationApplicationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload>[]
+        }
+        upsert: {
+          args: Prisma.RegistrationApplicationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationApplicationPayload>
+        }
+        aggregate: {
+          args: Prisma.RegistrationApplicationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRegistrationApplication>
+        }
+        groupBy: {
+          args: Prisma.RegistrationApplicationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationApplicationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RegistrationApplicationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationApplicationCountAggregateOutputType> | number
+        }
+      }
+    }
+    RegistrationCode: {
+      payload: Prisma.$RegistrationCodePayload<ExtArgs>
+      fields: Prisma.RegistrationCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RegistrationCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RegistrationCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload>
+        }
+        findFirst: {
+          args: Prisma.RegistrationCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RegistrationCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload>
+        }
+        findMany: {
+          args: Prisma.RegistrationCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload>[]
+        }
+        create: {
+          args: Prisma.RegistrationCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload>
+        }
+        createMany: {
+          args: Prisma.RegistrationCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RegistrationCodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload>[]
+        }
+        delete: {
+          args: Prisma.RegistrationCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload>
+        }
+        update: {
+          args: Prisma.RegistrationCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.RegistrationCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RegistrationCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RegistrationCodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload>[]
+        }
+        upsert: {
+          args: Prisma.RegistrationCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationCodePayload>
+        }
+        aggregate: {
+          args: Prisma.RegistrationCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRegistrationCode>
+        }
+        groupBy: {
+          args: Prisma.RegistrationCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RegistrationCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationCodeCountAggregateOutputType> | number
+        }
+      }
+    }
+    RegistrationSession: {
+      payload: Prisma.$RegistrationSessionPayload<ExtArgs>
+      fields: Prisma.RegistrationSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RegistrationSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RegistrationSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.RegistrationSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RegistrationSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload>
+        }
+        findMany: {
+          args: Prisma.RegistrationSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload>[]
+        }
+        create: {
+          args: Prisma.RegistrationSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload>
+        }
+        createMany: {
+          args: Prisma.RegistrationSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RegistrationSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.RegistrationSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload>
+        }
+        update: {
+          args: Prisma.RegistrationSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.RegistrationSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RegistrationSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RegistrationSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.RegistrationSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RegistrationSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.RegistrationSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRegistrationSession>
+        }
+        groupBy: {
+          args: Prisma.RegistrationSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RegistrationSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RegistrationSessionCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4037,6 +4337,64 @@ export const ResidentAuthThrottleScalarFieldEnum = {
 } as const
 
 export type ResidentAuthThrottleScalarFieldEnum = (typeof ResidentAuthThrottleScalarFieldEnum)[keyof typeof ResidentAuthThrottleScalarFieldEnum]
+
+
+export const RegistrationSettingsScalarFieldEnum = {
+  organizationId: 'organizationId',
+  enabled: 'enabled',
+  dailyCodeLimit: 'dailyCodeLimit',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistrationSettingsScalarFieldEnum = (typeof RegistrationSettingsScalarFieldEnum)[keyof typeof RegistrationSettingsScalarFieldEnum]
+
+
+export const RegistrationApplicationScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  phoneE164: 'phoneE164',
+  status: 'status',
+  details: 'details',
+  reviewNote: 'reviewNote',
+  existingResidentId: 'existingResidentId',
+  residentId: 'residentId',
+  approvingUntil: 'approvingUntil',
+  version: 'version',
+  submittedAt: 'submittedAt',
+  decidedAt: 'decidedAt',
+  decidedByUserId: 'decidedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RegistrationApplicationScalarFieldEnum = (typeof RegistrationApplicationScalarFieldEnum)[keyof typeof RegistrationApplicationScalarFieldEnum]
+
+
+export const RegistrationCodeScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  phoneE164: 'phoneE164',
+  codeHash: 'codeHash',
+  attempts: 'attempts',
+  expiresAt: 'expiresAt',
+  consumedAt: 'consumedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistrationCodeScalarFieldEnum = (typeof RegistrationCodeScalarFieldEnum)[keyof typeof RegistrationCodeScalarFieldEnum]
+
+
+export const RegistrationSessionScalarFieldEnum = {
+  id: 'id',
+  tokenHash: 'tokenHash',
+  organizationId: 'organizationId',
+  phoneE164: 'phoneE164',
+  expiresAt: 'expiresAt',
+  revokedAt: 'revokedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type RegistrationSessionScalarFieldEnum = (typeof RegistrationSessionScalarFieldEnum)[keyof typeof RegistrationSessionScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -4751,6 +5109,10 @@ export type GlobalOmitConfig = {
   residentOtpChallenge?: Prisma.ResidentOtpChallengeOmit
   residentSession?: Prisma.ResidentSessionOmit
   residentAuthThrottle?: Prisma.ResidentAuthThrottleOmit
+  registrationSettings?: Prisma.RegistrationSettingsOmit
+  registrationApplication?: Prisma.RegistrationApplicationOmit
+  registrationCode?: Prisma.RegistrationCodeOmit
+  registrationSession?: Prisma.RegistrationSessionOmit
 }
 
 /* Types for Logging */

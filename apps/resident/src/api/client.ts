@@ -97,8 +97,10 @@ export function createApiClient({ baseUrl, fetchFn, onUnauthorized }: ApiClientO
   }
 
   return {
-    get: <T>(path: string, signal?: AbortSignal) =>
-      request<T>('GET', path, undefined, { ...(signal ? { signal } : {}) }),
+    get: <T>(path: string, signal?: AbortSignal, options: RequestOptions = {}) =>
+      request<T>('GET', path, undefined, { ...options, ...(signal ? { signal } : {}) }),
+    put: <T>(path: string, body: unknown, options: RequestOptions = {}) =>
+      request<T>('PUT', path, body, options),
     post: <T>(path: string, body: unknown, options: RequestOptions = {}) =>
       request<T>('POST', path, body, options),
     clearCsrf: () => csrf.clear(),

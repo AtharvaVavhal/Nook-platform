@@ -109,6 +109,10 @@
     {
       "name": "20261203090000_hostel_public_id",
       "checksum": "30280f4e1f78f37118d797c2988177690e0307a0d5f64f656158f1f06740c099"
+    },
+    {
+      "name": "20261204090000_resident_registration",
+      "checksum": "e1f7e271c38cdeb6ffc5a28941e9f54df7675bc782d6c6886473f552b8891dad"
     }
   ]
 }

@@ -10,6 +10,6 @@ import { DepositService } from './deposit.service.js';
   imports: [AuthModule, DatabaseModule],
   controllers: [FinanceController, DepositController],
   providers: [FinanceService, DepositService],
-  exports: [FinanceService],
+  exports: [FinanceService, DepositService],
 })
 export class FinanceModule {}

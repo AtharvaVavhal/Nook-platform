@@ -15,7 +15,8 @@ export type ResidentThrottleScope =
   | 'OTP_REQUEST_ADDRESS'
   | 'OTP_COOLDOWN_PHONE'
   | 'OTP_VERIFY_PHONE'
-  | 'OTP_VERIFY_ADDRESS';
+  | 'OTP_VERIFY_ADDRESS'
+  | 'REG_DAILY_HOSTEL';
 
 export interface ThrottleRule {
   /** Events allowed inside the window before the key is locked. */
@@ -26,7 +27,7 @@ export interface ThrottleRule {
 
 /** Counting rules. The cooldown scope has no rule: it is a plain timed lock set after each code request. */
 export const RESIDENT_THROTTLE: Record<
-  Exclude<ResidentThrottleScope, 'OTP_COOLDOWN_PHONE'>,
+  Exclude<ResidentThrottleScope, 'OTP_COOLDOWN_PHONE' | 'REG_DAILY_HOSTEL'>,
   ThrottleRule
 > = {
   OTP_REQUEST_PHONE: { limit: 5, windowSeconds: 3600, lockSeconds: 3600 }, // 5 codes per phone per hour

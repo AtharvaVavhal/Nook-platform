@@ -177,7 +177,7 @@ test('a 401 on a signed-in request ends the session exactly once per request; an
   await assert.rejects(aborting.api.profile(ctrl.signal), (e: unknown) => !(e instanceof ApiError));
 });
 
-test('this app calls only the documented endpoints: no payment, edit, registration, owner or staff call exists', async () => {
+test('this app calls only the documented endpoints: no payment, resident edit, owner or staff call exists', async () => {
   const { readFileSync, readdirSync, statSync } = await import('node:fs');
   const { join } = await import('node:path');
   const root = new URL('..', import.meta.url).pathname;
@@ -212,17 +212,22 @@ test('this app calls only the documented endpoints: no payment, edit, registrati
       '/resident-auth/logout',
       '/resident-auth/otp/request',
       '/resident-auth/otp/verify',
+      '/resident-auth/registration/application',
+      '/resident-auth/registration/application/submit',
+      '/resident-auth/registration/end',
+      '/resident-auth/registration/otp/request',
+      '/resident-auth/registration/otp/verify',
     ].sort(),
   );
   const methods = [...source.matchAll(/client\.(post|put|patch|delete)</g)].map((m) => m[1]);
-  assert.deepEqual(methods.sort(), ['post', 'post', 'post']);
+  // Sign in and out (3), and joining a hostel: code, verify, submit, end, plus saving the draft.
+  assert.deepEqual(methods.sort(), [...Array<string>(7).fill('post'), 'put']);
   for (const banned of [
     'razorpay',
     'checkout',
     '/finance',
     '/auth/login',
     '/residents',
-    'register',
     'signup',
     'password',
     'staff login',

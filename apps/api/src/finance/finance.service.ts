@@ -357,6 +357,77 @@ export class FinanceService {
 
   // --------------------------------------------------------------- invoices
 
+  /**
+   * Dues carried into Nook for a newly approved stay: one ordinary issued invoice with no booking, dated the calendar month
+   * BEFORE the stay starts. Rent is only ever billed for months the booking covers, so the two can never charge the same
+   * month. Repeating the call with the same amount returns the existing invoice.
+   */
+  async createOpeningBalance(
+    organizationId: string,
+    actorUserId: string,
+    input: { residentId: string; bookingId: string; amount: Decimal },
+  ): Promise<string> {
+    return this.prisma.db.$transaction(async (tx) => {
+      await acquireOrgGate(tx, organizationId);
+      await this.lockNumbering(tx, organizationId);
+      const booking = await tx.booking.findFirst({
+        where: { id: input.bookingId, organizationId, residentId: input.residentId },
+        select: { startDate: true },
+      });
+      if (!booking) throw new NotFoundException('Booking not found for this resident');
+      const startMonth = booking.startDate.toLocaleDateString('en-CA', {
+        timeZone: 'Asia/Kolkata',
+      });
+      const periodStart = new Date(`${startMonth.slice(0, 7)}-01T00:00:00Z`);
+      periodStart.setUTCMonth(periodStart.getUTCMonth() - 1);
+      const periodEnd = new Date(
+        Date.UTC(periodStart.getUTCFullYear(), periodStart.getUTCMonth() + 1, 0),
+      );
+      const existing = await tx.invoice.findFirst({
+        where: {
+          organizationId,
+          residentId: input.residentId,
+          bookingId: null,
+          periodStart,
+          status: { not: 'CANCELLED' },
+        },
+        select: { id: true, amount: true },
+      });
+      if (existing) {
+        if (!existing.amount.equals(input.amount))
+          throw new ConflictException({ code: 'OPENING_AMOUNT_ALREADY_RECORDED' });
+        return existing.id;
+      }
+      const year = billingYearIst();
+      const sequence = (await this.lastSequence(tx, organizationId, year)) + 1;
+      const issuedAt = new Date();
+      const invoice = await tx.invoice.create({
+        data: {
+          organizationId,
+          residentId: input.residentId,
+          number: formatInvoiceNumber(year, sequence),
+          periodStart,
+          periodEnd,
+          amount: input.amount,
+          dueDate: this.issuedDueDate(periodStart, issuedAt, null),
+          issuedAt,
+          status: 'ISSUED',
+          notes: 'Opening balance: dues from before this stay was recorded in Nook',
+        },
+      });
+      await this.audit(
+        tx,
+        organizationId,
+        actorUserId,
+        'finance.invoice.issued',
+        'invoice',
+        invoice.id,
+        { number: invoice.number, source: 'opening-balance' },
+      );
+      return invoice.id;
+    }, TX_OPTIONS);
+  }
+
   async createDraft(organizationId: string, actorUserId: string, body: unknown) {
     const input = asObject(body);
     if (input.amount !== undefined) {

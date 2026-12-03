@@ -55,6 +55,9 @@ export const PERMISSIONS = [
   // resident portal accounts (owner-side administration; creating, suspending and revoking is OWNER-only in the service)
   'resident.account.read',
   'resident.account.manage',
+  // self-registration applications and the hostel's registration switch
+  'registration.read',
+  'registration.review',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];

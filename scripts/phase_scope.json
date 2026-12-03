@@ -521,6 +521,48 @@
       "routes": ["GET /api/v1/resident-auth/hostels/:publicId"],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.6": {
+      "status": "approved",
+      "approver": "Repository owner (explicit approval in conversation)",
+      "date": "2026-12-03",
+      "ref": "docs/resident-portal/RESIDENT_REGISTRATION_PHASE_2.md#scope-approval",
+      "description": "Resident self-registration and its review, with an opening-balance invoice. No documents or uploads.",
+      "models": [
+        "RegistrationSettings",
+        "RegistrationApplication",
+        "RegistrationCode",
+        "RegistrationSession"
+      ],
+      "enums": [],
+      "tables": [
+        "registration_settings",
+        "registration_applications",
+        "registration_codes",
+        "registration_sessions",
+        "resident_auth_throttles",
+        "organizations",
+        "residents"
+      ],
+      "functions": [],
+      "extensions": [],
+      "routes": [
+        "POST /api/v1/resident-auth/registration/otp/request",
+        "POST /api/v1/resident-auth/registration/otp/verify",
+        "GET /api/v1/resident-auth/registration/application",
+        "PUT /api/v1/resident-auth/registration/application",
+        "POST /api/v1/resident-auth/registration/application/submit",
+        "POST /api/v1/resident-auth/registration/end",
+        "GET /api/v1/registrations",
+        "GET /api/v1/registrations/settings",
+        "PUT /api/v1/registrations/settings",
+        "GET /api/v1/registrations/:id",
+        "POST /api/v1/registrations/:id/request-correction",
+        "POST /api/v1/registrations/:id/reject",
+        "POST /api/v1/registrations/:id/approve"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],

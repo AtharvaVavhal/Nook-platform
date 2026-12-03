@@ -1,0 +1,99 @@
+/* Registration wizard: phone first, one column. */
+.rp-join {
+  min-height: 100dvh;
+  background: #f4f1ff;
+  color: #26233d;
+  padding: 0 16px 32px;
+}
+.rp-join__head {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 20px 4px;
+}
+.rp-join__head {
+  background: #171338;
+  color: #fff;
+  padding: 18px 20px;
+  border-radius: 0 0 20px 20px;
+  margin-bottom: 16px;
+}
+.rp-join__head p {
+  margin: 8px 0 0;
+  font-weight: 600;
+}
+.rp-join__card {
+  max-width: 480px;
+  margin: 0 auto;
+  display: grid;
+  gap: 16px;
+  background: #fff;
+  border-radius: 20px;
+  padding: 24px 20px;
+  box-shadow: 0 12px 32px rgb(23 19 56 / 10%);
+}
+.rp-join h1 {
+  margin: 0;
+  font-size: 1.4rem;
+  color: #171338;
+}
+.rp-join progress {
+  width: 100%;
+  height: 6px;
+  accent-color: #7657f6;
+}
+.rp-join__step {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.rp-join__field {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+}
+.rp-join__field input,
+.rp-join__field select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #c9c3e6;
+  border-radius: 12px;
+  font: inherit;
+  font-size: 1rem;
+  background: #fff;
+  color: inherit;
+}
+.rp-join__field input:focus-visible,
+.rp-join__field select:focus-visible {
+  outline: 3px solid #7657f6;
+  outline-offset: 1px;
+}
+.rp-join__field small {
+  font-weight: 400;
+}
+.rp-join__check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+.rp-join__check input {
+  width: 22px;
+  height: 22px;
+  accent-color: #7657f6;
+}
+.rp-join__review {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.rp-join__review dt {
+  font-size: 0.8rem;
+}
+.rp-join__review dd {
+  margin: 0 0 8px;
+  font-weight: 600;
+}
+.rp-join summary {
+  padding: 10px 0;
+  line-height: 24px;
+  font-weight: 600;
+  cursor: pointer;
+}
