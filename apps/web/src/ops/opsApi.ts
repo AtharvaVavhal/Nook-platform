@@ -1,7 +1,12 @@
 // Client for the operational APIs (residents, enquiries, bookings, admissions, check-ins).
 // The organization is never sent from the browser: the server derives it from the session.
 import { API_BASE, csrf, notifyPasswordChangeRequired, notifyUnauthorized } from '../apiConfig';
-import { accessFailureMessage, isPasswordChangeRequired, isSecurityRefusal } from '../accessErrors';
+import {
+  accessFailureMessage,
+  isPasswordChangeRequired,
+  isSecurityRefusal,
+  conflictMessage,
+} from '../accessErrors';
 import { serverFailureMessage } from '../errorReference';
 
 export class OpsApiError extends Error {
@@ -55,7 +60,9 @@ export async function request<T>(
         : securityRefusal
           ? 'This request was refused for security reasons. Refresh the page and try again.'
           : (serverFailureMessage(response.status, response.headers.get('x-request-id')) ??
-            (message || accessFailureMessage(response.status, payload.code)) ??
+            (message ||
+              accessFailureMessage(response.status, payload.code) ||
+              conflictMessage(response.status, payload.code)) ??
             `Request failed (${response.status})`),
       response.status,
       payload.code,

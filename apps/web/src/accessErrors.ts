@@ -28,3 +28,16 @@ export function isSecurityRefusal(status: number, code?: string): boolean {
 export function isPasswordChangeRequired(status: number, code?: string): boolean {
   return status === 403 && code === 'PASSWORD_CHANGE_REQUIRED';
 }
+
+/** Plain wording for inventory conflicts. The API answers these with a bare `{ code }`. */
+export function conflictMessage(status: number, code?: string): string | null {
+  if (status !== 409) return null;
+  switch (code) {
+    case 'BED_OCCUPIED':
+      return 'This cannot be archived because a bed in it is occupied, booked or has an admission in progress. Move or check out the resident first.';
+    case 'DUPLICATE_ACTIVE_IDENTIFIER':
+      return 'That name or number is already in use. Room names must be unique in a property, floor names and ordinals in a property, and bed names in a room.';
+    default:
+      return null;
+  }
+}

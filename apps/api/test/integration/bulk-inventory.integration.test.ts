@@ -313,6 +313,44 @@ test('bed labels are unique per room only; labels of archived rooms may be reuse
   await post(org, { rooms: [room(floor, '102')] }).expect(409);
 });
 
+test('a booked room cannot be archived; once free it can, and its beds leave the summary', async () => {
+  const org = await newOrg();
+  const floor = org.floorIds[0]!;
+  const made = await post(org, { rooms: [room(floor, '901', bedsOf(2))] }).expect(201);
+  const roomId = made.body.data.rooms[0].id as string;
+  const summary = async () =>
+    (await server.get('/api/v1/inventory/summary').set(org.headers).expect(200)).body.data;
+  const before = await summary();
+  const beds = await server.get(`/api/v1/rooms/${roomId}/beds`).set(org.headers).expect(200);
+  const resident = await server
+    .post('/api/v1/residents')
+    .set(org.headers)
+    .send({ firstName: 'Synthetic', lastName: 'Occupant' })
+    .expect(201);
+  const day = (offset: number) => new Date(Date.now() + offset * 86_400_000).toISOString();
+  const booking = await server
+    .post('/api/v1/bookings')
+    .set(org.headers)
+    .send({
+      residentId: resident.body.id,
+      bedId: beds.body.data[0].id,
+      startDate: day(1),
+      endDate: day(60),
+      monthlyPrice: '5000.00',
+    })
+    .expect(201);
+
+  const refused = await server.post(`/api/v1/rooms/${roomId}/archive`).set(org.headers).expect(409);
+  assert.equal(refused.body.code, 'BED_OCCUPIED');
+  assert.deepEqual(await summary(), before, 'a refused archive changes nothing');
+
+  await server.delete(`/api/v1/bookings/${booking.body.id}`).set(org.headers).expect(200);
+  await server.post(`/api/v1/rooms/${roomId}/archive`).set(org.headers).expect(200);
+  const after = await summary();
+  assert.equal(after.rooms, before.rooms - 1);
+  assert.equal(after.beds, before.beds - 2);
+});
+
 // ------------------------------------------------------------------ invalid payloads
 
 test('invalid payloads return 400 INVALID_INPUT with every problem listed under an indexed path', async () => {
