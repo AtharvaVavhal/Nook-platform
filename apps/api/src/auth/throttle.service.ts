@@ -11,6 +11,8 @@ import {
 export interface ThrottleKey {
   readonly scope: ThrottleScope;
   readonly value: string;
+  /** Overrides the scope's limit. */
+  readonly limit?: number;
 }
 
 /**
@@ -36,7 +38,7 @@ export class LoginThrottleService {
   }
 
   async recordFailure(key: ThrottleKey): Promise<void> {
-    const limit = THROTTLE_LIMITS[key.scope];
+    const limit = key.limit ?? THROTTLE_LIMITS[key.scope];
     const hash = throttleKeyHash(key.scope, key.value);
     const windowMinutes = THROTTLE_WINDOW_MINUTES;
     const lockMinutes = THROTTLE_LOCK_MINUTES;

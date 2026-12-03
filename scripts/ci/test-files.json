@@ -2,6 +2,7 @@
   "quality": [
     "admission.audit",
     "auth",
+    "backup-reliability",
     "booking.extension",
     "booking.rules",
     "checkin.rules",
@@ -73,6 +74,7 @@
     "resident-document-isolation",
     "resident-enquiry",
     "resident-self",
+    "tenant-isolation",
     "transfer-execution",
     "uuid-params"
   ],

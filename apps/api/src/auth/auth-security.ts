@@ -4,10 +4,15 @@ export type ThrottleScope = 'IDENTIFIER' | 'ADDRESS' | 'PASSWORD';
 
 /** Failures allowed inside the window before the key is locked, per scope. */
 export const THROTTLE_LIMITS: Record<ThrottleScope, number> = {
-  IDENTIFIER: 5, // one account: 5 wrong passwords
+  IDENTIFIER: 5, // one account from one source address: 5 wrong passwords
   ADDRESS: 20, // one source address: 20 wrong passwords across any accounts
   PASSWORD: 5, // one signed-in user: 5 wrong "current password" attempts
 };
+/**
+ * One account from all addresses together. Higher than the per-address limit so that one source cannot lock the owner
+ * out, while guessing spread over many addresses is still bounded.
+ */
+export const ACCOUNT_WIDE_LIMIT = 50;
 export const THROTTLE_WINDOW_MINUTES = 15;
 export const THROTTLE_LOCK_MINUTES = 15;
 

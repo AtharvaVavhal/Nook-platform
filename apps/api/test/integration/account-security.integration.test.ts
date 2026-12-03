@@ -189,6 +189,19 @@ test('R1: one source address is limited across many accounts; other addresses ar
   await login(victim).expect(200); // the same account from its own address still works
 });
 
+test('R1: wrong passwords from one address do not lock the owner out from another', async () => {
+  const a = await newAccount();
+  for (let i = 0; i < 5; i += 1) await login(a, 'nope-nope-nope').expect(401);
+  await login(a).expect(429);
+  await login({ ...a, ip: nextIp() }).expect(200);
+});
+
+test('R1: guessing spread across many addresses still locks the account at the account-wide limit', async () => {
+  const a = await newAccount();
+  for (let i = 0; i < 50; i += 1) await login({ ...a, ip: nextIp() }, 'nope-nope-nope').expect(401);
+  await login({ ...a, ip: nextIp() }).expect(429);
+});
+
 test('R1: concurrent wrong attempts are counted exactly (no lost updates)', async () => {
   const a = await newAccount();
   const results = await Promise.all(
