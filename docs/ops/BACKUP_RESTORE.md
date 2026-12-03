@@ -107,7 +107,7 @@ independent disaster recovery. Project/account loss, provider outage and a compr
   The additional capability check is universal for the read-only identity; there is no second application grant matrix.
 - Build context is `docs/production/deploy-kit`, Dockerfile `backup/Dockerfile`. The image copies the approved verifier
   unchanged beside the backup script. Python 3 supports hashing, atomic publication and retention.
-- A volume-wide atomic directory lock serializes writers. IDs combine UTC time with 128 random bits. Each tier holds
+- A kernel file lock (`flock` on `.nook-backup.flock`) serializes writers on one host (6.8). IDs combine UTC time with 128 random bits. Each tier holds
   `nook-<stamp>-<id>/nook-<stamp>-<id>.dump.age` and its `.manifest.json`. A complete pair is flushed and renamed from a
   private `.pending.*` directory on the same filesystem. Existing destinations are rejected; no successful pair is replaced.
 - UTC schedule proposal: daily, with a weekly copy on Sunday and monthly copy on the 1st. Cron/mount behavior remains
@@ -115,10 +115,12 @@ independent disaster recovery. Project/account loss, provider outage and a compr
   no heartbeat. This is not an all-tiers transaction.
 - Capacity: 34 retained pairs at default counts, plus incoming copies, manifests and growth headroom. A full volume fails
   closed. Completed pairs are immutable to normal publication, but the writer can still prune its own backups.
-- Crash handling: ordinary failures remove only this invocation's pending data and lock. A hard kill can leave a stale
-  lock or pending ciphertext. Do not auto-unlock or treat pending directories as backups; recovery requires separate review.
-- A heartbeat is sent only after publication and retention succeed. Monitoring ownership and missed-run detection must
-  be configured and verified separately; this patch does not provision monitoring.
+- Time limits and signals: see 6.8.
+- Crash handling: ordinary failures remove only this invocation's pending data. A hard kill can leave pending
+  ciphertext; the kernel releases its lock. The next run reports the unfinished run and proceeds. Never treat pending
+  directories as backups.
+- A heartbeat is sent only after publication and retention succeed, and a failure notice after any handled failure. Both
+  addresses are required outside the rehearsal. The service behind them is not provisioned (6.8).
 
 ## 4. Recovery objectives and retention (proposed — the owner must ratify)
 
@@ -290,7 +292,23 @@ Use the drill (section 8). It never touches the source except to read it.
    `deploy-kit/verify_privileges.sql` to return zero rows (section 6.5 does this for a drill). Use the approved SQL files as the only privilege authority; do not maintain a second matrix in this runbook.
 5. Check the migration state is what the application expects (`_prisma_migrations` lists every migration as finished)
    **without running any migration** during recovery.
-6. Run the verification (section 9) against the restored database. Stop if anything differs from the backup's source.
+6. Run the verification (section 9) against the restored database. Stop if anything differs from the backup's source,
+   with the single documented exception below.
+
+   **Known difference after a logical restore.** One line of `restore-verify.sql` output is expected to differ:
+
+   ```
+   source    constraint|resident_deposits.resident_deposits_money_valid|9d1018a52518849ae945a9481ab709ba
+   restored  constraint|resident_deposits.resident_deposits_money_valid|535bb146c5781161df512a37755c4004
+   ```
+
+   PostgreSQL 17 flattens one nested pair of `AND`s when it re-reads the printed definition. Evidence (2 December 2026,
+   PostgreSQL 17 on macOS): both expressions gave the same TRUE/FALSE/NULL result for all 6,561 combinations of NULL,
+   NaN and boundary values; a deliberately weakened copy differed in 230; the restored form was unchanged by a second
+   dump and restore; the constraint stayed validated. Accept it only if the constraint name and **both** hashes match
+   exactly. Any other value, any other line, or a changed migration for this table means stop. The comparison is not
+   altered to hide it, so `restore-drill.sh` still reports it.
+
 7. Point `DATABASE_URL` (runtime role) at the new database, deploy/restart the API, run the smoke test (sign in, read an
    invoice, record nothing).
 8. Revoke every session (`sessions.revoked_at`), because the restored `sessions` table may contain sessions that were
@@ -392,7 +410,98 @@ Keep one spreadsheet outside Railway, with version history on and editing limite
 Columns are in `docs/ops/backup-digest-record-template.csv`. Copy `backup_filename`, `size_bytes` and `sha256` from the job's
 `NOOK-ARTIFACT-DIGEST` line only; the execution ID is the 32 hex digits in the file name. Never edit a row: add a new one.
 `verification_status` is `RECORDED`, then `DOWNLOAD_MATCHED` once the downloaded copy hashes to the recorded value, then
-`RESTORE_PASSED` for a rehearsal.
+`RESTORE_PASSED` for a rehearsal. If a recorded backup proves bad (digest mismatch, failed restore), add a row for the
+same file with `FAILED`. Put explanations in `notes`: no other status values are accepted. Times are UTC, written as
+`2026-12-02T02:00:00Z`.
+
+### 6.8 Alerts, missed runs, the writer lock and recovery from an interrupted run
+
+**Settings (both required on the platform; treat them as secrets)**
+
+| Variable             | Called when                                                                  | Receiving service must                     |
+| -------------------- | ---------------------------------------------------------------------------- | ------------------------------------------ |
+| `HEARTBEAT_URL`      | A run publishes, applies retention and finishes                              | Alert when no call arrives within 26 hours |
+| `BACKUP_FAILURE_URL` | A handled failure or termination; or a run finds the previous one unfinished | Alert at once                              |
+
+Each is called with an HTTPS POST whose body is a fixed message with no data or credentials. Choosing the service is an
+owner decision. Verify it with a deliberate failure and a deliberately skipped run before real data is loaded.
+
+**What counts as delivered.** Both of these must be set whenever an address is set, or the job refuses to run:
+
+| Variable                       | Meaning                                                                |
+| ------------------------------ | ---------------------------------------------------------------------- |
+| `BACKUP_NOTIFY_SUCCESS_STATUS` | The one 2xx status the provider documents for an accepted notification |
+| `BACKUP_NOTIFY_SUCCESS_BODY`   | The exact response body it documents (surrounding whitespace ignored)  |
+
+Anything else is a failed delivery, including 200 with another body and any redirect. No provider is assumed. A provider
+that documents an empty success body cannot be used as it stands. Take the values from the provider's documentation,
+not from one observed response.
+
+| Optional                        | Default | Meaning                                           |
+| ------------------------------- | ------- | ------------------------------------------------- |
+| `BACKUP_NOTIFY_ATTEMPTS`        | 4       | Attempts for failures, timeouts and the heartbeat |
+| `BACKUP_NOTIFY_TIMEOUT_SECONDS` | 10      | Limit for each attempt                            |
+| `BACKUP_NOTIFY_RETRY_SECONDS`   | 2       | Pause between attempts                            |
+
+With defaults an unreachable service takes up to about 46 seconds. A termination signal gets one 3-second attempt; a
+signal during retries ends them and makes that one attempt; a second signal abandons it.
+
+**Limits of delivery.** A notice can be lost: the service or network is down, or the platform kills the container first.
+A retry can deliver a notice twice. Success means the service answered as configured, not that anyone was told. A
+failed delivery is written to the platform log and, for the failure notice, to the failure record; a failure never
+becomes success because of it.
+
+**Time limits (optional variables, whole seconds)**
+
+| Variable                    | Default | Effect                                                                                    |
+| --------------------------- | ------- | ----------------------------------------------------------------------------------------- |
+| `BACKUP_MAX_SECONDS`        | 3600    | The whole job is stopped and reported. Set it well above the longest observed run         |
+| `BACKUP_STOP_GRACE_SECONDS` | 5       | Time between SIGTERM and SIGKILL for the job                                              |
+| `BACKUP_LOCK_WAIT_SECONDS`  | 60      | Longest wait for a table lock (dump and checks)                                           |
+| `BACKUP_STATEMENT_SECONDS`  | 300     | Longest preflight statement. `pg_dump` turns this off for itself; the job limit bounds it |
+
+On SIGTERM, SIGINT or SIGHUP the job is told to stop and the notice is sent at once (one attempt, 3-second limit). The platform's own
+grace period must allow for this; check the deployment draining setting on the platform before relying on it.
+
+Each handled failure appends time, stage and a fixed reason to `$BACKUP_DIR/.nook-backup.last-failure`. It holds no data,
+credentials or database messages. It is a diagnostic, not a trust record.
+
+**What cannot notify:** a container or supervisor killed with SIGKILL, a stopped host, or a schedule that never fires.
+Only the missing heartbeat reveals these. As a second, platform-independent check, run daily on a machine away from
+Railway, against the external digest record:
+
+```
+sh scripts/ops/check-backup-freshness.sh <record.csv> 26   # 0 recent, 1 stale, 2 could not check
+```
+
+The input is a CSV export with the template's exact header. Any malformed row makes the result "could not check", and a
+backup with a `FAILED` row never counts. Treat exit 2 as an alert too. It shows what was recorded, not that the file
+exists or restores.
+
+**Lock.** The lock is held by the kernel while any process of the writing job is alive, then released. A supervisor stops
+every process of the job when it ends, times out or is itself killed. There is nothing stale to delete. **Never delete
+`.nook-backup.flock`**: a new file would let a second writer start beside an active one. The guarantee covers one host;
+do not mount the volume in a second writer or run more than one replica.
+
+**When a run reports "another writer holds the backup lock"**
+
+1. Check whether a backup job is running. If it is, wait.
+2. A job is stopped automatically after `BACKUP_MAX_SECONDS`. To stop it sooner, stop the platform job; the lock is
+   released when its processes exit. A process stuck in uninterruptible disk I/O may keep it until the host restarts.
+3. Run the backup again and confirm the digest line and heartbeat.
+
+**When a run reports the previous one did not finish, or unfinished staging directories**
+
+1. Find the cause in the platform logs (memory, deploy during a run, volume full).
+2. Confirm the new run published and record its digest.
+3. Staging directories (`.pending.*`) are never recovery points and are not removed automatically. Remove them only
+   while no backup is running, after confirming a newer verified backup exists. Check free space.
+
+**When a run reports "a lock from an earlier version exists"** (`.nook-backup.lock` directory): confirm that no job using
+the earlier script is running or scheduled, then remove that directory.
+
+**After any failed or missed run:** run a backup by hand, record the digest, download and compare it, and note the
+incident. A restore drill follows 6.3 and 6.5; do one monthly and after any change to the backup script.
 
 ## 7. Incident responsibilities
 

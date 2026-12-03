@@ -789,12 +789,17 @@ for (const { point, visible, note } of CRASHES) {
     const seen = assertOnlyCompletePairsVisible(s.volume);
     assert.equal(seen.length, visible ? 1 : 0, JSON.stringify(seen));
     assert.equal(pendingLeft(s.volume).length, visible ? 0 : 1);
-    // No success was ever reported, and the lock keeps further writers out until an operator inspects.
+    // No success was ever reported. The kernel released the dead writer's lock, so the next run proceeds, says the
+    // previous one did not finish, and leaves its unfinished staging data alone.
     assert.ok(!r.output.includes('Backup published'));
-    assert.ok(existsSync(join(s.volume, '.nook-backup.lock')));
+    assert.match(read(join(s.volume, '.nook-backup.flock')), /^running /);
+    const staged = pendingLeft(s.volume);
     const again = runBackup(s, {});
-    assert.equal(again.code, 1);
-    assert.match(again.output, /writer|lock/);
+    assert.match(again.output, /previous backup run did not finish/);
+    assert.deepEqual(
+      pendingLeft(s.volume).filter((n) => staged.includes(n)),
+      staged,
+    );
     assertOnlyCompletePairsVisible(s.volume);
   });
 }

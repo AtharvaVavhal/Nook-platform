@@ -22,18 +22,19 @@ const names = [
   'resident-document-isolation',
   'resident-enquiry',
   'resident-self',
+  'tenant-isolation',
   'transfer-execution',
   'uuid-params',
 ];
 const FILE_COUNT = names.length;
-assert.equal(FILE_COUNT, 21, 'the full integration list is pinned at twenty-one files');
+assert.equal(FILE_COUNT, 22, 'the full integration list is pinned at twenty-two files');
 test('independent file fixture matches the full manifest in canonical order', () => {
   const manifest = JSON.parse(readFileSync(new URL('./test-files.json', import.meta.url), 'utf8'));
   assert.deepEqual(names, manifest.full);
 });
 const line = (event, data) => `NOOK_TEST_${event} ${JSON.stringify(data)}\n`;
 const result = { tests: 2, passed: 1, failed: 0, skipped: 1, todo: 0, cancelled: 0 };
-test('twenty-one independent files retain order and counts', () => {
+test('twenty-two independent files retain order and counts', () => {
   const output = [];
   const p = createTestProtocol((s) => output.push(s));
   for (const name of names) {

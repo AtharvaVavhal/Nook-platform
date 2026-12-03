@@ -183,7 +183,7 @@ are not retained; full remediated age restore remains NOT VERIFIED (see `BACKUP_
 
 Service settings for `nook-backup` (names only; values are set in Railway and never committed): `BACKUP_DB_HOST`,
 `BACKUP_DB_PORT`, `BACKUP_DB_NAME`, `BACKUP_DB_USER` (`nook_backup`), `BACKUP_DB_PASSWORD`, `DB_CA_PEM`, `AGE_RECIPIENTS`,
-`BACKUP_DIR`, `BACKUP_STORAGE_APPROVAL`, `RAILWAY_VOLUME_MOUNT_PATH`, `BACKUP_EXPECTED_MIGRATIONS_SHA256`, optional `BACKUP_KEEP_DAILY`/`_WEEKLY`/`_MONTHLY` and `HEARTBEAT_URL`. It must not reference the application's
+`BACKUP_DIR`, `BACKUP_STORAGE_APPROVAL`, `RAILWAY_VOLUME_MOUNT_PATH`, `BACKUP_EXPECTED_MIGRATIONS_SHA256`, `HEARTBEAT_URL` and `BACKUP_FAILURE_URL`, `BACKUP_NOTIFY_SUCCESS_STATUS` and `BACKUP_NOTIFY_SUCCESS_BODY`, optional retry and time limits (`BACKUP_RESTORE.md` 6.8). Railway documents a default of 0 seconds between SIGTERM and SIGKILL when a deployment is replaced: set `RAILWAY_DEPLOYMENT_DRAINING_SECONDS` (at least 15) and the restart policy to Never, and verify both, and optional `BACKUP_KEEP_DAILY`/`_WEEKLY`/`_MONTHLY`. Set the cron schedule and `RAILWAY_DOCKERFILE_PATH` on the service itself and confirm both: in a 2 December 2026 trial, a `railway.json` in the uploaded folder applied neither, and deploying the service ran one backup immediately. It must not reference the application's
 `DATABASE_URL` or any migrator or superuser credential.
 
 **Build context.** The image uses `docs/production/deploy-kit` so it can copy the approved verifier unchanged.

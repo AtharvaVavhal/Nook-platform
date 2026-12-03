@@ -38,8 +38,12 @@ const CLIENT_BUILDERS = [
  *  - backup-restore-adversarial.test.ts runs the same scripts against the same stand-in programs while simulating
  *    file replacement, symlink, directory-swap and process-kill races inside freshly created temporary directories;
  *    it contacts no database, network or external service and never reads an environment file.
+ *  - backup-reliability.test.ts runs the backup script and the missed-run check with stand-in psql, pg_dump, age and curl
+ *    programs on PATH, signalling only the process groups it started inside freshly created temporary directories; it
+ *    contacts no database, network or external service and never reads an environment file.
  */
 const CHILD_PROCESS_USERS = [
+  'backup-reliability.test.ts',
   'backup-restore-adversarial.test.ts',
   'backup-tooling.test.ts',
   'integration/account-security.integration.test.ts',
