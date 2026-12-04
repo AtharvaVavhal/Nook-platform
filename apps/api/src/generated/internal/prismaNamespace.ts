@@ -4191,7 +4191,12 @@ export const DepositTransactionScalarFieldEnum = {
   performedBy: 'performedBy',
   idempotencyKey: 'idempotencyKey',
   requestHash: 'requestHash',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  reversesTransactionId: 'reversesTransactionId',
+  method: 'method',
+  transactionDate: 'transactionDate',
+  notes: 'notes',
+  openingEffectiveDate: 'openingEffectiveDate'
 } as const
 
 export type DepositTransactionScalarFieldEnum = (typeof DepositTransactionScalarFieldEnum)[keyof typeof DepositTransactionScalarFieldEnum]
@@ -5040,6 +5045,20 @@ export type EnumDepositTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInpu
  * Reference to a field of type 'DepositTransactionType[]'
  */
 export type ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepositTransactionType[]'>
+    
+
+
+/**
+ * Reference to a field of type 'DepositMethod'
+ */
+export type EnumDepositMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepositMethod'>
+    
+
+
+/**
+ * Reference to a field of type 'DepositMethod[]'
+ */
+export type ListEnumDepositMethodFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DepositMethod[]'>
     
 
 

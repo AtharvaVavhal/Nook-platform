@@ -2,39 +2,48 @@ generator client {
   provider = "prisma-client"
   output   = "../apps/api/src/generated"
 }
+
 datasource db {
   provider = "postgresql"
 }
+
 enum OrganizationStatus {
   ACTIVE
   DISABLED
 }
+
 enum UserStatus {
   ACTIVE
   DISABLED
 }
+
 enum MembershipStatus {
   ACTIVE
   REVOKED
 }
+
 enum MembershipRole {
   OWNER
   PROPERTY_MANAGER
 }
+
 enum BedOperationalStatus {
   IN_SERVICE
   OUT_OF_SERVICE
 }
+
 enum ResidentStatus {
   ACTIVE
   INACTIVE
   ARCHIVED
 }
+
 enum DocumentVerificationStatus {
   PENDING
   VERIFIED
   REJECTED
 }
+
 enum EnquiryStatus {
   NEW
   CONTACTED
@@ -44,6 +53,7 @@ enum EnquiryStatus {
   LOST
   ARCHIVED
 }
+
 enum EnquirySource {
   WEBSITE
   PHONE_CALL
@@ -52,25 +62,30 @@ enum EnquirySource {
   SOCIAL_MEDIA
   OTHER
 }
+
 enum BookingStatus {
   CONFIRMED
   CANCELLED
 }
+
 enum PaymentStatus {
   PENDING
   PAID
   OVERDUE
   REFUNDED
 }
+
 enum CheckInStatus {
   ACTIVE
   CHECKED_OUT
 }
+
 enum AdmissionStatus {
   PENDING
   ADMITTED
   CANCELLED
 }
+
 enum InvoiceStatus {
   DRAFT
   ISSUED
@@ -79,39 +94,41 @@ enum InvoiceStatus {
   OVERDUE
   CANCELLED
 }
+
 enum PaymentMethod {
   CASH
   UPI
   BANK_TRANSFER
 }
+
 model Organization {
-  residentDeposits ResidentDeposit[]
-  assignmentReplacements StayAssignmentReplacement[]
-  transferFinanceReviews TransferFinanceReview[]
+  residentDeposits         ResidentDeposit[]
+  assignmentReplacements   StayAssignmentReplacement[]
+  transferFinanceReviews   TransferFinanceReview[]
   correctionProposals      CorrectionProposal[]
   correctionReceipts       CorrectionCommandReceipt[]
   correctionFinanceLinks   CorrectionFinanceLink[]
   stayAssignments          StayAssignment[]
   transfers                Transfer[]
-  id                       String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  id                       String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   name                     String
-  status                   OrganizationStatus         @default(ACTIVE)
+  status                   OrganizationStatus          @default(ACTIVE)
   /// Permanent public identifier carried by the hostel's Resident Portal QR link. Immutable (database trigger); grants nothing.
-  publicId                 String                     @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)")) @map("public_id")
-  createdAt                DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  publicId                 String                      @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)")) @map("public_id")
+  createdAt                DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
   /// Superadmin lifecycle. Created by the platform: waits for activation. Suspended: staff shut out, residents read only.
-  pendingActivation        Boolean                    @default(false) @map("pending_activation")
-  suspendedAt              DateTime?                  @map("suspended_at") @db.Timestamptz(6)
-  suspensionKind           String?                    @map("suspension_kind")
-  suspensionReason         String?                    @map("suspension_reason")
+  pendingActivation        Boolean                     @default(false) @map("pending_activation")
+  suspendedAt              DateTime?                   @map("suspended_at") @db.Timestamptz(6)
+  suspensionKind           String?                     @map("suspension_kind")
+  suspensionReason         String?                     @map("suspension_reason")
   /// Automatic invoicing never covers a month before this one (YYYY-MM), so nothing is billed retroactively.
-  invoicingFromMonth       String?                    @map("invoicing_from_month")
-  contactName              String?                    @map("contact_name")
-  contactPhone             String?                    @map("contact_phone")
-  contactEmail             String?                    @map("contact_email")
+  invoicingFromMonth       String?                     @map("invoicing_from_month")
+  contactName              String?                     @map("contact_name")
+  contactPhone             String?                     @map("contact_phone")
+  contactEmail             String?                     @map("contact_email")
   city                     String?
-  bedCapacity              Int?                       @map("bed_capacity")
+  bedCapacity              Int?                        @map("bed_capacity")
   memberships              Membership[]
   properties               Property[]
   auditEvents              AuditEvent[]
@@ -134,57 +151,63 @@ model Organization {
   registrationApplications RegistrationApplication[]
   registrationCodes        RegistrationCode[]
   registrationSessions     RegistrationSession[]
+
   @@map("organizations")
 }
+
 model User {
-  depositTransactions DepositTransaction[] @relation("DepositPerformer")
-  assignmentReplacements StayAssignmentReplacement[]
-  transferReviewRequests TransferFinanceReview[]
-  transferReviewResolutions TransferFinanceResolution[]
-  correctionsRequested    CorrectionProposal[]       @relation("CorrectionRequester")
-  correctionsDecided      CorrectionProposal[]       @relation("CorrectionDecider")
-  correctionReceipts      CorrectionCommandReceipt[]
-  correctionLinksResolved CorrectionFinanceLink[]
-  transfers               Transfer[]
-  id                      String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  loginIdentifier         String                     @unique @map("login_identifier")
-  passwordHash            String                     @map("password_hash")
-  displayName             String                     @map("display_name")
-  status                  UserStatus                 @default(ACTIVE)
+  depositTransactions        DepositTransaction[]        @relation("DepositPerformer")
+  assignmentReplacements     StayAssignmentReplacement[]
+  transferReviewRequests     TransferFinanceReview[]
+  transferReviewResolutions  TransferFinanceResolution[]
+  correctionsRequested       CorrectionProposal[]        @relation("CorrectionRequester")
+  correctionsDecided         CorrectionProposal[]        @relation("CorrectionDecider")
+  correctionReceipts         CorrectionCommandReceipt[]
+  correctionLinksResolved    CorrectionFinanceLink[]
+  transfers                  Transfer[]
+  id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  loginIdentifier            String                      @unique @map("login_identifier")
+  passwordHash               String                      @map("password_hash")
+  displayName                String                      @map("display_name")
+  status                     UserStatus                  @default(ACTIVE)
   /// True for a temporary password (provisioning or operator reset): the user must set their own before using the app.
-  passwordChangeRequired  Boolean                    @default(false) @map("password_change_required")
+  passwordChangeRequired     Boolean                     @default(false) @map("password_change_required")
   /// A temporary password works for one sign-in before this time. Null: issued before expiry existed.
-  temporaryPasswordExpiresAt DateTime?               @map("temporary_password_expires_at") @db.Timestamptz(6)
-  temporaryPasswordUsedAt    DateTime?               @map("temporary_password_used_at") @db.Timestamptz(6)
-  lastLoginAt             DateTime?                  @map("last_login_at") @db.Timestamptz(6)
-  createdAt               DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt               DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
-  memberships             Membership[]
-  sessions                Session[]
-  auditEvents             AuditEvent[]
-  enquiryFollowUps        EnquiryFollowUp[]
-  paymentReversals        PaymentReversal[]
-  invoiceAdjustments      InvoiceAdjustment[]
-  invoiceVoids            InvoiceVoid[]
-  residentAccountsCreated ResidentAccount[]
+  temporaryPasswordExpiresAt DateTime?                   @map("temporary_password_expires_at") @db.Timestamptz(6)
+  temporaryPasswordUsedAt    DateTime?                   @map("temporary_password_used_at") @db.Timestamptz(6)
+  lastLoginAt                DateTime?                   @map("last_login_at") @db.Timestamptz(6)
+  createdAt                  DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  memberships                Membership[]
+  sessions                   Session[]
+  auditEvents                AuditEvent[]
+  enquiryFollowUps           EnquiryFollowUp[]
+  paymentReversals           PaymentReversal[]
+  invoiceAdjustments         InvoiceAdjustment[]
+  invoiceVoids               InvoiceVoid[]
+  residentAccountsCreated    ResidentAccount[]
+
   @@map("users")
 }
+
 model Membership {
   depositTransactions DepositTransaction[] @relation("DepositMembership")
-  id             String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId String           @map("organization_id") @db.Uuid
-  userId         String           @map("user_id") @db.Uuid
-  role           MembershipRole
-  status         MembershipStatus @default(ACTIVE)
-  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  revokedAt      DateTime?        @map("revoked_at") @db.Timestamptz(6)
-  organization   Organization     @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  user           User             @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  sessions       Session[]
+  id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId      String               @map("organization_id") @db.Uuid
+  userId              String               @map("user_id") @db.Uuid
+  role                MembershipRole
+  status              MembershipStatus     @default(ACTIVE)
+  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt           DateTime?            @map("revoked_at") @db.Timestamptz(6)
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user                User                 @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  sessions            Session[]
+
   @@unique([organizationId, userId])
   @@index([userId])
   @@map("memberships")
 }
+
 model Session {
   id                   String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   tokenHash            String      @unique @map("token_hash")
@@ -198,29 +221,33 @@ model Session {
   revokedReason        String?     @map("revoked_reason")
   user                 User        @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   membership           Membership? @relation(fields: [activeOrganizationId, userId], references: [organizationId, userId], onDelete: Restrict, onUpdate: Restrict)
+
   @@index([userId])
   @@index([idleExpiresAt])
   @@map("sessions")
 }
+
 model AuditEvent {
-  id             String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId String?       @map("organization_id") @db.Uuid
-  actorUserId    String?       @map("actor_user_id") @db.Uuid
-  action         String
-  targetType     String        @map("target_type")
-  targetId       String?       @map("target_id")
-  requestId      String        @map("request_id")
-  occurredAt     DateTime      @default(now()) @map("occurred_at") @db.Timestamptz(6)
-  reasonCode     String?       @map("reason_code")
-  metadata       Json          @db.JsonB
+  id              String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId  String?        @map("organization_id") @db.Uuid
+  actorUserId     String?        @map("actor_user_id") @db.Uuid
+  action          String
+  targetType      String         @map("target_type")
+  targetId        String?        @map("target_id")
+  requestId       String         @map("request_id")
+  occurredAt      DateTime       @default(now()) @map("occurred_at") @db.Timestamptz(6)
+  reasonCode      String?        @map("reason_code")
+  metadata        Json           @db.JsonB
   platformAdminId String?        @map("platform_admin_id") @db.Uuid
   platformAdmin   PlatformAdmin? @relation(fields: [platformAdminId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  actor          User?         @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  organization    Organization?  @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor           User?          @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
   @@index([organizationId, occurredAt])
   @@index([platformAdminId, occurredAt])
   @@map("audit_events")
 }
+
 model Property {
   id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId String       @map("organization_id") @db.Uuid
@@ -233,25 +260,29 @@ model Property {
   floors         Floor[]
   enquiries      Enquiry[]
   admissions     Admission[]
+
   @@unique([id, organizationId])
   @@map("properties")
 }
+
 model Floor {
-  id             String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId String    @map("organization_id") @db.Uuid
-  propertyId     String    @map("property_id") @db.Uuid
+  id             String         @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String         @map("organization_id") @db.Uuid
+  propertyId     String         @map("property_id") @db.Uuid
   label          String
   ordinal        Int
-  archivedAt     DateTime? @map("archived_at") @db.Timestamptz(6)
-  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
-  property       Property  @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  archivedAt     DateTime?      @map("archived_at") @db.Timestamptz(6)
+  createdAt      DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime       @updatedAt @map("updated_at") @db.Timestamptz(6)
+  property       Property       @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
   rooms          Room[]
   layouts        HostelLayout[]
+
   @@unique([id, propertyId, organizationId])
   @@index([propertyId, organizationId])
   @@map("floors")
 }
+
 model Room {
   id             String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId String      @map("organization_id") @db.Uuid
@@ -264,64 +295,68 @@ model Room {
   floor          Floor       @relation(fields: [floorId, propertyId, organizationId], references: [id, propertyId, organizationId], onDelete: Restrict, onUpdate: Restrict)
   beds           Bed[]
   admissions     Admission[]
+
   @@unique([id, propertyId, organizationId])
   @@index([floorId, propertyId, organizationId])
   @@map("rooms")
 }
+
 model Bed {
   effectiveAssignments EffectiveStayAssignment[]
-  id                    String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId        String               @map("organization_id") @db.Uuid
-  propertyId            String               @map("property_id") @db.Uuid
-  roomId                String               @map("room_id") @db.Uuid
-  label                 String
-  operationalStatus     BedOperationalStatus @default(IN_SERVICE) @map("operational_status")
-  outOfServiceReason    String?              @map("out_of_service_reason")
-  archivedAt            DateTime?            @map("archived_at") @db.Timestamptz(6)
-  createdAt             DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt             DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
+  id                   String                    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId       String                    @map("organization_id") @db.Uuid
+  propertyId           String                    @map("property_id") @db.Uuid
+  roomId               String                    @map("room_id") @db.Uuid
+  label                String
+  operationalStatus    BedOperationalStatus      @default(IN_SERVICE) @map("operational_status")
+  outOfServiceReason   String?                   @map("out_of_service_reason")
+  archivedAt           DateTime?                 @map("archived_at") @db.Timestamptz(6)
+  createdAt            DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt            DateTime                  @updatedAt @map("updated_at") @db.Timestamptz(6)
   /// Price field currently UNUSED for billing.
   /// Rent is determined by Booking.monthlyPrice (snapshot at booking creation).
   /// This field may be used in future for reference/list pricing only.
-  price                 Decimal              @default(0) @map("price") @db.Decimal(10, 2)
-  room                  Room                 @relation(fields: [roomId, propertyId, organizationId], references: [id, propertyId, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  bookings              Booking[]
-  admissions            Admission[]
-  checkIns              CheckIn[]
-  checkOuts             CheckOut[]
-  stayAssignments       StayAssignment[]
-  sourceTransfers       Transfer[]           @relation("TransferSourceBed")
-  destTransfers         Transfer[]           @relation("TransferDestBed")
+  price                Decimal                   @default(0) @map("price") @db.Decimal(10, 2)
+  room                 Room                      @relation(fields: [roomId, propertyId, organizationId], references: [id, propertyId, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  bookings             Booking[]
+  admissions           Admission[]
+  checkIns             CheckIn[]
+  checkOuts            CheckOut[]
+  stayAssignments      StayAssignment[]
+  sourceTransfers      Transfer[]                @relation("TransferSourceBed")
+  destTransfers        Transfer[]                @relation("TransferDestBed")
+
   @@unique([id, organizationId])
   @@index([roomId, propertyId, organizationId])
   @@map("beds")
 }
+
 model Resident {
-  assignmentReplacements StayAssignmentReplacement[]
-  transferFinanceReviews TransferFinanceReview[]
+  assignmentReplacements     StayAssignmentReplacement[]
+  transferFinanceReviews     TransferFinanceReview[]
   correctionFinanceLinks     CorrectionFinanceLink[]
-  correctionProposals        CorrectionProposal[]       @relation("CorrectionResidentTarget")
+  correctionProposals        CorrectionProposal[]        @relation("CorrectionResidentTarget")
   stayAssignments            StayAssignment[]
   transfers                  Transfer[]
-  id                         String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId             String                     @map("organization_id") @db.Uuid
-  firstName                  String                     @map("first_name")
-  lastName                   String                     @map("last_name")
-  dateOfBirth                DateTime?                  @map("date_of_birth") @db.Timestamptz(6)
+  id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId             String                      @map("organization_id") @db.Uuid
+  firstName                  String                      @map("first_name")
+  lastName                   String                      @map("last_name")
+  dateOfBirth                DateTime?                   @map("date_of_birth") @db.Timestamptz(6)
   gender                     String?
   phone                      String?
   email                      String?
   address                    String?
-  emergencyContactName       String?                    @map("emergency_contact_name")
-  emergencyContactPhone      String?                    @map("emergency_contact_phone")
-  emergencyContactRelation   String?                    @map("emergency_contact_relation")
-  documentMetadata           Json?                      @map("document_metadata") @db.JsonB
-  documentUrl                String?                    @map("document_url")
-  documentVerificationStatus DocumentVerificationStatus @default(PENDING) @map("document_verification_status")
-  status                     ResidentStatus             @default(ACTIVE)
-  createdAt                  DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                  DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
-  organization               Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  emergencyContactName       String?                     @map("emergency_contact_name")
+  emergencyContactPhone      String?                     @map("emergency_contact_phone")
+  emergencyContactRelation   String?                     @map("emergency_contact_relation")
+  documentMetadata           Json?                       @map("document_metadata") @db.JsonB
+  documentUrl                String?                     @map("document_url")
+  documentVerificationStatus DocumentVerificationStatus  @default(PENDING) @map("document_verification_status")
+  status                     ResidentStatus              @default(ACTIVE)
+  createdAt                  DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization               Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   enquiry                    Enquiry?
   bookings                   Booking[]
   admissions                 Admission[]
@@ -330,39 +365,42 @@ model Resident {
   invoices                   Invoice[]
   payments                   Payment[]
   portalAccounts             ResidentAccount[]
-  registrations            RegistrationApplication[] @relation("RegistrationResident")
-  registrationMatches      RegistrationApplication[] @relation("RegistrationExistingResident")
+  registrations              RegistrationApplication[]   @relation("RegistrationResident")
+  registrationMatches        RegistrationApplication[]   @relation("RegistrationExistingResident")
+
   @@unique([id, organizationId])
   @@map("residents")
 }
+
 model Booking {
-  deposit ResidentDeposit?
+  deposit                ResidentDeposit?
   assignmentReplacements StayAssignmentReplacement[]
-  effectiveAssignments EffectiveStayAssignment[]
+  effectiveAssignments   EffectiveStayAssignment[]
   transferFinanceReviews TransferFinanceReview[]
   correctionFinanceLinks CorrectionFinanceLink[]
-  correctionProposals    CorrectionProposal[]    @relation("CorrectionBookingTarget")
+  correctionProposals    CorrectionProposal[]        @relation("CorrectionBookingTarget")
   stayAssignments        StayAssignment[]
   transfers              Transfer[]
-  id                     String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId         String                  @map("organization_id") @db.Uuid
-  residentId             String                  @map("resident_id") @db.Uuid
-  bedId                  String                  @map("bed_id") @db.Uuid
-  startDate              DateTime                @map("start_date") @db.Timestamptz(6)
-  endDate                DateTime                @map("end_date") @db.Timestamptz(6)
-  status                 BookingStatus           @default(CONFIRMED)
-  paymentStatus          PaymentStatus           @default(PENDING) @map("payment_status")
-  monthlyPrice           Decimal                 @map("monthly_price") @db.Decimal(10, 2)
+  id                     String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId         String                      @map("organization_id") @db.Uuid
+  residentId             String                      @map("resident_id") @db.Uuid
+  bedId                  String                      @map("bed_id") @db.Uuid
+  startDate              DateTime                    @map("start_date") @db.Timestamptz(6)
+  endDate                DateTime                    @map("end_date") @db.Timestamptz(6)
+  status                 BookingStatus               @default(CONFIRMED)
+  paymentStatus          PaymentStatus               @default(PENDING) @map("payment_status")
+  monthlyPrice           Decimal                     @map("monthly_price") @db.Decimal(10, 2)
   notes                  String?
-  createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt              DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  resident     Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  bed          Bed          @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  admission    Admission?
-  checkIns     CheckIn[]
-  checkOuts    CheckOut[]
-  invoices     Invoice[]
+  createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization           Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident               Resident                    @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  bed                    Bed                         @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  admission              Admission?
+  checkIns               CheckIn[]
+  checkOuts              CheckOut[]
+  invoices               Invoice[]
+
   @@unique([id, organizationId])
   @@index([organizationId, status])
   @@index([bedId, startDate, endDate])
@@ -376,43 +414,63 @@ enum DepositTransactionType {
   REFUND
 }
 
+enum DepositMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  CHEQUE
+  OTHER
+}
+
 model ResidentDeposit {
-  id               String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId   String   @map("organization_id") @db.Uuid
-  bookingId        String   @map("booking_id") @db.Uuid
-  requiredAmount   Decimal  @map("required_amount") @db.Decimal(12, 2)
-  collectedAmount  Decimal  @default(0) @map("collected_amount") @db.Decimal(12, 2)
-  deductedAmount   Decimal  @default(0) @map("deducted_amount") @db.Decimal(12, 2)
-  refundedAmount   Decimal  @default(0) @map("refunded_amount") @db.Decimal(12, 2)
-  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  transactions DepositTransaction[]
+  id              String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId  String               @map("organization_id") @db.Uuid
+  bookingId       String               @map("booking_id") @db.Uuid
+  requiredAmount  Decimal              @map("required_amount") @db.Decimal(12, 2)
+  collectedAmount Decimal              @default(0) @map("collected_amount") @db.Decimal(12, 2)
+  deductedAmount  Decimal              @default(0) @map("deducted_amount") @db.Decimal(12, 2)
+  refundedAmount  Decimal              @default(0) @map("refunded_amount") @db.Decimal(12, 2)
+  createdAt       DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime             @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  organization    Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  booking         Booking              @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  transactions    DepositTransaction[]
+
   @@unique([id, organizationId])
   @@unique([bookingId, organizationId])
   @@map("resident_deposits")
 }
 
 model DepositTransaction {
-  id               String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId   String                 @map("organization_id") @db.Uuid
-  depositId        String                 @map("deposit_id") @db.Uuid
-  type             DepositTransactionType
-  amount           Decimal                @db.Decimal(12, 2)
-  reason           String?
-  reference        String?
-  performedBy      String                 @map("performed_by") @db.Uuid
-  idempotencyKey   String                 @map("idempotency_key")
-  requestHash      String                 @map("request_hash")
-  createdAt        DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  deposit ResidentDeposit @relation(fields: [depositId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  performer User @relation("DepositPerformer", fields: [performedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  membership Membership @relation("DepositMembership", fields: [organizationId, performedBy], references: [organizationId, userId], onDelete: Restrict, onUpdate: Restrict)
+  id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId        String                 @map("organization_id") @db.Uuid
+  depositId             String                 @map("deposit_id") @db.Uuid
+  type                  DepositTransactionType
+  amount                Decimal                @db.Decimal(12, 2)
+  reason                String?
+  reference             String?
+  performedBy           String                 @map("performed_by") @db.Uuid
+  idempotencyKey        String                 @map("idempotency_key")
+  requestHash           String                 @map("request_hash")
+  createdAt             DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  /// Set on a reversal row, which subtracts the original entry. Match rules are SQL-owned.
+  reversesTransactionId String?                @unique @map("reverses_transaction_id") @db.Uuid
+  method                DepositMethod?
+  transactionDate       DateTime?              @map("transaction_date") @db.Date
+  notes                 String?
+  openingEffectiveDate  DateTime?              @map("opening_effective_date") @db.Date
+  reverses              DepositTransaction?    @relation("DepositReversal", fields: [reversesTransactionId, depositId, organizationId], references: [id, depositId, organizationId], onDelete: Restrict, onUpdate: Restrict, map: "deposit_transactions_reversal_fkey")
+  reversals             DepositTransaction[]   @relation("DepositReversal")
+  deposit               ResidentDeposit        @relation(fields: [depositId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  performer             User                   @relation("DepositPerformer", fields: [performedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  membership            Membership             @relation("DepositMembership", fields: [organizationId, performedBy], references: [organizationId, userId], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([id, depositId, organizationId])
   @@unique([organizationId, idempotencyKey])
   @@index([organizationId, depositId, createdAt, id])
   @@map("deposit_transactions")
 }
+
 model Admission {
   correctionProposals CorrectionProposal[] @relation("CorrectionAdmissionTarget")
   id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -427,18 +485,20 @@ model Admission {
   notes               String?
   createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  booking      Booking      @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  resident     Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  bed          Bed          @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  property     Property?    @relation(fields: [propertyId], references: [id], onDelete: SetNull, onUpdate: Restrict)
-  room         Room?        @relation(fields: [roomId], references: [id], onDelete: SetNull, onUpdate: Restrict)
-  checkIn      CheckIn?
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  booking             Booking              @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  resident            Resident             @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  bed                 Bed                  @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  property            Property?            @relation(fields: [propertyId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+  room                Room?                @relation(fields: [roomId], references: [id], onDelete: SetNull, onUpdate: Restrict)
+  checkIn             CheckIn?
+
   @@unique([id, organizationId])
   @@unique([bookingId, organizationId])
   @@index([organizationId, status])
   @@map("admissions")
 }
+
 model Enquiry {
   id                     String            @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId         String            @map("organization_id") @db.Uuid
@@ -462,10 +522,12 @@ model Enquiry {
   property               Property?         @relation(fields: [propertyId], references: [id], onDelete: SetNull, onUpdate: Restrict)
   resident               Resident?         @relation(fields: [residentId], references: [id], onDelete: SetNull, onUpdate: Restrict)
   followUps              EnquiryFollowUp[]
+
   @@index([organizationId, status])
   @@index([organizationId, createdAt])
   @@map("enquiries")
 }
+
 model EnquiryFollowUp {
   id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   enquiryId  String   @map("enquiry_id") @db.Uuid
@@ -476,9 +538,11 @@ model EnquiryFollowUp {
   createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   enquiry    Enquiry  @relation(fields: [enquiryId], references: [id], onDelete: Cascade, onUpdate: Restrict)
   user       User     @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
   @@index([enquiryId, followUpAt])
   @@map("enquiry_follow_ups")
 }
+
 model CheckIn {
   correctionProposals CorrectionProposal[] @relation("CorrectionCheckInTarget")
   id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -492,17 +556,19 @@ model CheckIn {
   notes               String?
   createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  admission    Admission    @relation(fields: [admissionId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  resident     Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  bed          Bed          @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  booking      Booking      @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  checkOut     CheckOut?
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  admission           Admission            @relation(fields: [admissionId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  resident            Resident             @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  bed                 Bed                  @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  booking             Booking              @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  checkOut            CheckOut?
+
   @@unique([id, organizationId])
   @@unique([admissionId, organizationId])
   @@index([organizationId, status])
   @@map("check_ins")
 }
+
 model CheckOut {
   correctionProposals CorrectionProposal[] @relation("CorrectionCheckOutTarget")
   id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -516,16 +582,18 @@ model CheckOut {
   notes               String?
   createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt           DateTime             @updatedAt @map("updated_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  checkIn      CheckIn      @relation(fields: [checkInId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  resident     Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  bed          Bed          @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  booking      Booking      @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  checkIn             CheckIn              @relation(fields: [checkInId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  resident            Resident             @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  bed                 Bed                  @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  booking             Booking              @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([checkInId, organizationId])
   @@unique([id, organizationId])
   @@index([organizationId])
   @@map("check_outs")
 }
+
 model Invoice {
   correctionFinanceLinks CorrectionFinanceLink[]
   id                     String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -546,13 +614,14 @@ model Invoice {
   notes                  String?
   createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
-  organization Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  resident     Resident            @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  booking      Booking?            @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  payments     Payment[]
-  adjustments  InvoiceAdjustment[]
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident               Resident                @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  booking                Booking?                @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  payments               Payment[]
+  adjustments            InvoiceAdjustment[]
   /// At most one (unique invoice_id); a list only because the unique key is narrower than the composite relation.
-  voids        InvoiceVoid[]
+  voids                  InvoiceVoid[]
+
   @@unique([organizationId, number])
   @@unique([id, organizationId, residentId])
   /// Partial unique indexes over non-CANCELLED invoices (one active invoice per booking per month, and per resident for
@@ -563,6 +632,7 @@ model Invoice {
   @@index([residentId, organizationId])
   @@map("invoices")
 }
+
 model Payment {
   correctionFinanceLinks CorrectionFinanceLink[]
   id                     String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -582,13 +652,14 @@ model Payment {
   balanceAfterPayment    Decimal?                @map("balance_after_payment") @db.Decimal(12, 2)
   createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime                @updatedAt @map("updated_at") @db.Timestamptz(6)
-  organization    Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  resident        Resident                @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  invoice         Invoice                 @relation(fields: [invoiceId, organizationId, residentId], references: [id, organizationId, residentId], onDelete: Restrict, onUpdate: Restrict)
-  idempotencyKeys PaymentIdempotencyKey[]
-  corrects        Payment?                @relation("PaymentCorrection", fields: [correctsPaymentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  replacements    Payment[]               @relation("PaymentCorrection")
-  reversals       PaymentReversal[]
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident               Resident                @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  invoice                Invoice                 @relation(fields: [invoiceId, organizationId, residentId], references: [id, organizationId, residentId], onDelete: Restrict, onUpdate: Restrict)
+  idempotencyKeys        PaymentIdempotencyKey[]
+  corrects               Payment?                @relation("PaymentCorrection", fields: [correctsPaymentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  replacements           Payment[]               @relation("PaymentCorrection")
+  reversals              PaymentReversal[]
+
   @@unique([id, organizationId])
   @@unique([id, invoiceId, organizationId])
   @@unique([correctsPaymentId])
@@ -597,6 +668,7 @@ model Payment {
   @@index([residentId, organizationId])
   @@map("payments")
 }
+
 /// Append-only: a payment is never edited; reversing it records one row here.
 model PaymentReversal {
   correctionFinanceLinks CorrectionFinanceLink[]
@@ -607,15 +679,17 @@ model PaymentReversal {
   reason                 String
   reversedBy             String                  @map("reversed_by") @db.Uuid
   createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  payment      Payment      @relation(fields: [paymentId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  actor        User         @relation(fields: [reversedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  payment                Payment                 @relation(fields: [paymentId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  actor                  User                    @relation(fields: [reversedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([paymentId])
   @@unique([id, invoiceId, organizationId])
   @@index([invoiceId])
   @@index([organizationId, createdAt])
   @@map("payment_reversals")
 }
+
 /// Append-only credit against an issued invoice. Credits are stored as negative amounts.
 model InvoiceAdjustment {
   correctionFinanceLinks CorrectionFinanceLink[]
@@ -627,14 +701,16 @@ model InvoiceAdjustment {
   reason                 String
   createdBy              String                  @map("created_by") @db.Uuid
   createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  invoice      Invoice      @relation(fields: [invoiceId, organizationId, residentId], references: [id, organizationId, residentId], onDelete: Restrict, onUpdate: Restrict)
-  actor        User         @relation(fields: [createdBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  invoice                Invoice                 @relation(fields: [invoiceId, organizationId, residentId], references: [id, organizationId, residentId], onDelete: Restrict, onUpdate: Restrict)
+  actor                  User                    @relation(fields: [createdBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([id, invoiceId, organizationId])
   @@index([invoiceId])
   @@index([organizationId, createdAt])
   @@map("invoice_adjustments")
 }
+
 /// Append-only record that an invoice was voided. The invoice then sits in CANCELLED for good; payments, reversals
 /// and credits are never touched. Legacy CANCELLED invoices have no row here and none is invented for them.
 model InvoiceVoid {
@@ -649,29 +725,33 @@ model InvoiceVoid {
   reason                 String
   voidedBy               String                  @map("voided_by") @db.Uuid
   createdAt              DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  invoice      Invoice      @relation(fields: [invoiceId, organizationId, residentId], references: [id, organizationId, residentId], onDelete: Restrict, onUpdate: Restrict)
-  actor        User         @relation(fields: [voidedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  organization           Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  invoice                Invoice                 @relation(fields: [invoiceId, organizationId, residentId], references: [id, organizationId, residentId], onDelete: Restrict, onUpdate: Restrict)
+  actor                  User                    @relation(fields: [voidedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([invoiceId])
   @@unique([id, invoiceId, organizationId])
   @@index([organizationId, createdAt])
   @@map("invoice_voids")
 }
+
 /// Append-only record of a client-supplied Idempotency-Key and the payment it produced.
 model PaymentIdempotencyKey {
-  id             String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId String   @map("organization_id") @db.Uuid
+  id             String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String       @map("organization_id") @db.Uuid
   key            String
-  requestHash    String   @map("request_hash")
-  paymentId      String   @map("payment_id") @db.Uuid
+  requestHash    String       @map("request_hash")
+  paymentId      String       @map("payment_id") @db.Uuid
   response       Json
-  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  payment      Payment      @relation(fields: [paymentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  payment        Payment      @relation(fields: [paymentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([organizationId, key])
   @@unique([paymentId])
   @@map("payment_idempotency_keys")
 }
+
 /// Persistent sign-in throttling. Keys are SHA-256 hashes, so no e-mail address or IP address is stored.
 model LoginThrottle {
   scope           String
@@ -680,10 +760,12 @@ model LoginThrottle {
   windowStartedAt DateTime  @default(now()) @map("window_started_at") @db.Timestamptz(6)
   lockedUntil     DateTime? @map("locked_until") @db.Timestamptz(6)
   updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+
   @@id([scope, keyHash])
   @@index([lockedUntil])
   @@map("login_throttles")
 }
+
 // ---------------------------------------------------------------------------------------------------------------
 // P4-2 corrections. Constraints Prisma cannot express (partial unique indexes, CHECKs, immutability triggers) live in
 // migration 20261108120000_p4_2_corrections and are the authority; this model mirrors the columns and relations.
@@ -695,6 +777,7 @@ enum CorrectionTargetType {
   CHECK_IN
   CHECK_OUT
 }
+
 enum CorrectionFieldKey {
   firstName
   lastName
@@ -706,6 +789,7 @@ enum CorrectionFieldKey {
   checkOutAt
   reason
 }
+
 enum CorrectionStatus {
   PENDING
   APPLIED
@@ -713,10 +797,12 @@ enum CorrectionStatus {
   WITHDRAWN
   STALE
 }
+
 enum CorrectionRelationKind {
   REVERSAL
   SUPERSEDES
 }
+
 enum CorrectionCommandAction {
   SUBMIT
   APPROVE
@@ -724,68 +810,73 @@ enum CorrectionCommandAction {
   WITHDRAW
   RESOLVE
 }
+
 enum CorrectionFinanceLinkKind {
   BILLING_GAP
   INVOICE_REVIEW
   RESOLUTION
 }
+
 enum CorrectionFinanceOutcome {
   REVIEW_REQUIRED
   RELEASED
   NO_SUPPORTED_REMEDY
   OPERATION_RECORDED
 }
+
 /// One proposed change to one allowlisted field of one record. The payload is immutable once stored; only the single
 /// PENDING -> terminal transition fields may be set (database trigger).
 model CorrectionProposal {
   assignmentReplacements StayAssignmentReplacement[]
-  id                 String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId     String                  @map("organization_id") @db.Uuid
-  targetType         CorrectionTargetType    @map("target_type")
-  fieldKey           CorrectionFieldKey      @map("field_key")
-  status             CorrectionStatus        @default(PENDING)
-  residentTargetId   String?                 @map("resident_target_id") @db.Uuid
-  bookingTargetId    String?                 @map("booking_target_id") @db.Uuid
-  admissionTargetId  String?                 @map("admission_target_id") @db.Uuid
-  checkInTargetId    String?                 @map("check_in_target_id") @db.Uuid
-  checkOutTargetId   String?                 @map("check_out_target_id") @db.Uuid
-  originalValue      Json                    @map("original_value") @db.JsonB
-  proposedValue      Json                    @map("proposed_value") @db.JsonB
-  appliedValue       Json?                   @map("applied_value") @db.JsonB
-  expectedSnapshot   Json                    @map("expected_snapshot") @db.JsonB
-  reason             String
-  evidenceReference  String?                 @map("evidence_reference")
-  effectiveAt        DateTime                @map("effective_at") @db.Timestamptz(6)
-  recordedAt         DateTime                @default(now()) @map("recorded_at") @db.Timestamptz(6)
-  requestedBy        String                  @map("requested_by") @db.Uuid
-  requestedRole      MembershipRole          @map("requested_role")
-  decidedBy          String?                 @map("decided_by") @db.Uuid
-  decidedAt          DateTime?               @map("decided_at") @db.Timestamptz(6)
-  appliedAt          DateTime?               @map("applied_at") @db.Timestamptz(6)
-  decisionReason     String?                 @map("decision_reason")
-  exceptionRationale String?                 @map("exception_rationale")
-  staleCause         String?                 @map("stale_cause")
-  financialImpact    Boolean                 @map("financial_impact")
-  correlationId      String                  @map("correlation_id") @db.Uuid
-  relatedProposalId  String?                 @map("related_proposal_id") @db.Uuid
-  relationKind       CorrectionRelationKind? @map("relation_kind")
-  organization Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  resident     Resident?                  @relation("CorrectionResidentTarget", fields: [residentTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  booking      Booking?                   @relation("CorrectionBookingTarget", fields: [bookingTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  admission    Admission?                 @relation("CorrectionAdmissionTarget", fields: [admissionTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  checkIn      CheckIn?                   @relation("CorrectionCheckInTarget", fields: [checkInTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  checkOut     CheckOut?                  @relation("CorrectionCheckOutTarget", fields: [checkOutTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  requester    User                       @relation("CorrectionRequester", fields: [requestedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  decider      User?                      @relation("CorrectionDecider", fields: [decidedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  related      CorrectionProposal?        @relation("CorrectionRelated", fields: [relatedProposalId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  relatedFrom  CorrectionProposal[]       @relation("CorrectionRelated")
-  receipts     CorrectionCommandReceipt[]
-  financeLinks CorrectionFinanceLink[]
+  id                     String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId         String                      @map("organization_id") @db.Uuid
+  targetType             CorrectionTargetType        @map("target_type")
+  fieldKey               CorrectionFieldKey          @map("field_key")
+  status                 CorrectionStatus            @default(PENDING)
+  residentTargetId       String?                     @map("resident_target_id") @db.Uuid
+  bookingTargetId        String?                     @map("booking_target_id") @db.Uuid
+  admissionTargetId      String?                     @map("admission_target_id") @db.Uuid
+  checkInTargetId        String?                     @map("check_in_target_id") @db.Uuid
+  checkOutTargetId       String?                     @map("check_out_target_id") @db.Uuid
+  originalValue          Json                        @map("original_value") @db.JsonB
+  proposedValue          Json                        @map("proposed_value") @db.JsonB
+  appliedValue           Json?                       @map("applied_value") @db.JsonB
+  expectedSnapshot       Json                        @map("expected_snapshot") @db.JsonB
+  reason                 String
+  evidenceReference      String?                     @map("evidence_reference")
+  effectiveAt            DateTime                    @map("effective_at") @db.Timestamptz(6)
+  recordedAt             DateTime                    @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  requestedBy            String                      @map("requested_by") @db.Uuid
+  requestedRole          MembershipRole              @map("requested_role")
+  decidedBy              String?                     @map("decided_by") @db.Uuid
+  decidedAt              DateTime?                   @map("decided_at") @db.Timestamptz(6)
+  appliedAt              DateTime?                   @map("applied_at") @db.Timestamptz(6)
+  decisionReason         String?                     @map("decision_reason")
+  exceptionRationale     String?                     @map("exception_rationale")
+  staleCause             String?                     @map("stale_cause")
+  financialImpact        Boolean                     @map("financial_impact")
+  correlationId          String                      @map("correlation_id") @db.Uuid
+  relatedProposalId      String?                     @map("related_proposal_id") @db.Uuid
+  relationKind           CorrectionRelationKind?     @map("relation_kind")
+  organization           Organization                @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident               Resident?                   @relation("CorrectionResidentTarget", fields: [residentTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  booking                Booking?                    @relation("CorrectionBookingTarget", fields: [bookingTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  admission              Admission?                  @relation("CorrectionAdmissionTarget", fields: [admissionTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  checkIn                CheckIn?                    @relation("CorrectionCheckInTarget", fields: [checkInTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  checkOut               CheckOut?                   @relation("CorrectionCheckOutTarget", fields: [checkOutTargetId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  requester              User                        @relation("CorrectionRequester", fields: [requestedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  decider                User?                       @relation("CorrectionDecider", fields: [decidedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  related                CorrectionProposal?         @relation("CorrectionRelated", fields: [relatedProposalId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  relatedFrom            CorrectionProposal[]        @relation("CorrectionRelated")
+  receipts               CorrectionCommandReceipt[]
+  financeLinks           CorrectionFinanceLink[]
+
   @@unique([id, organizationId])
   @@unique([organizationId, requestedBy, correlationId])
   @@index([organizationId, status, recordedAt, id])
   @@map("correction_proposals")
 }
+
 /// Append-only record that a correction command committed. Created in the same transaction as its effect, so a receipt
 /// exists if and only if the command committed. Holds codes and ids only, never protected values.
 model CorrectionCommandReceipt {
@@ -798,13 +889,15 @@ model CorrectionCommandReceipt {
   action         CorrectionCommandAction
   outcomeCode    String                  @map("outcome_code")
   recordedAt     DateTime                @default(now()) @map("recorded_at") @db.Timestamptz(6)
-  organization Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  actor        User               @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  proposal     CorrectionProposal @relation(fields: [proposalId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  actor          User                    @relation(fields: [actorId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  proposal       CorrectionProposal      @relation(fields: [proposalId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([organizationId, actorId, idempotencyKey])
   @@index([proposalId])
   @@map("correction_command_receipts")
 }
+
 /// Append-only Finance consequence of a correction: a billing gap awaiting OWNER review, an issued invoice needing review,
 /// or a resolution of either. The scheduler and manual generation skip every booking-month with an unresolved gap.
 model CorrectionFinanceLink {
@@ -825,18 +918,19 @@ model CorrectionFinanceLink {
   resolvedBy     String?                   @map("resolved_by") @db.Uuid
   reason         String?
   createdAt      DateTime                  @default(now()) @map("created_at") @db.Timestamptz(6)
-  organization Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  proposal     CorrectionProposal      @relation(fields: [proposalId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  resident     Resident                @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  booking      Booking?                @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  invoice      Invoice?                @relation(fields: [invoiceId, organizationId, residentId], references: [id, organizationId, residentId], onDelete: Restrict, onUpdate: Restrict)
-  adjustment   InvoiceAdjustment?      @relation(fields: [adjustmentId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  reversal     PaymentReversal?        @relation(fields: [reversalId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  void         InvoiceVoid?            @relation(fields: [voidId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  payment      Payment?                @relation(fields: [paymentId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  resolves     CorrectionFinanceLink?  @relation("CorrectionLinkResolution", fields: [resolvesLinkId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  resolutions  CorrectionFinanceLink[] @relation("CorrectionLinkResolution")
-  resolver     User?                   @relation(fields: [resolvedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  organization   Organization              @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  proposal       CorrectionProposal        @relation(fields: [proposalId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  resident       Resident                  @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  booking        Booking?                  @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  invoice        Invoice?                  @relation(fields: [invoiceId, organizationId, residentId], references: [id, organizationId, residentId], onDelete: Restrict, onUpdate: Restrict)
+  adjustment     InvoiceAdjustment?        @relation(fields: [adjustmentId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  reversal       PaymentReversal?          @relation(fields: [reversalId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  void           InvoiceVoid?              @relation(fields: [voidId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  payment        Payment?                  @relation(fields: [paymentId, invoiceId, organizationId], references: [id, invoiceId, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  resolves       CorrectionFinanceLink?    @relation("CorrectionLinkResolution", fields: [resolvesLinkId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  resolutions    CorrectionFinanceLink[]   @relation("CorrectionLinkResolution")
+  resolver       User?                     @relation(fields: [resolvedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([id, organizationId])
   @@index([organizationId, kind, bookingId, periodStart])
   @@index([proposalId])
@@ -858,17 +952,17 @@ enum StayAssignmentStatus {
 }
 
 model StayAssignment {
-  id                 String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId     String                  @map("organization_id") @db.Uuid
-  bookingId          String                  @map("booking_id") @db.Uuid
-  residentId         String                  @map("resident_id") @db.Uuid
-  bedId              String                  @map("bed_id") @db.Uuid
-  kind               StayAssignmentKind      @default(ORIGINAL)
-  status             StayAssignmentStatus    @default(ACTIVE)
-  startAt            DateTime                @map("start_at") @db.Timestamptz(6)
-  endAt              DateTime?               @map("end_at") @db.Timestamptz(6)
-  transferId         String?                 @map("transfer_id") @db.Uuid
-  createdAt          DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  id             String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  bookingId      String               @map("booking_id") @db.Uuid
+  residentId     String               @map("resident_id") @db.Uuid
+  bedId          String               @map("bed_id") @db.Uuid
+  kind           StayAssignmentKind   @default(ORIGINAL)
+  status         StayAssignmentStatus @default(ACTIVE)
+  startAt        DateTime             @map("start_at") @db.Timestamptz(6)
+  endAt          DateTime?            @map("end_at") @db.Timestamptz(6)
+  transferId     String?              @map("transfer_id") @db.Uuid
+  createdAt      DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
 
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   booking      Booking      @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
@@ -888,80 +982,81 @@ enum TransferType {
 }
 
 model Transfer {
-  financeReviews TransferFinanceReview[]
-  id                  String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId      String          @map("organization_id") @db.Uuid
-  residentId          String          @map("resident_id") @db.Uuid
-  bookingId           String          @map("booking_id") @db.Uuid
-  type                TransferType
-  sourceBedId         String          @map("source_bed_id") @db.Uuid
-  sourceRoomId        String          @map("source_room_id") @db.Uuid
-  sourcePropertyId    String          @map("source_property_id") @db.Uuid
-  destinationBedId    String          @map("destination_bed_id") @db.Uuid
-  destinationRoomId   String          @map("destination_room_id") @db.Uuid
-  destinationPropertyId String        @map("destination_property_id") @db.Uuid
-  reason              String
-  effectiveAt         DateTime        @map("effective_at") @db.Timestamptz(6)
-  actorUserId         String          @map("actor_user_id") @db.Uuid
-  actorRole           MembershipRole  @map("actor_role")
-  idempotencyKey      String          @map("idempotency_key") @db.Uuid
-  recordedAt          DateTime        @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  financeReviews        TransferFinanceReview[]
+  id                    String                  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId        String                  @map("organization_id") @db.Uuid
+  residentId            String                  @map("resident_id") @db.Uuid
+  bookingId             String                  @map("booking_id") @db.Uuid
+  type                  TransferType
+  sourceBedId           String                  @map("source_bed_id") @db.Uuid
+  sourceRoomId          String                  @map("source_room_id") @db.Uuid
+  sourcePropertyId      String                  @map("source_property_id") @db.Uuid
+  destinationBedId      String                  @map("destination_bed_id") @db.Uuid
+  destinationRoomId     String                  @map("destination_room_id") @db.Uuid
+  destinationPropertyId String                  @map("destination_property_id") @db.Uuid
+  reason                String
+  effectiveAt           DateTime                @map("effective_at") @db.Timestamptz(6)
+  actorUserId           String                  @map("actor_user_id") @db.Uuid
+  actorRole             MembershipRole          @map("actor_role")
+  idempotencyKey        String                  @map("idempotency_key") @db.Uuid
+  recordedAt            DateTime                @default(now()) @map("recorded_at") @db.Timestamptz(6)
 
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  resident     Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  booking      Booking      @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  sourceBed    Bed          @relation("TransferSourceBed", fields: [sourceBedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  destBed      Bed          @relation("TransferDestBed", fields: [destinationBedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  actor        User         @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  assignments  StayAssignment[]
+  organization   Organization            @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident       Resident                @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  booking        Booking                 @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  sourceBed      Bed                     @relation("TransferSourceBed", fields: [sourceBedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  destBed        Bed                     @relation("TransferDestBed", fields: [destinationBedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  actor          User                    @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  assignments    StayAssignment[]
+  commandReceipt TransferCommandReceipt?
 
   @@unique([id, organizationId])
-  commandReceipt TransferCommandReceipt?
   @@unique([id, organizationId, actorUserId, idempotencyKey], map: "transfers_receipt_identity_key")
   @@unique([organizationId, actorUserId, idempotencyKey])
+  @@unique([id, organizationId, bookingId, residentId], map: "transfers_finance_identity_key")
   @@index([organizationId, residentId, recordedAt])
   @@index([organizationId, bookingId, recordedAt])
   @@map("transfers")
-  @@unique([id, organizationId, bookingId, residentId], map: "transfers_finance_identity_key")
 }
 
 /// Transfer-only immutable response receipt. requestCheck is an HMAC of the canonical request.
 /// Written with the event/effects; replay must reauthorize and compare requestCheck before returning responseBody.
 model TransferCommandReceipt {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId String @map("organization_id") @db.Uuid
-  actorId String @map("actor_id") @db.Uuid
-  idempotencyKey String @map("idempotency_key") @db.Uuid
-  transferId String @unique @map("transfer_id") @db.Uuid
-  requestCheck String @map("request_check")
-  responseBody Json @map("response_body") @db.JsonB
-  responseVersion Int @default(1) @map("response_version")
-  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
-  transfer Transfer @relation(fields: [transferId, organizationId, actorId, idempotencyKey], references: [id, organizationId, actorUserId, idempotencyKey], onDelete: Restrict, onUpdate: Restrict, map: "transfer_command_receipts_event_fkey")
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId  String   @map("organization_id") @db.Uuid
+  actorId         String   @map("actor_id") @db.Uuid
+  idempotencyKey  String   @map("idempotency_key") @db.Uuid
+  transferId      String   @unique @map("transfer_id") @db.Uuid
+  requestCheck    String   @map("request_check")
+  responseBody    Json     @map("response_body") @db.JsonB
+  responseVersion Int      @default(1) @map("response_version")
+  recordedAt      DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  transfer        Transfer @relation(fields: [transferId, organizationId, actorId, idempotencyKey], references: [id, organizationId, actorUserId, idempotencyKey], onDelete: Restrict, onUpdate: Restrict, map: "transfer_command_receipts_event_fkey")
+
   @@unique([organizationId, actorId, idempotencyKey], map: "transfer_command_receipts_key")
   @@unique([transferId, organizationId, actorId, idempotencyKey], map: "transfer_command_receipts_identity_key")
   @@map("transfer_command_receipts")
 }
 
-
 /// Immutable boundary replacement; original StayAssignment records remain intact.
 model StayAssignmentReplacement {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId String @map("organization_id") @db.Uuid
-  bookingId String @map("booking_id") @db.Uuid
-  residentId String @map("resident_id") @db.Uuid
-  proposalId String @unique @map("proposal_id") @db.Uuid
-  actorUserId String @map("actor_user_id") @db.Uuid
-  version Int
-  fieldKey CorrectionFieldKey @map("field_key")
-  beforeSegments Json @map("before_segments") @db.JsonB
-  segments Json @db.JsonB
-  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  resident Resident @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  proposal CorrectionProposal @relation(fields: [proposalId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  actor User @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  id             String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String             @map("organization_id") @db.Uuid
+  bookingId      String             @map("booking_id") @db.Uuid
+  residentId     String             @map("resident_id") @db.Uuid
+  proposalId     String             @unique @map("proposal_id") @db.Uuid
+  actorUserId    String             @map("actor_user_id") @db.Uuid
+  version        Int
+  fieldKey       CorrectionFieldKey @map("field_key")
+  beforeSegments Json               @map("before_segments") @db.JsonB
+  segments       Json               @db.JsonB
+  recordedAt     DateTime           @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  organization   Organization       @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  booking        Booking            @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  resident       Resident           @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  proposal       CorrectionProposal @relation(fields: [proposalId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  actor          User               @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([organizationId, bookingId, version])
   @@index([organizationId, bookingId])
   @@map("stay_assignment_replacements")
@@ -969,39 +1064,41 @@ model StayAssignmentReplacement {
 
 /// Read-only SQL projection, never a second mutable assignment store.
 model EffectiveStayAssignment {
-  id String @id @db.Uuid
-  organizationId String @map("organization_id") @db.Uuid
-  bookingId String @map("booking_id") @db.Uuid
-  residentId String @map("resident_id") @db.Uuid
-  bedId String @map("bed_id") @db.Uuid
-  kind StayAssignmentKind
-  status StayAssignmentStatus
-  startAt DateTime @map("start_at") @db.Timestamptz(6)
-  endAt DateTime? @map("end_at") @db.Timestamptz(6)
-  transferId String? @map("transfer_id") @db.Uuid
-  createdAt DateTime @map("created_at") @db.Timestamptz(6)
-  replacementId String? @map("replacement_id") @db.Uuid
-  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: NoAction, onUpdate: NoAction)
-  bed Bed @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: NoAction, onUpdate: NoAction)
+  id             String               @id @db.Uuid
+  organizationId String               @map("organization_id") @db.Uuid
+  bookingId      String               @map("booking_id") @db.Uuid
+  residentId     String               @map("resident_id") @db.Uuid
+  bedId          String               @map("bed_id") @db.Uuid
+  kind           StayAssignmentKind
+  status         StayAssignmentStatus
+  startAt        DateTime             @map("start_at") @db.Timestamptz(6)
+  endAt          DateTime?            @map("end_at") @db.Timestamptz(6)
+  transferId     String?              @map("transfer_id") @db.Uuid
+  createdAt      DateTime             @map("created_at") @db.Timestamptz(6)
+  replacementId  String?              @map("replacement_id") @db.Uuid
+  booking        Booking              @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: NoAction, onUpdate: NoAction)
+  bed            Bed                  @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: NoAction, onUpdate: NoAction)
+
   @@map("effective_stay_assignments")
 }
 
 model TransferFinanceReview {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId String @map("organization_id") @db.Uuid
-  transferId String @map("transfer_id") @db.Uuid
-  bookingId String @map("booking_id") @db.Uuid
-  residentId String @map("resident_id") @db.Uuid
-  requestedByUserId String @map("requested_by_user_id") @db.Uuid
-  periodStart DateTime @map("period_start") @db.Date
-  reason String
-  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
-  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  transfer Transfer @relation(fields: [transferId, organizationId, bookingId, residentId], references: [id, organizationId, bookingId, residentId], onDelete: Restrict, onUpdate: Restrict)
-  booking Booking @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  resident Resident @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  requester User @relation(fields: [requestedByUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  resolution TransferFinanceResolution?
+  id                String                     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId    String                     @map("organization_id") @db.Uuid
+  transferId        String                     @map("transfer_id") @db.Uuid
+  bookingId         String                     @map("booking_id") @db.Uuid
+  residentId        String                     @map("resident_id") @db.Uuid
+  requestedByUserId String                     @map("requested_by_user_id") @db.Uuid
+  periodStart       DateTime                   @map("period_start") @db.Date
+  reason            String
+  recordedAt        DateTime                   @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  organization      Organization               @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  transfer          Transfer                   @relation(fields: [transferId, organizationId, bookingId, residentId], references: [id, organizationId, bookingId, residentId], onDelete: Restrict, onUpdate: Restrict)
+  booking           Booking                    @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  resident          Resident                   @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  requester         User                       @relation(fields: [requestedByUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resolution        TransferFinanceResolution?
+
   @@unique([id, organizationId])
   @@unique([organizationId, transferId, periodStart])
   @@index([organizationId, bookingId, periodStart])
@@ -1009,17 +1106,18 @@ model TransferFinanceReview {
 }
 
 model TransferFinanceResolution {
-  id String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId String @map("organization_id") @db.Uuid
-  reviewId String @unique @map("review_id") @db.Uuid
-  actorUserId String @map("actor_user_id") @db.Uuid
-  outcome String
-  reason String
-  idempotencyKey String @map("idempotency_key") @db.Uuid
-  requestCheck String @map("request_check")
-  recordedAt DateTime @default(now()) @map("recorded_at") @db.Timestamptz(6)
-  review TransferFinanceReview @relation(fields: [reviewId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  actor User @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  id             String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String                @map("organization_id") @db.Uuid
+  reviewId       String                @unique @map("review_id") @db.Uuid
+  actorUserId    String                @map("actor_user_id") @db.Uuid
+  outcome        String
+  reason         String
+  idempotencyKey String                @map("idempotency_key") @db.Uuid
+  requestCheck   String                @map("request_check")
+  recordedAt     DateTime              @default(now()) @map("recorded_at") @db.Timestamptz(6)
+  review         TransferFinanceReview @relation(fields: [reviewId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  actor          User                  @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
   @@unique([organizationId, actorUserId, idempotencyKey])
   @@unique([reviewId, organizationId])
   @@map("transfer_finance_resolutions")
@@ -1034,22 +1132,23 @@ enum ResidentAccountStatus {
 /// Portal access for exactly one Resident, provisioned by an owner. The phone number is the sign-in identifier (E.164, +91 only).
 /// Partial unique indexes (migration 20261119100000): one non-revoked account per resident and per phone number.
 model ResidentAccount {
-  id              String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId  String                @map("organization_id") @db.Uuid
-  residentId      String                @map("resident_id") @db.Uuid
-  phoneE164       String                @map("phone_e164")
-  status          ResidentAccountStatus @default(ACTIVE)
-  createdByUserId String?               @map("created_by_user_id") @db.Uuid
-  createdAt       DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
-  suspendedAt     DateTime?             @map("suspended_at") @db.Timestamptz(6)
-  revokedAt       DateTime?             @map("revoked_at") @db.Timestamptz(6)
-  lastLoginAt     DateTime?             @map("last_login_at") @db.Timestamptz(6)
-  organization    Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  resident        Resident              @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  createdBy       User?                 @relation(fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId  String                 @map("organization_id") @db.Uuid
+  residentId      String                 @map("resident_id") @db.Uuid
+  phoneE164       String                 @map("phone_e164")
+  status          ResidentAccountStatus  @default(ACTIVE)
+  createdByUserId String?                @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  suspendedAt     DateTime?              @map("suspended_at") @db.Timestamptz(6)
+  revokedAt       DateTime?              @map("revoked_at") @db.Timestamptz(6)
+  lastLoginAt     DateTime?              @map("last_login_at") @db.Timestamptz(6)
+  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident        Resident               @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  createdBy       User?                  @relation(fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   challenges      ResidentOtpChallenge[]
   sessions        ResidentSession[]
+
   @@unique([id, organizationId])
   @@index([organizationId, residentId])
   @@map("resident_accounts")
@@ -1071,6 +1170,7 @@ model ResidentOtpChallenge {
   createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
   organization      Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   account           ResidentAccount @relation(fields: [accountId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
   @@index([accountId, createdAt])
   @@index([expiresAt])
   @@map("resident_otp_challenges")
@@ -1090,6 +1190,7 @@ model ResidentSession {
   revokedReason     String?         @map("revoked_reason")
   organization      Organization    @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   account           ResidentAccount @relation(fields: [accountId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+
   @@index([accountId])
   @@index([idleExpiresAt])
   @@map("resident_sessions")
@@ -1103,6 +1204,7 @@ model ResidentAuthThrottle {
   windowStartedAt DateTime  @default(now()) @map("window_started_at") @db.Timestamptz(6)
   lockedUntil     DateTime? @map("locked_until") @db.Timestamptz(6)
   updatedAt       DateTime  @default(now()) @map("updated_at") @db.Timestamptz(6)
+
   @@id([scope, keyHash])
   @@index([lockedUntil])
   @@map("resident_auth_throttles")

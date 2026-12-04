@@ -589,17 +589,9 @@
       "date": "2026-12-04",
       "ref": "docs/platform/SUPERADMIN_PHASE1.md#scope-approval",
       "description": "Superadmin foundation: separate platform administrators with mandatory TOTP, isolated sessions and audit.",
-      "models": [
-        "PlatformAdmin",
-        "PlatformSession",
-        "PlatformRecoveryCode"
-      ],
+      "models": ["PlatformAdmin", "PlatformSession", "PlatformRecoveryCode"],
       "enums": [],
-      "tables": [
-        "platform_admins",
-        "platform_sessions",
-        "platform_recovery_codes"
-      ],
+      "tables": ["platform_admins", "platform_sessions", "platform_recovery_codes"],
       "functions": [],
       "extensions": [],
       "routes": [
@@ -646,6 +638,24 @@
         "POST /api/v1/platform/accounts/:id/revoke-sessions"
       ],
       "allowsVocabulary": [],
+      "allowsTypes": []
+    },
+    "5.10": {
+      "status": "approved",
+      "approver": "Repository owner (explicit approval in conversation)",
+      "date": "2026-12-04",
+      "ref": "docs/security-deposit/V1_1_FOUNDATION.md#scope-approval",
+      "description": "Security deposit v1.1 financial foundation: reversals, payment method, dates, notes, opening balances and database-enforced total rules. Local implementation only; no production migration or deployment.",
+      "models": [],
+      "enums": ["DepositMethod"],
+      "tables": ["deposit_transactions", "resident_deposits"],
+      "functions": ["deposit_reversal_must_match", "deposit_totals_must_balance"],
+      "extensions": [],
+      "routes": [
+        "POST /api/v1/deposits/:depositId/reversals",
+        "POST /api/v1/deposits/:depositId/opening-balance"
+      ],
+      "allowsVocabulary": ["deposit", "refund", "balance"],
       "allowsTypes": []
     }
   },

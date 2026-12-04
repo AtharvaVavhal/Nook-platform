@@ -327,7 +327,12 @@ export const DepositTransactionScalarFieldEnum = {
   performedBy: 'performedBy',
   idempotencyKey: 'idempotencyKey',
   requestHash: 'requestHash',
-  createdAt: 'createdAt'
+  createdAt: 'createdAt',
+  reversesTransactionId: 'reversesTransactionId',
+  method: 'method',
+  transactionDate: 'transactionDate',
+  notes: 'notes',
+  openingEffectiveDate: 'openingEffectiveDate'
 } as const
 
 export type DepositTransactionScalarFieldEnum = (typeof DepositTransactionScalarFieldEnum)[keyof typeof DepositTransactionScalarFieldEnum]

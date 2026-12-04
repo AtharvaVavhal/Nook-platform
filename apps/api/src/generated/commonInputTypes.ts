@@ -545,6 +545,13 @@ export type EnumDepositTransactionTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel> | $Enums.DepositTransactionType
 }
 
+export type EnumDepositMethodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositMethod | Prisma.EnumDepositMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.DepositMethod[] | Prisma.ListEnumDepositMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.DepositMethod[] | Prisma.ListEnumDepositMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumDepositMethodNullableFilter<$PrismaModel> | $Enums.DepositMethod | null
+}
+
 export type EnumDepositTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.DepositTransactionType | Prisma.EnumDepositTransactionTypeFieldRefInput<$PrismaModel>
   in?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
@@ -553,6 +560,16 @@ export type EnumDepositTransactionTypeWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel>
+}
+
+export type EnumDepositMethodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositMethod | Prisma.EnumDepositMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.DepositMethod[] | Prisma.ListEnumDepositMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.DepositMethod[] | Prisma.ListEnumDepositMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumDepositMethodNullableWithAggregatesFilter<$PrismaModel> | $Enums.DepositMethod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDepositMethodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDepositMethodNullableFilter<$PrismaModel>
 }
 
 export type EnumAdmissionStatusFilter<$PrismaModel = never> = {
@@ -1384,6 +1401,13 @@ export type NestedEnumDepositTransactionTypeFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel> | $Enums.DepositTransactionType
 }
 
+export type NestedEnumDepositMethodNullableFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositMethod | Prisma.EnumDepositMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.DepositMethod[] | Prisma.ListEnumDepositMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.DepositMethod[] | Prisma.ListEnumDepositMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumDepositMethodNullableFilter<$PrismaModel> | $Enums.DepositMethod | null
+}
+
 export type NestedEnumDepositTransactionTypeWithAggregatesFilter<$PrismaModel = never> = {
   equals?: $Enums.DepositTransactionType | Prisma.EnumDepositTransactionTypeFieldRefInput<$PrismaModel>
   in?: $Enums.DepositTransactionType[] | Prisma.ListEnumDepositTransactionTypeFieldRefInput<$PrismaModel>
@@ -1392,6 +1416,16 @@ export type NestedEnumDepositTransactionTypeWithAggregatesFilter<$PrismaModel = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel>
   _max?: Prisma.NestedEnumDepositTransactionTypeFilter<$PrismaModel>
+}
+
+export type NestedEnumDepositMethodNullableWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.DepositMethod | Prisma.EnumDepositMethodFieldRefInput<$PrismaModel> | null
+  in?: $Enums.DepositMethod[] | Prisma.ListEnumDepositMethodFieldRefInput<$PrismaModel> | null
+  notIn?: $Enums.DepositMethod[] | Prisma.ListEnumDepositMethodFieldRefInput<$PrismaModel> | null
+  not?: Prisma.NestedEnumDepositMethodNullableWithAggregatesFilter<$PrismaModel> | $Enums.DepositMethod | null
+  _count?: Prisma.NestedIntNullableFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumDepositMethodNullableFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumDepositMethodNullableFilter<$PrismaModel>
 }
 
 export type NestedEnumAdmissionStatusFilter<$PrismaModel = never> = {

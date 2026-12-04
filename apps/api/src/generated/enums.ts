@@ -157,6 +157,17 @@ export const DepositTransactionType = {
 export type DepositTransactionType = (typeof DepositTransactionType)[keyof typeof DepositTransactionType]
 
 
+export const DepositMethod = {
+  CASH: 'CASH',
+  UPI: 'UPI',
+  BANK_TRANSFER: 'BANK_TRANSFER',
+  CHEQUE: 'CHEQUE',
+  OTHER: 'OTHER'
+} as const
+
+export type DepositMethod = (typeof DepositMethod)[keyof typeof DepositMethod]
+
+
 export const CorrectionTargetType = {
   RESIDENT: 'RESIDENT',
   BOOKING: 'BOOKING',

@@ -80,6 +80,7 @@ const ENUM_COLUMNS = [
   ['stay_assignment_replacements', 'field_key', 'CorrectionFieldKey', null],
   ['resident_accounts', 'status', 'ResidentAccountStatus', 'ACTIVE'],
   ['deposit_transactions', 'type', 'DepositTransactionType', null],
+  ['deposit_transactions', 'method', 'DepositMethod', null, true],
 ];
 const enumColumn = (type, label, nullable = false) => ({
   type: `"${type}"`,

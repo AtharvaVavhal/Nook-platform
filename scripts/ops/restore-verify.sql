@@ -135,16 +135,16 @@ SELECT 'ledger', k, v FROM (
    WHERE NOT EXISTS (SELECT 1 FROM payments p WHERE p.id = r.payment_id)
 ) x;
 
--- Security deposit v1: the stored totals on resident_deposits must equal the sum of the append-only ledger (the application
--- reconciles before every write; the database does not enforce it). Every line is a COUNT of drifting deposits and must be 0.
+-- Security deposit: the stored totals on resident_deposits must equal the effective ledger (entries minus reversals; the
+-- column is read through to_jsonb so that a database restored from before reversals existed still verifies). Every line is a COUNT of drifting deposits and must be 0.
 -- Skipped on a database restored from before migration 20261128100000_security_deposit_v1.
 SELECT to_regclass('public.deposit_transactions') IS NOT NULL AND to_regclass('public.resident_deposits') IS NOT NULL AS has_deposits \gset
 \if :has_deposits
 WITH sums AS (
   SELECT d.id,
-         coalesce(sum(t.amount) FILTER (WHERE t.type = 'COLLECTION'), 0) AS c,
-         coalesce(sum(t.amount) FILTER (WHERE t.type = 'DEDUCTION'), 0) AS d,
-         coalesce(sum(t.amount) FILTER (WHERE t.type = 'REFUND'), 0) AS r
+         coalesce(sum(CASE WHEN to_jsonb(t)->>'reverses_transaction_id' IS NULL THEN t.amount ELSE -t.amount END) FILTER (WHERE t.type = 'COLLECTION'), 0) AS c,
+         coalesce(sum(CASE WHEN to_jsonb(t)->>'reverses_transaction_id' IS NULL THEN t.amount ELSE -t.amount END) FILTER (WHERE t.type = 'DEDUCTION'), 0) AS d,
+         coalesce(sum(CASE WHEN to_jsonb(t)->>'reverses_transaction_id' IS NULL THEN t.amount ELSE -t.amount END) FILTER (WHERE t.type = 'REFUND'), 0) AS r
     FROM resident_deposits d
     LEFT JOIN deposit_transactions t ON t.deposit_id = d.id AND t.organization_id = d.organization_id
    GROUP BY d.id

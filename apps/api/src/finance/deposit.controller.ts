@@ -76,4 +76,28 @@ export class DepositController {
   ) {
     return this.deposits.record(req.auth!, id, 'REFUND', body, key);
   }
+
+  @Post('deposits/:depositId/reversals')
+  @RequirePermission('finance.adjust')
+  @UseGuards(OriginGuard, CsrfGuard)
+  reverse(
+    @Req() req: AuthenticatedRequest,
+    @Param('depositId', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+    @Headers('idempotency-key') key: string | undefined,
+  ) {
+    return this.deposits.reverse(req.auth!, id, body, key);
+  }
+
+  @Post('deposits/:depositId/opening-balance')
+  @RequirePermission('finance.adjust')
+  @UseGuards(OriginGuard, CsrfGuard)
+  openingBalance(
+    @Req() req: AuthenticatedRequest,
+    @Param('depositId', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+    @Headers('idempotency-key') key: string | undefined,
+  ) {
+    return this.deposits.openingBalance(req.auth!, id, body, key);
+  }
 }

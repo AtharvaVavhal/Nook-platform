@@ -125,6 +125,10 @@
     {
       "name": "20261207090000_platform_hostel_management",
       "checksum": "8a19da6487997fa8e9fd220beab2b15e7d7b77d155826d29d2add88c330a991a"
+    },
+    {
+      "name": "20261208090000_security_deposit_v1_1",
+      "checksum": "0a49bab9b7238ace24bba66028cea3c7f5ce093f4980fb9c90279845bcd0e382"
     }
   ]
 }
