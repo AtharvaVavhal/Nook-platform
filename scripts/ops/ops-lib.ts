@@ -12,6 +12,8 @@ const pg = require('pg') as typeof import('pg');
 export type OpsClient = import('pg').Client;
 
 const TEMP_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'; // no look-alike characters
+/** How long a temporary password stays usable. It also works for one sign-in only. */
+export const TEMP_PASSWORD_HOURS = 24;
 export const ROLES = ['OWNER', 'PROPERTY_MANAGER'] as const;
 
 export function fail(message: string): never {
@@ -117,6 +119,8 @@ export function showOnce(email: string, password: string): void {
   console.log('');
   console.log(' Shown ONCE. It is not stored or logged anywhere. Hand it over in person');
   console.log(' or through a one-time secret channel, never by chat or e-mail.');
-  console.log(' The user must choose their own password at first sign-in.');
+  console.log(
+    ` It works for ONE sign-in within ${TEMP_PASSWORD_HOURS} hours; the user then chooses their own.`,
+  );
   console.log('================================================================');
 }

@@ -20,6 +20,7 @@ import {
   roleHasPermission,
   type RouteAccess,
 } from './permissions.js';
+import { PlatformAccess } from '../platform/platform-access.js';
 import { SessionService } from './session.service.js';
 
 /**
@@ -32,6 +33,7 @@ import { SessionService } from './session.service.js';
  *  - @ResidentSessionOnly() / @RequireResidentPermission(p)
  *                                -> a valid RESIDENT session (its own cookie and table); a staff session is not accepted here
  *  - a resident session on any staff route -> 403 INSUFFICIENT_ROLE (the principal is known and holds no staff permission)
+ *  - @Platform(stage)            -> the Superadmin principal only (platform/platform-access.ts)
  *
  * Existing controller guards (SessionGuard, Origin/CSRF, RoleGuard) and in-service role rules still run after
  * this guard; nothing is removed.
@@ -45,6 +47,9 @@ export class AccessGuard implements CanActivate {
     @Optional()
     @Inject(ResidentSessionService)
     private readonly residentSessions?: ResidentSessionService,
+    @Optional()
+    @Inject(PlatformAccess)
+    private readonly platform?: PlatformAccess,
   ) {}
 
   private residentSecret(request: ResidentAuthenticatedRequest): string {
@@ -66,6 +71,12 @@ export class AccessGuard implements CanActivate {
       throw new ForbiddenException({ code: 'ROUTE_NOT_DECLARED' });
     }
     if (access.kind === 'public') return true;
+    if (access.kind === 'platform') {
+      // Only the platform cookie is ever read here; staff and resident sessions mean nothing on these routes.
+      if (!this.platform) throw new ForbiddenException({ code: 'ROUTE_NOT_DECLARED' });
+      await this.platform.authorize(request, access.stage, access.duringPasswordChange);
+      return true;
+    }
     if (access.kind === 'resident') {
       const resident = await this.residentSessions?.authenticate(this.residentSecret(request));
       if (!resident) throw new UnauthorizedException({ code: 'UNAUTHENTICATED' });

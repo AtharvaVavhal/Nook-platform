@@ -16,6 +16,7 @@ expected AS (
     CASE
       WHEN ro.role = 'nook_backup' THEN p.p = 'SELECT'
       WHEN r.relkind = 'v' THEN p.p = 'SELECT'
+      WHEN r.name = 'platform_admins' THEN p.p IN ('SELECT', 'UPDATE')
       WHEN r.name IN (SELECT t FROM append_only) THEN p.p IN ('SELECT', 'INSERT')
       ELSE p.p IN ('SELECT', 'INSERT', 'UPDATE')
     END AS should_have

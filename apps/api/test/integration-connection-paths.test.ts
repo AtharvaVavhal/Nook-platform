@@ -30,6 +30,7 @@ const CLIENT_BUILDERS = [
  * after the parent process has passed the preflight and holds the suite lock.
  *  - invoice-scheduler.integration.test.ts runs the billing job for one organization (`--org`) it created.
  *  - account-security.integration.test.ts runs the operator scripts with the verified environment.
+ *  - platform-auth.integration.test.ts does the same for the Superadmin and account scripts.
  *  - restore-drill.test.ts runs a shell script against fake, unreachable hosts and touches no database.
  *  - pg-tls-proxy.test.ts runs the `openssl` CLI to generate throwaway certificates (no key material is committed)
  *    and talks only to in-process fake servers on loopback; it never reaches a database.
@@ -48,6 +49,7 @@ const CHILD_PROCESS_USERS = [
   'backup-tooling.test.ts',
   'integration/account-security.integration.test.ts',
   'integration/invoice-scheduler.integration.test.ts',
+  'integration/platform-auth.integration.test.ts',
   'pg-tls-proxy.test.ts',
   'restore-drill.test.ts',
 ];

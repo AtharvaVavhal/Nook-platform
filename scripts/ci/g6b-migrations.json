@@ -117,6 +117,10 @@
     {
       "name": "20261205090000_hostel_layouts",
       "checksum": "82408ff16a20f7068cdc0d360581a70fb8f99c1ec803cc6f1d0f5b1497765072"
+    },
+    {
+      "name": "20261206090000_platform_admin",
+      "checksum": "af2bc6968abcdf2029e83d8f08e177b73e2024d9f22e1b0ae35ff67c6e828c61"
     }
   ]
 }

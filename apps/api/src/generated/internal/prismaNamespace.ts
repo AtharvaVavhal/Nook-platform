@@ -440,7 +440,10 @@ export const ModelName = {
   RegistrationApplication: 'RegistrationApplication',
   RegistrationCode: 'RegistrationCode',
   RegistrationSession: 'RegistrationSession',
-  HostelLayout: 'HostelLayout'
+  HostelLayout: 'HostelLayout',
+  PlatformAdmin: 'PlatformAdmin',
+  PlatformSession: 'PlatformSession',
+  PlatformRecoveryCode: 'PlatformRecoveryCode'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -456,7 +459,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "residentDeposit" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession" | "hostelLayout"
+    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "residentDeposit" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession" | "hostelLayout" | "platformAdmin" | "platformSession" | "platformRecoveryCode"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3716,6 +3719,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PlatformAdmin: {
+      payload: Prisma.$PlatformAdminPayload<ExtArgs>
+      fields: Prisma.PlatformAdminFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlatformAdminFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlatformAdminFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload>
+        }
+        findFirst: {
+          args: Prisma.PlatformAdminFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlatformAdminFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload>
+        }
+        findMany: {
+          args: Prisma.PlatformAdminFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload>[]
+        }
+        create: {
+          args: Prisma.PlatformAdminCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload>
+        }
+        createMany: {
+          args: Prisma.PlatformAdminCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlatformAdminCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload>[]
+        }
+        delete: {
+          args: Prisma.PlatformAdminDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload>
+        }
+        update: {
+          args: Prisma.PlatformAdminUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlatformAdminDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlatformAdminUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlatformAdminUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload>[]
+        }
+        upsert: {
+          args: Prisma.PlatformAdminUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformAdminPayload>
+        }
+        aggregate: {
+          args: Prisma.PlatformAdminAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlatformAdmin>
+        }
+        groupBy: {
+          args: Prisma.PlatformAdminGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformAdminGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlatformAdminCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformAdminCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlatformSession: {
+      payload: Prisma.$PlatformSessionPayload<ExtArgs>
+      fields: Prisma.PlatformSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlatformSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlatformSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.PlatformSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlatformSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload>
+        }
+        findMany: {
+          args: Prisma.PlatformSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload>[]
+        }
+        create: {
+          args: Prisma.PlatformSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload>
+        }
+        createMany: {
+          args: Prisma.PlatformSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlatformSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.PlatformSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload>
+        }
+        update: {
+          args: Prisma.PlatformSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlatformSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlatformSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlatformSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.PlatformSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.PlatformSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlatformSession>
+        }
+        groupBy: {
+          args: Prisma.PlatformSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlatformSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    PlatformRecoveryCode: {
+      payload: Prisma.$PlatformRecoveryCodePayload<ExtArgs>
+      fields: Prisma.PlatformRecoveryCodeFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlatformRecoveryCodeFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlatformRecoveryCodeFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload>
+        }
+        findFirst: {
+          args: Prisma.PlatformRecoveryCodeFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlatformRecoveryCodeFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload>
+        }
+        findMany: {
+          args: Prisma.PlatformRecoveryCodeFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload>[]
+        }
+        create: {
+          args: Prisma.PlatformRecoveryCodeCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload>
+        }
+        createMany: {
+          args: Prisma.PlatformRecoveryCodeCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlatformRecoveryCodeCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload>[]
+        }
+        delete: {
+          args: Prisma.PlatformRecoveryCodeDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload>
+        }
+        update: {
+          args: Prisma.PlatformRecoveryCodeUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload>
+        }
+        deleteMany: {
+          args: Prisma.PlatformRecoveryCodeDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlatformRecoveryCodeUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlatformRecoveryCodeUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload>[]
+        }
+        upsert: {
+          args: Prisma.PlatformRecoveryCodeUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformRecoveryCodePayload>
+        }
+        aggregate: {
+          args: Prisma.PlatformRecoveryCodeAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlatformRecoveryCode>
+        }
+        groupBy: {
+          args: Prisma.PlatformRecoveryCodeGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformRecoveryCodeGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlatformRecoveryCodeCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformRecoveryCodeCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3774,6 +3999,8 @@ export const UserScalarFieldEnum = {
   displayName: 'displayName',
   status: 'status',
   passwordChangeRequired: 'passwordChangeRequired',
+  temporaryPasswordExpiresAt: 'temporaryPasswordExpiresAt',
+  temporaryPasswordUsedAt: 'temporaryPasswordUsedAt',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -3821,7 +4048,8 @@ export const AuditEventScalarFieldEnum = {
   requestId: 'requestId',
   occurredAt: 'occurredAt',
   reasonCode: 'reasonCode',
-  metadata: 'metadata'
+  metadata: 'metadata',
+  platformAdminId: 'platformAdminId'
 } as const
 
 export type AuditEventScalarFieldEnum = (typeof AuditEventScalarFieldEnum)[keyof typeof AuditEventScalarFieldEnum]
@@ -4488,6 +4716,52 @@ export const HostelLayoutScalarFieldEnum = {
 export type HostelLayoutScalarFieldEnum = (typeof HostelLayoutScalarFieldEnum)[keyof typeof HostelLayoutScalarFieldEnum]
 
 
+export const PlatformAdminScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  displayName: 'displayName',
+  passwordHash: 'passwordHash',
+  passwordChangeRequired: 'passwordChangeRequired',
+  temporaryPasswordExpiresAt: 'temporaryPasswordExpiresAt',
+  temporaryPasswordUsedAt: 'temporaryPasswordUsedAt',
+  totpSecretEnc: 'totpSecretEnc',
+  totpEnrolledAt: 'totpEnrolledAt',
+  totpLastStep: 'totpLastStep',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlatformAdminScalarFieldEnum = (typeof PlatformAdminScalarFieldEnum)[keyof typeof PlatformAdminScalarFieldEnum]
+
+
+export const PlatformSessionScalarFieldEnum = {
+  id: 'id',
+  platformAdminId: 'platformAdminId',
+  tokenHash: 'tokenHash',
+  createdAt: 'createdAt',
+  lastSeenAt: 'lastSeenAt',
+  idleExpiresAt: 'idleExpiresAt',
+  absoluteExpiresAt: 'absoluteExpiresAt',
+  mfaVerifiedAt: 'mfaVerifiedAt',
+  revokedAt: 'revokedAt',
+  revokedReason: 'revokedReason'
+} as const
+
+export type PlatformSessionScalarFieldEnum = (typeof PlatformSessionScalarFieldEnum)[keyof typeof PlatformSessionScalarFieldEnum]
+
+
+export const PlatformRecoveryCodeScalarFieldEnum = {
+  id: 'id',
+  platformAdminId: 'platformAdminId',
+  codeHash: 'codeHash',
+  createdAt: 'createdAt',
+  usedAt: 'usedAt'
+} as const
+
+export type PlatformRecoveryCodeScalarFieldEnum = (typeof PlatformRecoveryCodeScalarFieldEnum)[keyof typeof PlatformRecoveryCodeScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -4998,6 +5272,20 @@ export type ListEnumResidentAccountStatusFieldRefInput<$PrismaModel> = FieldRefI
 
 
 /**
+ * Reference to a field of type 'BigInt'
+ */
+export type BigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt'>
+    
+
+
+/**
+ * Reference to a field of type 'BigInt[]'
+ */
+export type ListBigIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'BigInt[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -5205,6 +5493,9 @@ export type GlobalOmitConfig = {
   registrationCode?: Prisma.RegistrationCodeOmit
   registrationSession?: Prisma.RegistrationSessionOmit
   hostelLayout?: Prisma.HostelLayoutOmit
+  platformAdmin?: Prisma.PlatformAdminOmit
+  platformSession?: Prisma.PlatformSessionOmit
+  platformRecoveryCode?: Prisma.PlatformRecoveryCodeOmit
 }
 
 /* Types for Logging */

@@ -13,6 +13,7 @@ import { StaySummaryModule } from './stay-summary/stay-summary.module.js';
 import { ResidentHistoryModule } from './resident-history/resident-history.module.js';
 import { CorrectionsModule } from './corrections/corrections.module.js';
 import { TransferModule } from './transfer/transfer.module.js';
+import { PlatformModule } from './platform/platform.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { ResidentAuthModule } from './resident-auth/resident-auth.module.js';
 import { LayoutModule } from './layout/layout.module.js';
@@ -40,6 +41,7 @@ import { ResidentSelfModule } from './resident-self/resident-self.module.js';
     RegistrationModule,
     LayoutModule,
     ResidentSelfModule,
+    PlatformModule,
   ],
   controllers: [HealthController],
   providers: [DatabaseService],

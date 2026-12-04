@@ -22,6 +22,10 @@ export interface RuntimeConfig {
    * sign-in route answers 404. When present it must differ from WEB_ORIGIN and RESIDENT_OTP_SECRET must be set.
    */
   readonly residentWebOrigin?: string;
+  /** Origin of the Superadmin app (PLATFORM_WEB_ORIGIN). Absent means every platform route answers 404. */
+  readonly platformWebOrigin?: string;
+  /** 32-byte key (PLATFORM_MFA_KEY, base64) that encrypts TOTP secrets. A secret: never log it. */
+  readonly platformMfaKey?: Buffer;
   /** Key for the one-way OTP and rate-limit hashes (RESIDENT_OTP_SECRET, at least 32 characters). A secret: never log it. */
   readonly residentOtpSecret?: string;
   /**
@@ -298,6 +302,35 @@ export function parseResidentConfig(
   };
 }
 
+export function parsePlatformConfig(
+  env: NodeJS.ProcessEnv,
+  appEnv: string,
+  otherOrigins: readonly (string | undefined)[],
+): Pick<RuntimeConfig, 'platformWebOrigin' | 'platformMfaKey'> {
+  const value = env.PLATFORM_WEB_ORIGIN?.trim();
+  if (!value) return {};
+  let url: URL;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new Error('PLATFORM_WEB_ORIGIN must be an absolute origin URL.');
+  }
+  if (!['http:', 'https:'].includes(url.protocol) || url.origin !== value.replace(/\/$/, '')) {
+    throw new Error('PLATFORM_WEB_ORIGIN must be a valid HTTP(S) origin without a path.');
+  }
+  if (appEnv === 'production' && url.protocol !== 'https:') {
+    throw new Error('PLATFORM_WEB_ORIGIN must use HTTPS in production.');
+  }
+  if (otherOrigins.includes(url.origin)) {
+    throw new Error('PLATFORM_WEB_ORIGIN must differ from the owner and resident origins.');
+  }
+  const key = Buffer.from(env.PLATFORM_MFA_KEY ?? '', 'base64');
+  if (key.length !== 32) {
+    throw new Error('PLATFORM_MFA_KEY must be 32 random bytes, base64 encoded.');
+  }
+  return { platformWebOrigin: url.origin, platformMfaKey: key };
+}
+
 export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): RuntimeConfig {
   const rawEnv = env.APP_ENV;
   if (rawEnv === undefined) {
@@ -335,5 +368,9 @@ export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): Runtime
     sentryEnvironment: parseSentryEnvironment(env.SENTRY_ENVIRONMENT, rawEnv),
     ...(databaseUrl === undefined ? {} : { databaseUrl }),
     ...parseResidentConfig(env, rawEnv, origin.origin),
+    ...parsePlatformConfig(env, rawEnv, [
+      origin.origin,
+      env.RESIDENT_WEB_ORIGIN?.trim().replace(/\/$/, ''),
+    ]),
   };
 }

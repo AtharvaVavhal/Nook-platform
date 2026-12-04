@@ -16,6 +16,7 @@ export default [
       'scripts/qa/*.{mjs,ts}',
       'apps/web/vite.config.ts',
       'apps/resident/vite.config.ts',
+      'apps/platform/vite.config.ts',
     ],
     languageOptions: { globals: globals.node },
   },
@@ -25,7 +26,7 @@ export default [
     languageOptions: { globals: { ...globals.node, ...globals.browser } },
   },
   {
-    files: ['apps/web/**/*.{ts,tsx}', 'apps/resident/**/*.{ts,tsx}'],
+    files: ['apps/web/**/*.{ts,tsx}', 'apps/resident/**/*.{ts,tsx}', 'apps/platform/**/*.{ts,tsx}'],
     languageOptions: { globals: globals.browser },
   },
   {

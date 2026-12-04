@@ -3,6 +3,7 @@
 -- application runs under. Review before use; nothing here is blanket or default-privilege based.
 --   nook_app    : SELECT, INSERT, UPDATE on application tables, EXCEPT the append-only set (SELECT, INSERT only; 14 tables);
 --                 SELECT on the view effective_stay_assignments; USAGE, SELECT on sequences; NO DELETE, NO DDL.
+--                 platform_admins: SELECT and UPDATE only, so the running API can never create an administrator.
 --   nook_backup : SELECT on every table (including _prisma_migrations), the view and sequences; nothing else.
 DO $grants$
 DECLARE
@@ -25,7 +26,9 @@ BEGIN
   LOOP
     -- converge to exactly the matrix below, also on a database that already holds older grants
     EXECUTE format('REVOKE ALL ON TABLE public.%I FROM nook_app, nook_backup', t.tablename);
-    IF t.tablename = ANY (append_only) THEN
+    IF t.tablename = 'platform_admins' THEN
+      EXECUTE format('GRANT SELECT, UPDATE ON TABLE public.%I TO nook_app', t.tablename);
+    ELSIF t.tablename = ANY (append_only) THEN
       EXECUTE format('GRANT SELECT, INSERT ON TABLE public.%I TO nook_app', t.tablename);
     ELSE
       EXECUTE format('GRANT SELECT, INSERT, UPDATE ON TABLE public.%I TO nook_app', t.tablename);

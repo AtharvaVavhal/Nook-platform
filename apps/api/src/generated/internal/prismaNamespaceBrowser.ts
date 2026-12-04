@@ -94,7 +94,10 @@ export const ModelName = {
   RegistrationApplication: 'RegistrationApplication',
   RegistrationCode: 'RegistrationCode',
   RegistrationSession: 'RegistrationSession',
-  HostelLayout: 'HostelLayout'
+  HostelLayout: 'HostelLayout',
+  PlatformAdmin: 'PlatformAdmin',
+  PlatformSession: 'PlatformSession',
+  PlatformRecoveryCode: 'PlatformRecoveryCode'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -132,6 +135,8 @@ export const UserScalarFieldEnum = {
   displayName: 'displayName',
   status: 'status',
   passwordChangeRequired: 'passwordChangeRequired',
+  temporaryPasswordExpiresAt: 'temporaryPasswordExpiresAt',
+  temporaryPasswordUsedAt: 'temporaryPasswordUsedAt',
   lastLoginAt: 'lastLoginAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -179,7 +184,8 @@ export const AuditEventScalarFieldEnum = {
   requestId: 'requestId',
   occurredAt: 'occurredAt',
   reasonCode: 'reasonCode',
-  metadata: 'metadata'
+  metadata: 'metadata',
+  platformAdminId: 'platformAdminId'
 } as const
 
 export type AuditEventScalarFieldEnum = (typeof AuditEventScalarFieldEnum)[keyof typeof AuditEventScalarFieldEnum]
@@ -844,6 +850,52 @@ export const HostelLayoutScalarFieldEnum = {
 } as const
 
 export type HostelLayoutScalarFieldEnum = (typeof HostelLayoutScalarFieldEnum)[keyof typeof HostelLayoutScalarFieldEnum]
+
+
+export const PlatformAdminScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  displayName: 'displayName',
+  passwordHash: 'passwordHash',
+  passwordChangeRequired: 'passwordChangeRequired',
+  temporaryPasswordExpiresAt: 'temporaryPasswordExpiresAt',
+  temporaryPasswordUsedAt: 'temporaryPasswordUsedAt',
+  totpSecretEnc: 'totpSecretEnc',
+  totpEnrolledAt: 'totpEnrolledAt',
+  totpLastStep: 'totpLastStep',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PlatformAdminScalarFieldEnum = (typeof PlatformAdminScalarFieldEnum)[keyof typeof PlatformAdminScalarFieldEnum]
+
+
+export const PlatformSessionScalarFieldEnum = {
+  id: 'id',
+  platformAdminId: 'platformAdminId',
+  tokenHash: 'tokenHash',
+  createdAt: 'createdAt',
+  lastSeenAt: 'lastSeenAt',
+  idleExpiresAt: 'idleExpiresAt',
+  absoluteExpiresAt: 'absoluteExpiresAt',
+  mfaVerifiedAt: 'mfaVerifiedAt',
+  revokedAt: 'revokedAt',
+  revokedReason: 'revokedReason'
+} as const
+
+export type PlatformSessionScalarFieldEnum = (typeof PlatformSessionScalarFieldEnum)[keyof typeof PlatformSessionScalarFieldEnum]
+
+
+export const PlatformRecoveryCodeScalarFieldEnum = {
+  id: 'id',
+  platformAdminId: 'platformAdminId',
+  codeHash: 'codeHash',
+  createdAt: 'createdAt',
+  usedAt: 'usedAt'
+} as const
+
+export type PlatformRecoveryCodeScalarFieldEnum = (typeof PlatformRecoveryCodeScalarFieldEnum)[keyof typeof PlatformRecoveryCodeScalarFieldEnum]
 
 
 export const SortOrder = {

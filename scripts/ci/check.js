@@ -12,6 +12,10 @@ const quality = workflow.jobs.quality;
 assert.equal(quality.if, undefined);
 assert.equal(quality['continue-on-error'], undefined);
 for (const command of [
+  'npm run typecheck --workspace @nook/platform',
+  'npx --no-install eslint apps/platform',
+  'npx --no-install prettier --check apps/platform',
+  'npm run test --workspace @nook/platform',
   'npm run typecheck --workspace @nook/resident',
   'npx --no-install eslint apps/resident',
   'npx --no-install prettier --check apps/resident',
@@ -172,7 +176,7 @@ for (const job of Object.values({ ...workflow.jobs, ...g6a.jobs })) {
       assert.ok(fs.existsSync(match[0]));
     }
     for (const match of (step.run ?? '').matchAll(
-      /npm run ([\w:-]+)(?: --workspace (@nook\/(?:api|web|resident)))?/g,
+      /npm run ([\w:-]+)(?: --workspace (@nook\/(?:api|web|resident|platform)))?/g,
     )) {
       const packagePath = match[2] ? `apps/${match[2].split('/')[1]}/package.json` : 'package.json';
       assert.ok(JSON.parse(read(packagePath)).scripts[match[1]], match[0]);
@@ -202,9 +206,9 @@ for (const file of [
 const history = JSON.parse(read('scripts/ci/g6b-migrations.json'));
 assert.equal(history.version, 1);
 assert.equal(history.provider, 'postgresql');
-assert.equal(history.migrations.length, 29);
+assert.equal(history.migrations.length, 30);
 const migrationNames = history.migrations.map((m) => m.name);
-assert.equal(new Set(migrationNames).size, 29);
+assert.equal(new Set(migrationNames).size, 30);
 assert.deepEqual(migrationNames, [...migrationNames].sort());
 assert.deepEqual(
   fs.readdirSync('prisma/migrations').sort(),

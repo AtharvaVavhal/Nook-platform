@@ -372,7 +372,11 @@ export function verifyPrivileges(f, role, phase = 'after') {
         : Object.fromEntries(
             FULL_APPLICATION_TABLES.map((t) => [
               t,
-              t === 'audit_events' ? ['INSERT', 'SELECT'] : ['INSERT', 'SELECT', 'UPDATE'],
+              t === 'platform_admins'
+                ? ['SELECT', 'UPDATE']
+                : t === 'audit_events'
+                  ? ['INSERT', 'SELECT']
+                  : ['INSERT', 'SELECT', 'UPDATE'],
             ]),
           );
   // Void history, correction receipts and correction finance links are insert-only for runtime,

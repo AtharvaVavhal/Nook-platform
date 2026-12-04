@@ -7,6 +7,7 @@ import { AUTH_REPOSITORY, PrismaAuthRepository } from './auth.repository.js';
 import { AuthService } from './auth.service.js';
 import { CsrfService } from './csrf.service.js';
 import { CsrfGuard, OriginGuard, RoleGuard, SessionGuard } from './auth.guards.js';
+import { PlatformAccess } from '../platform/platform-access.js';
 import { PasswordHasher } from './password-hasher.js';
 import { SessionService } from './session.service.js';
 import { AuthAuditService } from './auth-audit.service.js';
@@ -29,10 +30,14 @@ import { ResidentAuthCoreModule } from '../resident-auth/resident-auth-core.modu
     OriginGuard,
     RoleGuard,
     CsrfGuard,
+    PlatformAccess,
     // Global default-deny: every route must declare who may use it (see permissions.ts).
     { provide: APP_GUARD, useClass: AccessGuard },
   ],
   exports: [
+    PlatformAccess,
+    PasswordHasher,
+    LoginThrottleService,
     AuthService,
     SessionService,
     SessionGuard,

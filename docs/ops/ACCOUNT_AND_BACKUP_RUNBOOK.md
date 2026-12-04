@@ -20,8 +20,8 @@ Afterwards copy the `.age` file off the machine. Keep the private key somewhere 
 ## Accounts
 
 The scripts print a temporary password **once**; give it to the person directly. They must change it at first sign-in.
-It does **not** yet expire by time (planned with Superadmin Phase 1): confirm they have signed in the same day, and
-reset it again if not.
+It works for **one** sign-in within 24 hours. If they close the app before choosing a password, or miss the window,
+run the reset again.
 
 Run inside the API service, so the database stays private. `--confirm-target` must repeat `host:port/database`; run once
 without it and the script prints the value and stops without connecting.

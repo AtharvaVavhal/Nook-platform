@@ -141,6 +141,9 @@ model User {
   status                  UserStatus                 @default(ACTIVE)
   /// True for a temporary password (provisioning or operator reset): the user must set their own before using the app.
   passwordChangeRequired  Boolean                    @default(false) @map("password_change_required")
+  /// A temporary password works for one sign-in before this time. Null: issued before expiry existed.
+  temporaryPasswordExpiresAt DateTime?               @map("temporary_password_expires_at") @db.Timestamptz(6)
+  temporaryPasswordUsedAt    DateTime?               @map("temporary_password_used_at") @db.Timestamptz(6)
   lastLoginAt             DateTime?                  @map("last_login_at") @db.Timestamptz(6)
   createdAt               DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt               DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -198,9 +201,12 @@ model AuditEvent {
   occurredAt     DateTime      @default(now()) @map("occurred_at") @db.Timestamptz(6)
   reasonCode     String?       @map("reason_code")
   metadata       Json          @db.JsonB
+  platformAdminId String?        @map("platform_admin_id") @db.Uuid
+  platformAdmin   PlatformAdmin? @relation(fields: [platformAdminId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   actor          User?         @relation(fields: [actorUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   @@index([organizationId, occurredAt])
+  @@index([platformAdminId, occurredAt])
   @@map("audit_events")
 }
 model Property {
@@ -1171,4 +1177,55 @@ model HostelLayout {
 
   @@unique([floorId, organizationId])
   @@map("hostel_layouts")
+}
+
+/// Nook platform administrators. Unrelated to `users`; created only by scripts/ops/platform-admin.ts.
+model PlatformAdmin {
+  id                         String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email                      String                 @unique
+  displayName                String                 @map("display_name")
+  passwordHash               String                 @map("password_hash")
+  passwordChangeRequired     Boolean                @default(true) @map("password_change_required")
+  temporaryPasswordExpiresAt DateTime?              @map("temporary_password_expires_at") @db.Timestamptz(6)
+  temporaryPasswordUsedAt    DateTime?              @map("temporary_password_used_at") @db.Timestamptz(6)
+  totpSecretEnc              String?                @map("totp_secret_enc")
+  totpEnrolledAt             DateTime?              @map("totp_enrolled_at") @db.Timestamptz(6)
+  totpLastStep               BigInt?                @map("totp_last_step")
+  status                     String                 @default("ACTIVE")
+  createdAt                  DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime               @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  sessions                   PlatformSession[]
+  recoveryCodes              PlatformRecoveryCode[]
+  auditEvents                AuditEvent[]
+
+  @@map("platform_admins")
+}
+
+model PlatformSession {
+  id                String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  platformAdminId   String        @map("platform_admin_id") @db.Uuid
+  tokenHash         String        @unique @map("token_hash")
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  lastSeenAt        DateTime      @default(now()) @map("last_seen_at") @db.Timestamptz(6)
+  idleExpiresAt     DateTime      @map("idle_expires_at") @db.Timestamptz(6)
+  absoluteExpiresAt DateTime      @map("absolute_expires_at") @db.Timestamptz(6)
+  mfaVerifiedAt     DateTime?     @map("mfa_verified_at") @db.Timestamptz(6)
+  revokedAt         DateTime?     @map("revoked_at") @db.Timestamptz(6)
+  revokedReason     String?       @map("revoked_reason")
+  admin             PlatformAdmin @relation(fields: [platformAdminId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([platformAdminId])
+  @@map("platform_sessions")
+}
+
+model PlatformRecoveryCode {
+  id              String        @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  platformAdminId String        @map("platform_admin_id") @db.Uuid
+  codeHash        String        @map("code_hash")
+  createdAt       DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  usedAt          DateTime?     @map("used_at") @db.Timestamptz(6)
+  admin           PlatformAdmin @relation(fields: [platformAdminId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@unique([platformAdminId, codeHash])
+  @@map("platform_recovery_codes")
 }

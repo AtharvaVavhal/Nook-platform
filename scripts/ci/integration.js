@@ -81,7 +81,13 @@ async function grantRuntime(owner, runtime) {
     )
   ).rows;
   for (const { tablename } of tables) {
-    const privileges = appendOnly.includes(tablename) ? 'SELECT, INSERT' : 'SELECT, INSERT, UPDATE';
+    // The runtime may never create a platform administrator (scripts/ops/platform-admin.ts does, as the owner).
+    const privileges =
+      tablename === 'platform_admins'
+        ? 'SELECT, UPDATE'
+        : appendOnly.includes(tablename)
+          ? 'SELECT, INSERT'
+          : 'SELECT, INSERT, UPDATE';
     await owner.query(
       `GRANT ${privileges} ON TABLE public.${quoteIdentifier(tablename)} TO ${quoteIdentifier(runtime)}`,
     );

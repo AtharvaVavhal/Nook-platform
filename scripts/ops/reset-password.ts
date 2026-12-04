@@ -2,6 +2,7 @@
 //   node --import tsx scripts/ops/reset-password.ts --confirm-target host:port/db --email a@b.in
 import { PasswordHasher } from '../../apps/api/src/auth/password-hasher.js';
 import {
+  TEMP_PASSWORD_HOURS,
   audit,
   connect,
   fail,
@@ -25,8 +26,11 @@ try {
   if (!user.rowCount) fail('no user has this e-mail address');
   const userId = user.rows[0].id as string;
   await client.query(
-    `UPDATE users SET password_hash = $2, password_change_required = true, updated_at = now() WHERE id = $1`,
-    [userId, passwordHash],
+    `UPDATE users SET password_hash = $2, password_change_required = true,
+       temporary_password_expires_at = now() + make_interval(hours => $3), temporary_password_used_at = NULL,
+       updated_at = now()
+     WHERE id = $1`,
+    [userId, passwordHash, TEMP_PASSWORD_HOURS],
   );
   const revoked = await client.query(
     `UPDATE sessions SET revoked_at = now(), revoked_reason = 'password_reset' WHERE user_id = $1 AND revoked_at IS NULL`,

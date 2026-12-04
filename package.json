@@ -12,7 +12,8 @@
   "workspaces": [
     "apps/api",
     "apps/web",
-    "apps/resident"
+    "apps/resident",
+    "apps/platform"
   ],
   "scripts": {
     "dev:api": "npm run dev --workspace @nook/api",
