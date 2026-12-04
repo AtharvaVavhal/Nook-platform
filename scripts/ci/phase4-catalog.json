@@ -12725,11 +12725,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "PENDING",
-          "ADMITTED",
-          "CANCELLED"
-        ],
+        "labels": ["PENDING", "ADMITTED", "CANCELLED"],
         "extension": null
       },
       {
@@ -12737,10 +12733,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "IN_SERVICE",
-          "OUT_OF_SERVICE"
-        ],
+        "labels": ["IN_SERVICE", "OUT_OF_SERVICE"],
         "extension": null
       },
       {
@@ -12748,10 +12741,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "CONFIRMED",
-          "CANCELLED"
-        ],
+        "labels": ["CONFIRMED", "CANCELLED"],
         "extension": null
       },
       {
@@ -12759,10 +12749,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "ACTIVE",
-          "CHECKED_OUT"
-        ],
+        "labels": ["ACTIVE", "CHECKED_OUT"],
         "extension": null
       },
       {
@@ -12770,13 +12757,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "SUBMIT",
-          "APPROVE",
-          "REJECT",
-          "WITHDRAW",
-          "RESOLVE"
-        ],
+        "labels": ["SUBMIT", "APPROVE", "REJECT", "WITHDRAW", "RESOLVE"],
         "extension": null
       },
       {
@@ -12802,11 +12783,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "BILLING_GAP",
-          "INVOICE_REVIEW",
-          "RESOLUTION"
-        ],
+        "labels": ["BILLING_GAP", "INVOICE_REVIEW", "RESOLUTION"],
         "extension": null
       },
       {
@@ -12814,12 +12791,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "REVIEW_REQUIRED",
-          "RELEASED",
-          "NO_SUPPORTED_REMEDY",
-          "OPERATION_RECORDED"
-        ],
+        "labels": ["REVIEW_REQUIRED", "RELEASED", "NO_SUPPORTED_REMEDY", "OPERATION_RECORDED"],
         "extension": null
       },
       {
@@ -12827,10 +12799,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "REVERSAL",
-          "SUPERSEDES"
-        ],
+        "labels": ["REVERSAL", "SUPERSEDES"],
         "extension": null
       },
       {
@@ -12838,13 +12807,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "PENDING",
-          "APPLIED",
-          "REJECTED",
-          "WITHDRAWN",
-          "STALE"
-        ],
+        "labels": ["PENDING", "APPLIED", "REJECTED", "WITHDRAWN", "STALE"],
         "extension": null
       },
       {
@@ -12852,13 +12815,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "RESIDENT",
-          "BOOKING",
-          "ADMISSION",
-          "CHECK_IN",
-          "CHECK_OUT"
-        ],
+        "labels": ["RESIDENT", "BOOKING", "ADMISSION", "CHECK_IN", "CHECK_OUT"],
         "extension": null
       },
       {
@@ -12866,11 +12823,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "COLLECTION",
-          "DEDUCTION",
-          "REFUND"
-        ],
+        "labels": ["COLLECTION", "DEDUCTION", "REFUND"],
         "extension": null
       },
       {
@@ -12878,11 +12831,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "PENDING",
-          "VERIFIED",
-          "REJECTED"
-        ],
+        "labels": ["PENDING", "VERIFIED", "REJECTED"],
         "extension": null
       },
       {
@@ -12890,14 +12839,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "WEBSITE",
-          "PHONE_CALL",
-          "WALK_IN",
-          "REFERRAL",
-          "SOCIAL_MEDIA",
-          "OTHER"
-        ],
+        "labels": ["WEBSITE", "PHONE_CALL", "WALK_IN", "REFERRAL", "SOCIAL_MEDIA", "OTHER"],
         "extension": null
       },
       {
@@ -12905,15 +12847,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "NEW",
-          "CONTACTED",
-          "FOLLOW_UP",
-          "INTERESTED",
-          "CONVERTED",
-          "LOST",
-          "ARCHIVED"
-        ],
+        "labels": ["NEW", "CONTACTED", "FOLLOW_UP", "INTERESTED", "CONVERTED", "LOST", "ARCHIVED"],
         "extension": null
       },
       {
@@ -12921,14 +12855,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "DRAFT",
-          "ISSUED",
-          "PAID",
-          "PARTIALLY_PAID",
-          "OVERDUE",
-          "CANCELLED"
-        ],
+        "labels": ["DRAFT", "ISSUED", "PAID", "PARTIALLY_PAID", "OVERDUE", "CANCELLED"],
         "extension": null
       },
       {
@@ -12936,10 +12863,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "OWNER",
-          "PROPERTY_MANAGER"
-        ],
+        "labels": ["OWNER", "PROPERTY_MANAGER"],
         "extension": null
       },
       {
@@ -12947,10 +12871,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "ACTIVE",
-          "REVOKED"
-        ],
+        "labels": ["ACTIVE", "REVOKED"],
         "extension": null
       },
       {
@@ -12958,10 +12879,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "ACTIVE",
-          "DISABLED"
-        ],
+        "labels": ["ACTIVE", "DISABLED"],
         "extension": null
       },
       {
@@ -12969,11 +12887,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "CASH",
-          "UPI",
-          "BANK_TRANSFER"
-        ],
+        "labels": ["CASH", "UPI", "BANK_TRANSFER"],
         "extension": null
       },
       {
@@ -12981,12 +12895,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "PENDING",
-          "PAID",
-          "OVERDUE",
-          "REFUNDED"
-        ],
+        "labels": ["PENDING", "PAID", "OVERDUE", "REFUNDED"],
         "extension": null
       },
       {
@@ -12994,11 +12903,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "ACTIVE",
-          "SUSPENDED",
-          "REVOKED"
-        ],
+        "labels": ["ACTIVE", "SUSPENDED", "REVOKED"],
         "extension": null
       },
       {
@@ -13006,11 +12911,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "ACTIVE",
-          "INACTIVE",
-          "ARCHIVED"
-        ],
+        "labels": ["ACTIVE", "INACTIVE", "ARCHIVED"],
         "extension": null
       },
       {
@@ -13018,10 +12919,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "ORIGINAL",
-          "TRANSFER"
-        ],
+        "labels": ["ORIGINAL", "TRANSFER"],
         "extension": null
       },
       {
@@ -13029,10 +12927,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "ACTIVE",
-          "COMPLETED"
-        ],
+        "labels": ["ACTIVE", "COMPLETED"],
         "extension": null
       },
       {
@@ -13040,10 +12935,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "ROOM_TRANSFER",
-          "BED_TRANSFER"
-        ],
+        "labels": ["ROOM_TRANSFER", "BED_TRANSFER"],
         "extension": null
       },
       {
@@ -13051,10 +12943,7 @@
         "type": "e",
         "category": "E",
         "owner": "nook_ci_full_migrator",
-        "labels": [
-          "ACTIVE",
-          "DISABLED"
-        ],
+        "labels": ["ACTIVE", "DISABLED"],
         "extension": null
       },
       {
