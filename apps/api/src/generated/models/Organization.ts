@@ -20,8 +20,18 @@ export type OrganizationModel = runtime.Types.Result.DefaultSelection<Prisma.$Or
 
 export type AggregateOrganization = {
   _count: OrganizationCountAggregateOutputType | null
+  _avg: OrganizationAvgAggregateOutputType | null
+  _sum: OrganizationSumAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
   _max: OrganizationMaxAggregateOutputType | null
+}
+
+export type OrganizationAvgAggregateOutputType = {
+  bedCapacity: number | null
+}
+
+export type OrganizationSumAggregateOutputType = {
+  bedCapacity: number | null
 }
 
 export type OrganizationMinAggregateOutputType = {
@@ -31,6 +41,16 @@ export type OrganizationMinAggregateOutputType = {
   publicId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  pendingActivation: boolean | null
+  suspendedAt: Date | null
+  suspensionKind: string | null
+  suspensionReason: string | null
+  invoicingFromMonth: string | null
+  contactName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
+  city: string | null
+  bedCapacity: number | null
 }
 
 export type OrganizationMaxAggregateOutputType = {
@@ -40,6 +60,16 @@ export type OrganizationMaxAggregateOutputType = {
   publicId: string | null
   createdAt: Date | null
   updatedAt: Date | null
+  pendingActivation: boolean | null
+  suspendedAt: Date | null
+  suspensionKind: string | null
+  suspensionReason: string | null
+  invoicingFromMonth: string | null
+  contactName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
+  city: string | null
+  bedCapacity: number | null
 }
 
 export type OrganizationCountAggregateOutputType = {
@@ -49,9 +79,27 @@ export type OrganizationCountAggregateOutputType = {
   publicId: number
   createdAt: number
   updatedAt: number
+  pendingActivation: number
+  suspendedAt: number
+  suspensionKind: number
+  suspensionReason: number
+  invoicingFromMonth: number
+  contactName: number
+  contactPhone: number
+  contactEmail: number
+  city: number
+  bedCapacity: number
   _all: number
 }
 
+
+export type OrganizationAvgAggregateInputType = {
+  bedCapacity?: true
+}
+
+export type OrganizationSumAggregateInputType = {
+  bedCapacity?: true
+}
 
 export type OrganizationMinAggregateInputType = {
   id?: true
@@ -60,6 +108,16 @@ export type OrganizationMinAggregateInputType = {
   publicId?: true
   createdAt?: true
   updatedAt?: true
+  pendingActivation?: true
+  suspendedAt?: true
+  suspensionKind?: true
+  suspensionReason?: true
+  invoicingFromMonth?: true
+  contactName?: true
+  contactPhone?: true
+  contactEmail?: true
+  city?: true
+  bedCapacity?: true
 }
 
 export type OrganizationMaxAggregateInputType = {
@@ -69,6 +127,16 @@ export type OrganizationMaxAggregateInputType = {
   publicId?: true
   createdAt?: true
   updatedAt?: true
+  pendingActivation?: true
+  suspendedAt?: true
+  suspensionKind?: true
+  suspensionReason?: true
+  invoicingFromMonth?: true
+  contactName?: true
+  contactPhone?: true
+  contactEmail?: true
+  city?: true
+  bedCapacity?: true
 }
 
 export type OrganizationCountAggregateInputType = {
@@ -78,6 +146,16 @@ export type OrganizationCountAggregateInputType = {
   publicId?: true
   createdAt?: true
   updatedAt?: true
+  pendingActivation?: true
+  suspendedAt?: true
+  suspensionKind?: true
+  suspensionReason?: true
+  invoicingFromMonth?: true
+  contactName?: true
+  contactPhone?: true
+  contactEmail?: true
+  city?: true
+  bedCapacity?: true
   _all?: true
 }
 
@@ -119,6 +197,18 @@ export type OrganizationAggregateArgs<ExtArgs extends runtime.Types.Extensions.I
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: OrganizationAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: OrganizationSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: OrganizationMinAggregateInputType
@@ -149,6 +239,8 @@ export type OrganizationGroupByArgs<ExtArgs extends runtime.Types.Extensions.Int
   take?: number
   skip?: number
   _count?: OrganizationCountAggregateInputType | true
+  _avg?: OrganizationAvgAggregateInputType
+  _sum?: OrganizationSumAggregateInputType
   _min?: OrganizationMinAggregateInputType
   _max?: OrganizationMaxAggregateInputType
 }
@@ -160,7 +252,19 @@ export type OrganizationGroupByOutputType = {
   publicId: string
   createdAt: Date
   updatedAt: Date
+  pendingActivation: boolean
+  suspendedAt: Date | null
+  suspensionKind: string | null
+  suspensionReason: string | null
+  invoicingFromMonth: string | null
+  contactName: string | null
+  contactPhone: string | null
+  contactEmail: string | null
+  city: string | null
+  bedCapacity: number | null
   _count: OrganizationCountAggregateOutputType | null
+  _avg: OrganizationAvgAggregateOutputType | null
+  _sum: OrganizationSumAggregateOutputType | null
   _min: OrganizationMinAggregateOutputType | null
   _max: OrganizationMaxAggregateOutputType | null
 }
@@ -190,6 +294,16 @@ export type OrganizationWhereInput = {
   publicId?: Prisma.StringFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  pendingActivation?: Prisma.BoolFilter<"Organization"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  suspensionKind?: Prisma.StringNullableFilter<"Organization"> | string | null
+  suspensionReason?: Prisma.StringNullableFilter<"Organization"> | string | null
+  invoicingFromMonth?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactName?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Organization"> | string | null
+  city?: Prisma.StringNullableFilter<"Organization"> | string | null
+  bedCapacity?: Prisma.IntNullableFilter<"Organization"> | number | null
   residentDeposits?: Prisma.ResidentDepositListRelationFilter
   assignmentReplacements?: Prisma.StayAssignmentReplacementListRelationFilter
   transferFinanceReviews?: Prisma.TransferFinanceReviewListRelationFilter
@@ -229,6 +343,16 @@ export type OrganizationOrderByWithRelationInput = {
   publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pendingActivation?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  invoicingFromMonth?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  bedCapacity?: Prisma.SortOrderInput | Prisma.SortOrder
   residentDeposits?: Prisma.ResidentDepositOrderByRelationAggregateInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementOrderByRelationAggregateInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewOrderByRelationAggregateInput
@@ -271,6 +395,16 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumOrganizationStatusFilter<"Organization"> | $Enums.OrganizationStatus
   createdAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Organization"> | Date | string
+  pendingActivation?: Prisma.BoolFilter<"Organization"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableFilter<"Organization"> | Date | string | null
+  suspensionKind?: Prisma.StringNullableFilter<"Organization"> | string | null
+  suspensionReason?: Prisma.StringNullableFilter<"Organization"> | string | null
+  invoicingFromMonth?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactName?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactPhone?: Prisma.StringNullableFilter<"Organization"> | string | null
+  contactEmail?: Prisma.StringNullableFilter<"Organization"> | string | null
+  city?: Prisma.StringNullableFilter<"Organization"> | string | null
+  bedCapacity?: Prisma.IntNullableFilter<"Organization"> | number | null
   residentDeposits?: Prisma.ResidentDepositListRelationFilter
   assignmentReplacements?: Prisma.StayAssignmentReplacementListRelationFilter
   transferFinanceReviews?: Prisma.TransferFinanceReviewListRelationFilter
@@ -310,9 +444,21 @@ export type OrganizationOrderByWithAggregationInput = {
   publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pendingActivation?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionKind?: Prisma.SortOrderInput | Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrderInput | Prisma.SortOrder
+  invoicingFromMonth?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactName?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactPhone?: Prisma.SortOrderInput | Prisma.SortOrder
+  contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
+  city?: Prisma.SortOrderInput | Prisma.SortOrder
+  bedCapacity?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
+  _avg?: Prisma.OrganizationAvgOrderByAggregateInput
   _max?: Prisma.OrganizationMaxOrderByAggregateInput
   _min?: Prisma.OrganizationMinOrderByAggregateInput
+  _sum?: Prisma.OrganizationSumOrderByAggregateInput
 }
 
 export type OrganizationScalarWhereWithAggregatesInput = {
@@ -325,6 +471,16 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   publicId?: Prisma.StringWithAggregatesFilter<"Organization"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Organization"> | Date | string
+  pendingActivation?: Prisma.BoolWithAggregatesFilter<"Organization"> | boolean
+  suspendedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Organization"> | Date | string | null
+  suspensionKind?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  suspensionReason?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  invoicingFromMonth?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  contactName?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  contactPhone?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  contactEmail?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  city?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
+  bedCapacity?: Prisma.IntNullableWithAggregatesFilter<"Organization"> | number | null
 }
 
 export type OrganizationCreateInput = {
@@ -334,6 +490,16 @@ export type OrganizationCreateInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -373,6 +539,16 @@ export type OrganizationUncheckedCreateInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -412,6 +588,16 @@ export type OrganizationUpdateInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -451,6 +637,16 @@ export type OrganizationUncheckedUpdateInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -490,6 +686,16 @@ export type OrganizationCreateManyInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
 }
 
 export type OrganizationUpdateManyMutationInput = {
@@ -499,6 +705,16 @@ export type OrganizationUpdateManyMutationInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrganizationUncheckedUpdateManyInput = {
@@ -508,6 +724,16 @@ export type OrganizationUncheckedUpdateManyInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrganizationCountOrderByAggregateInput = {
@@ -517,6 +743,20 @@ export type OrganizationCountOrderByAggregateInput = {
   publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pendingActivation?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionKind?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
+  invoicingFromMonth?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  bedCapacity?: Prisma.SortOrder
+}
+
+export type OrganizationAvgOrderByAggregateInput = {
+  bedCapacity?: Prisma.SortOrder
 }
 
 export type OrganizationMaxOrderByAggregateInput = {
@@ -526,6 +766,16 @@ export type OrganizationMaxOrderByAggregateInput = {
   publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pendingActivation?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionKind?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
+  invoicingFromMonth?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  bedCapacity?: Prisma.SortOrder
 }
 
 export type OrganizationMinOrderByAggregateInput = {
@@ -535,6 +785,20 @@ export type OrganizationMinOrderByAggregateInput = {
   publicId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  pendingActivation?: Prisma.SortOrder
+  suspendedAt?: Prisma.SortOrder
+  suspensionKind?: Prisma.SortOrder
+  suspensionReason?: Prisma.SortOrder
+  invoicingFromMonth?: Prisma.SortOrder
+  contactName?: Prisma.SortOrder
+  contactPhone?: Prisma.SortOrder
+  contactEmail?: Prisma.SortOrder
+  city?: Prisma.SortOrder
+  bedCapacity?: Prisma.SortOrder
+}
+
+export type OrganizationSumOrderByAggregateInput = {
+  bedCapacity?: Prisma.SortOrder
 }
 
 export type OrganizationScalarRelationFilter = {
@@ -557,6 +821,26 @@ export type EnumOrganizationStatusFieldUpdateOperationsInput = {
 
 export type DateTimeFieldUpdateOperationsInput = {
   set?: Date | string
+}
+
+export type BoolFieldUpdateOperationsInput = {
+  set?: boolean
+}
+
+export type NullableDateTimeFieldUpdateOperationsInput = {
+  set?: Date | string | null
+}
+
+export type NullableStringFieldUpdateOperationsInput = {
+  set?: string | null
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
 }
 
 export type OrganizationCreateNestedOneWithoutMembershipsInput = {
@@ -988,6 +1272,16 @@ export type OrganizationCreateWithoutMembershipsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -1026,6 +1320,16 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1080,6 +1384,16 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -1118,6 +1432,16 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1156,6 +1480,16 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -1194,6 +1528,16 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1248,6 +1592,16 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -1286,6 +1640,16 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1324,6 +1688,16 @@ export type OrganizationCreateWithoutPropertiesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -1362,6 +1736,16 @@ export type OrganizationUncheckedCreateWithoutPropertiesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1416,6 +1800,16 @@ export type OrganizationUpdateWithoutPropertiesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -1454,6 +1848,16 @@ export type OrganizationUncheckedUpdateWithoutPropertiesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1492,6 +1896,16 @@ export type OrganizationCreateWithoutResidentsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -1530,6 +1944,16 @@ export type OrganizationUncheckedCreateWithoutResidentsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1584,6 +2008,16 @@ export type OrganizationUpdateWithoutResidentsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -1622,6 +2056,16 @@ export type OrganizationUncheckedUpdateWithoutResidentsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1660,6 +2104,16 @@ export type OrganizationCreateWithoutBookingsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -1698,6 +2152,16 @@ export type OrganizationUncheckedCreateWithoutBookingsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1752,6 +2216,16 @@ export type OrganizationUpdateWithoutBookingsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -1790,6 +2264,16 @@ export type OrganizationUncheckedUpdateWithoutBookingsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1828,6 +2312,16 @@ export type OrganizationCreateWithoutResidentDepositsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
   correctionProposals?: Prisma.CorrectionProposalCreateNestedManyWithoutOrganizationInput
@@ -1866,6 +2360,16 @@ export type OrganizationUncheckedCreateWithoutResidentDepositsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
   correctionProposals?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1920,6 +2424,16 @@ export type OrganizationUpdateWithoutResidentDepositsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
   correctionProposals?: Prisma.CorrectionProposalUpdateManyWithoutOrganizationNestedInput
@@ -1958,6 +2472,16 @@ export type OrganizationUncheckedUpdateWithoutResidentDepositsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
   correctionProposals?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1996,6 +2520,16 @@ export type OrganizationCreateWithoutAdmissionsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -2034,6 +2568,16 @@ export type OrganizationUncheckedCreateWithoutAdmissionsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2088,6 +2632,16 @@ export type OrganizationUpdateWithoutAdmissionsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -2126,6 +2680,16 @@ export type OrganizationUncheckedUpdateWithoutAdmissionsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2164,6 +2728,16 @@ export type OrganizationCreateWithoutEnquiriesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -2202,6 +2776,16 @@ export type OrganizationUncheckedCreateWithoutEnquiriesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2256,6 +2840,16 @@ export type OrganizationUpdateWithoutEnquiriesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -2294,6 +2888,16 @@ export type OrganizationUncheckedUpdateWithoutEnquiriesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2332,6 +2936,16 @@ export type OrganizationCreateWithoutCheckInsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -2370,6 +2984,16 @@ export type OrganizationUncheckedCreateWithoutCheckInsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2424,6 +3048,16 @@ export type OrganizationUpdateWithoutCheckInsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -2462,6 +3096,16 @@ export type OrganizationUncheckedUpdateWithoutCheckInsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2500,6 +3144,16 @@ export type OrganizationCreateWithoutCheckOutsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -2538,6 +3192,16 @@ export type OrganizationUncheckedCreateWithoutCheckOutsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2592,6 +3256,16 @@ export type OrganizationUpdateWithoutCheckOutsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -2630,6 +3304,16 @@ export type OrganizationUncheckedUpdateWithoutCheckOutsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2668,6 +3352,16 @@ export type OrganizationCreateWithoutInvoicesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -2706,6 +3400,16 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2760,6 +3464,16 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -2798,6 +3512,16 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2836,6 +3560,16 @@ export type OrganizationCreateWithoutPaymentsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -2874,6 +3608,16 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2928,6 +3672,16 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -2966,6 +3720,16 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3004,6 +3768,16 @@ export type OrganizationCreateWithoutPaymentReversalsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -3042,6 +3816,16 @@ export type OrganizationUncheckedCreateWithoutPaymentReversalsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3096,6 +3880,16 @@ export type OrganizationUpdateWithoutPaymentReversalsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -3134,6 +3928,16 @@ export type OrganizationUncheckedUpdateWithoutPaymentReversalsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3172,6 +3976,16 @@ export type OrganizationCreateWithoutInvoiceAdjustmentsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -3210,6 +4024,16 @@ export type OrganizationUncheckedCreateWithoutInvoiceAdjustmentsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3264,6 +4088,16 @@ export type OrganizationUpdateWithoutInvoiceAdjustmentsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -3302,6 +4136,16 @@ export type OrganizationUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3340,6 +4184,16 @@ export type OrganizationCreateWithoutInvoiceVoidsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -3378,6 +4232,16 @@ export type OrganizationUncheckedCreateWithoutInvoiceVoidsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3432,6 +4296,16 @@ export type OrganizationUpdateWithoutInvoiceVoidsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -3470,6 +4344,16 @@ export type OrganizationUncheckedUpdateWithoutInvoiceVoidsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3508,6 +4392,16 @@ export type OrganizationCreateWithoutPaymentIdempotencyKeysInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -3546,6 +4440,16 @@ export type OrganizationUncheckedCreateWithoutPaymentIdempotencyKeysInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3600,6 +4504,16 @@ export type OrganizationUpdateWithoutPaymentIdempotencyKeysInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -3638,6 +4552,16 @@ export type OrganizationUncheckedUpdateWithoutPaymentIdempotencyKeysInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3676,6 +4600,16 @@ export type OrganizationCreateWithoutCorrectionProposalsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -3714,6 +4648,16 @@ export type OrganizationUncheckedCreateWithoutCorrectionProposalsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3768,6 +4712,16 @@ export type OrganizationUpdateWithoutCorrectionProposalsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -3806,6 +4760,16 @@ export type OrganizationUncheckedUpdateWithoutCorrectionProposalsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3844,6 +4808,16 @@ export type OrganizationCreateWithoutCorrectionReceiptsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -3882,6 +4856,16 @@ export type OrganizationUncheckedCreateWithoutCorrectionReceiptsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3936,6 +4920,16 @@ export type OrganizationUpdateWithoutCorrectionReceiptsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -3974,6 +4968,16 @@ export type OrganizationUncheckedUpdateWithoutCorrectionReceiptsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4012,6 +5016,16 @@ export type OrganizationCreateWithoutCorrectionFinanceLinksInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -4050,6 +5064,16 @@ export type OrganizationUncheckedCreateWithoutCorrectionFinanceLinksInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4104,6 +5128,16 @@ export type OrganizationUpdateWithoutCorrectionFinanceLinksInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -4142,6 +5176,16 @@ export type OrganizationUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4180,6 +5224,16 @@ export type OrganizationCreateWithoutStayAssignmentsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -4218,6 +5272,16 @@ export type OrganizationUncheckedCreateWithoutStayAssignmentsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4272,6 +5336,16 @@ export type OrganizationUpdateWithoutStayAssignmentsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -4310,6 +5384,16 @@ export type OrganizationUncheckedUpdateWithoutStayAssignmentsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4348,6 +5432,16 @@ export type OrganizationCreateWithoutTransfersInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -4386,6 +5480,16 @@ export type OrganizationUncheckedCreateWithoutTransfersInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4440,6 +5544,16 @@ export type OrganizationUpdateWithoutTransfersInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -4478,6 +5592,16 @@ export type OrganizationUncheckedUpdateWithoutTransfersInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4516,6 +5640,16 @@ export type OrganizationCreateWithoutAssignmentReplacementsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
   correctionProposals?: Prisma.CorrectionProposalCreateNestedManyWithoutOrganizationInput
@@ -4554,6 +5688,16 @@ export type OrganizationUncheckedCreateWithoutAssignmentReplacementsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
   correctionProposals?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4608,6 +5752,16 @@ export type OrganizationUpdateWithoutAssignmentReplacementsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
   correctionProposals?: Prisma.CorrectionProposalUpdateManyWithoutOrganizationNestedInput
@@ -4646,6 +5800,16 @@ export type OrganizationUncheckedUpdateWithoutAssignmentReplacementsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
   correctionProposals?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4684,6 +5848,16 @@ export type OrganizationCreateWithoutTransferFinanceReviewsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   correctionProposals?: Prisma.CorrectionProposalCreateNestedManyWithoutOrganizationInput
@@ -4722,6 +5896,16 @@ export type OrganizationUncheckedCreateWithoutTransferFinanceReviewsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   correctionProposals?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4776,6 +5960,16 @@ export type OrganizationUpdateWithoutTransferFinanceReviewsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   correctionProposals?: Prisma.CorrectionProposalUpdateManyWithoutOrganizationNestedInput
@@ -4814,6 +6008,16 @@ export type OrganizationUncheckedUpdateWithoutTransferFinanceReviewsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   correctionProposals?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4852,6 +6056,16 @@ export type OrganizationCreateWithoutResidentAccountsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -4890,6 +6104,16 @@ export type OrganizationUncheckedCreateWithoutResidentAccountsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4944,6 +6168,16 @@ export type OrganizationUpdateWithoutResidentAccountsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -4982,6 +6216,16 @@ export type OrganizationUncheckedUpdateWithoutResidentAccountsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5020,6 +6264,16 @@ export type OrganizationCreateWithoutResidentOtpChallengesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -5058,6 +6312,16 @@ export type OrganizationUncheckedCreateWithoutResidentOtpChallengesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5112,6 +6376,16 @@ export type OrganizationUpdateWithoutResidentOtpChallengesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -5150,6 +6424,16 @@ export type OrganizationUncheckedUpdateWithoutResidentOtpChallengesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5188,6 +6472,16 @@ export type OrganizationCreateWithoutResidentSessionsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -5226,6 +6520,16 @@ export type OrganizationUncheckedCreateWithoutResidentSessionsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5280,6 +6584,16 @@ export type OrganizationUpdateWithoutResidentSessionsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -5318,6 +6632,16 @@ export type OrganizationUncheckedUpdateWithoutResidentSessionsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5356,6 +6680,16 @@ export type OrganizationCreateWithoutRegistrationSettingsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -5394,6 +6728,16 @@ export type OrganizationUncheckedCreateWithoutRegistrationSettingsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5448,6 +6792,16 @@ export type OrganizationUpdateWithoutRegistrationSettingsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -5486,6 +6840,16 @@ export type OrganizationUncheckedUpdateWithoutRegistrationSettingsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5524,6 +6888,16 @@ export type OrganizationCreateWithoutRegistrationApplicationsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -5562,6 +6936,16 @@ export type OrganizationUncheckedCreateWithoutRegistrationApplicationsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5616,6 +7000,16 @@ export type OrganizationUpdateWithoutRegistrationApplicationsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -5654,6 +7048,16 @@ export type OrganizationUncheckedUpdateWithoutRegistrationApplicationsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5692,6 +7096,16 @@ export type OrganizationCreateWithoutRegistrationCodesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -5730,6 +7144,16 @@ export type OrganizationUncheckedCreateWithoutRegistrationCodesInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5784,6 +7208,16 @@ export type OrganizationUpdateWithoutRegistrationCodesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -5822,6 +7256,16 @@ export type OrganizationUncheckedUpdateWithoutRegistrationCodesInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5860,6 +7304,16 @@ export type OrganizationCreateWithoutRegistrationSessionsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -5898,6 +7352,16 @@ export type OrganizationUncheckedCreateWithoutRegistrationSessionsInput = {
   publicId?: string
   createdAt?: Date | string
   updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5952,6 +7416,16 @@ export type OrganizationUpdateWithoutRegistrationSessionsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -5990,6 +7464,16 @@ export type OrganizationUncheckedUpdateWithoutRegistrationSessionsInput = {
   publicId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6311,6 +7795,16 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   publicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pendingActivation?: boolean
+  suspendedAt?: boolean
+  suspensionKind?: boolean
+  suspensionReason?: boolean
+  invoicingFromMonth?: boolean
+  contactName?: boolean
+  contactPhone?: boolean
+  contactEmail?: boolean
+  city?: boolean
+  bedCapacity?: boolean
   residentDeposits?: boolean | Prisma.Organization$residentDepositsArgs<ExtArgs>
   assignmentReplacements?: boolean | Prisma.Organization$assignmentReplacementsArgs<ExtArgs>
   transferFinanceReviews?: boolean | Prisma.Organization$transferFinanceReviewsArgs<ExtArgs>
@@ -6351,6 +7845,16 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   publicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pendingActivation?: boolean
+  suspendedAt?: boolean
+  suspensionKind?: boolean
+  suspensionReason?: boolean
+  invoicingFromMonth?: boolean
+  contactName?: boolean
+  contactPhone?: boolean
+  contactEmail?: boolean
+  city?: boolean
+  bedCapacity?: boolean
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -6360,6 +7864,16 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   publicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pendingActivation?: boolean
+  suspendedAt?: boolean
+  suspensionKind?: boolean
+  suspensionReason?: boolean
+  invoicingFromMonth?: boolean
+  contactName?: boolean
+  contactPhone?: boolean
+  contactEmail?: boolean
+  city?: boolean
+  bedCapacity?: boolean
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectScalar = {
@@ -6369,9 +7883,19 @@ export type OrganizationSelectScalar = {
   publicId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  pendingActivation?: boolean
+  suspendedAt?: boolean
+  suspensionKind?: boolean
+  suspensionReason?: boolean
+  invoicingFromMonth?: boolean
+  contactName?: boolean
+  contactPhone?: boolean
+  contactEmail?: boolean
+  city?: boolean
+  bedCapacity?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "status" | "publicId" | "createdAt" | "updatedAt", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "status" | "publicId" | "createdAt" | "updatedAt" | "pendingActivation" | "suspendedAt" | "suspensionKind" | "suspensionReason" | "invoicingFromMonth" | "contactName" | "contactPhone" | "contactEmail" | "city" | "bedCapacity", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   residentDeposits?: boolean | Prisma.Organization$residentDepositsArgs<ExtArgs>
   assignmentReplacements?: boolean | Prisma.Organization$assignmentReplacementsArgs<ExtArgs>
@@ -6452,6 +7976,22 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     publicId: string
     createdAt: Date
     updatedAt: Date
+    /**
+     * Superadmin lifecycle. Created by the platform: waits for activation. Suspended: staff shut out, residents read only.
+     */
+    pendingActivation: boolean
+    suspendedAt: Date | null
+    suspensionKind: string | null
+    suspensionReason: string | null
+    /**
+     * Automatic invoicing never covers a month before this one (YYYY-MM), so nothing is billed retroactively.
+     */
+    invoicingFromMonth: string | null
+    contactName: string | null
+    contactPhone: string | null
+    contactEmail: string | null
+    city: string | null
+    bedCapacity: number | null
   }, ExtArgs["result"]["organization"]>
   composites: {}
 }
@@ -6911,6 +8451,16 @@ export interface OrganizationFieldRefs {
   readonly publicId: Prisma.FieldRef<"Organization", 'String'>
   readonly createdAt: Prisma.FieldRef<"Organization", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly pendingActivation: Prisma.FieldRef<"Organization", 'Boolean'>
+  readonly suspendedAt: Prisma.FieldRef<"Organization", 'DateTime'>
+  readonly suspensionKind: Prisma.FieldRef<"Organization", 'String'>
+  readonly suspensionReason: Prisma.FieldRef<"Organization", 'String'>
+  readonly invoicingFromMonth: Prisma.FieldRef<"Organization", 'String'>
+  readonly contactName: Prisma.FieldRef<"Organization", 'String'>
+  readonly contactPhone: Prisma.FieldRef<"Organization", 'String'>
+  readonly contactEmail: Prisma.FieldRef<"Organization", 'String'>
+  readonly city: Prisma.FieldRef<"Organization", 'String'>
+  readonly bedCapacity: Prisma.FieldRef<"Organization", 'Int'>
 }
     
 

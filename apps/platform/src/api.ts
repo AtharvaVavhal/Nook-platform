@@ -19,6 +19,17 @@ const MESSAGES: Record<string, string> = {
   UNAUTHENTICATED: 'Your session ended. Sign in again.',
 };
 
+/** Codes whose message the API words for the administrator. Anything else stays generic. */
+const SERVER_WORDED = new Set([
+  'NEW_PASSWORD_REJECTED',
+  'INVALID_INPUT',
+  'DUPLICATE_HOSTEL',
+  'DUPLICATE_ACCOUNT',
+  'OWNER_REQUIRED',
+  'INVALID_STATE',
+  'CONFIRMATION_MISMATCH',
+]);
+
 let csrf: string | null = null;
 
 async function send(path: string, init: RequestInit): Promise<Response> {
@@ -56,7 +67,7 @@ export async function api<T = void>(path: string, body?: unknown, method?: 'POST
     if (code === 'INVALID_CSRF_TOKEN') csrf = null;
     const text =
       MESSAGES[code] ??
-      (code === 'NEW_PASSWORD_REJECTED' ? payload.message : undefined) ??
+      (SERVER_WORDED.has(code) ? payload.message : undefined) ??
       `Request failed (${response.status}).`;
     throw new ApiError(response.status, code, text);
   }

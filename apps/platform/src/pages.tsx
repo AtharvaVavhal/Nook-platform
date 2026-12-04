@@ -1,10 +1,7 @@
-import { useCallback, useEffect, useState, type ReactNode } from 'react';
-import { api, post } from './api';
-import { needsStepUp } from './logic';
-import { messageOf, PasswordForm, RecoveryCodes } from './auth';
-
-const when = (iso: string) =>
-  new Date(iso).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+import { useState } from 'react';
+import { post } from './api';
+import { PasswordForm, RecoveryCodes } from './auth';
+import { Loaded, useLoad, useSensitive, when } from './shared';
 
 export function Heading({ title, text }: { title: string; text: string }) {
   return (
@@ -41,40 +38,6 @@ export function NotBuilt({
       </div>
     </>
   );
-}
-
-function useLoad<T>(path: string) {
-  const [data, setData] = useState<T | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const load = useCallback(() => {
-    setError(null);
-    api<T>(path)
-      .then(setData)
-      .catch((failure: unknown) => setError(messageOf(failure)));
-  }, [path]);
-  useEffect(load, [load]);
-  return { data, error, load };
-}
-
-function Loaded<T>({
-  state,
-  children,
-}: {
-  state: { data: T | null; error: string | null; load: () => void };
-  children: (data: T) => ReactNode;
-}) {
-  if (state.error) {
-    return (
-      <p className="auth-form-error" role="alert">
-        {state.error}{' '}
-        <button type="button" className="auth-link" onClick={state.load}>
-          Try again
-        </button>
-      </p>
-    );
-  }
-  if (!state.data) return <p role="status">Loading…</p>;
-  return <>{children(state.data)}</>;
 }
 
 interface AuditEvent {
@@ -144,75 +107,12 @@ interface Session {
 export function SettingsPage() {
   const sessions = useLoad<Session[]>('/sessions');
   const [codes, setCodes] = useState<string[] | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [pending, setPending] = useState<(() => Promise<void>) | null>(null);
-  const [code, setCode] = useState('');
-
-  /** Runs a sensitive action; if the API asks for a fresh second factor, asks for the code and runs it again. */
-  async function sensitive(action: () => Promise<void>) {
-    setError(null);
-    setNotice(null);
-    try {
-      await action();
-    } catch (failure) {
-      if (needsStepUp(failure)) {
-        setPending(() => action);
-      } else setError(messageOf(failure));
-    }
-  }
+  const action = useSensitive();
 
   return (
     <>
       <Heading title="Settings" text="Your password, recovery codes and signed-in sessions." />
-      {notice ? (
-        <p className="admin-ok" role="status">
-          {notice}
-        </p>
-      ) : null}
-      {error ? (
-        <p className="auth-form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      {pending ? (
-        <form
-          className="admin-panel"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const action = pending;
-            void sensitive(async () => {
-              await post('/auth/step-up', { code });
-              setPending(null);
-              setCode('');
-              await action();
-            });
-          }}
-        >
-          <h2>Confirm it is you</h2>
-          <div className="auth-field">
-            <label>
-              Authenticator code
-              <input
-                required
-                autoFocus
-                inputMode="numeric"
-                autoComplete="one-time-code"
-                value={code}
-                onChange={(e) => setCode(e.target.value)}
-              />
-            </label>
-          </div>
-          <div className="auth-actions">
-            <button type="button" className="outline-button" onClick={() => setPending(null)}>
-              Cancel
-            </button>
-            <button type="submit" className="primary-button">
-              Confirm
-            </button>
-          </div>
-        </form>
-      ) : null}
+      {action.panels}
 
       <section className="admin-panel">
         <h2>Sessions</h2>
@@ -231,9 +131,9 @@ export function SettingsPage() {
                       type="button"
                       className="outline-button"
                       onClick={() =>
-                        void sensitive(async () => {
+                        void action.run(async () => {
                           await post(`/sessions/${session.id}/revoke`);
-                          setNotice('Session ended.');
+                          action.setNotice('Session ended.');
                           sessions.load();
                         })
                       }
@@ -259,7 +159,7 @@ export function SettingsPage() {
               type="button"
               className="outline-button"
               onClick={() =>
-                void sensitive(async () => {
+                void action.run(async () => {
                   const result = await post<{ recoveryCodes: string[] }>('/recovery-codes');
                   setCodes(result.recoveryCodes);
                 })
@@ -273,7 +173,9 @@ export function SettingsPage() {
 
       <section className="admin-panel">
         <h2>Password</h2>
-        <PasswordForm onDone={() => setNotice('Password changed. Other sessions were ended.')} />
+        <PasswordForm
+          onDone={() => action.setNotice('Password changed. Other sessions were ended.')}
+        />
       </section>
     </>
   );

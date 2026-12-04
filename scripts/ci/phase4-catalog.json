@@ -119,6 +119,10 @@
     {
       "name": "20261206090000_platform_admin",
       "checksum": "af2bc6968abcdf2029e83d8f08e177b73e2024d9f22e1b0ae35ff67c6e828c61"
+    },
+    {
+      "name": "20261207090000_platform_hostel_management",
+      "checksum": "8a19da6487997fa8e9fd220beab2b15e7d7b77d155826d29d2add88c330a991a"
     }
   ],
   "catalog": {
@@ -2920,6 +2924,106 @@
         "identity": "",
         "generated": "",
         "default": "substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)"
+      },
+      {
+        "relation": "organizations",
+        "name": "pending_activation",
+        "position": 7,
+        "type": "boolean",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "false"
+      },
+      {
+        "relation": "organizations",
+        "name": "suspended_at",
+        "position": 8,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "suspension_kind",
+        "position": 9,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "suspension_reason",
+        "position": 10,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "invoicing_from_month",
+        "position": 11,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "contact_name",
+        "position": 12,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "contact_phone",
+        "position": 13,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "contact_email",
+        "position": 14,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "city",
+        "position": 15,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "bed_capacity",
+        "position": 16,
+        "type": "integer",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
       },
       {
         "relation": "payment_idempotency_keys",
@@ -6603,6 +6707,24 @@
       },
       {
         "relation": "organizations",
+        "name": "organizations_bed_capacity_range",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((bed_capacity >= 0) AND (bed_capacity <= 10000)))"
+      },
+      {
+        "relation": "organizations",
+        "name": "organizations_invoicing_from_month_format",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((invoicing_from_month ~ '^[0-9]{4}-(0[1-9]|1[0-2])$'::text))"
+      },
+      {
+        "relation": "organizations",
         "name": "organizations_pkey",
         "type": "p",
         "validated": true,
@@ -6618,6 +6740,24 @@
         "deferrable": false,
         "deferred": false,
         "definition": "CHECK ((public_id ~ '^[0-9a-f]{12}$'::text))"
+      },
+      {
+        "relation": "organizations",
+        "name": "organizations_suspension_complete",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((suspended_at IS NULL) AND (suspension_kind IS NULL) AND (suspension_reason IS NULL)) OR ((suspended_at IS NOT NULL) AND (suspension_kind IS NOT NULL) AND (suspension_reason IS NOT NULL))))"
+      },
+      {
+        "relation": "organizations",
+        "name": "organizations_suspension_kind_valid",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((suspension_kind = ANY (ARRAY['COMMERCIAL'::text, 'SECURITY'::text])))"
       },
       {
         "relation": "payment_idempotency_keys",

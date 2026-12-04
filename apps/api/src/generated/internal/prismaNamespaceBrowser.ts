@@ -122,7 +122,17 @@ export const OrganizationScalarFieldEnum = {
   status: 'status',
   publicId: 'publicId',
   createdAt: 'createdAt',
-  updatedAt: 'updatedAt'
+  updatedAt: 'updatedAt',
+  pendingActivation: 'pendingActivation',
+  suspendedAt: 'suspendedAt',
+  suspensionKind: 'suspensionKind',
+  suspensionReason: 'suspensionReason',
+  invoicingFromMonth: 'invoicingFromMonth',
+  contactName: 'contactName',
+  contactPhone: 'contactPhone',
+  contactEmail: 'contactEmail',
+  city: 'city',
+  bedCapacity: 'bedCapacity'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]

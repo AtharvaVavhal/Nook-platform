@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, post } from './api';
 import { Card, loadMe, messageOf, PasswordForm, SecondFactor, SignIn, type Me } from './auth';
-import { needsSignIn, SECTIONS, sectionFromHash, type Section } from './logic';
+import { hostelFromHash, needsSignIn, SECTIONS, sectionFromHash, type Section } from './logic';
+import { AccountsPage, HostelPage, HostelsPage } from './manage';
 import { AuditPage, Heading, NotBuilt, SettingsPage } from './pages';
 
 type State =
@@ -64,11 +65,13 @@ export function App() {
 
 function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
   const [section, setSection] = useState<Section>(() => sectionFromHash(window.location.hash));
+  const [hostelId, setHostelId] = useState(() => hostelFromHash(window.location.hash));
   const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const change = () => {
       setSection(sectionFromHash(window.location.hash));
+      setHostelId(hostelFromHash(window.location.hash));
       setMenuOpen(false);
       // A session that ended elsewhere sends the administrator back to sign-in on the next navigation.
       loadMe().catch((failure: unknown) => {
@@ -139,40 +142,28 @@ function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
             {error}
           </p>
         ) : null}
-        <Page section={section} />
+        <Page section={section} hostelId={hostelId} />
       </main>
     </div>
   );
 }
 
-function Page({ section }: { section: Section }) {
+function Page({ section, hostelId }: { section: Section; hostelId: string | null }) {
   switch (section) {
     case 'overview':
       return (
         <>
           <Heading
             title="Overview"
-            text="You are signed in with two-step verification. Platform figures arrive with later phases."
+            text="You are signed in with two-step verification. Platform figures arrive with a later phase."
           />
           <NotBuiltBody />
         </>
       );
     case 'hostels':
-      return (
-        <NotBuilt
-          title="Hostels"
-          phase={2}
-          items={['Create a hostel and its owner', 'View a hostel', 'Suspend and reactivate']}
-        />
-      );
+      return hostelId ? <HostelPage key={hostelId} id={hostelId} /> : <HostelsPage />;
     case 'accounts':
-      return (
-        <NotBuilt
-          title="Accounts"
-          phase={2}
-          items={['Reset a temporary password', 'Disable and reactivate access', 'End sessions']}
-        />
-      );
+      return <AccountsPage />;
     case 'subscriptions':
       return (
         <NotBuilt
@@ -191,9 +182,9 @@ function Page({ section }: { section: Section }) {
 function NotBuiltBody() {
   return (
     <div className="empty-state">
-      <p className="environment-badge">NOT BUILT YET · PHASES 2 AND 3</p>
+      <p className="environment-badge">NOT BUILT YET · PHASE 3</p>
       <h2>No platform figures yet</h2>
-      <p>Hostel, bed and subscription totals will appear here once they come from the database.</p>
+      <p>Totals will appear here. Hostel counts are on the Hostels page.</p>
     </div>
   );
 }

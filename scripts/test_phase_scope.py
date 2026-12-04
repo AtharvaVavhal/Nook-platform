@@ -35,6 +35,7 @@ FILES = [
     "docs/resident-portal/RESIDENT_REGISTRATION_PHASE_2.md",
     "docs/designer/HOSTEL_DESIGNER.md",
     "docs/platform/SUPERADMIN_PHASE1.md",
+    "docs/platform/SUPERADMIN_PHASE2.md",
     "docs/security-deposit/P1_5_FINAL_CLOSURE_REPORT.md",
     "scripts/secret_scan.py", "scripts/verify_m0_scope.py", "scripts/verify_phase_scope.py",
     "scripts/phase_scope.json", "scripts/test_phase_scope.py", "scripts/db_guard.py",

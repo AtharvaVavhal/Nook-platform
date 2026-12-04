@@ -92,9 +92,12 @@ export class InvoiceSchedulerService {
       const orgs = await this.prisma.db.organization.findMany({
         where: {
           status: 'ACTIVE',
+          // Suspended and not-yet-activated hostels are not invoiced.
+          suspendedAt: null,
+          pendingActivation: false,
           ...(options.organizationIds ? { id: { in: [...options.organizationIds] } } : {}),
         },
-        select: { id: true },
+        select: { id: true, invoicingFromMonth: true },
         orderBy: { id: 'asc' },
       });
       log.info('invoice scheduler started', {
@@ -108,6 +111,8 @@ export class InvoiceSchedulerService {
       const results: OrgMonthResult[] = [];
       for (const org of orgs) {
         for (const month of months) {
+          // Months before activation or reactivation are never invoiced automatically.
+          if (org.invoicingFromMonth && month < org.invoicingFromMonth) continue;
           results.push(
             await this.processOrgMonth(org.id, month, {
               runId,

@@ -1,5 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import { createHash, randomBytes } from 'node:crypto';
+import { isSuspended } from '../common/hostel-state.js';
 import { AUTH_REPOSITORY } from './auth.repository.js';
 import type { AuthRepository, AuthenticatedContext } from './auth.types.js';
 
@@ -47,6 +48,7 @@ export class SessionService {
       !session.membership ||
       session.membership.status !== 'ACTIVE' ||
       session.membership.organization.status !== 'ACTIVE' ||
+      isSuspended(session.membership.organization) ||
       session.activeOrganizationId !== session.membership.organizationId
     ) {
       return null;

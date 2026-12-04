@@ -1,11 +1,13 @@
 import {
   BadRequestException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Inject,
   Injectable,
   UnauthorizedException,
 } from '@nestjs/common';
+import { isSuspended } from '../common/hostel-state.js';
 import { AUTH_REPOSITORY } from './auth.repository.js';
 import { normalizeLoginIdentifier } from './auth.dto.js';
 import { PasswordHasher } from './password-hasher.js';
@@ -66,9 +68,11 @@ export class AuthService {
     }
 
     const user = await this.repository.findUserByLogin(identifier);
-    const membership = user?.memberships.find(
+    const memberships = (user?.memberships ?? []).filter(
       (candidate) => candidate.status === 'ACTIVE' && candidate.organization.status === 'ACTIVE',
     );
+    const membership =
+      memberships.find((candidate) => !isSuspended(candidate.organization)) ?? memberships[0];
     const passwordHash = user?.passwordHash ?? DUMMY_PASSWORD_HASH;
     const passwordValid = await this.passwords.verify(password, passwordHash);
     const valid = user && user.status === 'ACTIVE' && membership && passwordValid;
@@ -82,6 +86,15 @@ export class AuthService {
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS' });
     }
     await Promise.all([pair, account].map((key) => this.throttle.reset(key)));
+    if (isSuspended(membership.organization)) {
+      // Said only to someone who has proved they hold the account. A temporary password is not consumed.
+      await this.audit.record('auth.login.failed', {
+        organizationId: membership.organizationId,
+        actorUserId: user.id,
+        metadata: { reason: 'hostel_suspended' },
+      });
+      throw new ForbiddenException({ code: 'HOSTEL_SUSPENDED' });
+    }
     if (
       user.passwordChangeRequired &&
       user.temporaryPasswordExpiresAt &&

@@ -1,7 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ApiError } from './api';
-import { needsSignIn, sectionFromHash, SECTIONS, withStepUp } from './logic';
+import {
+  needsSignIn,
+  accessNote,
+  hostelFromHash,
+  sectionFromHash,
+  SECTIONS,
+  withStepUp,
+} from './logic';
 
 const refused = (status: number, code: string) => new ApiError(status, code, code);
 
@@ -51,5 +58,25 @@ test('step-up: confirms and retries once, only when the API asks, only with a co
       '123456',
     ),
     { code: 'CURRENT_PASSWORD_INVALID' },
+  );
+});
+
+test('hostel links resolve and an account shows its most restrictive state first', () => {
+  const id = '11111111-2222-3333-4444-555555555555';
+  assert.equal(sectionFromHash(`#/hostels/${id}`), 'hostels');
+  assert.equal(hostelFromHash(`#/hostels/${id}`), id);
+  assert.equal(hostelFromHash('#/hostels/../accounts'), null);
+  const base = {
+    status: 'ACTIVE',
+    access: 'ACTIVE',
+    passwordChangeRequired: false,
+    temporaryPasswordExpired: false,
+    activeSessions: 0,
+  };
+  assert.equal(accessNote(base), 'Active');
+  assert.equal(accessNote({ ...base, status: 'DISABLED', activeSessions: 2 }), 'Disabled');
+  assert.equal(
+    accessNote({ ...base, passwordChangeRequired: true, temporaryPasswordExpired: true }),
+    'Temporary password used or expired',
   );
 });

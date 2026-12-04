@@ -1,19 +1,22 @@
 // Shared helpers for the operator scripts (provision-user, reset-password, revoke-access).
 // These are run by a person with the migrator credential, never exposed as an API.
-import { randomInt, randomUUID } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { userInfo } from 'node:os';
 import { parseArgs } from 'node:util';
 import { createRequire } from 'node:module';
+
+import {
+  TEMP_PASSWORD_HOURS,
+  randomTemporaryPassword,
+} from '../../apps/api/src/auth/temporary-password.js';
 
 const require = createRequire(import.meta.url);
 const pg = require('pg') as typeof import('pg');
 
 export type OpsClient = import('pg').Client;
 
-const TEMP_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'; // no look-alike characters
-/** How long a temporary password stays usable. It also works for one sign-in only. */
-export const TEMP_PASSWORD_HOURS = 24;
+export { TEMP_PASSWORD_HOURS, randomTemporaryPassword };
 export const ROLES = ['OWNER', 'PROPERTY_MANAGER'] as const;
 
 export function fail(message: string): never {
@@ -33,13 +36,6 @@ export function normalizeEmail(email: string | undefined): string {
   const value = (email ?? '').trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) fail('--email must be a valid e-mail address');
   return value;
-}
-
-/** A random temporary password. It is shown once on the operator's terminal and never stored or logged. */
-export function randomTemporaryPassword(length = 20): string {
-  let out = '';
-  for (let i = 0; i < length; i += 1) out += TEMP_ALPHABET[randomInt(TEMP_ALPHABET.length)];
-  return out;
 }
 
 function readEnvFile(path: string): Record<string, string> {

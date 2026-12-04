@@ -618,6 +618,35 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.9": {
+      "status": "approved",
+      "approver": "Repository owner (explicit request in conversation)",
+      "date": "2026-12-04",
+      "ref": "docs/platform/SUPERADMIN_PHASE2.md#scope-approval",
+      "description": "Superadmin hostels and accounts: directory, provisioning, activation, suspension and account controls.",
+      "models": [],
+      "enums": [],
+      "tables": [],
+      "functions": [],
+      "extensions": [],
+      "routes": [
+        "GET /api/v1/platform/hostels",
+        "GET /api/v1/platform/hostels/:id",
+        "POST /api/v1/platform/hostels",
+        "POST /api/v1/platform/hostels/:id/profile",
+        "POST /api/v1/platform/hostels/:id/activate",
+        "POST /api/v1/platform/hostels/:id/suspend",
+        "POST /api/v1/platform/hostels/:id/reactivate",
+        "POST /api/v1/platform/hostels/:id/owners",
+        "GET /api/v1/platform/accounts",
+        "POST /api/v1/platform/accounts/:id/reset-access",
+        "POST /api/v1/platform/accounts/:id/disable",
+        "POST /api/v1/platform/accounts/:id/enable",
+        "POST /api/v1/platform/accounts/:id/revoke-sessions"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],

@@ -100,6 +100,18 @@ model Organization {
   publicId                 String                     @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)")) @map("public_id")
   createdAt                DateTime                   @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt                DateTime                   @updatedAt @map("updated_at") @db.Timestamptz(6)
+  /// Superadmin lifecycle. Created by the platform: waits for activation. Suspended: staff shut out, residents read only.
+  pendingActivation        Boolean                    @default(false) @map("pending_activation")
+  suspendedAt              DateTime?                  @map("suspended_at") @db.Timestamptz(6)
+  suspensionKind           String?                    @map("suspension_kind")
+  suspensionReason         String?                    @map("suspension_reason")
+  /// Automatic invoicing never covers a month before this one (YYYY-MM), so nothing is billed retroactively.
+  invoicingFromMonth       String?                    @map("invoicing_from_month")
+  contactName              String?                    @map("contact_name")
+  contactPhone             String?                    @map("contact_phone")
+  contactEmail             String?                    @map("contact_email")
+  city                     String?
+  bedCapacity              Int?                       @map("bed_capacity")
   memberships              Membership[]
   properties               Property[]
   auditEvents              AuditEvent[]

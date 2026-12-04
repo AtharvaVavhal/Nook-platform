@@ -81,6 +81,17 @@ export class AccessGuard implements CanActivate {
       const resident = await this.residentSessions?.authenticate(this.residentSecret(request));
       if (!resident) throw new UnauthorizedException({ code: 'UNAUTHENTICATED' });
       (request as ResidentAuthenticatedRequest).residentAuth = resident;
+      // A suspended hostel's residents may read and sign out, nothing else. Covers resident routes added later too.
+      const method = (request as { method?: string }).method;
+      const path = (request.originalUrl ?? '').split('?')[0] ?? '';
+      if (
+        resident.serviceRestricted &&
+        method !== 'GET' &&
+        method !== 'HEAD' &&
+        !path.endsWith('/resident-auth/logout')
+      ) {
+        throw new ForbiddenException({ code: 'HOSTEL_SERVICE_RESTRICTED' });
+      }
       if (access.permission && !residentHasPermission(access.permission)) {
         throw new ForbiddenException({ code: 'INSUFFICIENT_ROLE' });
       }

@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   HttpException,
   HttpStatus,
   Inject,
@@ -10,6 +11,7 @@ import {
 } from '@nestjs/common';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { PrismaService } from '../database/prisma.service.js';
+import { acceptsNewBusiness } from '../common/hostel-state.js';
 import type { Prisma } from '../generated/client.js';
 import { log } from '../observability/json-logger.js';
 import {
@@ -83,7 +85,13 @@ export class ApplicantService {
       typeof publicId === 'string' && /^[0-9a-f]{12}$/.test(publicId)
         ? await this.prisma.db.organization.findFirst({
             where: { publicId, status: 'ACTIVE' },
-            select: { id: true, name: true, registrationSettings: true },
+            select: {
+              id: true,
+              name: true,
+              registrationSettings: true,
+              suspendedAt: true,
+              pendingActivation: true,
+            },
           })
         : null;
     if (!found) throw new NotFoundException({ code: 'HOSTEL_NOT_FOUND' });
@@ -131,7 +139,7 @@ export class ApplicantService {
     ]);
     const known = application > 0 || account > 0 || records.length > 0;
     if (!known) {
-      if (!hostel.registrationSettings?.enabled) return answer;
+      if (!hostel.registrationSettings?.enabled || !acceptsNewBusiness(hostel)) return answer;
       // A daily ceiling per hostel on messages to numbers it has never seen: the limit that protects the message budget.
       const admitted = await this.throttle.hit(
         { scope: 'REG_DAILY_HOSTEL', value: hostel.id },
@@ -260,7 +268,9 @@ export class ApplicantService {
       const records = await residentsWithPhone(db, hostel.id, phone);
       const active = records.find((r) => r.status === 'ACTIVE');
       if (records.length && !active) return { state: 'INACTIVE' };
-      if (!active && !hostel.registrationSettings?.enabled) return { state: 'CLOSED' };
+      // Suspended or not yet activated: no new registration record, not even for someone already in the books.
+      if (!acceptsNewBusiness(hostel) || (!active && !hostel.registrationSettings?.enabled))
+        return { state: 'CLOSED' };
       application = await db.registrationApplication.upsert({
         where: key,
         update: {},
@@ -343,6 +353,12 @@ export class ApplicantService {
     version: unknown,
     change: (current: Details) => Prisma.RegistrationApplicationUpdateManyMutationInput,
   ) {
+    const hostel = await this.prisma.db.organization.findUniqueOrThrow({
+      where: { id: applicant.organizationId },
+      select: { suspendedAt: true, pendingActivation: true },
+    });
+    if (!acceptsNewBusiness(hostel))
+      throw new ForbiddenException({ code: 'HOSTEL_REGISTRATION_PAUSED' });
     const row = await this.own(applicant);
     if (!(OPEN_FOR_APPLICANT as readonly string[]).includes(row.status))
       throw new ConflictException({ code: 'NOT_EDITABLE' });

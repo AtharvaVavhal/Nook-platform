@@ -301,6 +301,10 @@ export class ResidentAuthService {
   }
 
   me(context: ResidentAuthContext) {
-    return { displayName: context.displayName, organizationName: context.organizationName };
+    return {
+      displayName: context.displayName,
+      organizationName: context.organizationName,
+      ...(context.serviceRestricted ? { serviceRestricted: true } : {}),
+    };
   }
 }

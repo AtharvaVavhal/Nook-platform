@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useProfile } from '../auth/AuthContext.js';
+import { Banner } from '../ui/Feedback.js';
 import { sectionOf, titleOf, type Route } from '../lib/route.js';
 import { Icon } from '../ui/Icon.js';
 import { Logo } from '../ui/Logo.js';
@@ -63,7 +64,15 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
           <ProfileMenu />
         </header>
         <main id="main" className="rp-main" tabIndex={-1}>
-          <div className="rp-content">{children}</div>
+          <div className="rp-content">
+            {profile.serviceRestricted ? (
+              <Banner tone="warning" role="status">
+                Nook service for {profile.organizationName} is currently restricted. You can still
+                see your records, but nothing new can be submitted. Please contact your hostel.
+              </Banner>
+            ) : null}
+            {children}
+          </div>
         </main>
       </div>
 

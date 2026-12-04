@@ -51,6 +51,7 @@ export interface AuthMembershipRecord {
     readonly name: string;
     readonly status: 'ACTIVE' | 'DISABLED';
     readonly publicId?: string;
+    readonly suspendedAt?: Date | null;
   };
 }
 

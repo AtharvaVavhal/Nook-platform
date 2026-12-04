@@ -8,6 +8,8 @@ export interface ResidentAuthContext {
   readonly organizationId: string;
   readonly organizationName: string;
   readonly displayName: string;
+  /** The hostel is suspended: reading is allowed, changing anything is not. */
+  readonly serviceRestricted?: boolean;
 }
 
 export type ResidentAuthenticatedRequest = HttpRequest & {
