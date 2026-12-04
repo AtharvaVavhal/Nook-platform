@@ -48,6 +48,14 @@ jobs:
         run: npx --no-install prettier --check apps/web
       - name: Frontend unit tests
         run: npm run test --workspace @nook/web
+      - name: Platform admin TypeScript
+        run: npm run typecheck --workspace @nook/platform
+      - name: Platform admin ESLint
+        run: npx --no-install eslint apps/platform
+      - name: Platform admin Prettier
+        run: npx --no-install prettier --check apps/platform
+      - name: Platform admin unit tests
+        run: npm run test --workspace @nook/platform
       - name: Resident TypeScript
         run: npm run typecheck --workspace @nook/resident
       - name: Resident ESLint

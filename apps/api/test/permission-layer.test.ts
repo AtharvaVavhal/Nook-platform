@@ -265,7 +265,36 @@ test('anonymous callers get 401 on every non-public route and public routes need
     const res = await call(route);
     if (access.kind === 'public')
       assert.notEqual(res.body?.code, 'UNAUTHENTICATED', `${route.method} ${route.path}`);
+    // Superadmin is switched off in this suite (no PLATFORM_WEB_ORIGIN): its routes do not exist, whoever calls.
+    else if (access.kind === 'platform')
+      assert.equal(res.status, 404, `${route.method} ${route.path}`);
     else assert.equal(res.status, 401, `${route.method} ${route.path}`);
+  }
+});
+
+test('the Superadmin routes are exactly these, each with its stage, and all live under /platform', () => {
+  const declared = routes
+    .filter((r) => accessOf(r)?.kind === 'platform')
+    .map((r) => {
+      const access = accessOf(r) as { stage: string };
+      return `${r.method} ${r.path} ${access.stage}`;
+    });
+  assert.deepEqual(declared.sort(), [
+    'GET /platform/audit-events active',
+    'GET /platform/auth/csrf anonymous',
+    'GET /platform/auth/me active',
+    'GET /platform/sessions active',
+    'POST /platform/auth/login anonymous',
+    'POST /platform/auth/logout any',
+    'POST /platform/auth/mfa/enroll pending',
+    'POST /platform/auth/mfa/verify pending',
+    'POST /platform/auth/password sensitive',
+    'POST /platform/auth/step-up active',
+    'POST /platform/recovery-codes sensitive',
+    'POST /platform/sessions/:id/revoke sensitive',
+  ]);
+  for (const route of routes) {
+    assert.equal(route.path.startsWith('/platform/'), accessOf(route)!.kind === 'platform');
   }
 });
 

@@ -66,7 +66,7 @@ function migrationCopy(t) {
   copyFileSync(join(source, 'migration_lock.toml'), join(directory, 'migration_lock.toml'));
   return directory;
 }
-test('approved source migration set has exactly 29 lexically ordered hashes', () =>
+test('approved source migration set has exactly 30 lexically ordered hashes', () =>
   verifyMigrationFiles(source, manifest));
 for (const [name, mutate] of [
   ['count', (m) => m.migrations.pop()],
@@ -479,9 +479,11 @@ test('deployment wrapper stages exact history, isolates CLI environment and gate
                   ...Object.keys(SCHEMA.tables).map((name) => ({
                     name,
                     privileges:
-                      name === 'audit_events' || APPEND_ONLY_RUNTIME_TABLES.includes(name)
-                        ? ['INSERT', 'SELECT']
-                        : ['INSERT', 'SELECT', 'UPDATE'],
+                      name === 'platform_admins'
+                        ? ['SELECT', 'UPDATE']
+                        : name === 'audit_events' || APPEND_ONLY_RUNTIME_TABLES.includes(name)
+                          ? ['INSERT', 'SELECT']
+                          : ['INSERT', 'SELECT', 'UPDATE'],
                   })),
                   { name: 'effective_stay_assignments', privileges: ['SELECT'] },
                 ]
@@ -810,7 +812,7 @@ test('runtime grants keep invoice_voids append-only and preserve every other tab
   assert.match(queries[0], /tablename <> '_prisma_migrations'/);
   const tableGrants = queries.slice(1, -1);
   assert.equal(tableGrants.length, FULL_APPLICATION_TABLES.length + 1);
-  assert.equal(tableGrants.length, 44);
+  assert.equal(tableGrants.length, 47);
   assert.ok(
     tableGrants.includes(
       'GRANT SELECT, INSERT ON TABLE public."invoice_voids" TO "synthetic_runtime"',
@@ -818,9 +820,11 @@ test('runtime grants keep invoice_voids append-only and preserve every other tab
   );
   for (const table of FULL_APPLICATION_TABLES) {
     const privileges =
-      APPEND_ONLY_RUNTIME_TABLES.includes(table) || table === 'audit_events'
-        ? 'SELECT, INSERT'
-        : 'SELECT, INSERT, UPDATE';
+      table === 'platform_admins'
+        ? 'SELECT, UPDATE'
+        : APPEND_ONLY_RUNTIME_TABLES.includes(table) || table === 'audit_events'
+          ? 'SELECT, INSERT'
+          : 'SELECT, INSERT, UPDATE';
     assert.ok(
       tableGrants.includes(`GRANT ${privileges} ON TABLE public."${table}" TO "synthetic_runtime"`),
     );

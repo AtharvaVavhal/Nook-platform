@@ -38,6 +38,7 @@ export interface AuthUserRecord {
   readonly displayName: string;
   readonly status: 'ACTIVE' | 'DISABLED';
   readonly passwordChangeRequired: boolean;
+  readonly temporaryPasswordExpiresAt?: Date | null;
 }
 
 export interface AuthMembershipRecord {
@@ -70,6 +71,8 @@ export interface AuthRepository {
     loginIdentifier: string,
   ): Promise<(AuthUserRecord & { readonly memberships: AuthMembershipRecord[] }) | null>;
   updateLastLogin(userId: string, lastLoginAt: Date): Promise<void>;
+  /** Consumes a time-limited temporary password. False if it has expired or was already used. */
+  claimTemporaryPassword(userId: string): Promise<boolean>;
   createSession(input: {
     tokenHash: string;
     userId: string;

@@ -4,6 +4,7 @@
 import { PasswordHasher } from '../../apps/api/src/auth/password-hasher.js';
 import {
   ROLES,
+  TEMP_PASSWORD_HOURS,
   audit,
   connect,
   fail,
@@ -60,9 +61,10 @@ try {
   }
   const userId = (
     await client.query(
-      `INSERT INTO users (login_identifier, password_hash, display_name, password_change_required, updated_at)
-       VALUES ($1, $2, $3, true, now()) RETURNING id`,
-      [email, passwordHash, name],
+      `INSERT INTO users (login_identifier, password_hash, display_name, password_change_required,
+                          temporary_password_expires_at, updated_at)
+       VALUES ($1, $2, $3, true, now() + make_interval(hours => $4), now()) RETURNING id`,
+      [email, passwordHash, name, TEMP_PASSWORD_HOURS],
     )
   ).rows[0].id;
   await client.query(

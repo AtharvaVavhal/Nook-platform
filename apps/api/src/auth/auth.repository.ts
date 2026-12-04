@@ -36,6 +36,15 @@ export class PrismaAuthRepository implements AuthRepository {
     `;
   }
 
+  async claimTemporaryPassword(userId: string): Promise<boolean> {
+    const now = new Date();
+    const claimed = await this.prisma.db.user.updateMany({
+      where: { id: userId, temporaryPasswordUsedAt: null, temporaryPasswordExpiresAt: { gt: now } },
+      data: { temporaryPasswordUsedAt: now },
+    });
+    return claimed.count === 1;
+  }
+
   async createSession(input: {
     tokenHash: string;
     userId: string;
@@ -91,7 +100,12 @@ export class PrismaAuthRepository implements AuthRepository {
     return this.prisma.db.$transaction(async (tx) => {
       await tx.user.update({
         where: { id: input.userId },
-        data: { passwordHash: input.passwordHash, passwordChangeRequired: false },
+        data: {
+          passwordHash: input.passwordHash,
+          passwordChangeRequired: false,
+          temporaryPasswordExpiresAt: null,
+          temporaryPasswordUsedAt: null,
+        },
       });
       const revoked = await tx.session.updateMany({
         where: { userId: input.userId, revokedAt: null, id: { not: input.keepSessionId } },

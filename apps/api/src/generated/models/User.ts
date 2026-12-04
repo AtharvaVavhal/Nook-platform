@@ -31,6 +31,8 @@ export type UserMinAggregateOutputType = {
   displayName: string | null
   status: $Enums.UserStatus | null
   passwordChangeRequired: boolean | null
+  temporaryPasswordExpiresAt: Date | null
+  temporaryPasswordUsedAt: Date | null
   lastLoginAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -43,6 +45,8 @@ export type UserMaxAggregateOutputType = {
   displayName: string | null
   status: $Enums.UserStatus | null
   passwordChangeRequired: boolean | null
+  temporaryPasswordExpiresAt: Date | null
+  temporaryPasswordUsedAt: Date | null
   lastLoginAt: Date | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -55,6 +59,8 @@ export type UserCountAggregateOutputType = {
   displayName: number
   status: number
   passwordChangeRequired: number
+  temporaryPasswordExpiresAt: number
+  temporaryPasswordUsedAt: number
   lastLoginAt: number
   createdAt: number
   updatedAt: number
@@ -69,6 +75,8 @@ export type UserMinAggregateInputType = {
   displayName?: true
   status?: true
   passwordChangeRequired?: true
+  temporaryPasswordExpiresAt?: true
+  temporaryPasswordUsedAt?: true
   lastLoginAt?: true
   createdAt?: true
   updatedAt?: true
@@ -81,6 +89,8 @@ export type UserMaxAggregateInputType = {
   displayName?: true
   status?: true
   passwordChangeRequired?: true
+  temporaryPasswordExpiresAt?: true
+  temporaryPasswordUsedAt?: true
   lastLoginAt?: true
   createdAt?: true
   updatedAt?: true
@@ -93,6 +103,8 @@ export type UserCountAggregateInputType = {
   displayName?: true
   status?: true
   passwordChangeRequired?: true
+  temporaryPasswordExpiresAt?: true
+  temporaryPasswordUsedAt?: true
   lastLoginAt?: true
   createdAt?: true
   updatedAt?: true
@@ -178,6 +190,8 @@ export type UserGroupByOutputType = {
   displayName: string
   status: $Enums.UserStatus
   passwordChangeRequired: boolean
+  temporaryPasswordExpiresAt: Date | null
+  temporaryPasswordUsedAt: Date | null
   lastLoginAt: Date | null
   createdAt: Date
   updatedAt: Date
@@ -211,6 +225,8 @@ export type UserWhereInput = {
   displayName?: Prisma.StringFilter<"User"> | string
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFilter<"User"> | boolean
+  temporaryPasswordExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -240,6 +256,8 @@ export type UserOrderByWithRelationInput = {
   displayName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   passwordChangeRequired?: Prisma.SortOrder
+  temporaryPasswordExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  temporaryPasswordUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -272,6 +290,8 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   displayName?: Prisma.StringFilter<"User"> | string
   status?: Prisma.EnumUserStatusFilter<"User"> | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFilter<"User"> | boolean
+  temporaryPasswordExpiresAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   lastLoginAt?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"User"> | Date | string
@@ -301,6 +321,8 @@ export type UserOrderByWithAggregationInput = {
   displayName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   passwordChangeRequired?: Prisma.SortOrder
+  temporaryPasswordExpiresAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  temporaryPasswordUsedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -319,6 +341,8 @@ export type UserScalarWhereWithAggregatesInput = {
   displayName?: Prisma.StringWithAggregatesFilter<"User"> | string
   status?: Prisma.EnumUserStatusWithAggregatesFilter<"User"> | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  temporaryPasswordExpiresAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   lastLoginAt?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"User"> | Date | string
@@ -331,6 +355,8 @@ export type UserCreateInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -360,6 +386,8 @@ export type UserUncheckedCreateInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -389,6 +417,8 @@ export type UserUpdateInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -418,6 +448,8 @@ export type UserUncheckedUpdateInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -447,6 +479,8 @@ export type UserCreateManyInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -459,6 +493,8 @@ export type UserUpdateManyMutationInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -471,6 +507,8 @@ export type UserUncheckedUpdateManyInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -483,6 +521,8 @@ export type UserCountOrderByAggregateInput = {
   displayName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   passwordChangeRequired?: Prisma.SortOrder
+  temporaryPasswordExpiresAt?: Prisma.SortOrder
+  temporaryPasswordUsedAt?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -495,6 +535,8 @@ export type UserMaxOrderByAggregateInput = {
   displayName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   passwordChangeRequired?: Prisma.SortOrder
+  temporaryPasswordExpiresAt?: Prisma.SortOrder
+  temporaryPasswordUsedAt?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -507,6 +549,8 @@ export type UserMinOrderByAggregateInput = {
   displayName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   passwordChangeRequired?: Prisma.SortOrder
+  temporaryPasswordExpiresAt?: Prisma.SortOrder
+  temporaryPasswordUsedAt?: Prisma.SortOrder
   lastLoginAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -787,6 +831,8 @@ export type UserCreateWithoutMembershipsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -815,6 +861,8 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -859,6 +907,8 @@ export type UserUpdateWithoutMembershipsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -887,6 +937,8 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -915,6 +967,8 @@ export type UserCreateWithoutSessionsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -943,6 +997,8 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -987,6 +1043,8 @@ export type UserUpdateWithoutSessionsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1015,6 +1073,8 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1043,6 +1103,8 @@ export type UserCreateWithoutAuditEventsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1071,6 +1133,8 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1115,6 +1179,8 @@ export type UserUpdateWithoutAuditEventsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1143,6 +1209,8 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1171,6 +1239,8 @@ export type UserCreateWithoutDepositTransactionsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1199,6 +1269,8 @@ export type UserUncheckedCreateWithoutDepositTransactionsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1243,6 +1315,8 @@ export type UserUpdateWithoutDepositTransactionsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1271,6 +1345,8 @@ export type UserUncheckedUpdateWithoutDepositTransactionsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1299,6 +1375,8 @@ export type UserCreateWithoutEnquiryFollowUpsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1327,6 +1405,8 @@ export type UserUncheckedCreateWithoutEnquiryFollowUpsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1371,6 +1451,8 @@ export type UserUpdateWithoutEnquiryFollowUpsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1399,6 +1481,8 @@ export type UserUncheckedUpdateWithoutEnquiryFollowUpsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1427,6 +1511,8 @@ export type UserCreateWithoutPaymentReversalsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1455,6 +1541,8 @@ export type UserUncheckedCreateWithoutPaymentReversalsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1499,6 +1587,8 @@ export type UserUpdateWithoutPaymentReversalsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1527,6 +1617,8 @@ export type UserUncheckedUpdateWithoutPaymentReversalsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1555,6 +1647,8 @@ export type UserCreateWithoutInvoiceAdjustmentsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1583,6 +1677,8 @@ export type UserUncheckedCreateWithoutInvoiceAdjustmentsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1627,6 +1723,8 @@ export type UserUpdateWithoutInvoiceAdjustmentsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1655,6 +1753,8 @@ export type UserUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1683,6 +1783,8 @@ export type UserCreateWithoutInvoiceVoidsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1711,6 +1813,8 @@ export type UserUncheckedCreateWithoutInvoiceVoidsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1755,6 +1859,8 @@ export type UserUpdateWithoutInvoiceVoidsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1783,6 +1889,8 @@ export type UserUncheckedUpdateWithoutInvoiceVoidsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1811,6 +1919,8 @@ export type UserCreateWithoutCorrectionsRequestedInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1839,6 +1949,8 @@ export type UserUncheckedCreateWithoutCorrectionsRequestedInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1872,6 +1984,8 @@ export type UserCreateWithoutCorrectionsDecidedInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1900,6 +2014,8 @@ export type UserUncheckedCreateWithoutCorrectionsDecidedInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1944,6 +2060,8 @@ export type UserUpdateWithoutCorrectionsRequestedInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1972,6 +2090,8 @@ export type UserUncheckedUpdateWithoutCorrectionsRequestedInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2011,6 +2131,8 @@ export type UserUpdateWithoutCorrectionsDecidedInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2039,6 +2161,8 @@ export type UserUncheckedUpdateWithoutCorrectionsDecidedInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2067,6 +2191,8 @@ export type UserCreateWithoutCorrectionReceiptsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2095,6 +2221,8 @@ export type UserUncheckedCreateWithoutCorrectionReceiptsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2139,6 +2267,8 @@ export type UserUpdateWithoutCorrectionReceiptsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2167,6 +2297,8 @@ export type UserUncheckedUpdateWithoutCorrectionReceiptsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2195,6 +2327,8 @@ export type UserCreateWithoutCorrectionLinksResolvedInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2223,6 +2357,8 @@ export type UserUncheckedCreateWithoutCorrectionLinksResolvedInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2267,6 +2403,8 @@ export type UserUpdateWithoutCorrectionLinksResolvedInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2295,6 +2433,8 @@ export type UserUncheckedUpdateWithoutCorrectionLinksResolvedInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2323,6 +2463,8 @@ export type UserCreateWithoutTransfersInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2351,6 +2493,8 @@ export type UserUncheckedCreateWithoutTransfersInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2395,6 +2539,8 @@ export type UserUpdateWithoutTransfersInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2423,6 +2569,8 @@ export type UserUncheckedUpdateWithoutTransfersInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2451,6 +2599,8 @@ export type UserCreateWithoutAssignmentReplacementsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2479,6 +2629,8 @@ export type UserUncheckedCreateWithoutAssignmentReplacementsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2523,6 +2675,8 @@ export type UserUpdateWithoutAssignmentReplacementsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2551,6 +2705,8 @@ export type UserUncheckedUpdateWithoutAssignmentReplacementsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2579,6 +2735,8 @@ export type UserCreateWithoutTransferReviewRequestsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2607,6 +2765,8 @@ export type UserUncheckedCreateWithoutTransferReviewRequestsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2651,6 +2811,8 @@ export type UserUpdateWithoutTransferReviewRequestsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2679,6 +2841,8 @@ export type UserUncheckedUpdateWithoutTransferReviewRequestsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2707,6 +2871,8 @@ export type UserCreateWithoutTransferReviewResolutionsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2735,6 +2901,8 @@ export type UserUncheckedCreateWithoutTransferReviewResolutionsInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2779,6 +2947,8 @@ export type UserUpdateWithoutTransferReviewResolutionsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2807,6 +2977,8 @@ export type UserUncheckedUpdateWithoutTransferReviewResolutionsInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2835,6 +3007,8 @@ export type UserCreateWithoutResidentAccountsCreatedInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2863,6 +3037,8 @@ export type UserUncheckedCreateWithoutResidentAccountsCreatedInput = {
   displayName: string
   status?: $Enums.UserStatus
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2907,6 +3083,8 @@ export type UserUpdateWithoutResidentAccountsCreatedInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2935,6 +3113,8 @@ export type UserUncheckedUpdateWithoutResidentAccountsCreatedInput = {
   displayName?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
   passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3138,6 +3318,8 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   displayName?: boolean
   status?: boolean
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: boolean
+  temporaryPasswordUsedAt?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3168,6 +3350,8 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   displayName?: boolean
   status?: boolean
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: boolean
+  temporaryPasswordUsedAt?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3180,6 +3364,8 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   displayName?: boolean
   status?: boolean
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: boolean
+  temporaryPasswordUsedAt?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -3192,12 +3378,14 @@ export type UserSelectScalar = {
   displayName?: boolean
   status?: boolean
   passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: boolean
+  temporaryPasswordUsedAt?: boolean
   lastLoginAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "loginIdentifier" | "passwordHash" | "displayName" | "status" | "passwordChangeRequired" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "loginIdentifier" | "passwordHash" | "displayName" | "status" | "passwordChangeRequired" | "temporaryPasswordExpiresAt" | "temporaryPasswordUsedAt" | "lastLoginAt" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   depositTransactions?: boolean | Prisma.User$depositTransactionsArgs<ExtArgs>
   assignmentReplacements?: boolean | Prisma.User$assignmentReplacementsArgs<ExtArgs>
@@ -3252,6 +3440,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
      * True for a temporary password (provisioning or operator reset): the user must set their own before using the app.
      */
     passwordChangeRequired: boolean
+    /**
+     * A temporary password works for one sign-in before this time. Null: issued before expiry existed.
+     */
+    temporaryPasswordExpiresAt: Date | null
+    temporaryPasswordUsedAt: Date | null
     lastLoginAt: Date | null
     createdAt: Date
     updatedAt: Date
@@ -3701,6 +3894,8 @@ export interface UserFieldRefs {
   readonly displayName: Prisma.FieldRef<"User", 'String'>
   readonly status: Prisma.FieldRef<"User", 'UserStatus'>
   readonly passwordChangeRequired: Prisma.FieldRef<"User", 'Boolean'>
+  readonly temporaryPasswordExpiresAt: Prisma.FieldRef<"User", 'DateTime'>
+  readonly temporaryPasswordUsedAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly lastLoginAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"User", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"User", 'DateTime'>

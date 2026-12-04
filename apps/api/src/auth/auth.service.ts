@@ -82,6 +82,19 @@ export class AuthService {
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS' });
     }
     await Promise.all([pair, account].map((key) => this.throttle.reset(key)));
+    if (
+      user.passwordChangeRequired &&
+      user.temporaryPasswordExpiresAt &&
+      !(await this.repository.claimTemporaryPassword(user.id))
+    ) {
+      // The caller knows the password, but it is spent: same answer as a wrong one, reason kept in the audit trail.
+      await this.audit.record('auth.login.failed', {
+        organizationId: membership.organizationId,
+        actorUserId: user.id,
+        metadata: { reason: 'temporary_password_spent' },
+      });
+      throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS' });
+    }
     const session = await this.sessions.create(user.id, membership.organizationId);
     await this.repository.updateLastLogin(user.id, new Date());
     await this.audit.record('auth.login.succeeded', {

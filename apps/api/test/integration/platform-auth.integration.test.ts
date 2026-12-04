@@ -1,0 +1,700 @@
+// Superadmin sign-in, sessions and isolation against real PostgreSQL with the real runtime grants.
+import './helpers/preflight.js';
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import { createHash, randomBytes, randomUUID } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import type { Client } from 'pg';
+import { NestFactory } from '@nestjs/core';
+import type { INestApplication } from '@nestjs/common';
+import { AppModule } from '../../src/app.module.js';
+import { configureApp } from '../../src/app.setup.js';
+import { loadRuntimeConfig } from '../../src/config.js';
+import { log } from '../../src/observability/json-logger.js';
+import { totpCode } from '../../src/platform/totp.js';
+import { ROUTE_ACCESS_KEY } from '../../src/auth/permissions.js';
+import { listRoutes } from '../route-inventory.js';
+import { createMigratorClient, createRuntimeClient } from './helpers/db.js';
+import { requireMigratorDatabaseUrl } from './helpers/env.js';
+
+const ADMIN_ORIGIN = 'https://admin.example.test';
+process.env.PLATFORM_WEB_ORIGIN = ADMIN_ORIGIN;
+process.env.PLATFORM_MFA_KEY = randomBytes(32).toString('base64');
+process.env.TRUST_PROXY_HOPS = '1';
+
+const root = fileURLToPath(new URL('../../../../', import.meta.url));
+const run = promisify(execFile);
+let app: INestApplication;
+let base: string;
+let webOrigin: string;
+let owner: Client; // migrator credential: assertions and fixtures
+let runtime: Client; // the API's own credential
+
+async function ops(script: string, args: string[]) {
+  const url = new URL(requireMigratorDatabaseUrl());
+  const target = `${url.hostname}:${url.port || '5432'}/${url.pathname.slice(1)}`;
+  try {
+    const result = await run(
+      process.execPath,
+      ['--import', 'tsx', `scripts/ops/${script}.ts`, ...args, '--confirm-target', target],
+      { cwd: root, env: process.env },
+    );
+    return { code: 0, out: result.stdout };
+  } catch (error) {
+    const failed = error as { code: number; stdout: string };
+    return { code: failed.code, out: failed.stdout };
+  }
+}
+const temporaryFrom = (out: string) => /\n {3}(\S{20,})\n/.exec(out)![1]!;
+
+/** A browser: keeps cookies, sends Origin, CSRF token and its own source address. */
+function browser(origin: string | undefined = ADMIN_ORIGIN) {
+  const jar = new Map<string, string>();
+  const address = `10.${randomBytes(1)[0]}.${randomBytes(1)[0]}.${randomBytes(1)[0]}`;
+  let csrf = '';
+  const call = async (
+    method: string,
+    path: string,
+    body?: unknown,
+    override: Record<string, string | undefined> = {},
+  ) => {
+    const headers: Record<string, string> = { 'X-Forwarded-For': address };
+    const merged: Record<string, string | undefined> = {
+      Origin: origin,
+      'X-CSRF-Token': csrf || undefined,
+      Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join('; ') || undefined,
+      'Content-Type': body === undefined ? undefined : 'application/json',
+      ...override,
+    };
+    for (const [key, value] of Object.entries(merged))
+      if (value !== undefined) headers[key] = value;
+    const response = await fetch(`${base}${path}`, {
+      method,
+      headers,
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    const setCookies = response.headers.getSetCookie();
+    for (const line of setCookies) {
+      const [pair] = line.split(';');
+      const [name, ...value] = pair!.split('=');
+      jar.set(name!, value.join('='));
+    }
+    const text = await response.text();
+    const json = text ? JSON.parse(text) : {};
+    return { status: response.status, code: json.code, data: json.data, setCookies };
+  };
+  const prepare = async () => {
+    csrf = (await call('GET', '/platform/auth/csrf')).data.csrfToken;
+  };
+  return { call, prepare, jar, csrf: () => csrf };
+}
+
+const stepNow = () => Math.floor(Date.now() / 30000);
+function decodeBase32(text: string): Buffer {
+  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  const bits = [...text].map((c) => alphabet.indexOf(c).toString(2).padStart(5, '0')).join('');
+  return Buffer.from(bits.match(/.{8}/g)!.map((byte) => parseInt(byte, 2)));
+}
+/** Lets a test use a fresh code without waiting 30 seconds. */
+const forgetStep = (email: string) =>
+  owner.query('UPDATE platform_admins SET totp_last_step = NULL WHERE email = $1', [email]);
+
+async function provision() {
+  const email = `root-${randomUUID()}@platform.test.invalid`;
+  const created = await ops('platform-admin', ['create', '--email', email, '--name', 'Test Root']);
+  assert.equal(created.code, 0, created.out);
+  return { email, temporary: temporaryFrom(created.out) };
+}
+
+/** Full first sign-in: password, enrolment, code, new password. */
+async function enrolled() {
+  const admin = await provision();
+  const b = browser();
+  await b.prepare();
+  const login = await b.call('POST', '/platform/auth/login', {
+    email: admin.email,
+    password: admin.temporary,
+  });
+  assert.deepEqual([login.status, login.data.next], [200, 'enroll']);
+  const secret = decodeBase32((await b.call('POST', '/platform/auth/mfa/enroll')).data.secret);
+  const verified = await b.call('POST', '/platform/auth/mfa/verify', {
+    code: totpCode(secret, stepNow()),
+  });
+  assert.equal(verified.status, 200);
+  const password = `Pw-${randomUUID()}`;
+  const changed = await b.call('POST', '/platform/auth/password', {
+    currentPassword: admin.temporary,
+    newPassword: password,
+  });
+  assert.equal(changed.status, 204);
+  return {
+    ...admin,
+    password,
+    secret,
+    browser: b,
+    recovery: verified.data.recoveryCodes as string[],
+  };
+}
+
+test.before(async () => {
+  app = await NestFactory.create(AppModule, { logger: false });
+  const config = loadRuntimeConfig();
+  webOrigin = config.webOrigin;
+  configureApp(app, config);
+  await app.listen(0);
+  base = `${(await app.getUrl()).replace('[::1]', 'localhost')}/api/v1`;
+  owner = createMigratorClient();
+  runtime = createRuntimeClient();
+  await owner.connect();
+  await runtime.connect();
+});
+test.after(async () => {
+  await app.close();
+  await owner.end();
+  await runtime.end();
+});
+
+test('the API credential cannot create or delete a platform administrator', async () => {
+  await assert.rejects(
+    runtime.query(
+      `INSERT INTO platform_admins (email, display_name, password_hash) VALUES ('x@y.invalid','x','x')`,
+    ),
+    /permission denied/,
+  );
+  await assert.rejects(runtime.query('DELETE FROM platform_admins'), /permission denied/);
+});
+
+test('a password alone grants nothing but the second-factor steps', async () => {
+  const admin = await provision();
+  const b = browser();
+  await b.prepare();
+  await b.call('POST', '/platform/auth/login', { email: admin.email, password: admin.temporary });
+  for (const [method, path] of [
+    ['GET', '/platform/auth/me'],
+    ['GET', '/platform/sessions'],
+    ['GET', '/platform/audit-events'],
+    ['POST', '/platform/recovery-codes'],
+    ['POST', '/platform/auth/password'],
+    ['POST', '/platform/auth/step-up'],
+  ] as const) {
+    const res = await b.call(method, path);
+    assert.deepEqual([res.status, res.code], [403, 'MFA_REQUIRED'], path);
+  }
+  // A recovery code cannot stand in for enrolment.
+  const res = await b.call('POST', '/platform/auth/mfa/verify', { recoveryCode: 'aaaa' });
+  assert.equal(res.status, 401);
+});
+
+test('first sign-in: enrol, then change the temporary password before anything else; cookies are locked down', async () => {
+  const admin = await provision();
+  const b = browser();
+  await b.prepare();
+  const login = await b.call('POST', '/platform/auth/login', {
+    email: admin.email,
+    password: admin.temporary,
+  });
+  const cookie = login.setCookies.find((c) => c.startsWith('nook_platform_session='))!;
+  assert.match(cookie, /HttpOnly/i);
+  assert.match(cookie, /SameSite=Strict/i);
+  assert.match(cookie, /Path=\/api\/v1\/platform/i);
+  assert.doesNotMatch(cookie, /Domain=/i);
+  const secret = decodeBase32((await b.call('POST', '/platform/auth/mfa/enroll')).data.secret);
+  const half = b.jar.get('nook_platform_session')!;
+  const verified = await b.call('POST', '/platform/auth/mfa/verify', {
+    code: totpCode(secret, stepNow()),
+  });
+  assert.equal(verified.data.recoveryCodes.length, 10);
+  assert.notEqual(b.jar.get('nook_platform_session'), half, 'the session token is replaced');
+  const reused = await b.call('GET', '/platform/auth/me', undefined, {
+    Cookie: `nook_platform_session=${half}`,
+  });
+  assert.equal(reused.status, 401);
+  const blocked = await b.call('GET', '/platform/audit-events');
+  assert.deepEqual([blocked.status, blocked.code], [403, 'PASSWORD_CHANGE_REQUIRED']);
+
+  // The temporary password is spent: it opens nothing a second time.
+  const other = browser();
+  await other.prepare();
+  const again = await other.call('POST', '/platform/auth/login', {
+    email: admin.email,
+    password: admin.temporary,
+  });
+  assert.equal(again.status, 401);
+
+  const changed = await b.call('POST', '/platform/auth/password', {
+    currentPassword: admin.temporary,
+    newPassword: `Pw-${randomUUID()}`,
+  });
+  assert.equal(changed.status, 204);
+  assert.equal((await b.call('GET', '/platform/audit-events')).status, 200);
+  const stored = await owner.query(
+    'SELECT totp_secret_enc, password_hash FROM platform_admins WHERE email = $1',
+    [admin.email],
+  );
+  assert.match(stored.rows[0].totp_secret_enc, /^v1\./);
+  assert.match(stored.rows[0].password_hash, /^scrypt\$/);
+});
+
+test('an expired temporary password is refused', async () => {
+  const admin = await provision();
+  await owner.query(
+    `UPDATE platform_admins SET temporary_password_expires_at = now() - interval '1 second' WHERE email = $1`,
+    [admin.email],
+  );
+  const b = browser();
+  await b.prepare();
+  const res = await b.call('POST', '/platform/auth/login', {
+    email: admin.email,
+    password: admin.temporary,
+  });
+  assert.deepEqual([res.status, res.code], [401, 'INVALID_CREDENTIALS']);
+});
+
+test('a TOTP code works once; a recovery code works once', async () => {
+  const a = await enrolled();
+  const signIn = async (body: object) => {
+    const b = browser();
+    await b.prepare();
+    await b.call('POST', '/platform/auth/login', { email: a.email, password: a.password });
+    return b.call('POST', '/platform/auth/mfa/verify', body);
+  };
+  await forgetStep(a.email);
+  const code = totpCode(a.secret, stepNow());
+  assert.equal((await signIn({ code })).status, 200);
+  assert.equal((await signIn({ code })).status, 401, 'replayed code');
+  assert.equal((await signIn({ recoveryCode: a.recovery[0] })).status, 200);
+  assert.equal((await signIn({ recoveryCode: a.recovery[0] })).status, 401, 'reused recovery code');
+});
+
+test('sensitive actions need a recent second factor; new recovery codes void the old ones', async () => {
+  const a = await enrolled();
+  await owner.query(
+    `UPDATE platform_sessions SET mfa_verified_at = now() - interval '6 minutes' WHERE revoked_at IS NULL`,
+  );
+  assert.equal((await a.browser.call('GET', '/platform/sessions')).status, 200);
+  const stale = await a.browser.call('POST', '/platform/recovery-codes');
+  assert.deepEqual([stale.status, stale.code], [403, 'STEP_UP_REQUIRED']);
+  const wrong = await a.browser.call('POST', '/platform/auth/step-up', { code: 'abc' });
+  assert.equal(wrong.status, 400);
+  await forgetStep(a.email);
+  const ok = await a.browser.call('POST', '/platform/auth/step-up', {
+    code: totpCode(a.secret, stepNow()),
+  });
+  assert.equal(ok.status, 204);
+  const fresh = await a.browser.call('POST', '/platform/recovery-codes');
+  assert.equal(fresh.data.recoveryCodes.length, 10);
+  const old = await owner.query(
+    `SELECT count(*)::int AS n FROM platform_recovery_codes r JOIN platform_admins a ON a.id = r.platform_admin_id
+     WHERE a.email = $1 AND r.used_at IS NULL AND r.code_hash = $2`,
+    [a.email, createHash('sha256').update(a.recovery[0]!.replaceAll('-', '')).digest('hex')],
+  );
+  assert.equal(old.rows[0].n, 0);
+});
+
+test('wrong passwords and wrong codes are rate limited', async () => {
+  const a = await enrolled();
+  const b = browser();
+  await b.prepare();
+  for (let i = 0; i < 5; i += 1) {
+    await b.call('POST', '/platform/auth/login', { email: a.email, password: 'wrong-password-1' });
+  }
+  const locked = await b.call('POST', '/platform/auth/login', {
+    email: a.email,
+    password: a.password,
+  });
+  assert.equal(locked.status, 429);
+
+  const c = browser();
+  await c.prepare();
+  await c.call('POST', '/platform/auth/login', { email: a.email, password: a.password });
+  for (let i = 0; i < 5; i += 1) await c.call('POST', '/platform/auth/mfa/verify', { code: 'x' });
+  await forgetStep(a.email);
+  const res = await c.call('POST', '/platform/auth/mfa/verify', {
+    code: totpCode(a.secret, stepNow()),
+  });
+  assert.equal(res.status, 429);
+});
+
+test('sessions expire, can be revoked, and end on logout, operator reset and disable', async () => {
+  const a = await enrolled();
+  const me = () => a.browser.call('GET', '/platform/auth/me');
+  const signInAgain = async () => {
+    const b = browser();
+    await b.prepare();
+    await b.call('POST', '/platform/auth/login', { email: a.email, password: a.password });
+    await forgetStep(a.email);
+    await b.call('POST', '/platform/auth/mfa/verify', { code: totpCode(a.secret, stepNow()) });
+    return b;
+  };
+  const second = await signInAgain();
+  const list = (await a.browser.call('GET', '/platform/sessions')).data;
+  const otherId = list.find((s: { current: boolean }) => !s.current).id;
+  assert.equal((await a.browser.call('POST', `/platform/sessions/${otherId}/revoke`)).status, 204);
+  assert.equal((await second.call('GET', '/platform/auth/me')).status, 401);
+
+  // Someone else's session cannot be revoked.
+  const stranger = await enrolled();
+  const strangerId = (await stranger.browser.call('GET', '/platform/sessions')).data[0].id;
+  assert.equal(
+    (await a.browser.call('POST', `/platform/sessions/${strangerId}/revoke`)).status,
+    404,
+  );
+
+  assert.equal((await me()).status, 200);
+  await owner.query(
+    `UPDATE platform_sessions SET idle_expires_at = now() WHERE revoked_at IS NULL AND platform_admin_id =
+       (SELECT id FROM platform_admins WHERE email = $1)`,
+    [a.email],
+  );
+  assert.equal((await me()).status, 401);
+
+  const third = await signInAgain();
+  assert.equal((await third.call('POST', '/platform/auth/logout')).status, 204);
+  assert.equal((await third.call('GET', '/platform/auth/me')).status, 401);
+
+  const fourth = await signInAgain();
+  assert.equal((await ops('platform-admin', ['disable', '--email', a.email])).code, 0);
+  assert.equal((await fourth.call('GET', '/platform/auth/me')).status, 401);
+  assert.equal((await ops('platform-admin', ['enable', '--email', a.email])).code, 0);
+  const reset = await ops('platform-admin', ['reset', '--email', a.email]);
+  const b = browser();
+  await b.prepare();
+  const old = await b.call('POST', '/platform/auth/login', {
+    email: a.email,
+    password: a.password,
+  });
+  assert.equal(old.status, 401);
+  const next = await b.call('POST', '/platform/auth/login', {
+    email: a.email,
+    password: temporaryFrom(reset.out),
+  });
+  assert.equal(next.data.next, 'enroll', 'reset also removes the second factor');
+});
+
+test('origin, CSRF and CORS are enforced on every platform route', async () => {
+  const a = await enrolled();
+  for (const origin of [webOrigin, 'https://evil.example.test', 'null']) {
+    const res = await a.browser.call('GET', '/platform/auth/me', undefined, { Origin: origin });
+    assert.deepEqual([res.status, res.code], [403, 'INVALID_ORIGIN'], origin);
+  }
+  const noOrigin = await a.browser.call('POST', '/platform/auth/logout', undefined, {
+    Origin: undefined,
+  });
+  assert.equal(noOrigin.code, 'INVALID_ORIGIN');
+  const noCsrf = await a.browser.call('POST', '/platform/auth/logout', undefined, {
+    'X-CSRF-Token': undefined,
+  });
+  assert.equal(noCsrf.code, 'INVALID_CSRF_TOKEN');
+  const preflight = async (origin: string, path: string) =>
+    (
+      await fetch(`${base}${path}`, {
+        method: 'OPTIONS',
+        headers: { Origin: origin, 'Access-Control-Request-Method': 'GET' },
+      })
+    ).headers.get('access-control-allow-origin');
+  assert.equal(await preflight(ADMIN_ORIGIN, '/platform/auth/me'), ADMIN_ORIGIN);
+  assert.equal(await preflight(webOrigin, '/platform/auth/me'), null);
+  assert.equal(await preflight(ADMIN_ORIGIN, '/residents'), null);
+});
+
+test('hostel owners and platform administrators cannot use each other’s sessions', async () => {
+  const email = `owner-${randomUUID()}@platform.test.invalid`;
+  const made = await ops('provision-user', [
+    '--email',
+    email,
+    '--name',
+    'Owner',
+    '--role',
+    'OWNER',
+    '--create-org',
+    `Hostel ${randomUUID()}`,
+  ]);
+  const temporary = temporaryFrom(made.out);
+  // The owner password is not a platform password.
+  const wrongDoor = browser();
+  await wrongDoor.prepare();
+  const refused = await wrongDoor.call('POST', '/platform/auth/login', {
+    email,
+    password: temporary,
+  });
+  assert.equal(refused.status, 401);
+
+  const staff = browser(webOrigin);
+  const signedIn = await staff.call('POST', '/auth/login', { email, password: temporary });
+  assert.equal(signedIn.status, 200);
+  for (const path of ['/platform/auth/me', '/platform/sessions', '/platform/audit-events']) {
+    const res = await staff.call('GET', path, undefined, { Origin: ADMIN_ORIGIN });
+    assert.equal(res.status, 401, path);
+  }
+  const admin = await enrolled();
+  for (const path of ['/auth/me', '/residents', '/properties', '/me', '/resident-auth/me']) {
+    const res = await admin.browser.call('GET', path, undefined, { Origin: undefined });
+    assert.equal(res.status, 401, path);
+  }
+  // Renaming the cookie does not help either way.
+  const swapped = await admin.browser.call('GET', '/auth/me', undefined, {
+    Origin: undefined,
+    Cookie: `nook_session=${admin.browser.jar.get('nook_platform_session')}`,
+  });
+  assert.equal(swapped.status, 401);
+});
+
+test('a temporary owner password works for one sign-in, in time, then must be replaced', async () => {
+  const provisionOwner = async () => {
+    const email = `owner-${randomUUID()}@platform.test.invalid`;
+    const made = await ops('provision-user', [
+      '--email',
+      email,
+      '--name',
+      'Owner',
+      '--role',
+      'OWNER',
+      '--create-org',
+      `Hostel ${randomUUID()}`,
+    ]);
+    return { email, password: temporaryFrom(made.out) };
+  };
+  const signIn = (who: { email: string; password: string }) =>
+    browser(webOrigin).call('POST', '/auth/login', who);
+
+  const once = await provisionOwner();
+  assert.equal((await signIn(once)).status, 200);
+  assert.equal((await signIn(once)).status, 401, 'second use');
+  assert.equal((await ops('reset-password', ['--email', once.email])).code, 0);
+
+  const late = await provisionOwner();
+  await owner.query(
+    `UPDATE users SET temporary_password_expires_at = now() - interval '1 second' WHERE login_identifier = $1`,
+    [late.email],
+  );
+  assert.equal((await signIn(late)).status, 401, 'expired');
+});
+
+test('platform actions are audited with actor, target and result, and no secret', async () => {
+  const a = await enrolled();
+  const events = (await a.browser.call('GET', '/platform/audit-events')).data;
+  const mine = events.filter((e: { actor: string }) => e.actor === a.email);
+  for (const action of [
+    'platform.auth.password.accepted',
+    'platform.auth.mfa.enrolled',
+    'platform.auth.login.succeeded',
+    'platform.auth.password.changed',
+  ]) {
+    const event = mine.find((e: { action: string }) => e.action === action);
+    assert.ok(event?.targetId && event.occurredAt && event.result === 'success', action);
+  }
+  const dump = JSON.stringify(
+    (await owner.query(`SELECT * FROM audit_events WHERE action LIKE 'platform.%'`)).rows,
+  );
+  for (const secret of [
+    a.password,
+    a.temporary,
+    a.secret.toString('base64url'),
+    ...a.recovery,
+    a.browser.jar.get('nook_platform_session')!,
+  ]) {
+    assert.ok(!dump.includes(secret));
+  }
+});
+
+test('the five-minute pre-MFA session reaches no privileged route at all, platform or hostel', async () => {
+  const a = await enrolled();
+  const b = browser();
+  await b.prepare();
+  await b.call('POST', '/platform/auth/login', { email: a.email, password: a.password });
+  const token = b.jar.get('nook_platform_session')!;
+  const reached: string[] = [];
+  let privileged = 0;
+  for (const route of listRoutes(app)) {
+    const access = Reflect.getMetadata(ROUTE_ACCESS_KEY, route.handlerFn) as
+      | { kind: string; stage?: string }
+      | undefined;
+    const path = route.path.replace(/:[A-Za-z]+/g, randomUUID());
+    const body = route.method === 'GET' || route.method === 'DELETE' ? undefined : {};
+    if (access?.kind === 'platform') {
+      if (access.stage !== 'active' && access.stage !== 'sensitive') continue;
+      privileged += 1;
+      const res = await b.call(route.method, path, body);
+      if (res.status !== 403 || res.code !== 'MFA_REQUIRED') reached.push(`${path} ${res.status}`);
+    } else if (access?.kind !== 'public') {
+      // Presented under every cookie name a hostel route might read.
+      const res = await b.call(route.method, path, body, {
+        Origin: webOrigin,
+        Cookie: `nook_session=${token}; nook_resident_session=${token}; nook_platform_session=${token}`,
+      });
+      if (res.status !== 401) reached.push(`${route.method} ${path} ${res.status}`);
+    }
+  }
+  assert.deepEqual(reached, []);
+  assert.ok(privileged >= 6, `privileged routes checked: ${privileged}`);
+
+  await owner.query(
+    `UPDATE platform_sessions SET idle_expires_at = now(), absolute_expires_at = now()
+     WHERE mfa_verified_at IS NULL AND revoked_at IS NULL`,
+  );
+  await forgetStep(a.email);
+  const late = await b.call('POST', '/platform/auth/mfa/verify', {
+    code: totpCode(a.secret, stepNow()),
+  });
+  assert.equal(late.status, 401, 'an expired half session cannot be completed');
+});
+
+/** Two half sessions for one administrator, ready to submit the second factor together. */
+async function twoPending(email: string, password: string) {
+  const pair = [browser(), browser()];
+  for (const b of pair) {
+    await b.prepare();
+    const res = await b.call('POST', '/platform/auth/login', { email, password });
+    assert.equal(res.status, 200);
+  }
+  return pair;
+}
+
+test('submitted at the same moment, one TOTP code and one recovery code are each accepted once', async () => {
+  const a = await enrolled();
+  for (const body of [
+    () => ({ code: totpCode(a.secret, stepNow()) }),
+    () => ({ recoveryCode: a.recovery[1] }),
+  ]) {
+    const pair = await twoPending(a.email, a.password);
+    await forgetStep(a.email);
+    const same = body();
+    const results = await Promise.all(
+      pair.map((b) => b.call('POST', '/platform/auth/mfa/verify', same)),
+    );
+    assert.deepEqual(results.map((r) => r.status).sort(), [200, 401]);
+  }
+  // The code that signed in cannot then be replayed as a step-up.
+  await forgetStep(a.email);
+  const [b] = await twoPending(a.email, a.password);
+  const code = totpCode(a.secret, stepNow());
+  assert.equal((await b!.call('POST', '/platform/auth/mfa/verify', { code })).status, 200);
+  const replay = await b!.call('POST', '/platform/auth/step-up', { code });
+  assert.equal(replay.status, 400);
+});
+
+test('submitted at the same moment, a temporary password is consumed once', async () => {
+  const admin = await provision();
+  const pair = await twoPending(admin.email, admin.temporary);
+  const secrets = [];
+  for (const b of pair) {
+    secrets.push((await b.call('POST', '/platform/auth/mfa/enroll')).data.secret);
+  }
+  // The later enrolment replaced the secret; both submit a code for the stored one.
+  const code = totpCode(decodeBase32(secrets[1]), stepNow());
+  const results = await Promise.all(
+    pair.map((b) => b.call('POST', '/platform/auth/mfa/verify', { code })),
+  );
+  assert.equal(results.filter((r) => r.status === 200).length, 1);
+
+  const email = `owner-${randomUUID()}@platform.test.invalid`;
+  const made = await ops('provision-user', [
+    ...['--email', email, '--name', 'Owner', '--role', 'OWNER'],
+    ...['--create-org', `Hostel ${randomUUID()}`],
+  ]);
+  const password = temporaryFrom(made.out);
+  const owners = await Promise.all(
+    Array.from({ length: 5 }, () =>
+      browser(webOrigin).call('POST', '/auth/login', { email, password }),
+    ),
+  );
+  assert.equal(owners.filter((r) => r.status === 200).length, 1);
+});
+
+test('a session ends at its absolute limit however active it is, and when the administrator is disabled', async () => {
+  const a = await enrolled();
+  assert.equal((await a.browser.call('GET', '/platform/auth/me')).status, 200);
+  await owner.query(
+    `UPDATE platform_sessions SET absolute_expires_at = now() WHERE revoked_at IS NULL
+       AND platform_admin_id = (SELECT id FROM platform_admins WHERE email = $1)`,
+    [a.email],
+  );
+  assert.equal((await a.browser.call('GET', '/platform/auth/me')).status, 401);
+  const other = await enrolled();
+  await owner.query(`UPDATE platform_admins SET status = 'DISABLED' WHERE email = $1`, [
+    other.email,
+  ]);
+  assert.equal((await other.browser.call('GET', '/platform/auth/me')).status, 401);
+});
+
+test('strangers filling the account-wide limit cannot lock out a browser that has signed in before', async () => {
+  const a = await enrolled();
+  const guess = async () => {
+    const stranger = browser();
+    await stranger.prepare();
+    return stranger.call('POST', '/platform/auth/login', {
+      email: a.email,
+      password: 'wrong-password-1',
+    });
+  };
+  for (let i = 0; i < 20; i += 1) await guess();
+  assert.equal((await guess()).status, 429, 'new addresses are stopped');
+
+  const fresh = browser();
+  await fresh.prepare();
+  const refused = await fresh.call('POST', '/platform/auth/login', {
+    email: a.email,
+    password: a.password,
+  });
+  assert.equal(refused.status, 429);
+  // The same person, in the browser that completed MFA earlier.
+  const known = await a.browser.call('POST', '/platform/auth/login', {
+    email: a.email,
+    password: a.password,
+  });
+  assert.equal(known.status, 200);
+  // The device mark is not a session: it opens nothing and does not skip the second factor.
+  const device = a.browser.jar.get('nook_platform_device')!;
+  const onlyDevice = await fresh.call('GET', '/platform/auth/me', undefined, {
+    Cookie: `nook_platform_device=${device}; nook_platform_session=${device}`,
+  });
+  assert.equal(onlyDevice.status, 401);
+  const half = await a.browser.call('GET', '/platform/auth/me');
+  assert.equal(half.code, 'MFA_REQUIRED');
+});
+
+test('no password, authenticator secret, recovery code or token reaches the application log', async () => {
+  const lines: string[] = [];
+  const writes = [process.stdout, process.stderr].map((stream) => {
+    const original = stream.write.bind(stream);
+    stream.write = ((chunk: unknown, ...rest: never[]) => {
+      lines.push(String(chunk));
+      return original(chunk as string, ...rest);
+    }) as typeof stream.write;
+    return () => (stream.write = original);
+  });
+  log.configure({ level: 'debug', base: { env: 'test' } });
+  const secrets: string[] = [process.env.PLATFORM_MFA_KEY!];
+  try {
+    const a = await enrolled();
+    secrets.push(a.temporary, a.password, a.secret.toString('base64url'), ...a.recovery);
+    await forgetStep(a.email);
+    const [b] = await twoPending(a.email, a.password);
+    secrets.push(b!.jar.get('nook_platform_session')!, b!.csrf());
+    await b!.call('POST', '/platform/auth/mfa/verify', { recoveryCode: a.recovery[2] });
+    // Failures are the usual way secrets end up in a log.
+    await b!.call('POST', '/platform/auth/password', {
+      currentPassword: a.password,
+      newPassword: 'short',
+    });
+    await b!.call('POST', '/platform/auth/step-up', { code: a.password });
+    secrets.push(...[...b!.jar.values(), ...a.browser.jar.values()]);
+    const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+    const bits = [...a.secret].map((byte) => byte.toString(2).padStart(8, '0')).join('');
+    secrets.push(
+      bits
+        .match(/.{5}/g)!
+        .map((v) => alphabet[parseInt(v, 2)])
+        .join(''),
+    );
+  } finally {
+    writes.forEach((restore) => restore());
+  }
+  const written = lines.join('');
+  const requests = written.split('\n').filter((line) => /^\{.*"level".*platform\/auth/.test(line));
+  assert.ok(requests.length >= 5, `request log lines captured: ${requests.length}`);
+  const leaked = secrets.filter((value) => value.length > 8 && written.includes(value));
+  assert.equal(leaked.length, 0, `${leaked.length} secret value(s) found in the log`);
+});

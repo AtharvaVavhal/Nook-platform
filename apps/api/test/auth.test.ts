@@ -59,6 +59,9 @@ class FakeAuthRepository implements AuthRepository {
     return this.user;
   }
 
+  async claimTemporaryPassword(): Promise<boolean> {
+    return true;
+  }
   async changePassword(): Promise<{ revokedSessions: number }> {
     return { revokedSessions: 0 };
   }

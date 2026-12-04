@@ -34,6 +34,7 @@ export type AuditEventMinAggregateOutputType = {
   requestId: string | null
   occurredAt: Date | null
   reasonCode: string | null
+  platformAdminId: string | null
 }
 
 export type AuditEventMaxAggregateOutputType = {
@@ -46,6 +47,7 @@ export type AuditEventMaxAggregateOutputType = {
   requestId: string | null
   occurredAt: Date | null
   reasonCode: string | null
+  platformAdminId: string | null
 }
 
 export type AuditEventCountAggregateOutputType = {
@@ -59,6 +61,7 @@ export type AuditEventCountAggregateOutputType = {
   occurredAt: number
   reasonCode: number
   metadata: number
+  platformAdminId: number
   _all: number
 }
 
@@ -73,6 +76,7 @@ export type AuditEventMinAggregateInputType = {
   requestId?: true
   occurredAt?: true
   reasonCode?: true
+  platformAdminId?: true
 }
 
 export type AuditEventMaxAggregateInputType = {
@@ -85,6 +89,7 @@ export type AuditEventMaxAggregateInputType = {
   requestId?: true
   occurredAt?: true
   reasonCode?: true
+  platformAdminId?: true
 }
 
 export type AuditEventCountAggregateInputType = {
@@ -98,6 +103,7 @@ export type AuditEventCountAggregateInputType = {
   occurredAt?: true
   reasonCode?: true
   metadata?: true
+  platformAdminId?: true
   _all?: true
 }
 
@@ -184,6 +190,7 @@ export type AuditEventGroupByOutputType = {
   occurredAt: Date
   reasonCode: string | null
   metadata: runtime.JsonValue
+  platformAdminId: string | null
   _count: AuditEventCountAggregateOutputType | null
   _min: AuditEventMinAggregateOutputType | null
   _max: AuditEventMaxAggregateOutputType | null
@@ -218,6 +225,8 @@ export type AuditEventWhereInput = {
   occurredAt?: Prisma.DateTimeFilter<"AuditEvent"> | Date | string
   reasonCode?: Prisma.StringNullableFilter<"AuditEvent"> | string | null
   metadata?: Prisma.JsonFilter<"AuditEvent">
+  platformAdminId?: Prisma.UuidNullableFilter<"AuditEvent"> | string | null
+  platformAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }
@@ -233,6 +242,8 @@ export type AuditEventOrderByWithRelationInput = {
   occurredAt?: Prisma.SortOrder
   reasonCode?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrder
+  platformAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
+  platformAdmin?: Prisma.PlatformAdminOrderByWithRelationInput
   organization?: Prisma.OrganizationOrderByWithRelationInput
   actor?: Prisma.UserOrderByWithRelationInput
 }
@@ -251,6 +262,8 @@ export type AuditEventWhereUniqueInput = Prisma.AtLeast<{
   occurredAt?: Prisma.DateTimeFilter<"AuditEvent"> | Date | string
   reasonCode?: Prisma.StringNullableFilter<"AuditEvent"> | string | null
   metadata?: Prisma.JsonFilter<"AuditEvent">
+  platformAdminId?: Prisma.UuidNullableFilter<"AuditEvent"> | string | null
+  platformAdmin?: Prisma.XOR<Prisma.PlatformAdminNullableScalarRelationFilter, Prisma.PlatformAdminWhereInput> | null
   organization?: Prisma.XOR<Prisma.OrganizationNullableScalarRelationFilter, Prisma.OrganizationWhereInput> | null
   actor?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
 }, "id">
@@ -266,6 +279,7 @@ export type AuditEventOrderByWithAggregationInput = {
   occurredAt?: Prisma.SortOrder
   reasonCode?: Prisma.SortOrderInput | Prisma.SortOrder
   metadata?: Prisma.SortOrder
+  platformAdminId?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.AuditEventCountOrderByAggregateInput
   _max?: Prisma.AuditEventMaxOrderByAggregateInput
   _min?: Prisma.AuditEventMinOrderByAggregateInput
@@ -285,6 +299,7 @@ export type AuditEventScalarWhereWithAggregatesInput = {
   occurredAt?: Prisma.DateTimeWithAggregatesFilter<"AuditEvent"> | Date | string
   reasonCode?: Prisma.StringNullableWithAggregatesFilter<"AuditEvent"> | string | null
   metadata?: Prisma.JsonWithAggregatesFilter<"AuditEvent">
+  platformAdminId?: Prisma.UuidNullableWithAggregatesFilter<"AuditEvent"> | string | null
 }
 
 export type AuditEventCreateInput = {
@@ -296,6 +311,7 @@ export type AuditEventCreateInput = {
   occurredAt?: Date | string
   reasonCode?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAuditEventsInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutAuditEventsInput
   actor?: Prisma.UserCreateNestedOneWithoutAuditEventsInput
 }
@@ -311,6 +327,7 @@ export type AuditEventUncheckedCreateInput = {
   occurredAt?: Date | string
   reasonCode?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: string | null
 }
 
 export type AuditEventUpdateInput = {
@@ -322,6 +339,7 @@ export type AuditEventUpdateInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdmin?: Prisma.PlatformAdminUpdateOneWithoutAuditEventsNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutAuditEventsNestedInput
   actor?: Prisma.UserUpdateOneWithoutAuditEventsNestedInput
 }
@@ -337,6 +355,7 @@ export type AuditEventUncheckedUpdateInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuditEventCreateManyInput = {
@@ -350,6 +369,7 @@ export type AuditEventCreateManyInput = {
   occurredAt?: Date | string
   reasonCode?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: string | null
 }
 
 export type AuditEventUpdateManyMutationInput = {
@@ -374,6 +394,7 @@ export type AuditEventUncheckedUpdateManyInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuditEventListRelationFilter = {
@@ -397,6 +418,7 @@ export type AuditEventCountOrderByAggregateInput = {
   occurredAt?: Prisma.SortOrder
   reasonCode?: Prisma.SortOrder
   metadata?: Prisma.SortOrder
+  platformAdminId?: Prisma.SortOrder
 }
 
 export type AuditEventMaxOrderByAggregateInput = {
@@ -409,6 +431,7 @@ export type AuditEventMaxOrderByAggregateInput = {
   requestId?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
   reasonCode?: Prisma.SortOrder
+  platformAdminId?: Prisma.SortOrder
 }
 
 export type AuditEventMinOrderByAggregateInput = {
@@ -421,6 +444,7 @@ export type AuditEventMinOrderByAggregateInput = {
   requestId?: Prisma.SortOrder
   occurredAt?: Prisma.SortOrder
   reasonCode?: Prisma.SortOrder
+  platformAdminId?: Prisma.SortOrder
 }
 
 export type AuditEventCreateNestedManyWithoutOrganizationInput = {
@@ -507,6 +531,48 @@ export type AuditEventUncheckedUpdateManyWithoutActorNestedInput = {
   deleteMany?: Prisma.AuditEventScalarWhereInput | Prisma.AuditEventScalarWhereInput[]
 }
 
+export type AuditEventCreateNestedManyWithoutPlatformAdminInput = {
+  create?: Prisma.XOR<Prisma.AuditEventCreateWithoutPlatformAdminInput, Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput> | Prisma.AuditEventCreateWithoutPlatformAdminInput[] | Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput[]
+  connectOrCreate?: Prisma.AuditEventCreateOrConnectWithoutPlatformAdminInput | Prisma.AuditEventCreateOrConnectWithoutPlatformAdminInput[]
+  createMany?: Prisma.AuditEventCreateManyPlatformAdminInputEnvelope
+  connect?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+}
+
+export type AuditEventUncheckedCreateNestedManyWithoutPlatformAdminInput = {
+  create?: Prisma.XOR<Prisma.AuditEventCreateWithoutPlatformAdminInput, Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput> | Prisma.AuditEventCreateWithoutPlatformAdminInput[] | Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput[]
+  connectOrCreate?: Prisma.AuditEventCreateOrConnectWithoutPlatformAdminInput | Prisma.AuditEventCreateOrConnectWithoutPlatformAdminInput[]
+  createMany?: Prisma.AuditEventCreateManyPlatformAdminInputEnvelope
+  connect?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+}
+
+export type AuditEventUpdateManyWithoutPlatformAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.AuditEventCreateWithoutPlatformAdminInput, Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput> | Prisma.AuditEventCreateWithoutPlatformAdminInput[] | Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput[]
+  connectOrCreate?: Prisma.AuditEventCreateOrConnectWithoutPlatformAdminInput | Prisma.AuditEventCreateOrConnectWithoutPlatformAdminInput[]
+  upsert?: Prisma.AuditEventUpsertWithWhereUniqueWithoutPlatformAdminInput | Prisma.AuditEventUpsertWithWhereUniqueWithoutPlatformAdminInput[]
+  createMany?: Prisma.AuditEventCreateManyPlatformAdminInputEnvelope
+  set?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+  disconnect?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+  delete?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+  connect?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+  update?: Prisma.AuditEventUpdateWithWhereUniqueWithoutPlatformAdminInput | Prisma.AuditEventUpdateWithWhereUniqueWithoutPlatformAdminInput[]
+  updateMany?: Prisma.AuditEventUpdateManyWithWhereWithoutPlatformAdminInput | Prisma.AuditEventUpdateManyWithWhereWithoutPlatformAdminInput[]
+  deleteMany?: Prisma.AuditEventScalarWhereInput | Prisma.AuditEventScalarWhereInput[]
+}
+
+export type AuditEventUncheckedUpdateManyWithoutPlatformAdminNestedInput = {
+  create?: Prisma.XOR<Prisma.AuditEventCreateWithoutPlatformAdminInput, Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput> | Prisma.AuditEventCreateWithoutPlatformAdminInput[] | Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput[]
+  connectOrCreate?: Prisma.AuditEventCreateOrConnectWithoutPlatformAdminInput | Prisma.AuditEventCreateOrConnectWithoutPlatformAdminInput[]
+  upsert?: Prisma.AuditEventUpsertWithWhereUniqueWithoutPlatformAdminInput | Prisma.AuditEventUpsertWithWhereUniqueWithoutPlatformAdminInput[]
+  createMany?: Prisma.AuditEventCreateManyPlatformAdminInputEnvelope
+  set?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+  disconnect?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+  delete?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+  connect?: Prisma.AuditEventWhereUniqueInput | Prisma.AuditEventWhereUniqueInput[]
+  update?: Prisma.AuditEventUpdateWithWhereUniqueWithoutPlatformAdminInput | Prisma.AuditEventUpdateWithWhereUniqueWithoutPlatformAdminInput[]
+  updateMany?: Prisma.AuditEventUpdateManyWithWhereWithoutPlatformAdminInput | Prisma.AuditEventUpdateManyWithWhereWithoutPlatformAdminInput[]
+  deleteMany?: Prisma.AuditEventScalarWhereInput | Prisma.AuditEventScalarWhereInput[]
+}
+
 export type AuditEventCreateWithoutOrganizationInput = {
   id?: string
   action: string
@@ -516,6 +582,7 @@ export type AuditEventCreateWithoutOrganizationInput = {
   occurredAt?: Date | string
   reasonCode?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAuditEventsInput
   actor?: Prisma.UserCreateNestedOneWithoutAuditEventsInput
 }
 
@@ -529,6 +596,7 @@ export type AuditEventUncheckedCreateWithoutOrganizationInput = {
   occurredAt?: Date | string
   reasonCode?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: string | null
 }
 
 export type AuditEventCreateOrConnectWithoutOrganizationInput = {
@@ -571,6 +639,7 @@ export type AuditEventScalarWhereInput = {
   occurredAt?: Prisma.DateTimeFilter<"AuditEvent"> | Date | string
   reasonCode?: Prisma.StringNullableFilter<"AuditEvent"> | string | null
   metadata?: Prisma.JsonFilter<"AuditEvent">
+  platformAdminId?: Prisma.UuidNullableFilter<"AuditEvent"> | string | null
 }
 
 export type AuditEventCreateWithoutActorInput = {
@@ -582,6 +651,7 @@ export type AuditEventCreateWithoutActorInput = {
   occurredAt?: Date | string
   reasonCode?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdmin?: Prisma.PlatformAdminCreateNestedOneWithoutAuditEventsInput
   organization?: Prisma.OrganizationCreateNestedOneWithoutAuditEventsInput
 }
 
@@ -595,6 +665,7 @@ export type AuditEventUncheckedCreateWithoutActorInput = {
   occurredAt?: Date | string
   reasonCode?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: string | null
 }
 
 export type AuditEventCreateOrConnectWithoutActorInput = {
@@ -623,6 +694,58 @@ export type AuditEventUpdateManyWithWhereWithoutActorInput = {
   data: Prisma.XOR<Prisma.AuditEventUpdateManyMutationInput, Prisma.AuditEventUncheckedUpdateManyWithoutActorInput>
 }
 
+export type AuditEventCreateWithoutPlatformAdminInput = {
+  id?: string
+  action: string
+  targetType: string
+  targetId?: string | null
+  requestId: string
+  occurredAt?: Date | string
+  reasonCode?: string | null
+  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organization?: Prisma.OrganizationCreateNestedOneWithoutAuditEventsInput
+  actor?: Prisma.UserCreateNestedOneWithoutAuditEventsInput
+}
+
+export type AuditEventUncheckedCreateWithoutPlatformAdminInput = {
+  id?: string
+  organizationId?: string | null
+  actorUserId?: string | null
+  action: string
+  targetType: string
+  targetId?: string | null
+  requestId: string
+  occurredAt?: Date | string
+  reasonCode?: string | null
+  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+}
+
+export type AuditEventCreateOrConnectWithoutPlatformAdminInput = {
+  where: Prisma.AuditEventWhereUniqueInput
+  create: Prisma.XOR<Prisma.AuditEventCreateWithoutPlatformAdminInput, Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput>
+}
+
+export type AuditEventCreateManyPlatformAdminInputEnvelope = {
+  data: Prisma.AuditEventCreateManyPlatformAdminInput | Prisma.AuditEventCreateManyPlatformAdminInput[]
+  skipDuplicates?: boolean
+}
+
+export type AuditEventUpsertWithWhereUniqueWithoutPlatformAdminInput = {
+  where: Prisma.AuditEventWhereUniqueInput
+  update: Prisma.XOR<Prisma.AuditEventUpdateWithoutPlatformAdminInput, Prisma.AuditEventUncheckedUpdateWithoutPlatformAdminInput>
+  create: Prisma.XOR<Prisma.AuditEventCreateWithoutPlatformAdminInput, Prisma.AuditEventUncheckedCreateWithoutPlatformAdminInput>
+}
+
+export type AuditEventUpdateWithWhereUniqueWithoutPlatformAdminInput = {
+  where: Prisma.AuditEventWhereUniqueInput
+  data: Prisma.XOR<Prisma.AuditEventUpdateWithoutPlatformAdminInput, Prisma.AuditEventUncheckedUpdateWithoutPlatformAdminInput>
+}
+
+export type AuditEventUpdateManyWithWhereWithoutPlatformAdminInput = {
+  where: Prisma.AuditEventScalarWhereInput
+  data: Prisma.XOR<Prisma.AuditEventUpdateManyMutationInput, Prisma.AuditEventUncheckedUpdateManyWithoutPlatformAdminInput>
+}
+
 export type AuditEventCreateManyOrganizationInput = {
   id?: string
   actorUserId?: string | null
@@ -633,6 +756,7 @@ export type AuditEventCreateManyOrganizationInput = {
   occurredAt?: Date | string
   reasonCode?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: string | null
 }
 
 export type AuditEventUpdateWithoutOrganizationInput = {
@@ -644,6 +768,7 @@ export type AuditEventUpdateWithoutOrganizationInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdmin?: Prisma.PlatformAdminUpdateOneWithoutAuditEventsNestedInput
   actor?: Prisma.UserUpdateOneWithoutAuditEventsNestedInput
 }
 
@@ -657,6 +782,7 @@ export type AuditEventUncheckedUpdateWithoutOrganizationInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuditEventUncheckedUpdateManyWithoutOrganizationInput = {
@@ -669,6 +795,7 @@ export type AuditEventUncheckedUpdateManyWithoutOrganizationInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuditEventCreateManyActorInput = {
@@ -681,6 +808,7 @@ export type AuditEventCreateManyActorInput = {
   occurredAt?: Date | string
   reasonCode?: string | null
   metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: string | null
 }
 
 export type AuditEventUpdateWithoutActorInput = {
@@ -692,6 +820,7 @@ export type AuditEventUpdateWithoutActorInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdmin?: Prisma.PlatformAdminUpdateOneWithoutAuditEventsNestedInput
   organization?: Prisma.OrganizationUpdateOneWithoutAuditEventsNestedInput
 }
 
@@ -705,11 +834,65 @@ export type AuditEventUncheckedUpdateWithoutActorInput = {
   occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
 }
 
 export type AuditEventUncheckedUpdateManyWithoutActorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  targetType?: Prisma.StringFieldUpdateOperationsInput | string
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.StringFieldUpdateOperationsInput | string
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  platformAdminId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+}
+
+export type AuditEventCreateManyPlatformAdminInput = {
+  id?: string
+  organizationId?: string | null
+  actorUserId?: string | null
+  action: string
+  targetType: string
+  targetId?: string | null
+  requestId: string
+  occurredAt?: Date | string
+  reasonCode?: string | null
+  metadata: Prisma.JsonNullValueInput | runtime.InputJsonValue
+}
+
+export type AuditEventUpdateWithoutPlatformAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  targetType?: Prisma.StringFieldUpdateOperationsInput | string
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.StringFieldUpdateOperationsInput | string
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  organization?: Prisma.OrganizationUpdateOneWithoutAuditEventsNestedInput
+  actor?: Prisma.UserUpdateOneWithoutAuditEventsNestedInput
+}
+
+export type AuditEventUncheckedUpdateWithoutPlatformAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  action?: Prisma.StringFieldUpdateOperationsInput | string
+  targetType?: Prisma.StringFieldUpdateOperationsInput | string
+  targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  requestId?: Prisma.StringFieldUpdateOperationsInput | string
+  occurredAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reasonCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  metadata?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+}
+
+export type AuditEventUncheckedUpdateManyWithoutPlatformAdminInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  actorUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   action?: Prisma.StringFieldUpdateOperationsInput | string
   targetType?: Prisma.StringFieldUpdateOperationsInput | string
   targetId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -732,6 +915,8 @@ export type AuditEventSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   occurredAt?: boolean
   reasonCode?: boolean
   metadata?: boolean
+  platformAdminId?: boolean
+  platformAdmin?: boolean | Prisma.AuditEvent$platformAdminArgs<ExtArgs>
   organization?: boolean | Prisma.AuditEvent$organizationArgs<ExtArgs>
   actor?: boolean | Prisma.AuditEvent$actorArgs<ExtArgs>
 }, ExtArgs["result"]["auditEvent"]>
@@ -747,6 +932,8 @@ export type AuditEventSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   occurredAt?: boolean
   reasonCode?: boolean
   metadata?: boolean
+  platformAdminId?: boolean
+  platformAdmin?: boolean | Prisma.AuditEvent$platformAdminArgs<ExtArgs>
   organization?: boolean | Prisma.AuditEvent$organizationArgs<ExtArgs>
   actor?: boolean | Prisma.AuditEvent$actorArgs<ExtArgs>
 }, ExtArgs["result"]["auditEvent"]>
@@ -762,6 +949,8 @@ export type AuditEventSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   occurredAt?: boolean
   reasonCode?: boolean
   metadata?: boolean
+  platformAdminId?: boolean
+  platformAdmin?: boolean | Prisma.AuditEvent$platformAdminArgs<ExtArgs>
   organization?: boolean | Prisma.AuditEvent$organizationArgs<ExtArgs>
   actor?: boolean | Prisma.AuditEvent$actorArgs<ExtArgs>
 }, ExtArgs["result"]["auditEvent"]>
@@ -777,18 +966,22 @@ export type AuditEventSelectScalar = {
   occurredAt?: boolean
   reasonCode?: boolean
   metadata?: boolean
+  platformAdminId?: boolean
 }
 
-export type AuditEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "actorUserId" | "action" | "targetType" | "targetId" | "requestId" | "occurredAt" | "reasonCode" | "metadata", ExtArgs["result"]["auditEvent"]>
+export type AuditEventOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "actorUserId" | "action" | "targetType" | "targetId" | "requestId" | "occurredAt" | "reasonCode" | "metadata" | "platformAdminId", ExtArgs["result"]["auditEvent"]>
 export type AuditEventInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  platformAdmin?: boolean | Prisma.AuditEvent$platformAdminArgs<ExtArgs>
   organization?: boolean | Prisma.AuditEvent$organizationArgs<ExtArgs>
   actor?: boolean | Prisma.AuditEvent$actorArgs<ExtArgs>
 }
 export type AuditEventIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  platformAdmin?: boolean | Prisma.AuditEvent$platformAdminArgs<ExtArgs>
   organization?: boolean | Prisma.AuditEvent$organizationArgs<ExtArgs>
   actor?: boolean | Prisma.AuditEvent$actorArgs<ExtArgs>
 }
 export type AuditEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  platformAdmin?: boolean | Prisma.AuditEvent$platformAdminArgs<ExtArgs>
   organization?: boolean | Prisma.AuditEvent$organizationArgs<ExtArgs>
   actor?: boolean | Prisma.AuditEvent$actorArgs<ExtArgs>
 }
@@ -796,6 +989,7 @@ export type AuditEventIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.E
 export type $AuditEventPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "AuditEvent"
   objects: {
+    platformAdmin: Prisma.$PlatformAdminPayload<ExtArgs> | null
     organization: Prisma.$OrganizationPayload<ExtArgs> | null
     actor: Prisma.$UserPayload<ExtArgs> | null
   }
@@ -810,6 +1004,7 @@ export type $AuditEventPayload<ExtArgs extends runtime.Types.Extensions.Internal
     occurredAt: Date
     reasonCode: string | null
     metadata: runtime.JsonValue
+    platformAdminId: string | null
   }, ExtArgs["result"]["auditEvent"]>
   composites: {}
 }
@@ -1204,6 +1399,7 @@ readonly fields: AuditEventFieldRefs;
  */
 export interface Prisma__AuditEventClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  platformAdmin<T extends Prisma.AuditEvent$platformAdminArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuditEvent$platformAdminArgs<ExtArgs>>): Prisma.Prisma__PlatformAdminClient<runtime.Types.Result.GetResult<Prisma.$PlatformAdminPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   organization<T extends Prisma.AuditEvent$organizationArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuditEvent$organizationArgs<ExtArgs>>): Prisma.Prisma__OrganizationClient<runtime.Types.Result.GetResult<Prisma.$OrganizationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   actor<T extends Prisma.AuditEvent$actorArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AuditEvent$actorArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
@@ -1245,6 +1441,7 @@ export interface AuditEventFieldRefs {
   readonly occurredAt: Prisma.FieldRef<"AuditEvent", 'DateTime'>
   readonly reasonCode: Prisma.FieldRef<"AuditEvent", 'String'>
   readonly metadata: Prisma.FieldRef<"AuditEvent", 'Json'>
+  readonly platformAdminId: Prisma.FieldRef<"AuditEvent", 'String'>
 }
     
 
@@ -1643,6 +1840,25 @@ export type AuditEventDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many AuditEvents to delete.
    */
   limit?: number
+}
+
+/**
+ * AuditEvent.platformAdmin
+ */
+export type AuditEvent$platformAdminArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformAdmin
+   */
+  select?: Prisma.PlatformAdminSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformAdmin
+   */
+  omit?: Prisma.PlatformAdminOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformAdminInclude<ExtArgs> | null
+  where?: Prisma.PlatformAdminWhereInput
 }
 
 /**

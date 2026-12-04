@@ -115,6 +115,10 @@
     {
       "name": "20261205090000_hostel_layouts",
       "checksum": "82408ff16a20f7068cdc0d360581a70fb8f99c1ec803cc6f1d0f5b1497765072"
+    },
+    {
+      "name": "20261206090000_platform_admin",
+      "checksum": "af2bc6968abcdf2029e83d8f08e177b73e2024d9f22e1b0ae35ff67c6e828c61"
     }
   ],
   "catalog": {
@@ -305,6 +309,30 @@
       },
       {
         "name": "payments",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "platform_admins",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "platform_recovery_codes",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "platform_sessions",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -689,6 +717,16 @@
         "position": 10,
         "type": "jsonb",
         "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "audit_events",
+        "name": "platform_admin_id",
+        "position": 11,
+        "type": "uuid",
+        "notNull": false,
         "identity": "",
         "generated": "",
         "default": null
@@ -3164,6 +3202,286 @@
         "default": null
       },
       {
+        "relation": "platform_admins",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "platform_admins",
+        "name": "email",
+        "position": 2,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_admins",
+        "name": "display_name",
+        "position": 3,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_admins",
+        "name": "password_hash",
+        "position": 4,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_admins",
+        "name": "password_change_required",
+        "position": 5,
+        "type": "boolean",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "true"
+      },
+      {
+        "relation": "platform_admins",
+        "name": "temporary_password_expires_at",
+        "position": 6,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_admins",
+        "name": "temporary_password_used_at",
+        "position": 7,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_admins",
+        "name": "totp_secret_enc",
+        "position": 8,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_admins",
+        "name": "totp_enrolled_at",
+        "position": 9,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_admins",
+        "name": "totp_last_step",
+        "position": 10,
+        "type": "bigint",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_admins",
+        "name": "status",
+        "position": 11,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "'ACTIVE'::text"
+      },
+      {
+        "relation": "platform_admins",
+        "name": "created_at",
+        "position": 12,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "platform_admins",
+        "name": "updated_at",
+        "position": 13,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "platform_admin_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "code_hash",
+        "position": 3,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "created_at",
+        "position": 4,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "used_at",
+        "position": 5,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "platform_admin_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "token_hash",
+        "position": 3,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "created_at",
+        "position": 4,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "last_seen_at",
+        "position": 5,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "idle_expires_at",
+        "position": 6,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "absolute_expires_at",
+        "position": 7,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "mfa_verified_at",
+        "position": 8,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "revoked_at",
+        "position": 9,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "revoked_reason",
+        "position": 10,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
         "relation": "properties",
         "name": "id",
         "position": 1,
@@ -5162,6 +5480,26 @@
         "identity": "",
         "generated": "",
         "default": "false"
+      },
+      {
+        "relation": "users",
+        "name": "temporary_password_expires_at",
+        "position": 10,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "users",
+        "name": "temporary_password_used_at",
+        "position": 11,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
       }
     ],
     "constraints": [
@@ -5254,6 +5592,15 @@
         "deferrable": false,
         "deferred": false,
         "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "audit_events",
+        "name": "audit_events_platform_admin_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (platform_admin_id) REFERENCES platform_admins(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
       },
       {
         "relation": "beds",
@@ -6444,6 +6791,87 @@
         "definition": "CHECK (((credit_total_at_payment IS NULL) OR (credit_total_at_payment <= (0)::numeric)))"
       },
       {
+        "relation": "platform_admins",
+        "name": "platform_admins_email_normalized",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((email = lower(btrim(email))) AND (email <> ''::text)))"
+      },
+      {
+        "relation": "platform_admins",
+        "name": "platform_admins_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "platform_admins",
+        "name": "platform_admins_status_valid",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'DISABLED'::text])))"
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "platform_recovery_codes_hash_format",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((code_hash ~ '^[0-9a-f]{64}$'::text))"
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "platform_recovery_codes_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "platform_recovery_codes_platform_admin_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (platform_admin_id) REFERENCES platform_admins(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "platform_sessions_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "platform_sessions_platform_admin_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (platform_admin_id) REFERENCES platform_admins(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "platform_sessions_token_hash_format",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((token_hash ~ '^[0-9a-f]{64}$'::text))"
+      },
+      {
         "relation": "properties",
         "name": "properties_organization_id_fkey",
         "type": "f",
@@ -7436,6 +7864,15 @@
         "definition": "CREATE UNIQUE INDEX audit_events_pkey ON public.audit_events USING btree (id)"
       },
       {
+        "relation": "audit_events",
+        "name": "audit_events_platform_admin_id_occurred_at_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX audit_events_platform_admin_id_occurred_at_idx ON public.audit_events USING btree (platform_admin_id, occurred_at)"
+      },
+      {
         "relation": "beds",
         "name": "beds_id_organization_id_key",
         "unique": true,
@@ -8235,6 +8672,69 @@
         "valid": true,
         "ready": true,
         "definition": "CREATE INDEX payments_resident_id_organization_id_idx ON public.payments USING btree (resident_id, organization_id)"
+      },
+      {
+        "relation": "platform_admins",
+        "name": "platform_admins_email_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX platform_admins_email_key ON public.platform_admins USING btree (email)"
+      },
+      {
+        "relation": "platform_admins",
+        "name": "platform_admins_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX platform_admins_pkey ON public.platform_admins USING btree (id)"
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "platform_recovery_codes_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX platform_recovery_codes_pkey ON public.platform_recovery_codes USING btree (id)"
+      },
+      {
+        "relation": "platform_recovery_codes",
+        "name": "platform_recovery_codes_platform_admin_id_code_hash_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX platform_recovery_codes_platform_admin_id_code_hash_key ON public.platform_recovery_codes USING btree (platform_admin_id, code_hash)"
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "platform_sessions_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX platform_sessions_pkey ON public.platform_sessions USING btree (id)"
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "platform_sessions_platform_admin_id_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX platform_sessions_platform_admin_id_idx ON public.platform_sessions USING btree (platform_admin_id)"
+      },
+      {
+        "relation": "platform_sessions",
+        "name": "platform_sessions_token_hash_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX platform_sessions_token_hash_key ON public.platform_sessions USING btree (token_hash)"
       },
       {
         "relation": "properties",
@@ -12763,6 +13263,30 @@
         "extension": null
       },
       {
+        "name": "_platform_admins",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "_platform_recovery_codes",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "_platform_sessions",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_properties",
         "type": "b",
         "category": "A",
@@ -13156,6 +13680,30 @@
       },
       {
         "name": "payments",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "platform_admins",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "platform_recovery_codes",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "platform_sessions",
         "type": "c",
         "category": "C",
         "owner": "nook_ci_full_migrator",

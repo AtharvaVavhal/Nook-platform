@@ -243,3 +243,18 @@ export type RegistrationSession = Prisma.RegistrationSessionModel
  * A drawing of one floor. Operational rooms and beds stay the source of truth; this only refers to them.
  */
 export type HostelLayout = Prisma.HostelLayoutModel
+/**
+ * Model PlatformAdmin
+ * Nook platform administrators. Unrelated to `users`; created only by scripts/ops/platform-admin.ts.
+ */
+export type PlatformAdmin = Prisma.PlatformAdminModel
+/**
+ * Model PlatformSession
+ * 
+ */
+export type PlatformSession = Prisma.PlatformSessionModel
+/**
+ * Model PlatformRecoveryCode
+ * 
+ */
+export type PlatformRecoveryCode = Prisma.PlatformRecoveryCodeModel

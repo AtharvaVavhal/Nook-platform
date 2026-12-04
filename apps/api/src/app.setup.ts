@@ -39,11 +39,14 @@ export function residentNoStoreMiddleware(
 }
 
 export function isOriginAllowed(
-  config: Pick<RuntimeConfig, 'webOrigin' | 'residentWebOrigin'>,
+  config: Pick<RuntimeConfig, 'webOrigin' | 'residentWebOrigin' | 'platformWebOrigin'>,
   origin: string | undefined,
   path: string,
 ): boolean {
   if (typeof origin !== 'string') return false;
+  // The Superadmin origin may call only platform routes, and no other origin may call them.
+  const platform = /^\/api\/v1\/platform(?=\/|\?|$)/i.test(path);
+  if (platform) return origin === config.platformWebOrigin;
   if (origin === config.webOrigin) return true;
   if (config.residentWebOrigin && origin === config.residentWebOrigin) {
     return isResidentPath(path);

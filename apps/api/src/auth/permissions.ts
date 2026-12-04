@@ -100,7 +100,12 @@ export type RouteAccess =
   | { readonly kind: 'self' }
   | { readonly kind: 'permission'; readonly permission: Permission }
   /** A valid resident session (cookie), and, when given, the resident permission. */
-  | { readonly kind: 'resident'; readonly permission?: ResidentPermission };
+  | { readonly kind: 'resident'; readonly permission?: ResidentPermission }
+  | {
+      readonly kind: 'platform';
+      readonly stage: PlatformStage;
+      readonly duringPasswordChange: boolean;
+    };
 
 /** No session required (health, login, CSRF token). Use sparingly; every use is visible in the route inventory test. */
 export const Public = () => SetMetadata(ROUTE_ACCESS_KEY, { kind: 'public' } satisfies RouteAccess);
@@ -120,3 +125,20 @@ export const ResidentSessionOnly = () =>
 /** The caller must be a resident whose permission table holds this permission. */
 export const RequireResidentPermission = (permission: ResidentPermission) =>
   SetMetadata(ROUTE_ACCESS_KEY, { kind: 'resident', permission } satisfies RouteAccess);
+
+/**
+ * Superadmin routes. None is "public": AccessGuard applies the off switch, the exact Origin and CSRF checks to all of them.
+ *  anonymous  no session (CSRF token, password step)
+ *  any        a platform session in either state (sign out)
+ *  pending    password accepted, second factor not yet
+ *  active     fully signed in
+ *  sensitive  fully signed in AND a second factor confirmed in the last few minutes
+ */
+export type PlatformStage = 'anonymous' | 'any' | 'pending' | 'active' | 'sensitive';
+
+export const Platform = (stage: PlatformStage, duringPasswordChange = false) =>
+  SetMetadata(ROUTE_ACCESS_KEY, {
+    kind: 'platform',
+    stage,
+    duringPasswordChange,
+  } satisfies RouteAccess);

@@ -286,7 +286,11 @@ function runtimePrivileges() {
   f.tablePrivileges = Object.fromEntries(
     Object.keys(SCHEMA.tables).map((t) => [
       t,
-      t === 'audit_events' ? ['INSERT', 'SELECT'] : ['INSERT', 'SELECT', 'UPDATE'],
+      t === 'platform_admins'
+        ? ['SELECT', 'UPDATE']
+        : t === 'audit_events'
+          ? ['INSERT', 'SELECT']
+          : ['INSERT', 'SELECT', 'UPDATE'],
     ]),
   );
   for (const table of APPEND_ONLY_RUNTIME_TABLES) f.tablePrivileges[table] = ['INSERT', 'SELECT'];

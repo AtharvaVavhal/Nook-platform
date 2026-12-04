@@ -51,7 +51,8 @@
     "resident-session.rules",
     "restore-drill",
     "backup-tooling",
-    "backup-restore-adversarial"
+    "backup-restore-adversarial",
+    "totp"
   ],
   "initial-migration": ["database-migration"],
   "full": [
@@ -71,6 +72,7 @@
     "layout",
     "lifecycle",
     "observability",
+    "platform-auth",
     "registration",
     "resident-auth",
     "resident-document-isolation",

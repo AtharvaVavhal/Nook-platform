@@ -582,6 +582,42 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.8": {
+      "status": "approved",
+      "approver": "Repository owner (explicit request in conversation)",
+      "date": "2026-12-04",
+      "ref": "docs/platform/SUPERADMIN_PHASE1.md#scope-approval",
+      "description": "Superadmin foundation: separate platform administrators with mandatory TOTP, isolated sessions and audit.",
+      "models": [
+        "PlatformAdmin",
+        "PlatformSession",
+        "PlatformRecoveryCode"
+      ],
+      "enums": [],
+      "tables": [
+        "platform_admins",
+        "platform_sessions",
+        "platform_recovery_codes"
+      ],
+      "functions": [],
+      "extensions": [],
+      "routes": [
+        "GET /api/v1/platform/auth/csrf",
+        "POST /api/v1/platform/auth/login",
+        "POST /api/v1/platform/auth/mfa/enroll",
+        "POST /api/v1/platform/auth/mfa/verify",
+        "GET /api/v1/platform/auth/me",
+        "POST /api/v1/platform/auth/logout",
+        "POST /api/v1/platform/auth/step-up",
+        "POST /api/v1/platform/auth/password",
+        "GET /api/v1/platform/sessions",
+        "POST /api/v1/platform/sessions/:id/revoke",
+        "POST /api/v1/platform/recovery-codes",
+        "GET /api/v1/platform/audit-events"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],
