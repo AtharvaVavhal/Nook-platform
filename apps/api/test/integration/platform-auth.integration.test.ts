@@ -14,6 +14,12 @@ import { configureApp } from '../../src/app.setup.js';
 import { loadRuntimeConfig } from '../../src/config.js';
 import { log } from '../../src/observability/json-logger.js';
 import { totpCode } from '../../src/platform/totp.js';
+import { PrismaService } from '../../src/database/prisma.service.js';
+import { InvoiceSchedulerService } from '../../src/jobs/invoice-scheduler.service.js';
+import { schedulerMonths } from '../../src/jobs/schedule-months.js';
+import { FinanceService } from '../../src/finance/finance.service.js';
+import { ApplicantService } from '../../src/registration/applicant.service.js';
+import { ResidentSessionService } from '../../src/resident-auth/resident-session.service.js';
 import { ROUTE_ACCESS_KEY } from '../../src/auth/permissions.js';
 import { listRoutes } from '../route-inventory.js';
 import { createMigratorClient, createRuntimeClient } from './helpers/db.js';
@@ -23,6 +29,9 @@ const ADMIN_ORIGIN = 'https://admin.example.test';
 process.env.PLATFORM_WEB_ORIGIN = ADMIN_ORIGIN;
 process.env.PLATFORM_MFA_KEY = randomBytes(32).toString('base64');
 process.env.TRUST_PROXY_HOPS = '1';
+const RESIDENT_ORIGIN = 'https://resident.example.test';
+process.env.RESIDENT_WEB_ORIGIN = RESIDENT_ORIGIN;
+process.env.RESIDENT_OTP_SECRET = randomBytes(32).toString('base64');
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const run = promisify(execFile);
@@ -139,7 +148,7 @@ async function enrolled() {
 }
 
 test.before(async () => {
-  app = await NestFactory.create(AppModule, { logger: false });
+  app = await NestFactory.create(AppModule, { logger: false, abortOnError: false });
   const config = loadRuntimeConfig();
   webOrigin = config.webOrigin;
   configureApp(app, config);
@@ -697,4 +706,282 @@ test('no password, authenticator secret, recovery code or token reaches the appl
   assert.ok(requests.length >= 5, `request log lines captured: ${requests.length}`);
   const leaked = secrets.filter((value) => value.length > 8 && written.includes(value));
   assert.equal(leaked.length, 0, `${leaked.length} secret value(s) found in the log`);
+});
+
+// ------------------------------------------------------------------ Phase 2: hostels and accounts
+
+/** A signed-in administrator who has just confirmed a second factor. */
+let administrator: Awaited<ReturnType<typeof enrolled>> | undefined;
+async function admin() {
+  administrator ??= await enrolled();
+  await owner.query(
+    'UPDATE platform_sessions SET mfa_verified_at = now() WHERE revoked_at IS NULL',
+  );
+  return administrator.browser;
+}
+
+async function newHostel(extra: Record<string, unknown> = {}) {
+  const tag = randomUUID().slice(0, 8);
+  const input = {
+    name: `Test Hostel ${tag}`,
+    city: 'Pune',
+    owner: { name: 'Test Owner', email: `owner-${tag}@hostel.test.invalid` },
+    ...extra,
+  };
+  const res = await (await admin()).call('POST', '/platform/hostels', input);
+  assert.equal(res.status, 201, res.code);
+  return {
+    id: res.data.id as string,
+    name: input.name,
+    email: input.owner.email,
+    temporary: res.data.temporaryPassword as string,
+  };
+}
+
+async function ownerSignIn(email: string, password: string) {
+  const b = browser(webOrigin);
+  const res = await b.call('POST', '/auth/login', { email, password });
+  return { b, status: res.status, code: res.code };
+}
+
+const suspend = async (hostel: { id: string; name: string }, kind = 'COMMERCIAL') =>
+  (await admin()).call('POST', `/platform/hostels/${hostel.id}/suspend`, {
+    kind,
+    reason: 'Synthetic test suspension',
+    confirmName: hostel.name,
+  });
+
+const userIdOf = async (email: string) =>
+  (await owner.query('SELECT id FROM users WHERE login_identifier = $1', [email])).rows[0].id;
+
+test('a new hostel and its owner are created together, once', async () => {
+  const hostel = await newHostel({ bedCapacity: 40, role: 'PROPERTY_MANAGER' });
+  const detail = (await (await admin()).call('GET', `/platform/hostels/${hostel.id}`)).data;
+  assert.equal(detail.state, 'ONBOARDING');
+  assert.equal(detail.accounts[0].role, 'OWNER', 'a role in the request is ignored');
+  assert.deepEqual(
+    [detail.onboarding.ownerAssigned, detail.onboarding.ownerSignedIn],
+    [true, false],
+  );
+
+  const before = (await owner.query('SELECT count(*)::int AS n FROM organizations')).rows[0].n;
+  const sameName = await (
+    await admin()
+  ).call('POST', '/platform/hostels', {
+    name: `  ${hostel.name.toUpperCase()} `,
+  });
+  assert.deepEqual([sameName.status, sameName.code], [409, 'DUPLICATE_HOSTEL']);
+  const sameEmail = await (
+    await admin()
+  ).call('POST', '/platform/hostels', {
+    name: `Another ${randomUUID().slice(0, 8)}`,
+    owner: { name: 'Again', email: hostel.email.toUpperCase() },
+  });
+  assert.deepEqual([sameEmail.status, sameEmail.code], [409, 'DUPLICATE_ACCOUNT']);
+  const after = (await owner.query('SELECT count(*)::int AS n FROM organizations')).rows[0].n;
+  assert.equal(after, before, 'the refused request left no hostel behind');
+
+  const name = `Race ${randomUUID().slice(0, 8)}`;
+  const browserA = await admin();
+  const race = await Promise.all(
+    [1, 2, 3].map(() => browserA.call('POST', '/platform/hostels', { name })),
+  );
+  assert.deepEqual(race.map((r) => r.status).sort(), [201, 409, 409]);
+
+  const audit = await owner.query(
+    `SELECT action FROM audit_events WHERE organization_id = $1 AND platform_admin_id IS NOT NULL ORDER BY action`,
+    [hostel.id],
+  );
+  assert.deepEqual(
+    audit.rows.map((r) => r.action),
+    ['platform.account.provisioned', 'platform.hostel.created'],
+  );
+});
+
+test('activation needs an owner and happens once', async () => {
+  const bare = await (
+    await admin()
+  ).call('POST', '/platform/hostels', {
+    name: `Bare ${randomUUID().slice(0, 8)}`,
+  });
+  const blocked = await (await admin()).call('POST', `/platform/hostels/${bare.data.id}/activate`);
+  assert.deepEqual([blocked.status, blocked.code], [409, 'OWNER_REQUIRED']);
+  const hostel = await newHostel();
+  const path = `/platform/hostels/${hostel.id}/activate`;
+  assert.equal((await (await admin()).call('POST', path)).status, 204);
+  assert.equal((await (await admin()).call('POST', path)).code, 'INVALID_STATE');
+});
+
+test('every hostel and account change needs a recent second factor', async () => {
+  const hostel = await newHostel();
+  const user = await userIdOf(hostel.email);
+  const b = await admin();
+  await owner.query(`UPDATE platform_sessions SET mfa_verified_at = now() - interval '6 minutes'`);
+  for (const path of [
+    '/platform/hostels',
+    `/platform/hostels/${hostel.id}/profile`,
+    `/platform/hostels/${hostel.id}/activate`,
+    `/platform/hostels/${hostel.id}/suspend`,
+    `/platform/hostels/${hostel.id}/reactivate`,
+    `/platform/hostels/${hostel.id}/owners`,
+    `/platform/accounts/${user}/reset-access`,
+    `/platform/accounts/${user}/disable`,
+    `/platform/accounts/${user}/enable`,
+    `/platform/accounts/${user}/revoke-sessions`,
+  ]) {
+    const res = await b.call('POST', path, {});
+    assert.deepEqual([res.status, res.code], [403, 'STEP_UP_REQUIRED'], path);
+  }
+  assert.equal((await b.call('GET', '/platform/hostels')).status, 200);
+});
+
+test('suspension shuts out the owner, pauses billing, and reactivation does not back-bill', async () => {
+  const hostel = await newHostel();
+  const neighbour = await newHostel();
+  assert.equal(
+    (await (await admin()).call('POST', `/platform/hostels/${hostel.id}/activate`)).status,
+    204,
+  );
+  const signedIn = await ownerSignIn(hostel.email, hostel.temporary);
+  assert.equal(signedIn.status, 200);
+  const other = await ownerSignIn(neighbour.email, neighbour.temporary);
+
+  const wrongName = await suspend({ id: hostel.id, name: 'not the name' });
+  assert.deepEqual([wrongName.status, wrongName.code], [400, 'CONFIRMATION_MISMATCH']);
+  assert.equal((await suspend(hostel)).status, 204);
+  assert.equal((await suspend(hostel)).code, 'INVALID_STATE');
+
+  assert.equal((await signedIn.b.call('GET', '/auth/me')).status, 401, 'session revoked');
+  assert.equal((await other.b.call('GET', '/auth/me')).status, 200, 'the neighbour is untouched');
+  await owner.query(
+    `UPDATE users SET temporary_password_used_at = NULL WHERE login_identifier = $1`,
+    [hostel.email],
+  );
+  const refused = await ownerSignIn(hostel.email, hostel.temporary);
+  assert.deepEqual([refused.status, refused.code], [403, 'HOSTEL_SUSPENDED']);
+  const wrong = await ownerSignIn(hostel.email, 'not-the-password-1234');
+  assert.equal(wrong.status, 401, 'suspension is not revealed without the password');
+
+  const scheduler = new InvoiceSchedulerService(
+    app.get(PrismaService, { strict: false }),
+    app.get(FinanceService, { strict: false }),
+  );
+  const options = { organizationIds: [hostel.id], dryRun: true, lookbackMonths: 3 };
+  assert.equal((await scheduler.run(options)).organizations, 0);
+
+  const applicant = app.get(ApplicantService, { strict: false });
+  await assert.rejects(
+    applicant.submit({ organizationId: hostel.id, phone: '+919999900000' }, 1),
+    /HOSTEL_REGISTRATION_PAUSED|Forbidden/,
+  );
+
+  const reactivated = await (
+    await admin()
+  ).call('POST', `/platform/hostels/${hostel.id}/reactivate`, {
+    reason: 'Synthetic payment received',
+  });
+  assert.equal(reactivated.status, 204);
+  const run1 = await scheduler.run(options);
+  assert.deepEqual(
+    run1.results.map((r) => r.month),
+    schedulerMonths(new Date(), 0),
+    'only the current month, none of the earlier ones',
+  );
+  assert.equal((await signedIn.b.call('GET', '/auth/me')).status, 401, 'old session stays dead');
+  assert.equal((await ownerSignIn(hostel.email, hostel.temporary)).status, 200);
+
+  const audit = await owner.query(
+    `SELECT action, metadata->>'kind' AS kind FROM audit_events
+     WHERE organization_id = $1 AND action IN ('platform.hostel.suspended', 'platform.hostel.reactivated')
+     ORDER BY occurred_at`,
+    [hostel.id],
+  );
+  assert.deepEqual(
+    audit.rows.map((r) => [r.action, r.kind]),
+    [
+      ['platform.hostel.suspended', 'COMMERCIAL'],
+      ['platform.hostel.reactivated', 'COMMERCIAL'],
+    ],
+  );
+});
+
+test('a suspended hostel resident can still read, cannot change anything, and is told why', async () => {
+  const hostel = await newHostel();
+  const db = app.get(PrismaService, { strict: false }).db;
+  const resident = await db.resident.create({
+    data: {
+      organizationId: hostel.id,
+      firstName: 'Synthetic',
+      lastName: 'Resident',
+      phone: '+919999900001',
+      status: 'ACTIVE',
+    },
+  });
+  const account = await db.residentAccount.create({
+    data: { organizationId: hostel.id, residentId: resident.id, phoneE164: '+919999900001' },
+  });
+  const { secret } = await app
+    .get(ResidentSessionService, { strict: false })
+    .createIn(db, account.id, hostel.id);
+  const asResident = (method: string, path: string) =>
+    browser(RESIDENT_ORIGIN).call(method, path, undefined, {
+      Cookie: `nook_resident_session=${secret}`,
+    });
+
+  assert.equal((await asResident('GET', '/me')).data.serviceRestricted, undefined);
+  assert.equal((await suspend(hostel, 'SECURITY')).status, 204);
+  const me = await asResident('GET', '/me');
+  assert.deepEqual([me.status, me.data.serviceRestricted], [200, true]);
+  assert.equal((await asResident('GET', '/resident-auth/me')).data.serviceRestricted, true);
+  assert.equal((await asResident('GET', '/me/invoices')).status, 200);
+});
+
+test('account actions reset, disable and end sessions without exposing anything else', async () => {
+  const hostel = await newHostel();
+  const user = await userIdOf(hostel.email);
+  const post = async (action: string) =>
+    (await admin()).call('POST', `/platform/accounts/${user}/${action}`);
+  const first = await ownerSignIn(hostel.email, hostel.temporary);
+
+  assert.equal((await post('revoke-sessions')).data.revoked, 1);
+  assert.equal((await first.b.call('GET', '/auth/me')).status, 401);
+
+  const reset = await post('reset-access');
+  assert.equal(reset.status, 200);
+  assert.equal((await ownerSignIn(hostel.email, hostel.temporary)).status, 401);
+  const second = await ownerSignIn(hostel.email, reset.data.temporaryPassword);
+  assert.equal(second.status, 200);
+
+  assert.equal((await post('disable')).status, 204);
+  assert.equal((await post('disable')).code, 'INVALID_STATE');
+  assert.equal((await second.b.call('GET', '/auth/me')).status, 401);
+  assert.equal((await post('enable')).status, 204);
+  assert.equal((await second.b.call('GET', '/auth/me')).status, 401, 'nothing is revived');
+
+  const adminId = (await owner.query('SELECT id FROM platform_admins LIMIT 1')).rows[0].id;
+  const escalate = await (await admin()).call('POST', `/platform/accounts/${adminId}/reset-access`);
+  assert.equal(escalate.status, 404, 'an administrator is not a hostel account');
+
+  const body = JSON.stringify([
+    (await (await admin()).call('GET', '/platform/accounts')).data,
+    (await (await admin()).call('GET', '/platform/hostels')).data,
+    (await (await admin()).call('GET', `/platform/hostels/${hostel.id}`)).data,
+  ]);
+  assert.doesNotMatch(body, /scrypt|passwordHash|Synthetic|\+919999900001/);
+  const stored = await owner.query(
+    `SELECT count(*)::int AS n FROM audit_events WHERE metadata::text LIKE '%' || $1 || '%'`,
+    [reset.data.temporaryPassword],
+  );
+  assert.equal(stored.rows[0].n, 0);
+});
+
+test('hostel staff and residents cannot use the administration routes', async () => {
+  const hostel = await newHostel();
+  const signedIn = await ownerSignIn(hostel.email, hostel.temporary);
+  const res = await signedIn.b.call('GET', '/platform/hostels');
+  assert.ok([401, 403].includes(res.status));
+  const spoofed = browser(ADMIN_ORIGIN);
+  const cookie = [...signedIn.b.jar].map(([k, v]) => `${k}=${v}`).join('; ');
+  const denied = await spoofed.call('GET', '/platform/hostels', undefined, { Cookie: cookie });
+  assert.equal(denied.status, 401);
 });

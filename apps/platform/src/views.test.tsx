@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RecoveryCodes, SignIn } from './auth';
+import { PanelForm, TemporaryPassword } from './manage';
 import { NotBuilt } from './pages';
 
 test('unfinished sections say so and show no figures', () => {
@@ -23,4 +24,31 @@ test('recovery codes cannot be dismissed before the administrator says they are 
   );
   assert.match(html, /aaaa-bbbb-cccc-dddd/);
   assert.match(html, /<button[^>]*disabled=""[^>]*>Continue/);
+});
+
+test('a temporary password is shown with how long it lasts', () => {
+  const html = renderToStaticMarkup(
+    <TemporaryPassword
+      issued={{ temporaryPassword: 'Synthetic-Pass-123', expiresAt: '2027-01-01T00:00:00Z' }}
+      onDone={() => {}}
+    />,
+  );
+  assert.match(html, /Synthetic-Pass-123/);
+  assert.match(html, /Shown once/);
+  assert.match(html, /one sign-in, before/);
+});
+
+test('a confirmation requires its fields and always offers a way out', () => {
+  const html = renderToStaticMarkup(
+    <PanelForm
+      title="Suspend"
+      fields={[{ name: 'reason', label: 'Reason', required: true }]}
+      submitLabel="Suspend hostel"
+      busy={false}
+      onSubmit={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+  assert.match(html, /<input[^>]*required=""/);
+  assert.match(html, />Cancel</);
 });

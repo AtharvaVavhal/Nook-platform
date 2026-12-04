@@ -65,6 +65,8 @@ export interface ProfileDto {
   residentStatus: string;
   organizationName: string;
   memberSince: string;
+  /** Present only while the hostel's service is suspended: records stay readable. */
+  serviceRestricted?: boolean;
 }
 
 export function toProfileDto(row: {
@@ -72,7 +74,7 @@ export function toProfileDto(row: {
   status: string;
   createdAt: Date;
   resident: { firstName: string; lastName: string; status: string };
-  organization: { name: string };
+  organization: { name: string; suspendedAt?: Date | null };
 }): ProfileDto {
   return {
     displayName: `${row.resident.firstName} ${row.resident.lastName}`.trim(),
@@ -83,6 +85,7 @@ export function toProfileDto(row: {
     residentStatus: row.resident.status,
     organizationName: row.organization.name,
     memberSince: row.createdAt.toISOString(),
+    ...(row.organization.suspendedAt ? { serviceRestricted: true } : {}),
   };
 }
 

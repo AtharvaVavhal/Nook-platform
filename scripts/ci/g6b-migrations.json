@@ -121,6 +121,10 @@
     {
       "name": "20261206090000_platform_admin",
       "checksum": "af2bc6968abcdf2029e83d8f08e177b73e2024d9f22e1b0ae35ff67c6e828c61"
+    },
+    {
+      "name": "20261207090000_platform_hostel_management",
+      "checksum": "8a19da6487997fa8e9fd220beab2b15e7d7b77d155826d29d2add88c330a991a"
     }
   ]
 }

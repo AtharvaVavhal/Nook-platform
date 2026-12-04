@@ -16,13 +16,20 @@ export function validateLogin(email: string, password: string): LoginFieldErrors
   return errors;
 }
 
-export type AuthErrorCode = 'INVALID_CREDENTIALS' | 'RATE_LIMITED' | 'NETWORK' | 'UNKNOWN';
+export type AuthErrorCode =
+  | 'INVALID_CREDENTIALS'
+  | 'HOSTEL_SUSPENDED'
+  | 'RATE_LIMITED'
+  | 'NETWORK'
+  | 'UNKNOWN';
 
 /** Messages never reveal whether the email or the password was wrong. */
 export function describeAuthError(code: AuthErrorCode): string {
   switch (code) {
     case 'INVALID_CREDENTIALS':
       return 'The email or password is incorrect.';
+    case 'HOSTEL_SUSPENDED':
+      return 'Nook is suspended for this hostel. Contact Nook support to restore access. Your records are kept.';
     case 'RATE_LIMITED':
       return 'Too many attempts. Wait a moment and try again.';
     case 'NETWORK':

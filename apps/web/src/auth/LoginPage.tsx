@@ -19,6 +19,7 @@ interface SignInFailure {
 const FAILURE_TITLES: Record<AuthErrorCode, string> = {
   INVALID_CREDENTIALS: 'Sign-in failed',
   RATE_LIMITED: 'Too many attempts',
+  HOSTEL_SUSPENDED: 'Access suspended',
   NETWORK: 'Connection problem',
   UNKNOWN: 'Server error',
 };

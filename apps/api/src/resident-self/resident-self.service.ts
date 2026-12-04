@@ -51,7 +51,7 @@ export class ResidentSelfService {
         status: true,
         createdAt: true,
         resident: { select: { firstName: true, lastName: true, status: true } },
-        organization: { select: { name: true } },
+        organization: { select: { name: true, suspendedAt: true } },
       },
     });
     if (!account) throw notFound();

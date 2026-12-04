@@ -57,6 +57,10 @@ export const authApi = {
     });
     if (response.status === 401) throw new AuthError('INVALID_CREDENTIALS', 'invalid');
     if (response.status === 429) throw new AuthError('RATE_LIMITED', 'rate limited');
+    if (response.status === 403) {
+      const body = (await response.json().catch(() => null)) as { code?: string } | null;
+      if (body?.code === 'HOSTEL_SUSPENDED') throw new AuthError('HOSTEL_SUSPENDED', 'suspended');
+    }
     if (!response.ok) throw new AuthError('UNKNOWN', `status ${response.status}`);
     // A new session comes with a new CSRF token: forget the old one so the next write fetches it.
     csrf.clear();

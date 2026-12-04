@@ -13,6 +13,7 @@ export interface Profile {
   residentStatus: string;
   organizationName: string;
   memberSince: string;
+  serviceRestricted?: boolean;
 }
 
 export type StayStatus = 'CURRENT' | 'UPCOMING' | 'COMPLETED' | 'NONE' | 'UNDER_REVIEW';
