@@ -277,6 +277,7 @@ function attacks(): Attack[] {
     ['get', `/rooms/${v.room}/beds`],
     ['get', `/bookings/${v.booking}`],
     ['get', `/bookings/${v.booking}/deposit`],
+    ['get', `/residents/${v.resident}/deposits`],
     ['get', `/admissions/${v.admission}`],
     ['get', `/check-ins/${v.checkIn}`],
     ['get', `/enquiries/${v.enquiry}`],

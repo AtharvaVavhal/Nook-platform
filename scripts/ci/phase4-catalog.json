@@ -127,6 +127,10 @@
     {
       "name": "20261208090000_security_deposit_v1_1",
       "checksum": "0a49bab9b7238ace24bba66028cea3c7f5ce093f4980fb9c90279845bcd0e382"
+    },
+    {
+      "name": "20261208100000_vacating_notices",
+      "checksum": "e1c1c715cc64b56f3ae865a81a4efea58d2e8c4401146b295b7e462680eb6fa1"
     }
   ],
   "catalog": {
@@ -501,6 +505,14 @@
       },
       {
         "name": "users",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "vacating_notices",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -5658,6 +5670,246 @@
         "identity": "",
         "generated": "",
         "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "resident_id",
+        "position": 3,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "booking_id",
+        "position": 4,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "check_in_id",
+        "position": 5,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "submitted_at",
+        "position": 6,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "received_at",
+        "position": 7,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "intended_departure_date",
+        "position": 8,
+        "type": "date",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "notice_period_days",
+        "position": 9,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "30"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "notice_completion_date",
+        "position": 10,
+        "type": "date",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "status",
+        "position": 11,
+        "type": "\"VacatingNoticeStatus\"",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "'PENDING'::\"VacatingNoticeStatus\""
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "waiver_reason",
+        "position": 12,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "waived_by",
+        "position": 13,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "waived_at",
+        "position": 14,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "modification_requested_at",
+        "position": 15,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "modification_reason",
+        "position": 16,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "modified_departure_date",
+        "position": 17,
+        "type": "date",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "withdrawal_requested_at",
+        "position": 18,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "withdrawal_reason",
+        "position": 19,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "entered_by",
+        "position": 20,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "entered_at",
+        "position": 21,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "offline_reason",
+        "position": 22,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "created_at",
+        "position": 23,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "updated_at",
+        "position": 24,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
       }
     ],
     "constraints": [
@@ -8045,6 +8297,114 @@
         "deferrable": false,
         "deferred": false,
         "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_booking_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (booking_id, organization_id) REFERENCES bookings(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((intended_departure_date > ((submitted_at AT TIME ZONE 'Asia/Kolkata'::text))::date))"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_check1",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((notice_completion_date = (((submitted_at AT TIME ZONE 'Asia/Kolkata'::text))::date + 30)))"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_check2",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((received_at IS NULL) OR ((entered_by IS NOT NULL) AND (entered_at IS NOT NULL) AND (received_at <= entered_at) AND (offline_reason IS NOT NULL) AND ((length(btrim(offline_reason)) >= 3) AND (length(btrim(offline_reason)) <= 500)))))"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_check3",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((status <> 'WAIVED'::\"VacatingNoticeStatus\") OR ((waived_by IS NOT NULL) AND (waived_at IS NOT NULL) AND (waiver_reason IS NOT NULL) AND ((length(btrim(waiver_reason)) >= 3) AND (length(btrim(waiver_reason)) <= 500)))))"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_check_in_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (check_in_id, organization_id) REFERENCES check_ins(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_entered_by_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (entered_by) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_notice_period_days_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((notice_period_days = 30))"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_resident_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (resident_id, organization_id) REFERENCES residents(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_waived_by_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (waived_by) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
       }
     ],
     "indexes": [
@@ -9631,6 +9991,78 @@
         "valid": true,
         "ready": true,
         "definition": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (id)"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "unique_active_notice_per_booking",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX unique_active_notice_per_booking ON public.vacating_notices USING btree (booking_id, organization_id) WHERE (status = ANY (ARRAY['PENDING'::\"VacatingNoticeStatus\", 'APPROVED'::\"VacatingNoticeStatus\", 'INSUFFICIENT_NOTICE'::\"VacatingNoticeStatus\", 'WAIVED'::\"VacatingNoticeStatus\"]))"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_booking_id_organization_id_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX vacating_notices_booking_id_organization_id_idx ON public.vacating_notices USING btree (booking_id, organization_id)"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_entered_by_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX vacating_notices_entered_by_idx ON public.vacating_notices USING btree (entered_by)"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_organization_id_notice_completion_date_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX vacating_notices_organization_id_notice_completion_date_idx ON public.vacating_notices USING btree (organization_id, notice_completion_date)"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_organization_id_resident_id_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX vacating_notices_organization_id_resident_id_idx ON public.vacating_notices USING btree (organization_id, resident_id)"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_organization_id_status_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX vacating_notices_organization_id_status_idx ON public.vacating_notices USING btree (organization_id, status)"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX vacating_notices_pkey ON public.vacating_notices USING btree (id)"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notices_resident_id_booking_id_organization_id_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX vacating_notices_resident_id_booking_id_organization_id_idx ON public.vacating_notices USING btree (resident_id, booking_id, organization_id)"
       }
     ],
     "functions": [
@@ -12873,6 +13305,36 @@
         "leakproof": false,
         "strict": true,
         "extension": "btree_gist"
+      },
+      {
+        "signature": "vacating_notice_checkout()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nBEGIN\n UPDATE vacating_notices SET status='COMPLETED',updated_at=now() WHERE booking_id=NEW.booking_id AND organization_id=NEW.organization_id AND status IN ('PENDING','APPROVED','INSUFFICIENT_NOTICE','WAIVED'); RETURN NEW;\nEND; ",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
+      },
+      {
+        "signature": "vacating_notice_guard()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nBEGIN\n IF TG_OP IN ('DELETE','TRUNCATE') THEN RAISE EXCEPTION 'vacating notice history is retained' USING ERRCODE='23001'; END IF;\n IF NOT EXISTS(SELECT 1 FROM bookings b WHERE b.id=NEW.booking_id AND b.organization_id=NEW.organization_id AND b.resident_id=NEW.resident_id)\n OR (NEW.check_in_id IS NOT NULL AND NOT EXISTS(SELECT 1 FROM check_ins c WHERE c.id=NEW.check_in_id AND c.organization_id=NEW.organization_id AND c.booking_id=NEW.booking_id AND c.resident_id=NEW.resident_id)) THEN\n RAISE EXCEPTION 'notice stay context mismatch' USING ERRCODE='23514'; END IF;\n IF TG_OP='UPDATE' THEN\n IF (NEW.organization_id,NEW.booking_id,NEW.resident_id,NEW.check_in_id,NEW.submitted_at,NEW.received_at,NEW.entered_by,NEW.entered_at,NEW.offline_reason) IS DISTINCT FROM (OLD.organization_id,OLD.booking_id,OLD.resident_id,OLD.check_in_id,OLD.submitted_at,OLD.received_at,OLD.entered_by,OLD.entered_at,OLD.offline_reason) THEN\n RAISE EXCEPTION 'notice origin is immutable' USING ERRCODE='23001'; END IF;\n IF OLD.status IN ('WITHDRAWN','COMPLETED') THEN RAISE EXCEPTION 'notice is no longer active' USING ERRCODE='23001'; END IF;\n END IF;\n NEW.updated_at=now(); RETURN NEW;\nEND; ",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
       }
     ],
     "types": [
@@ -13111,6 +13573,21 @@
         "extension": null
       },
       {
+        "name": "VacatingNoticeStatus",
+        "type": "e",
+        "category": "E",
+        "owner": "nook_ci_full_migrator",
+        "labels": [
+          "PENDING",
+          "APPROVED",
+          "INSUFFICIENT_NOTICE",
+          "WAIVED",
+          "WITHDRAWN",
+          "COMPLETED"
+        ],
+        "extension": null
+      },
+      {
         "name": "_AdmissionStatus",
         "type": "b",
         "category": "A",
@@ -13328,6 +13805,14 @@
       },
       {
         "name": "_UserStatus",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "_VacatingNoticeStatus",
         "type": "b",
         "category": "A",
         "owner": "nook_ci_full_migrator",
@@ -13759,6 +14244,14 @@
         "extension": null
       },
       {
+        "name": "_vacating_notices",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "admissions",
         "type": "c",
         "category": "C",
@@ -14181,6 +14674,14 @@
         "owner": "nook_ci_full_migrator",
         "labels": null,
         "extension": null
+      },
+      {
+        "name": "vacating_notices",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
       }
     ],
     "triggers": [
@@ -14207,6 +14708,12 @@
         "name": "check_outs_match_check_in",
         "enabled": "O",
         "definition": "CREATE TRIGGER check_outs_match_check_in BEFORE INSERT OR UPDATE OF check_in_id, resident_id, bed_id, booking_id ON public.check_outs FOR EACH ROW EXECUTE FUNCTION check_check_out_matches_check_in()"
+      },
+      {
+        "relation": "check_outs",
+        "name": "vacating_notice_checkout",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER vacating_notice_checkout AFTER INSERT ON public.check_outs FOR EACH ROW EXECUTE FUNCTION vacating_notice_checkout()"
       },
       {
         "relation": "correction_command_receipts",
@@ -14399,6 +14906,18 @@
         "name": "transfers_immutable",
         "enabled": "O",
         "definition": "CREATE TRIGGER transfers_immutable BEFORE DELETE OR UPDATE ON public.transfers FOR EACH ROW EXECUTE FUNCTION transfers_immutable_trigger()"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notice_context",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER vacating_notice_context BEFORE INSERT OR DELETE OR UPDATE ON public.vacating_notices FOR EACH ROW EXECUTE FUNCTION vacating_notice_guard()"
+      },
+      {
+        "relation": "vacating_notices",
+        "name": "vacating_notice_no_truncate",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER vacating_notice_no_truncate BEFORE TRUNCATE ON public.vacating_notices FOR EACH STATEMENT EXECUTE FUNCTION vacating_notice_guard()"
       }
     ],
     "extensions": [

@@ -3,6 +3,9 @@ import { EmptyState, ErrorState, LoadingState, Pager, useAsync } from '../financ
 import { Field, FormError, PageHead, Tag, useGuardedAction } from './ui';
 import { opsApi, type Bed, type Resident } from './opsApi';
 import { opsLinks } from './opsRoute';
+import { DepositSection, PendingRefundDialog } from './Deposit';
+import { depositApi } from './depositApi';
+import { isZero } from './depositView';
 import { useAuth } from '../auth/AuthContext';
 import {
   MAX_MONTHLY_PRICE_LABEL,
@@ -23,8 +26,25 @@ export function BookingList() {
   );
   const cancel = useGuardedAction();
   const [notice, setNotice] = useState<string | null>(null);
+  const [pending, setPending] = useState<{ id: string; held: string } | null>(null);
   return (
     <section aria-labelledby="bk-title">
+      {pending ? (
+        <PendingRefundDialog
+          held={pending.held}
+          busy={cancel.busy}
+          error={cancel.error}
+          onCancel={() => setPending(null)}
+          onConfirm={(reason) =>
+            void cancel.run(async () => {
+              await opsApi.bookings.cancel(pending.id, reason);
+              setPending(null);
+              setNotice('Booking cancelled. The deposit refund is pending.');
+              reload();
+            })
+          }
+        />
+      ) : null}
       <PageHead
         id="bk-title"
         title="Bookings"
@@ -100,14 +120,20 @@ export function BookingList() {
                         type="button"
                         className="fin-link-button"
                         disabled={cancel.busy}
-                        onClick={() => {
-                          if (window.confirm('Cancel this booking?'))
-                            void cancel.run(async () => {
-                              await opsApi.bookings.cancel(b.id);
-                              setNotice('Booking cancelled.');
-                              reload();
-                            });
-                        }}
+                        onClick={() =>
+                          void cancel.run(async () => {
+                            // If this read fails, the server still refuses to cancel over a held deposit.
+                            const held = await depositApi
+                              .read(b.id)
+                              .then((v) => v.deposit?.heldBalance)
+                              .catch(() => undefined);
+                            if (held && !isZero(held)) return setPending({ id: b.id, held });
+                            if (!window.confirm('Cancel this booking?')) return;
+                            await opsApi.bookings.cancel(b.id);
+                            setNotice('Booking cancelled.');
+                            reload();
+                          })
+                        }
                       >
                         Cancel
                       </button>
@@ -156,6 +182,7 @@ export function BookingDetail({ id }: { id: string }) {
         <dt>Monthly rent</dt>
         <dd>₹{Number(data.monthlyPrice).toLocaleString('en-IN')}</dd>
       </dl>
+      <DepositSection bookingId={id} />
       {notice ? (
         <p className="fin-success" role="status">
           {notice}

@@ -12,8 +12,12 @@ import { PrismaService } from '../database/prisma.service.js';
 import { acquireOrgGate, ORDINARY_TX_OPTIONS } from '../common/org-gate.js';
 import { istDateOf } from '../common/time.js';
 import { auditRequestId } from '../observability/request-context.js';
+import { depositStatus, readDepositReport } from './deposit-reporting.js';
+import type { ResidentAuthContext } from '../resident-auth/resident-auth.types.js';
 import {
   assertDepositAmount,
+  settlementStatus,
+  stayIsOver,
   depositBody,
   depositDate,
   depositKey,
@@ -59,7 +63,12 @@ export class DepositService {
   private async booking(tx: Tx, ctx: Context, bookingId: string) {
     const booking = await tx.booking.findFirst({
       where: { id: bookingId, organizationId: ctx.organizationId },
-      include: { resident: true, admission: true },
+      include: {
+        resident: true,
+        admission: true,
+        checkIns: true,
+        bed: { include: { room: { include: { floor: { include: { property: true } } } } } },
+      },
     });
     if (!booking) throw new NotFoundException('Booking not found');
     if (
@@ -146,6 +155,50 @@ export class DepositService {
     });
   }
 
+  async report(ctx: Context, query: unknown) {
+    return this.prisma.db.$transaction(
+      async (tx) => {
+        await this.authority(tx, ctx);
+        return readDepositReport(tx, ctx.organizationId, query);
+      },
+      { ...ORDINARY_TX_OPTIONS, isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
+  async forResident(ctx: Context, residentId: string) {
+    return this.prisma.db.$transaction(
+      async (tx) => {
+        await this.authority(tx, ctx);
+        if (
+          !(await tx.resident.findFirst({
+            where: { id: residentId, organizationId: ctx.organizationId },
+          }))
+        )
+          throw new NotFoundException('Resident not found');
+        const rows = await tx.booking.findMany({
+          where: { residentId, organizationId: ctx.organizationId },
+          include: { deposit: true, admission: true, checkIns: true },
+          orderBy: [{ startDate: 'desc' }, { id: 'desc' }],
+        });
+        return {
+          items: rows.map((b) => ({
+            bookingId: b.id,
+            startDate: dateOnly(b.startDate),
+            endDate: dateOnly(b.endDate),
+            bookingStatus: b.status,
+            deposit: b.deposit
+              ? {
+                  ...this.summary(b.deposit),
+                  settlementStatus: settlementStatus(b.deposit, stayIsOver(b, b.checkIns)),
+                }
+              : null,
+          })),
+        };
+      },
+      { ...ORDINARY_TX_OPTIONS, isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
+  }
+
   async read(ctx: Context, bookingId: string) {
     return this.prisma.db.$transaction(
       async (tx) => {
@@ -163,6 +216,12 @@ export class DepositService {
         return {
           bookingId,
           residentId: booking.residentId,
+          residentName: `${booking.resident.firstName} ${booking.resident.lastName}`,
+          hostelName: booking.bed.room.floor.property.name,
+          bookingStatus: booking.status,
+          settlementStatus: deposit
+            ? settlementStatus(deposit, stayIsOver(booking, booking.checkIns))
+            : null,
           admissionId: booking.admission?.id ?? null,
           collectionAllowed: this.collectingAllowed(booking),
           deposit: deposit
@@ -538,5 +597,56 @@ export class DepositService {
       });
       return first;
     });
+  }
+
+  async residentRead(ctx: ResidentAuthContext) {
+    return this.prisma.db.$transaction(
+      async (tx) => {
+        const rows = await tx.residentDeposit.findMany({
+          where: {
+            organizationId: ctx.organizationId,
+            booking: { residentId: ctx.residentId, organizationId: ctx.organizationId },
+          },
+          include: {
+            booking: {
+              include: {
+                admission: true,
+                checkIns: true,
+                bed: { include: { room: { include: { floor: { include: { property: true } } } } } },
+              },
+            },
+            transactions: { orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] },
+          },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        });
+        return {
+          items: rows.map((d) => {
+            const ended = stayIsOver(d.booking, d.booking.checkIns);
+            return {
+              ...this.summary(d),
+              bookingId: d.bookingId,
+              hostelName: d.booking.bed.room.floor.property.name,
+              startDate: dateOnly(d.booking.startDate),
+              endDate: dateOnly(d.booking.endDate),
+              settlementStatus: depositStatus(d, ended),
+              refundPayable: ended ? this.summary(d).heldBalance : null,
+              transactions: d.transactions.map((t) => ({
+                id: t.id,
+                type: t.type,
+                amount: t.amount.toFixed(2),
+                recordedAt: t.createdAt.toISOString(),
+                transactionDate: dateOnly(t.transactionDate),
+                opening: t.openingEffectiveDate !== null,
+                reversal: t.reversesTransactionId !== null,
+                reversed: d.transactions.some((r) => r.reversesTransactionId === t.id),
+                residentReason:
+                  t.type === 'DEDUCTION' ? 'Contact management for deduction details.' : null,
+              })),
+            };
+          }),
+        };
+      },
+      { ...ORDINARY_TX_OPTIONS, isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },
+    );
   }
 }

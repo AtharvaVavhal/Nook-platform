@@ -1710,3 +1710,110 @@ test('v1.1: deposit activity changes no rent figure', async () => {
   await entry(a, 'refunds', '800.00');
   assert.deepEqual(await reports(), before);
 });
+
+// ============================================================
+// PART 2: CHECK-OUT AND CANCELLATION WITH MONEY HELD
+// ============================================================
+
+const pendingAudits = async (org: Org) =>
+  (
+    await withMigratorClient((c) =>
+      c.query(
+        `SELECT actor_user_id, metadata FROM audit_events WHERE organization_id = $1 AND action = 'finance.deposit.settlement.pending'`,
+        [org.orgId],
+      ),
+    )
+  ).rows;
+
+async function checkedInAccount(role: 'OWNER' | 'PROPERTY_MANAGER' = 'OWNER') {
+  const org = await newOrg(role);
+  const ids = await seedResident(org, { checkInAt: new Date(Date.now() - 5 * 86_400_000) });
+  const depositId = (await configureDeposit(org, ids.booking, '1000')).body.id as string;
+  return { org, ids, depositId };
+}
+
+const checkOut = (a: Account, extra: object = {}) =>
+  post(a.org, `/check-ins/${a.ids.checkIn}/check-out`, {
+    checkOutAt: new Date(Date.now() - 60_000).toISOString(),
+    ...extra,
+  });
+
+test('part 2: check-out over a held deposit needs an audited reason, for a manager too', async () => {
+  const a = await checkedInAccount('PROPERTY_MANAGER');
+  await entry(a, 'collections', '600.00');
+
+  const refused = await checkOut(a);
+  assert.equal(refused.status, 409);
+  assert.equal(refused.body.code, 'DEPOSIT_REFUND_PENDING');
+  assert.equal((await checkOut(a, { depositPendingReason: ' a ' })).status, 400);
+  assert.equal((await current(a)).heldBalance, '600.00');
+  assert.deepEqual(await pendingAudits(a.org), []);
+
+  const done = await checkOut(a, { depositPendingReason: 'Owner will pay on Friday' });
+  assert.equal(done.status, 201, JSON.stringify(done.body));
+  const audit = await pendingAudits(a.org);
+  assert.equal(audit.length, 1);
+  assert.equal(audit[0].actor_user_id, a.org.userId);
+  assert.equal(audit[0].metadata.depositHeld, '600.00');
+
+  const view = (await readDeposit(a.org, a.ids.booking)).body;
+  assert.equal(view.settlementStatus, 'REFUND_PENDING');
+  assert.equal(view.deposit.heldBalance, '600.00', 'nothing is refunded automatically');
+  assert.equal(view.deposit.transactions.length, 1);
+  const listed = (await get(a.org, `/residents/${a.ids.resident}/deposits`)).body.items;
+  assert.equal(listed[0].deposit.settlementStatus, 'REFUND_PENDING');
+});
+
+test('part 2: a settled or unused deposit does not block check-out', async () => {
+  const settled = await checkedInAccount();
+  await entry(settled, 'collections', '500.00');
+  await entry(settled, 'deductions', '100.00');
+  await entry(settled, 'refunds', '400.00');
+  assert.equal((await checkOut(settled)).status, 201);
+  assert.equal(
+    (await readDeposit(settled.org, settled.ids.booking)).body.settlementStatus,
+    'SETTLED',
+  );
+
+  const unused = await checkedInAccount();
+  assert.equal((await checkOut(unused)).status, 201);
+  assert.deepEqual(await pendingAudits(unused.org), []);
+});
+
+test('part 2: cancelling a booking that holds a deposit needs a reason and keeps the history', async () => {
+  const org = await newOrg();
+  const ids = await seedResident(org, { withCheckIn: false });
+  const depositId = (await configureDeposit(org, ids.booking, '700')).body.id as string;
+  const a = { org, ids, depositId };
+  await entry(a, 'collections', '700.00');
+  await withMigratorClient((c) =>
+    c.query(`UPDATE admissions SET status = 'CANCELLED' WHERE id = $1`, [ids.admission]),
+  );
+  const cancel = (body: object) =>
+    put(org, `/bookings/${ids.booking}`, { status: 'CANCELLED', ...body });
+
+  const refused = await cancel({});
+  assert.equal(refused.status, 409);
+  assert.equal(refused.body.code, 'DEPOSIT_REFUND_PENDING');
+  const remove = () =>
+    server
+      .delete(`/api/v1/bookings/${ids.booking}`)
+      .set('Origin', ORIGIN)
+      .set('Cookie', `${org.cookies.session}; ${org.cookies.csrf}`)
+      .set('x-csrf-token', org.cookies.token);
+  assert.equal((await remove()).status, 409, 'the DELETE route is guarded too');
+
+  assert.equal((await cancel({ depositPendingReason: 'Refund after notice' })).status, 200);
+  assert.equal((await pendingAudits(org)).length, 1);
+  const view = (await readDeposit(org, ids.booking)).body;
+  assert.equal(view.bookingStatus, 'CANCELLED');
+  assert.equal(view.settlementStatus, 'REFUND_PENDING');
+  await entry(a, 'refunds', '700.00');
+  assert.equal((await readDeposit(org, ids.booking)).body.settlementStatus, 'SETTLED');
+});
+
+test('part 2: resident deposit list is tenant scoped', async () => {
+  const a = await checkedInAccount();
+  const other = await newOrg();
+  assert.equal((await get(other, `/residents/${a.ids.resident}/deposits`)).status, 404);
+});

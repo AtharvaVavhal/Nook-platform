@@ -110,3 +110,66 @@ export interface OtpRequested {
   requested: true;
   resendAfterSeconds: number;
 }
+
+export type NoticeStatus =
+  | 'PENDING'
+  | 'APPROVED'
+  | 'INSUFFICIENT_NOTICE'
+  | 'WAIVED'
+  | 'WITHDRAWN'
+  | 'COMPLETED';
+
+export interface VacatingNotice {
+  id: string;
+  bookingId: string;
+  hostelName: string;
+  submittedAt: string;
+  receivedAt: string | null;
+  intendedDepartureDate: string;
+  noticePeriodDays: number;
+  noticeCompletionDate: string;
+  remainingDays: number;
+  status: NoticeStatus;
+  waiverReason: string | null;
+  modificationRequestedAt: string | null;
+  modificationReason: string | null;
+  modifiedDepartureDate: string | null;
+  withdrawalRequestedAt: string | null;
+  withdrawalReason: string | null;
+}
+
+export interface VacatingNoticeList {
+  bookings: { id: string; hostelName: string }[];
+  items: VacatingNotice[];
+}
+
+export interface ResidentDeposit {
+  id: string;
+  bookingId: string;
+  hostelName: string;
+  startDate: string;
+  endDate: string;
+  requiredAmount: string;
+  collectedAmount: string;
+  outstandingCollection: string;
+  heldBalance: string;
+  deductedAmount: string;
+  refundedAmount: string;
+  settlementStatus: string;
+  refundPayable: string | null;
+  transactions: {
+    id: string;
+    type: 'COLLECTION' | 'DEDUCTION' | 'REFUND';
+    amount: string;
+    recordedAt: string;
+    transactionDate: string | null;
+    opening: boolean;
+    reversal: boolean;
+    reversed: boolean;
+    residentReason: string | null;
+  }[];
+}
+
+export interface ResidentDepositList {
+  items: ResidentDeposit[];
+}

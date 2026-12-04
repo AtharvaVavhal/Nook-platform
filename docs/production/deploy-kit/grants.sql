@@ -1,3 +1,5 @@
+-- Notice integration: vacating_notices needs app SELECT/INSERT/UPDATE and backup SELECT only.
+-- The invoker checkout trigger needs UPDATE; no DELETE/TRUNCATE or elevated function rights.
 -- Explicit grants for the Nook production database. Run AFTER every `prisma migrate deploy`, as nook_migrator (the owner)
 -- or as the operator. Idempotent. Derived from scripts/ci/integration.js grantRuntime(): the matrix CI proves the
 -- application runs under. Review before use; nothing here is blanket or default-privilege based.

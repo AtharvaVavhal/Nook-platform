@@ -81,6 +81,7 @@ const ENUM_COLUMNS = [
   ['resident_accounts', 'status', 'ResidentAccountStatus', 'ACTIVE'],
   ['deposit_transactions', 'type', 'DepositTransactionType', null],
   ['deposit_transactions', 'method', 'DepositMethod', null, true],
+  ['vacating_notices', 'status', 'VacatingNoticeStatus', 'PENDING'],
 ];
 const enumColumn = (type, label, nullable = false) => ({
   type: `"${type}"`,

@@ -1,3 +1,5 @@
+-- Notice integration: vacating_notices needs app SELECT/INSERT/UPDATE and backup SELECT only.
+-- The invoker checkout trigger needs UPDATE; no DELETE/TRUNCATE or elevated function rights.
 -- Read-only verification of the privilege matrix. Expected result: ZERO rows from the final SELECT.
 -- Every returned row is a violation (a privilege that should not exist, or one that is missing).
 WITH append_only(t) AS (

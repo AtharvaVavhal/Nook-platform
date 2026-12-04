@@ -201,6 +201,9 @@ test('this app calls only the documented endpoints: no payment, resident edit, o
     [...paths].sort(),
     [
       '/me',
+      '/me/deposits',
+      '/me/vacating-notices',
+      '/me/vacating-notices/',
       '/me/invoices',
       '/me/invoices/',
       '/me/payments',
@@ -221,7 +224,10 @@ test('this app calls only the documented endpoints: no payment, resident edit, o
   );
   const methods = [...source.matchAll(/client\.(post|put|patch|delete)</g)].map((m) => m[1]);
   // Sign in and out (3), and joining a hostel: code, verify, submit, end, plus saving the draft.
-  assert.deepEqual(methods.sort(), [...Array<string>(7).fill('post'), 'put']);
+  assert.deepEqual(methods.sort(), [
+    ...Array<string>(8).fill('post'),
+    ...Array<string>(3).fill('put'),
+  ]);
   for (const banned of [
     'razorpay',
     'checkout',

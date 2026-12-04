@@ -84,10 +84,22 @@ function makeWorld() {
           (x) => x.id === where.id && x.organizationId === where.organizationId,
         );
         return b
-          ? { ...b, resident: { organizationId: b.organizationId }, admission: b.admission ?? null }
+          ? {
+              ...b,
+              resident: {
+                organizationId: b.organizationId,
+                firstName: 'Test',
+                lastName: 'Resident',
+              },
+              admission: b.admission ?? null,
+              checkIns: [],
+              bed: { room: { floor: { property: { name: 'Test hostel' } } } },
+            }
           : null;
       },
     },
+    organization: { findUnique: async () => ({ name: 'Test hostel' }) },
+    checkIn: { findMany: async () => [] },
     residentDeposit: {
       findUnique: async ({ where, include }: any) => {
         const key = where.bookingId_organizationId;

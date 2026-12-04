@@ -164,14 +164,19 @@ test('every route declares its access, and the declarations are exactly the expe
     .map((r) => `${r.method} ${r.path}`);
   assert.deepEqual(residentRoutes.sort(), [
     'GET /me',
+    'GET /me/deposits',
     'GET /me/invoices',
     'GET /me/invoices/:id',
     'GET /me/payments',
     'GET /me/receipts/:id',
     'GET /me/rent-summary',
     'GET /me/stay',
+    'GET /me/vacating-notices',
     'GET /resident-auth/me',
+    'POST /me/vacating-notices/:bookingId',
     'POST /resident-auth/logout',
+    'PUT /me/vacating-notices/:noticeId/modification',
+    'PUT /me/vacating-notices/:noticeId/withdrawal',
   ]);
   const selfRoutes = routes
     .filter((r) => accessOf(r)?.kind === 'self')

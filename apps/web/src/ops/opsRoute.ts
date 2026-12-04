@@ -1,5 +1,6 @@
 export type OpsRoute =
   | { name: 'residents' }
+  | { name: 'vacating-notices' }
   | { name: 'corrections' }
   | { name: 'correction-new' }
   | { name: 'correction'; id: string }
@@ -14,6 +15,7 @@ export type OpsRoute =
   | { name: 'upcoming-follow-ups' }
   | { name: 'bookings' }
   | { name: 'booking'; id: string }
+  | { name: 'deposit-receipt'; id: string; transactionId: string }
   | { name: 'booking-new' }
   | { name: 'admissions' }
   | { name: 'admission'; id: string }
@@ -32,11 +34,13 @@ export type OpsRoute =
   | { name: 'floor'; propertyId: string; id: string }
   | { name: 'rooms'; propertyId: string }
   | { name: 'room'; propertyId: string; id: string }
-  | { name: 'beds'; roomId: string };
+  | { name: 'beds'; roomId: string }
+  | { name: 'bed'; roomId: string; id: string };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SECTIONS = [
   'residents',
+  'vacating-notices',
   'corrections',
   'enquiries',
   'bookings',
@@ -65,6 +69,7 @@ export function parseOpsRoute(hash: string): OpsRoute {
     }
     return { name: 'residents' };
   }
+  if (first === 'vacating-notices') return { name: 'vacating-notices' };
   if (first === 'corrections') {
     if (second === 'new') return { name: 'correction-new' };
     if (second === 'finance-reviews') return { name: 'finance-reviews' };
@@ -82,6 +87,9 @@ export function parseOpsRoute(hash: string): OpsRoute {
   if (first === 'upcoming-follow-ups') return { name: 'upcoming-follow-ups' };
   if (first === 'bookings') {
     if (second === 'new') return { name: 'booking-new' };
+    const fourth = parts[3];
+    if (second && UUID.test(second) && third === 'deposit-receipt' && fourth && UUID.test(fourth))
+      return { name: 'deposit-receipt', id: second, transactionId: fourth };
     if (second && UUID.test(second)) return { name: 'booking', id: second };
     return { name: 'bookings' };
   }
@@ -122,6 +130,7 @@ export const opsLinks = {
   residentNew: '#residents/new',
   resident: (id: string) => `#residents/${id}`,
   residentProfile: (id: string) => `#residents/${id}/profile`,
+  vacatingNotices: '#vacating-notices',
   enquiries: '#enquiries',
   enquiryNew: '#enquiries/new',
   enquiry: (id: string) => `#enquiries/${id}`,
@@ -130,6 +139,8 @@ export const opsLinks = {
   bookings: '#bookings',
   bookingNew: '#bookings/new',
   booking: (id: string) => `#bookings/${id}`,
+  depositReceipt: (id: string, transactionId: string) =>
+    `#bookings/${id}/deposit-receipt/${transactionId}`,
   admissions: '#admissions',
   admission: (id: string) => `#admissions/${id}`,
   checkIns: '#check-ins',

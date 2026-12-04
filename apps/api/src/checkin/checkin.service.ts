@@ -25,6 +25,7 @@ import {
   resolveInstant,
 } from './checkin.rules.js';
 import { auditRequestId } from '../observability/request-context.js';
+import { acknowledgeHeldDeposit } from '../common/deposit-pending.js';
 import { acquireOrgGate } from '../common/org-gate.js';
 import { CorrectionError } from '../corrections/corrections.rules.js';
 
@@ -433,6 +434,16 @@ export class CheckInService {
         assertMatchesParent(dto.bedId, checkIn.bedId, 'bedId', 'check-in');
         assertMatchesParent(dto.bookingId, checkIn.bookingId, 'bookingId', 'check-in');
         assertCanCheckOut(checkIn, checkOutAt);
+        await acknowledgeHeldDeposit(
+          tx,
+          {
+            organizationId,
+            bookingId: checkIn.bookingId,
+            actorUserId: actorUserId ?? null,
+            event: 'checkout',
+          },
+          dto.depositPendingReason,
+        );
 
         if (assignment && checkOutAt <= assignment.startAt) {
           throw new ConflictException('Check-out must be after the current assignment start');

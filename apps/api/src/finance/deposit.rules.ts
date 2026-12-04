@@ -125,6 +125,37 @@ export function totalsAfterReversal(
   return next;
 }
 
+export type SettlementStatus =
+  | 'NOT_COLLECTED'
+  | 'PARTLY_COLLECTED'
+  | 'HELD'
+  | 'REFUND_PENDING'
+  | 'SETTLED';
+
+/** The stay will not continue: cancelled, or every recorded check-in has been checked out. */
+export function stayIsOver(
+  booking: { status: string; admission: { status: string } | null },
+  stays: { status: string }[],
+): boolean {
+  return (
+    booking.status === 'CANCELLED' ||
+    booking.admission?.status === 'CANCELLED' ||
+    (stays.length > 0 && stays.every((stay) => stay.status === 'CHECKED_OUT'))
+  );
+}
+
+export function settlementStatus(
+  deposit: Totals & { requiredAmount: Prisma.Decimal },
+  over: boolean,
+): SettlementStatus {
+  const held = deposit.collectedAmount.minus(deposit.deductedAmount).minus(deposit.refundedAmount);
+  if (held.gt(0)) {
+    if (over) return 'REFUND_PENDING';
+    return deposit.collectedAmount.lt(deposit.requiredAmount) ? 'PARTLY_COLLECTED' : 'HELD';
+  }
+  return deposit.collectedAmount.gt(0) ? 'SETTLED' : 'NOT_COLLECTED';
+}
+
 export function assertDepositAmount(
   type: DepositKind,
   amount: Prisma.Decimal,

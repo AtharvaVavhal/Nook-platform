@@ -103,6 +103,7 @@ enum PaymentMethod {
 
 model Organization {
   residentDeposits         ResidentDeposit[]
+  vacatingNotices          VacatingNotice[]
   assignmentReplacements   StayAssignmentReplacement[]
   transferFinanceReviews   TransferFinanceReview[]
   correctionProposals      CorrectionProposal[]
@@ -164,6 +165,8 @@ model User {
   correctionsDecided         CorrectionProposal[]        @relation("CorrectionDecider")
   correctionReceipts         CorrectionCommandReceipt[]
   correctionLinksResolved    CorrectionFinanceLink[]
+  vacatingNoticesWaived      VacatingNotice[]            @relation("VacatingNoticeWaiver")
+  vacatingNoticesEntered     VacatingNotice[]            @relation("VacatingNoticeEnteredBy")
   transfers                  Transfer[]
   id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   loginIdentifier            String                      @unique @map("login_identifier")
@@ -261,7 +264,7 @@ model Property {
   enquiries      Enquiry[]
   admissions     Admission[]
 
-  @@unique([id, organizationId])
+    @@unique([id, organizationId])
   @@map("properties")
 }
 
@@ -336,6 +339,7 @@ model Resident {
   transferFinanceReviews     TransferFinanceReview[]
   correctionFinanceLinks     CorrectionFinanceLink[]
   correctionProposals        CorrectionProposal[]        @relation("CorrectionResidentTarget")
+  vacatingNotices            VacatingNotice[]
   stayAssignments            StayAssignment[]
   transfers                  Transfer[]
   id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
@@ -374,6 +378,7 @@ model Resident {
 
 model Booking {
   deposit                ResidentDeposit?
+  vacatingNotices        VacatingNotice[]
   assignmentReplacements StayAssignmentReplacement[]
   effectiveAssignments   EffectiveStayAssignment[]
   transferFinanceReviews TransferFinanceReview[]
@@ -414,6 +419,16 @@ enum DepositTransactionType {
   REFUND
 }
 
+// Vacating notice: fixed 30-calendar-day notice period. No minimum stay. Notice starts from submitted_at.
+enum VacatingNoticeStatus {
+  PENDING
+  APPROVED
+  INSUFFICIENT_NOTICE
+  WAIVED
+  WITHDRAWN
+  COMPLETED
+}
+
 enum DepositMethod {
   CASH
   UPI
@@ -436,11 +451,58 @@ model ResidentDeposit {
   booking         Booking              @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
   transactions    DepositTransaction[]
 
-  @@unique([id, organizationId])
+@@unique([id, organizationId])
   @@unique([bookingId, organizationId])
   @@map("resident_deposits")
 }
+model VacatingNotice {
+  id                        String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId            String                @map("organization_id") @db.Uuid
+  residentId                String                @map("resident_id") @db.Uuid
+  bookingId                 String                @map("booking_id") @db.Uuid
+  checkInId                 String?               @map("check_in_id") @db.Uuid
 
+  submittedAt               DateTime              @map("submitted_at") @db.Timestamptz(6)
+  receivedAt                DateTime?             @map("received_at") @db.Timestamptz(6)
+  intendedDepartureDate     DateTime              @map("intended_departure_date") @db.Date
+  noticePeriodDays          Int                   @default(30) @map("notice_period_days")
+  noticeCompletionDate      DateTime              @map("notice_completion_date") @db.Date
+
+  status                    VacatingNoticeStatus  @default(PENDING)
+
+  waiverReason              String?               @map("waiver_reason")
+  waivedBy                  String?               @map("waived_by") @db.Uuid
+  waivedAt                  DateTime?             @map("waived_at") @db.Timestamptz(6)
+
+  modificationRequestedAt   DateTime?             @map("modification_requested_at") @db.Timestamptz(6)
+  modificationReason        String?               @map("modification_reason")
+  modifiedDepartureDate     DateTime?             @map("modified_departure_date") @db.Date
+
+  withdrawalRequestedAt     DateTime?             @map("withdrawal_requested_at") @db.Timestamptz(6)
+  withdrawalReason          String?               @map("withdrawal_reason")
+
+  enteredBy                 String?               @map("entered_by") @db.Uuid
+  enteredAt                 DateTime?             @map("entered_at") @db.Timestamptz(6)
+  offlineReason             String?               @map("offline_reason")
+
+  createdAt                 DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident     Resident              @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  booking      Booking               @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  checkIn      CheckIn?              @relation(fields: [checkInId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  waiverActor  User?                 @relation("VacatingNoticeWaiver", fields: [waivedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  enteredByUser User?               @relation("VacatingNoticeEnteredBy", fields: [enteredBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([organizationId, residentId])
+  @@index([organizationId, status])
+  @@index([organizationId, noticeCompletionDate])
+  @@index([bookingId, organizationId])
+  @@index([residentId, bookingId, organizationId])
+  @@index([enteredBy])
+  @@map("vacating_notices")
+}
 model DepositTransaction {
   id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId        String                 @map("organization_id") @db.Uuid
@@ -545,6 +607,7 @@ model EnquiryFollowUp {
 
 model CheckIn {
   correctionProposals CorrectionProposal[] @relation("CorrectionCheckInTarget")
+  vacatingNotices     VacatingNotice[]
   id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId      String               @map("organization_id") @db.Uuid
   admissionId         String               @unique @map("admission_id") @db.Uuid
@@ -968,7 +1031,7 @@ model StayAssignment {
   booking      Booking      @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
   resident     Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
   bed          Bed          @relation(fields: [bedId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  transfer     Transfer?    @relation(fields: [transferId, organizationId], references: [id, organizationId], onDelete: SetNull, onUpdate: Restrict)
+  transfer     Transfer?    @relation(fields: [transferId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
 
   @@unique([id, organizationId])
   @@index([organizationId, bookingId, startAt])

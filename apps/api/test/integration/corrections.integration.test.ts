@@ -15,7 +15,7 @@ import { AllExceptionsFilter } from '../../src/observability/all-exceptions.filt
 import { InvoiceSchedulerService } from '../../src/jobs/invoice-scheduler.service.js';
 import { JobsModule } from '../../src/jobs/jobs.module.js';
 import http from 'node:http';
-import { createMigratorClient, withMigratorClient } from './helpers/db.js';
+import { createMigratorClient, withMigratorClient, withRuntimeClient } from './helpers/db.js';
 import { requireTestDatabaseUrl } from './helpers/env.js';
 import { TEST_PASSWORD, hashTestPassword } from './helpers/fixtures.js';
 import { PrismaService } from '../../src/database/prisma.service.js';
@@ -534,7 +534,7 @@ test(
         const checkout = randomUUID();
         await db("UPDATE check_ins SET status='CHECKED_OUT' WHERE id=$1", [allTargets[5].checkin]);
         await db(
-          `INSERT INTO check_outs(id,organization_id,check_in_id,resident_id,bed_id,booking_id,check_out_at,updated_at) SELECT $1,organization_id,id,resident_id,bed_id,booking_id,'${T.shift('2026-10-15')}',now() FROM check_ins WHERE id=$2`,
+          `INSERT INTO check_outs(id,organization_id,check_in_id,resident_id,bed_id,booking_id,check_out_at,updated_at) SELECT $1,organization_id,id,resident_id,bed_id,booking_id,'${T.shift('2026-10-01T05:00:00Z')}',now() FROM check_ins WHERE id=$2`,
           [checkout, allTargets[5].checkin],
         );
         const fields = [
@@ -572,7 +572,7 @@ test(
             targetType: 'CHECK_OUT',
             targetId: checkout,
             fieldKey: 'checkOutAt',
-            proposedValue: T.shift('2026-10-16T00:00:00Z'),
+            proposedValue: T.shift('2026-10-01T06:00:00Z'),
           },
         ];
         const fullProposals = await Promise.all(
@@ -730,6 +730,11 @@ test(
           await holder.query('ROLLBACK');
           await holder.end();
         }
+        // Grant only this fixture sequence to the already verified runtime connection's actual role.
+        const runtimeRole = await withRuntimeClient(
+          async (c) =>
+            (await c.query('SELECT quote_ident(current_user) AS role')).rows[0].role as string,
+        );
         for (const injection of [
           { state: '40001', failures: 2, expected: 200 },
           { state: '40001', failures: 3, expected: 409 },
@@ -746,7 +751,7 @@ test(
             sequence = `${fixture}_seq`;
           const key = randomUUID();
           await db(`CREATE SEQUENCE ${sequence}`);
-          await db(`GRANT USAGE, SELECT ON SEQUENCE ${sequence} TO nook_ci_full_runtime`);
+          await db(`GRANT USAGE, SELECT ON SEQUENCE ${sequence} TO ${runtimeRole}`);
           await db(
             `CREATE FUNCTION ${fixture}() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN IF nextval('${sequence}')<=${injection.failures} THEN RAISE EXCEPTION 'disposable controlled SQLSTATE injection' USING ERRCODE='${injection.state}'; END IF; RETURN NEW; END $$`,
           );

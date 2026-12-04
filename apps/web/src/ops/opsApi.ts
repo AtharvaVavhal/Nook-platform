@@ -609,6 +609,8 @@ export interface CheckInInput {
   notes?: string | null;
 }
 export interface CheckOutInput {
+  /** Required while the booking's security deposit still holds money. */
+  depositPendingReason?: string;
   checkOutAt?: string;
   reason?: string | null;
   notes?: string | null;
@@ -825,7 +827,11 @@ export const opsApi = {
     create: (body: BookingInput) => request<Booking>('POST', '/bookings', body),
     update: (id: string, body: BookingUpdateInput) =>
       request<Booking>('PUT', `/bookings/${id}`, body),
-    cancel: (id: string) => request<Booking>('PUT', `/bookings/${id}`, { status: 'CANCELLED' }),
+    cancel: (id: string, depositPendingReason?: string) =>
+      request<Booking>('PUT', `/bookings/${id}`, {
+        status: 'CANCELLED',
+        ...(depositPendingReason ? { depositPendingReason } : {}),
+      }),
     /** Approved extension: needs a reason and is recorded with the approving user. */
     extend: (id: string, body: ExtendBookingInput) =>
       request<Booking>('POST', `/bookings/${id}/extend`, body),

@@ -4,6 +4,10 @@ import { Field, FormError, PageHead, Tag, useGuardedAction } from './ui';
 import { opsApi, type CheckIn } from './opsApi';
 import { readAllPages } from '../pagination';
 import { opsLinks } from './opsRoute';
+import { formatMoney } from '../finance/financeFormat';
+import { DepositSection } from './Deposit';
+import type { DepositView } from './depositApi';
+import { isZero } from './depositView';
 import {
   bedLabel,
   dateOnly,
@@ -258,6 +262,10 @@ export function CheckInDetail({ id }: { id: string }) {
   const [outNotes, setOutNotes] = useState('');
   const [timeError, setTimeError] = useState<string | undefined>();
   const out = useGuardedAction();
+  const [deposit, setDeposit] = useState<DepositView | null>(null);
+  const [pendingReason, setPendingReason] = useState('');
+  const held = deposit?.deposit?.heldBalance;
+  const refundPayable = held !== undefined && !isZero(held) ? held : null;
 
   if (loading && !data) return <LoadingState label="Loading check-in…" />;
   if (error) return <ErrorState message={error} onRetry={reload} />;
@@ -271,12 +279,21 @@ export function CheckInDetail({ id }: { id: string }) {
       return;
     }
     setTimeError(undefined);
-    if (!window.confirm(`Check out ${personName(c.resident)}? This cannot be undone.`)) return;
+    if (refundPayable && pendingReason.trim().length < 3) {
+      out.setError('Settle the deposit above, or say why the refund is being left pending.');
+      return;
+    }
+    const warning = refundPayable
+      ? ` The deposit refund of ${formatMoney(refundPayable)} will stay pending.`
+      : '';
+    if (!window.confirm(`Check out ${personName(c.resident)}? This cannot be undone.${warning}`))
+      return;
     await out.run(async () => {
       await opsApi.checkIns.checkOut(c.id, {
         checkOutAt,
         reason: reason.trim() || null,
         notes: outNotes.trim() || null,
+        ...(refundPayable ? { depositPendingReason: pendingReason.trim() } : {}),
       });
       setNotice('Resident checked out. The booking and admission were left as they are.');
       reload();
@@ -343,6 +360,8 @@ export function CheckInDetail({ id }: { id: string }) {
         />
       ) : null}
 
+      {c.booking ? <DepositSection bookingId={c.booking.id} onChange={setDeposit} /> : null}
+
       {c.status === 'ACTIVE' ? (
         <form className="ops-form ops-section" onSubmit={(e) => void submitCheckOut(e)} noValidate>
           <h3>Check out</h3>
@@ -375,6 +394,28 @@ export function CheckInDetail({ id }: { id: string }) {
               onChange={(e) => setOutNotes(e.target.value)}
             />
           </Field>
+          {refundPayable ? (
+            <div className="dep-warning">
+              <p>
+                <strong>Refund payable: {formatMoney(refundPayable)}.</strong> Either record the
+                deductions and refund above first, or check out now and leave the refund pending.
+                Nothing is refunded automatically.
+              </p>
+              <Field label="Reason for leaving the refund pending">
+                <textarea
+                  maxLength={500}
+                  value={pendingReason}
+                  onChange={(e) => setPendingReason(e.target.value)}
+                />
+              </Field>
+            </div>
+          ) : null}
+          {deposit?.deposit && !isZero(deposit.deposit.outstandingCollection) ? (
+            <p className="fin-note">
+              {formatMoney(deposit.deposit.outstandingCollection)} of the required deposit was never
+              collected.
+            </p>
+          ) : null}
           <FormError message={out.error} />
           <div className="ops-actions">
             <button type="submit" className="primary-button" disabled={out.busy}>

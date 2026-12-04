@@ -60,7 +60,8 @@ export class BookingController {
     @Body() dto: unknown,
   ) {
     const organizationId = req.auth!.organizationId;
-    return this.bookingService.update(organizationId, id, dto, req.auth!.userId);
+    const reason = (dto as { depositPendingReason?: unknown } | null)?.depositPendingReason;
+    return this.bookingService.update(organizationId, id, dto, req.auth!.userId, reason);
   }
 
   @RequirePermission('booking.extend')
@@ -76,9 +77,13 @@ export class BookingController {
   @Delete(':id')
   @UseGuards(OriginGuard, CsrfGuard)
   @ApiOperation({ summary: 'Cancel a booking' })
-  async cancel(@Req() req: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string) {
-    const organizationId = req.auth!.organizationId;
-    return this.bookingService.cancel(organizationId, id);
+  async cancel(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: { depositPendingReason?: unknown } | undefined,
+  ) {
+    const { organizationId, userId } = req.auth!;
+    return this.bookingService.cancel(organizationId, id, userId, body?.depositPendingReason);
   }
 
   @RequirePermission('booking.read')

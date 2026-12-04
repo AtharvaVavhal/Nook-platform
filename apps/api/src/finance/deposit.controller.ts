@@ -7,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Put,
   Req,
   UseGuards,
@@ -23,6 +24,18 @@ import { DepositService } from './deposit.service.js';
 @Controller()
 export class DepositController {
   constructor(@Inject(DepositService) private readonly deposits: DepositService) {}
+
+  @Get('deposits')
+  @RequirePermission('finance.read')
+  report(@Req() req: AuthenticatedRequest, @Query() query: unknown) {
+    return this.deposits.report(req.auth!, query);
+  }
+
+  @Get('residents/:residentId/deposits')
+  @RequirePermission('finance.read')
+  forResident(@Req() req: AuthenticatedRequest, @Param('residentId', ParseUUIDPipe) id: string) {
+    return this.deposits.forResident(req.auth!, id);
+  }
 
   @Get('bookings/:bookingId/deposit')
   @RequirePermission('finance.read')

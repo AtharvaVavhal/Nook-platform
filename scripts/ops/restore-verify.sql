@@ -31,7 +31,15 @@ SELECT 'column', c.relname,
 
 SELECT 'index', indexname, md5(indexdef) FROM pg_indexes WHERE schemaname = 'public';
 
-SELECT 'constraint', conrelid::regclass::text || '.' || conname, md5(pg_get_constraintdef(oid))
+-- pg_dump/restore flattens the first nested AND group in this historical CHECK. Canonicalize only
+-- that exact equivalent spelling (including its original bounds); preserve every other token so a
+-- changed bound, arithmetic operator, OR, dropped clause or any other constraint still differs.
+SELECT 'constraint', conrelid::regclass::text || '.' || conname,
+       md5(CASE WHEN conrelid = to_regclass('public.resident_deposits') AND conname = 'resident_deposits_money_valid'
+         THEN replace(pg_get_constraintdef(oid),
+           'CHECK ((((required_amount >= (0)::numeric) AND (required_amount <= 9999999999.99)) AND ',
+           'CHECK (((required_amount >= (0)::numeric) AND (required_amount <= 9999999999.99) AND ')
+         ELSE pg_get_constraintdef(oid) END)
   FROM pg_constraint
  WHERE connamespace = 'public'::regnamespace;
 
@@ -182,4 +190,15 @@ SELECT 'total', 'migrations_unfinished', count(*)::text FROM _prisma_migrations 
 SELECT 'total', 'latest_migration', coalesce(max(migration_name), '') FROM _prisma_migrations;
 \else
 SELECT 'total', 'migrations_table', 'absent';
+\endif
+
+-- Notice history and policy must survive backup/restore with no tenant or date drift.
+SELECT to_regclass('public.vacating_notices') IS NOT NULL AS has_notices \gset
+\if :has_notices
+SELECT 'ledger','notice_policy_drift',count(*)::text FROM vacating_notices
+ WHERE notice_period_days<>30 OR notice_completion_date<>(submitted_at AT TIME ZONE 'Asia/Kolkata')::date+30;
+SELECT 'ledger','notice_tenant_drift',count(*)::text FROM vacating_notices n
+ WHERE NOT EXISTS(SELECT 1 FROM bookings b WHERE b.id=n.booking_id AND b.organization_id=n.organization_id AND b.resident_id=n.resident_id);
+SELECT 'total','vacating_notices',count(*)::text FROM vacating_notices;
+SELECT 'total','notice_history_digest',md5(coalesce(string_agg(to_jsonb(n)::text,'|' ORDER BY id),'')) FROM vacating_notices n;
 \endif

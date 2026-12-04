@@ -40,6 +40,10 @@ const PATHS = {
     'M3 3l18 18',
   ],
   inbox: ['M3 13l3-8h12l3 8', 'M3 13v6a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-6', 'M3 13h5l1 3h6l1-3h5'],
+  mail: [
+    'M4 4h16a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+    'M22 6l-10 7L4 6',
+  ],
 } as const;
 
 export type IconName = keyof typeof PATHS;

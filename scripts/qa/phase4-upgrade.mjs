@@ -28,15 +28,15 @@ export async function prepareUpgrade(db, root, env, migratorUrl) {
   // Pin the supported committed baseline; do not infer a target database or use its credentials.
   const baseline = spawnSync(
     'git',
-    ['show', '908098acd567c299ad05529b5a533ad17622dceb:scripts/ci/g6b-migrations.json'],
+    ['show', '99b7464e95acbbf31e71c07b2f720493fa0ba7f9:scripts/ci/g6b-migrations.json'],
     { cwd: root, encoding: 'utf8' },
   );
   assert.equal(baseline.status, 0);
   const old = JSON.parse(baseline.stdout).migrations;
   const all = JSON.parse(readFileSync(resolve(root, 'scripts/ci/g6b-migrations.json'))).migrations;
-  assert.equal(old.length, 18);
-  assert.deepEqual(all.slice(0, 18), old);
-  assert.equal(all.length, 26);
+  assert.equal(old.length, 32);
+  assert.deepEqual(all.slice(0, old.length), old);
+  assert.equal(all.length, 33);
   const dir = mkdtempSync(join(tmpdir(), 'nook-upgrade-'));
   try {
     const migrations = join(dir, 'migrations');
@@ -135,6 +135,15 @@ export async function prepareUpgrade(db, root, env, migratorUrl) {
       await db.query("UPDATE invoices SET paid_amount=100,status='PARTIALLY_PAID' WHERE id=$1", [
         invoice,
       ]);
+      const deposit = randomUUID();
+      await db.query(
+        'INSERT INTO resident_deposits(id,organization_id,booking_id,required_amount,collected_amount) VALUES($1,$2,$3,1000,100)',
+        [deposit, org, booking],
+      );
+      await db.query(
+        `INSERT INTO deposit_transactions(organization_id,deposit_id,type,amount,performed_by,idempotency_key,request_hash,method,transaction_date) VALUES($1,$2,'COLLECTION',100,$3,$4,$5,'CASH','2020-01-02')`,
+        [org, deposit, user, 'upgrade-' + booking, 'a'.repeat(64)],
+      );
       await db.query('COMMIT');
     } catch (e) {
       await db.query('ROLLBACK');
@@ -146,7 +155,7 @@ export async function prepareUpgrade(db, root, env, migratorUrl) {
   const rollback = [];
   await db.query('BEGIN');
   try {
-    for (const m of all.slice(18)) {
+    for (const m of all.slice(old.length)) {
       const previous = await readPhase4Catalog(db);
       const sql = readFileSync(resolve(root, 'prisma/migrations', m.name, 'migration.sql'), 'utf8');
       await db.query('SAVEPOINT migration_probe');
@@ -169,7 +178,7 @@ export async function prepareUpgrade(db, root, env, migratorUrl) {
   assert.deepEqual(await snapshotLegacy(db, tables), before);
   console.log(
     'UPGRADE_PRECHECK ' +
-      JSON.stringify({ baselineMigrations: 18, legacyTables: tables.length, rollback }),
+      JSON.stringify({ baselineMigrations: old.length, legacyTables: tables.length, rollback }),
   );
   return { tables, before, rollback };
 }
