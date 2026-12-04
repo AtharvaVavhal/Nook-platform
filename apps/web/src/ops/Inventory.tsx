@@ -437,7 +437,7 @@ export function FloorDetail({ propertyId, id }: { propertyId: string; id: string
           </dl>
           <div className="ops-actions">
             <button type="button" className="outline-button" onClick={() => setEditing(true)}>
-              Edit details
+              Rename room
             </button>
             <button
               type="button"
@@ -559,6 +559,10 @@ export function RoomList({ propertyId }: { propertyId: string }) {
                   </td>
                   <td>
                     <a href={opsLinks.beds(r.id)}>Manage beds</a>
+                    {' · '}
+                    <a href={opsLinks.room(propertyId, r.id)} aria-label={`Edit room ${r.label}`}>
+                      Edit
+                    </a>
                   </td>
                 </tr>
               ))}
@@ -687,7 +691,9 @@ export function RoomDetail({ propertyId, id }: { propertyId: string; id: string 
   if (error) return <ErrorState message={error} onRetry={reload} />;
   if (!room) return <ErrorState message="Room not found" />;
   const archive = () =>
-    window.confirm(`Archive ${room.label}?`) &&
+    window.confirm(
+      `Archive room ${room.label}? It and its beds will no longer be available. Past records are kept.`,
+    ) &&
     statusAction.run(async () => {
       await opsApi.inventory.rooms.archive(room.id);
       window.location.hash = `${opsLinks.rooms(propertyId)}?archived=1`;

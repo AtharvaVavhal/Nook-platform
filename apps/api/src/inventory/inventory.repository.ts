@@ -422,18 +422,20 @@ export class PrismaInventoryRepository implements InventoryRepository {
   }
 
   async getInventorySummary(organizationId: string) {
+    // A bed in an archived room or floor cannot be used, so it is not part of the current inventory.
+    const current = {
+      organizationId,
+      archivedAt: null,
+      room: { archivedAt: null, floor: { archivedAt: null, property: { archivedAt: null } } },
+    };
     const [properties, floors, rooms, beds, bedsInService, bedsOutOfService, bedsArchived] =
       await Promise.all([
         this.prisma.db.property.count({ where: { organizationId, archivedAt: null } }),
         this.prisma.db.floor.count({ where: { organizationId, archivedAt: null } }),
         this.prisma.db.room.count({ where: { organizationId, archivedAt: null } }),
-        this.prisma.db.bed.count({ where: { organizationId, archivedAt: null } }),
-        this.prisma.db.bed.count({
-          where: { organizationId, archivedAt: null, operationalStatus: 'IN_SERVICE' },
-        }),
-        this.prisma.db.bed.count({
-          where: { organizationId, archivedAt: null, operationalStatus: 'OUT_OF_SERVICE' },
-        }),
+        this.prisma.db.bed.count({ where: current }),
+        this.prisma.db.bed.count({ where: { ...current, operationalStatus: 'IN_SERVICE' } }),
+        this.prisma.db.bed.count({ where: { ...current, operationalStatus: 'OUT_OF_SERVICE' } }),
         this.prisma.db.bed.count({ where: { organizationId, archivedAt: { not: null } } }),
       ]);
     return { properties, floors, rooms, beds, bedsInService, bedsOutOfService, bedsArchived };

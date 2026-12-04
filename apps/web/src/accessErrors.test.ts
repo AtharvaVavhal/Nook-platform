@@ -5,6 +5,7 @@ import {
   isPasswordChangeRequired,
   isSecurityRefusal,
   SESSION_ENDED_MESSAGE,
+  conflictMessage,
 } from './accessErrors';
 
 test('401 always means the session ended', () => {
@@ -35,4 +36,11 @@ test('browser-security refusals are told apart from permission refusals', () => 
   assert.equal(isPasswordChangeRequired(403, 'PASSWORD_CHANGE_REQUIRED'), true);
   assert.equal(isPasswordChangeRequired(403, 'INSUFFICIENT_ROLE'), false);
   assert.equal(isPasswordChangeRequired(401, 'PASSWORD_CHANGE_REQUIRED'), false);
+});
+
+test('inventory conflicts are explained instead of showing a bare status', () => {
+  assert.match(conflictMessage(409, 'BED_OCCUPIED') ?? '', /occupied, booked/);
+  assert.match(conflictMessage(409, 'DUPLICATE_ACTIVE_IDENTIFIER') ?? '', /already in use/);
+  assert.equal(conflictMessage(409, 'SOMETHING_ELSE'), null);
+  assert.equal(conflictMessage(400, 'BED_OCCUPIED'), null);
 });
