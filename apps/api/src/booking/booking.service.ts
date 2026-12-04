@@ -1,3 +1,4 @@
+import { acknowledgeHeldDeposit } from '../common/deposit-pending.js';
 import { activeBedOccupancyWhere, physicalBedId } from '../common/stay-occupancy.js';
 import {
   Inject,
@@ -312,7 +313,13 @@ export class BookingService {
    * bed involved. The unlocked probe only learns which bed to lock; if it ever disagreed with the locked
    * row the update is refused.
    */
-  async update(organizationId: string, id: string, body: unknown, actorUserId?: string) {
+  async update(
+    organizationId: string,
+    id: string,
+    body: unknown,
+    actorUserId?: string,
+    depositPendingReason?: unknown,
+  ) {
     const dto = parseUpdateBooking(body);
     // Candidate fields can only change through an approved correction (specification v1.3 section 4). The whole request is
     // refused before any branch (status, cancellation, payment status) can partially succeed.
@@ -430,6 +437,16 @@ export class BookingService {
               : 'This booking has a pending admission. Cancel the admission first.',
           );
         }
+        await acknowledgeHeldDeposit(
+          tx,
+          {
+            organizationId,
+            bookingId: id,
+            actorUserId: actorUserId ?? null,
+            event: 'booking_cancellation',
+          },
+          depositPendingReason,
+        );
         await tx.booking.update({ where: { id }, data });
         await tx.auditEvent.create({
           data: {
@@ -554,8 +571,19 @@ export class BookingService {
     }, ORDINARY_TX_OPTIONS);
   }
 
-  async cancel(organizationId: string, id: string) {
-    return this.update(organizationId, id, { status: 'CANCELLED' });
+  async cancel(
+    organizationId: string,
+    id: string,
+    actorUserId?: string,
+    depositPendingReason?: unknown,
+  ) {
+    return this.update(
+      organizationId,
+      id,
+      { status: 'CANCELLED' },
+      actorUserId,
+      depositPendingReason,
+    );
   }
 
   async getAvailableBeds(

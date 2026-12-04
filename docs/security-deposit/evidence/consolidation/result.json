@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "liveBackend": true,
+  "ownerCollectionUi": true,
+  "residentNoticeUi": true,
+  "depositReceipt": true,
+  "studio": true,
+  "superadminMfa": true,
+  "screenshots": 10,
+  "consoleErrors": []
+}

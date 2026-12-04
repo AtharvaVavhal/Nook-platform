@@ -12,6 +12,8 @@ import { InvoicePage } from './features/rent/InvoicePage.js';
 import { PaymentsPage } from './features/payments/PaymentsPage.js';
 import { ReceiptPage } from './features/payments/ReceiptPage.js';
 import { ProfilePage } from './features/profile/ProfilePage.js';
+import { DepositsPage } from './features/deposits/DepositsPage.js';
+import { VacatingNoticePage } from './features/vacating-notice/VacatingNoticePage.js';
 import { NotFoundPage } from './features/NotFoundPage.js';
 import { ErrorBoundary } from './ErrorBoundary.js';
 
@@ -19,6 +21,10 @@ function Screen({ route }: { route: Route }) {
   switch (route.name) {
     case 'home':
       return <HomePage />;
+    case 'deposits':
+      return <DepositsPage />;
+    case 'vacating-notice':
+      return <VacatingNoticePage />;
     case 'stay':
       return <StayPage />;
     case 'rent':

@@ -37,6 +37,8 @@ FILES = [
     "docs/platform/SUPERADMIN_PHASE1.md",
     "docs/platform/SUPERADMIN_PHASE2.md",
     "docs/security-deposit/P1_5_FINAL_CLOSURE_REPORT.md",
+    "docs/security-deposit/V1_1_FOUNDATION.md",
+    "docs/security-deposit/CONSOLIDATION.md",
     "scripts/secret_scan.py", "scripts/verify_m0_scope.py", "scripts/verify_phase_scope.py",
     "scripts/phase_scope.json", "scripts/test_phase_scope.py", "scripts/db_guard.py",
     "package.json", "apps/api/package.json", "apps/web/package.json",
@@ -331,16 +333,16 @@ class ScopeGuardTests(unittest.TestCase):
     # S6 forbidden vocabulary
     def test_S6_forbidden_file_name(self):
         # (refund became approved vocabulary with slice 5.3, so this uses a word no slice allows)
-        self.write("apps/api/src/settlement.controller.ts", "export class X {}\n")
+        self.write("apps/api/src/kyc.controller.ts", "export class X {}\n")
         self.assertOnly("S6")
 
     def test_S6_forbidden_schema_identifier(self):
-        self.write("prisma/schema.prisma", "\nmodel Organization {\n  id String @id\n  settlementStatus String\n}\n", "a")
+        self.write("prisma/schema.prisma", "\nmodel Organization {\n  id String @id\n  kycStatus String\n}\n", "a")
         self.assertOnly("S6")
 
     def test_S6_words_beyond_the_approved_slices_stay_forbidden(self):
-        # ledger, settlement, kyc, aadhaar and whatsapp are not declared by any slice (otp and sms are, by slice 5.1 only)
-        for word in ("ledger", "settlement", "kyc", "aadhaar", "whatsapp"):
+        # ledger, kyc, aadhaar and whatsapp are not declared by any slice (otp and sms are, by slice 5.1 only)
+        for word in ("ledger", "kyc", "aadhaar", "whatsapp"):
             with self.subTest(word=word):
                 self.write("apps/api/src/" + word + ".util.ts", "export const a = 1;\n")
                 self.assertOnly("S6")

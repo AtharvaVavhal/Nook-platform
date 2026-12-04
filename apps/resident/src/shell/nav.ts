@@ -1,7 +1,7 @@
 import type { IconName } from '../ui/Icon.js';
 import { hrefs, type NavSection } from '../lib/route.js';
 
-/** Exactly the five resident screens the backend supports today. Nothing is listed that has no data behind it. */
+/** Exactly the resident screens the backend supports today. Nothing is listed that has no data behind it. */
 export const NAV: Array<{
   section: NavSection;
   label: string;

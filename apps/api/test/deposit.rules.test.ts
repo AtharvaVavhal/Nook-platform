@@ -8,6 +8,10 @@ import {
   depositKey,
   depositMoney,
   depositText,
+  depositDate,
+  depositMethod,
+  ledgerTotals,
+  totalsAfterReversal,
 } from '../src/finance/deposit.rules.js';
 
 /**
@@ -211,4 +215,31 @@ test('assertDepositAmount: decimal arithmetic is exact, with no floating-point d
   const held = deposit('1.00', '0.30');
   assert.doesNotThrow(() => assertDepositAmount('REFUND', D('0.30'), held));
   rejects(() => assertDepositAmount('REFUND', D('0.31'), held), /remaining held/);
+});
+
+test('dates and methods: strict, and never in the future by the India calendar', () => {
+  const now = new Date('2026-03-31T20:00:00Z'); // already 1 April in India
+  assert.equal(depositDate('2026-04-01', 'd', now)?.toISOString().slice(0, 10), '2026-04-01');
+  assert.equal(depositDate('', 'd', now), null);
+  for (const bad of ['2026-04-02', '2026-02-30', '01-04-2026', 5])
+    assert.throws(() => depositDate(bad, 'd', now));
+  assert.equal(depositMethod('OTHER'), 'OTHER');
+  assert.throws(() => depositMethod('CARD'));
+  assert.throws(() => depositMethod(undefined));
+});
+
+test('ledger totals: reversals subtract exactly, and impossible reversals are refused', () => {
+  const d = (v: string) => new Prisma.Decimal(v);
+  const totals = ledgerTotals([
+    { type: 'COLLECTION', amount: d('0.10') },
+    { type: 'COLLECTION', amount: d('0.20') },
+    { type: 'DEDUCTION', amount: d('0.25') },
+    { type: 'COLLECTION', amount: d('0.10'), reversesTransactionId: 'x' },
+  ]);
+  assert.equal(totals.collectedAmount.toFixed(2), '0.20');
+  assert.throws(() => totalsAfterReversal(totals, { type: 'COLLECTION', amount: d('0.20') }));
+  assert.equal(
+    totalsAfterReversal(totals, { type: 'DEDUCTION', amount: d('0.25') }).deductedAmount.toFixed(2),
+    '0.00',
+  );
 });

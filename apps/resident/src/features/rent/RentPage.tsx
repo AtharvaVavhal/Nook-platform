@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { api } from '../../api/index.js';
 import type { RentSummary } from '../../api/types.js';
 import { formatDate, formatInr, isZeroAmount } from '../../lib/format.js';
+import { hrefs } from '../../lib/route.js';
 import { rentStatus } from '../../lib/status.js';
 import { useResource } from '../../lib/useResource.js';
 import { StatusBadge } from '../../ui/Badge.js';
@@ -21,6 +22,18 @@ export function RentPage() {
         title="Rent & Invoices"
         subtitle="What has been billed, what you have paid, and what is due."
       />
+      <Card title="Security deposit and departure">
+        <p>
+          <a className="rp-link" href={hrefs.deposits}>
+            View security deposit
+          </a>
+        </p>
+        <p>
+          <a className="rp-link" href={hrefs.vacatingNotice}>
+            Manage vacating notice
+          </a>
+        </p>
+      </Card>
       {summary.state.status === 'loading' ? (
         <Card>
           <SkeletonCard lines={3} label="Loading your rent summary" />

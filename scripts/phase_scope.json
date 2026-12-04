@@ -589,17 +589,9 @@
       "date": "2026-12-04",
       "ref": "docs/platform/SUPERADMIN_PHASE1.md#scope-approval",
       "description": "Superadmin foundation: separate platform administrators with mandatory TOTP, isolated sessions and audit.",
-      "models": [
-        "PlatformAdmin",
-        "PlatformSession",
-        "PlatformRecoveryCode"
-      ],
+      "models": ["PlatformAdmin", "PlatformSession", "PlatformRecoveryCode"],
       "enums": [],
-      "tables": [
-        "platform_admins",
-        "platform_sessions",
-        "platform_recovery_codes"
-      ],
+      "tables": ["platform_admins", "platform_sessions", "platform_recovery_codes"],
       "functions": [],
       "extensions": [],
       "routes": [
@@ -646,6 +638,55 @@
         "POST /api/v1/platform/accounts/:id/revoke-sessions"
       ],
       "allowsVocabulary": [],
+      "allowsTypes": []
+    },
+    "5.10": {
+      "status": "approved",
+      "approver": "Repository owner (explicit approval in conversation)",
+      "date": "2026-12-04",
+      "ref": "docs/security-deposit/V1_1_FOUNDATION.md#scope-approval",
+      "description": "Security deposit v1.1 financial foundation: reversals, payment method, dates, notes, opening balances and database-enforced total rules. Local implementation only; no production migration or deployment.",
+      "models": [],
+      "enums": ["DepositMethod"],
+      "tables": ["deposit_transactions", "resident_deposits"],
+      "functions": ["deposit_reversal_must_match", "deposit_totals_must_balance"],
+      "extensions": [],
+      "routes": [
+        "GET /api/v1/residents/:residentId/deposits",
+        "POST /api/v1/deposits/:depositId/reversals",
+        "POST /api/v1/deposits/:depositId/opening-balance"
+      ],
+      "allowsVocabulary": ["deposit", "refund", "balance"],
+      "allowsTypes": []
+    },
+    "5.11": {
+      "status": "approved",
+      "approver": "Repository owner (explicit consolidation authorization)",
+      "date": "2026-12-04",
+      "ref": "docs/security-deposit/CONSOLIDATION.md#scope-approval",
+      "description": "Authoritative V1.1 owner workflows, deposit reporting, resident visibility and fixed 30-day notices. Local consolidation only.",
+      "models": ["VacatingNotice"],
+      "enums": ["VacatingNoticeStatus"],
+      "tables": ["vacating_notices"],
+      "functions": ["vacating_notice_guard", "vacating_notice_checkout"],
+      "extensions": [],
+      "routes": [
+        "GET /api/v1/deposits",
+        "GET /api/v1/me/deposits",
+        "GET /api/v1/me/vacating-notices",
+        "POST /api/v1/me/vacating-notices/:bookingId",
+        "PUT /api/v1/me/vacating-notices/:noticeId/modification",
+        "PUT /api/v1/me/vacating-notices/:noticeId/withdrawal",
+        "GET /api/v1/vacating-notices",
+        "GET /api/v1/vacating-notices/:noticeId",
+        "POST /api/v1/bookings/:bookingId/vacating-notice",
+        "POST /api/v1/bookings/:bookingId/vacating-notice/offline",
+        "PUT /api/v1/vacating-notices/:noticeId/modification/approve",
+        "PUT /api/v1/vacating-notices/:noticeId/withdrawal/approve",
+        "PUT /api/v1/vacating-notices/:noticeId/waive",
+        "GET /api/v1/bookings/:bookingId/checkout-settlement"
+      ],
+      "allowsVocabulary": ["settlement", "deposit", "refund"],
       "allowsTypes": []
     }
   },
@@ -829,7 +870,9 @@
     "apps/api/src/transfer/transfer-finance.service.ts",
     "apps/api/src/common/assignment-adoption.ts",
     "apps/api/src/resident-auth/resident-throttle.service.ts",
-    "apps/api/src/finance/deposit.service.ts"
+    "apps/api/src/finance/deposit.service.ts",
+    "apps/api/src/finance/deposit-reporting.ts",
+    "apps/api/src/finance/notice-period.service.ts"
   ],
   "migrationSlices": {
     "20261101093228_add_resident_model": "3.1",
@@ -854,6 +897,7 @@
     "20261108120000_p4_2_corrections": "4.1",
     "20261110100000_p4_2_correction_guards": "4.1",
     "20261119100000_resident_otp_auth": "5.1",
-    "20261128100000_security_deposit_v1": "5.3"
+    "20261128100000_security_deposit_v1": "5.3",
+    "20261208100000_vacating_notices": "5.11"
   }
 }

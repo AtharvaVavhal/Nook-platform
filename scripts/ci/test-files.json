@@ -71,6 +71,7 @@
     "invoice-scheduler",
     "layout",
     "lifecycle",
+    "notice-period",
     "observability",
     "platform-auth",
     "registration",

@@ -3,6 +3,7 @@ import './helpers/preflight.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { NestFactory } from '@nestjs/core';
 import request from 'supertest';
 import { AppModule } from '../../src/app.module.js';
@@ -229,7 +230,7 @@ async function collectDeposit(
   return post(
     org,
     `/deposits/${depositId}/collections`,
-    { amount, reason, reference },
+    { amount, reason, reference, method: 'CASH' },
     { 'Idempotency-Key': key ?? `collect-${randomUUID()}` },
   );
 }
@@ -261,7 +262,7 @@ async function refundDeposit(
   return post(
     org,
     `/deposits/${depositId}/refunds`,
-    { amount, reason, reference },
+    { amount, reason, reference, method: 'CASH' },
     { 'Idempotency-Key': key ?? `refund-${randomUUID()}` },
   );
 }
@@ -1343,7 +1344,7 @@ test('deposit: requirement change after first transaction rejected', async () =>
 
   const res = await configureDeposit(org, ids.booking, '2000.00');
   assert.equal(res.status, 409);
-  assert.match(res.body.message, /fixed after/);
+  assert.match(res.body.message, /fixed while/);
 });
 
 test('deposit: requirement change before transaction allowed', async () => {
@@ -1355,4 +1356,464 @@ test('deposit: requirement change before transaction allowed', async () => {
   const res = await configureDeposit(org, ids.booking, '2000.00');
   assert.equal(res.status, 200);
   assert.equal(res.body.requiredAmount, '2000.00');
+});
+
+// ============================================================
+// V1.1: METHODS, REVERSALS, OPENING BALANCES, DATABASE LEDGER
+// ============================================================
+
+const key = () => ({ 'Idempotency-Key': `v11-${randomUUID()}` });
+
+async function account(required = '1000.00', role: 'OWNER' | 'PROPERTY_MANAGER' = 'OWNER') {
+  const org = await newOrg(role);
+  const ids = await seedResident(org);
+  const config = await configureDeposit(org, ids.booking, required);
+  assert.equal(config.status, 200);
+  return { org, ids, depositId: config.body.id as string };
+}
+type Account = Awaited<ReturnType<typeof account>>;
+
+async function entry(a: Account, kind: 'collections' | 'deductions' | 'refunds', amount: string) {
+  const res = await post(
+    a.org,
+    `/deposits/${a.depositId}/${kind}`,
+    { amount, reason: 'Synthetic entry', ...(kind === 'deductions' ? {} : { method: 'UPI' }) },
+    key(),
+  );
+  assert.equal(res.status, 201, JSON.stringify(res.body));
+  return res.body.transaction.id as string;
+}
+
+function reversal(a: Account, transactionId: string, extra: object = {}, headers = key()) {
+  return post(
+    a.org,
+    `/deposits/${a.depositId}/reversals`,
+    { transactionId, reason: 'Entered by mistake', confirmNoMoneyMoved: true, ...extra },
+    headers,
+  );
+}
+
+function opening(a: Account, body: object, headers = key()) {
+  return post(a.org, `/deposits/${a.depositId}/opening-balance`, body, headers);
+}
+
+const OPENING = {
+  collectedAmount: '800.00',
+  deductedAmount: '100.00',
+  refundedAmount: '50.00',
+  heldBalance: '650.00',
+  effectiveDate: '2026-01-31',
+  collectionDate: '2025-06-01',
+  reason: 'Carried over from the hostel register',
+  reference: 'Register page 4',
+};
+
+const current = async (a: Account) => (await readDeposit(a.org, a.ids.booking)).body.deposit;
+
+async function addMember(org: Org, role: 'OWNER' | 'PROPERTY_MANAGER'): Promise<Org> {
+  const userId = randomUUID();
+  const email = `dep-${randomUUID()}@nook.test.invalid`;
+  await withMigratorClient(async (c) => {
+    await c.query(
+      `INSERT INTO users (id, login_identifier, password_hash, display_name, updated_at) VALUES ($1,$2,$3,'Second',now())`,
+      [userId, email, passwordHash],
+    );
+    await c.query(
+      `INSERT INTO memberships (id, organization_id, user_id, role, status) VALUES ($1,$2,$3,$4,'ACTIVE')`,
+      [randomUUID(), org.orgId, userId, role],
+    );
+  });
+  return { ...org, userId, email, cookies: await login(email) };
+}
+
+test('v1.1: collections and refunds need a method; dates are validated and stored', async () => {
+  const a = await account();
+  const path = `/deposits/${a.depositId}/collections`;
+  for (const bad of [
+    {},
+    { method: 'CARD' },
+    { method: 'CASH', transactionDate: '2999-01-01' },
+    { method: 'CASH', transactionDate: '2026-02-30' },
+  ])
+    assert.equal((await post(a.org, path, { amount: '10', ...bad }, key())).status, 400);
+  const ok = await post(
+    a.org,
+    path,
+    { amount: '10', method: 'CHEQUE', transactionDate: '2026-01-05', notes: 'Cheque 0001' },
+    key(),
+  );
+  assert.equal(ok.status, 201);
+  const saved = (await current(a)).transactions[0];
+  assert.equal(saved.method, 'CHEQUE');
+  assert.equal(saved.transactionDate, '2026-01-05');
+  assert.equal(saved.notes, 'Cheque 0001');
+});
+
+test('v1.1: reversing a collection, deduction and refund preserves history and is audited', async () => {
+  const a = await account();
+  const collection = await entry(a, 'collections', '600.00');
+  const deduction = await entry(a, 'deductions', '100.25');
+  const refund = await entry(a, 'refunds', '200.50');
+
+  assert.equal((await reversal(a, refund)).status, 201);
+  assert.equal((await current(a)).heldBalance, '499.75');
+  assert.equal((await reversal(a, deduction)).status, 201);
+  assert.equal((await reversal(a, collection)).status, 201);
+
+  const deposit = await current(a);
+  assert.equal(deposit.ledgerConsistent, true);
+  for (const field of ['collectedAmount', 'deductedAmount', 'refundedAmount', 'heldBalance'])
+    assert.equal(deposit[field], '0.00');
+  assert.equal(deposit.transactions.length, 6);
+  const original = deposit.transactions.find((t: any) => t.id === collection);
+  assert.equal(original.amount, '600.00');
+  assert.ok(original.reversedByTransactionId);
+  const audits = await withMigratorClient((c) =>
+    c.query(
+      `SELECT count(*)::int AS n FROM audit_events WHERE organization_id = $1 AND action = 'finance.deposit.reversal.recorded'`,
+      [a.org.orgId],
+    ),
+  );
+  assert.equal(audits.rows[0].n, 3);
+});
+
+test('v1.1: reversal refusals: confirmation, reason, owner, impossible balance, twice, reversal of reversal', async () => {
+  const a = await account();
+  const collection = await entry(a, 'collections', '500.00');
+  const deduction = await entry(a, 'deductions', '50.00');
+
+  assert.equal((await reversal(a, collection)).status, 400, 'deduction would exceed collected');
+  assert.equal((await reversal(a, deduction, { confirmNoMoneyMoved: false })).status, 400);
+  assert.equal((await reversal(a, deduction, { reason: ' ' })).status, 400);
+  assert.equal((await reversal(a, randomUUID())).status, 404);
+  const manager = await addMember(a.org, 'PROPERTY_MANAGER');
+  assert.equal((await reversal({ ...a, org: manager }, deduction)).status, 403);
+
+  const headers = key();
+  const first = await reversal(a, deduction, {}, headers);
+  assert.equal(first.status, 201);
+  const replay = await reversal(a, deduction, {}, headers);
+  assert.equal(replay.body.idempotentReplay, true);
+  assert.equal((await reversal(a, deduction)).status, 409);
+  assert.equal((await reversal(a, first.body.transaction.id)).status, 400);
+  assert.equal((await current(a)).transactions.length, 3);
+
+  const other = await account();
+  assert.equal((await reversal(other, collection)).status, 404, 'another hostel’s entry');
+});
+
+test('v1.1: concurrent reversals of one entry, and a refund racing a collection reversal', async () => {
+  const a = await account();
+  const collection = await entry(a, 'collections', '400.00');
+  const twice = await Promise.all([reversal(a, collection), reversal(a, collection)]);
+  assert.deepEqual(twice.map((r) => r.status).sort(), [201, 409]);
+  assert.equal((await current(a)).collectedAmount, '0.00');
+
+  const again = await entry(a, 'collections', '400.00');
+  const race = await Promise.all([
+    reversal(a, again),
+    post(
+      a.org,
+      `/deposits/${a.depositId}/refunds`,
+      { amount: '400.00', reason: 'Leaving', method: 'CASH' },
+      key(),
+    ),
+  ]);
+  assert.equal(race.filter((r) => r.status === 201).length, 1);
+  const deposit = await current(a);
+  assert.equal(deposit.ledgerConsistent, true);
+  assert.equal(deposit.heldBalance, '0.00');
+});
+
+test('v1.1: recollection and requirement change follow effective entries', async () => {
+  const a = await account('1000.00');
+  const collection = await entry(a, 'collections', '500.00');
+  const deduction = await entry(a, 'deductions', '10.00');
+  const collect = () =>
+    post(a.org, `/deposits/${a.depositId}/collections`, { amount: '1', method: 'CASH' }, key());
+  assert.equal((await collect()).status, 400);
+  await reversal(a, deduction);
+  assert.equal((await collect()).status, 201);
+  assert.equal((await configureDeposit(a.org, a.ids.booking, '1200')).status, 409);
+
+  const extra = (await current(a)).transactions.at(-1).id;
+  await reversal(a, extra);
+  await reversal(a, collection);
+  const manager = await addMember(a.org, 'PROPERTY_MANAGER');
+  assert.equal((await configureDeposit(manager, a.ids.booking, '1200')).status, 403);
+  assert.equal((await configureDeposit(a.org, a.ids.booking, '1200')).status, 200);
+  const audit = await withMigratorClient((c) =>
+    c.query(
+      `SELECT metadata FROM audit_events WHERE organization_id = $1 AND action = 'finance.deposit.requirement.updated'`,
+      [a.org.orgId],
+    ),
+  );
+  assert.equal(audit.rows[0].metadata.previousRequiredAmount, '1000.00');
+  assert.equal(audit.rows[0].metadata.requiredAmount, '1200.00');
+});
+
+test('v1.1: opening balance is marked, owner-only, exact and recorded once', async () => {
+  const a = await account('1000.00');
+  assert.equal((await opening(a, { ...OPENING, heldBalance: '651.00' })).status, 400);
+  assert.equal((await opening(a, { ...OPENING, effectiveDate: undefined })).status, 400);
+  assert.equal(
+    (await opening(a, { ...OPENING, collectedAmount: '2000.00', heldBalance: '1850.00' })).status,
+    400,
+  );
+  const manager = await addMember(a.org, 'PROPERTY_MANAGER');
+  assert.equal((await opening({ ...a, org: manager }, OPENING)).status, 403);
+
+  const headers = key();
+  const results = await Promise.all([opening(a, OPENING, headers), opening(a, OPENING)]);
+  assert.deepEqual(results.map((r) => r.status).sort(), [201, 409]);
+  const deposit = await current(a);
+  assert.equal(deposit.heldBalance, '650.00');
+  assert.equal(deposit.outstandingCollection, '200.00');
+  assert.equal(deposit.transactions.length, 3);
+  for (const t of deposit.transactions) {
+    assert.equal(t.openingEffectiveDate, '2026-01-31');
+    assert.equal(t.method, null);
+  }
+  const collected = deposit.transactions.find((t: any) => t.type === 'COLLECTION');
+  assert.equal(collected.transactionDate, '2025-06-01');
+  if (results[0]!.status === 201)
+    assert.equal((await opening(a, OPENING, headers)).body.idempotentReplay, true);
+});
+
+test('v1.1: held money stays refundable after check-out and after cancellation', async () => {
+  const org = await newOrg();
+  const left = await seedResident(org, {
+    checkInAt: new Date(Date.now() - 30 * 86_400_000),
+    checkedOutAt: new Date(Date.now() - 86_400_000),
+  });
+  const cancelled = await seedResident(org, { withCheckIn: false });
+  for (const ids of [left, cancelled]) {
+    const depositId = (await configureDeposit(org, ids.booking, '500')).body.id;
+    const a = { org, ids, depositId };
+    const collection = await entry(a, 'collections', '500.00');
+    if (ids === cancelled)
+      await withMigratorClient(async (c) => {
+        await c.query(`UPDATE admissions SET status = 'CANCELLED' WHERE id = $1`, [ids.admission]);
+        await c.query(`UPDATE bookings SET status = 'CANCELLED' WHERE id = $1`, [ids.booking]);
+      });
+    assert.equal((await current(a)).heldBalance, '500.00');
+    await entry(a, 'deductions', '100.00');
+    const refund = await entry(a, 'refunds', '400.00');
+    assert.equal((await reversal(a, refund)).status, 201);
+    await entry(a, 'refunds', '400.00');
+    assert.equal((await current(a)).heldBalance, '0.00');
+    assert.equal((await reversal(a, collection)).status, 400);
+  }
+});
+
+test('v1.1: the database itself refuses mismatched, cross-deposit and unbalanced writes', async () => {
+  const a = await account();
+  const b = await account();
+  const original = await entry(a, 'collections', '100.00');
+  await entry(b, 'collections', '100.00');
+
+  const insert = (target: Account, over: Record<string, unknown> = {}) => {
+    const row = {
+      organization_id: target.org.orgId,
+      deposit_id: target.depositId,
+      type: 'COLLECTION',
+      amount: '100.00',
+      reason: 'direct insert',
+      performed_by: target.org.userId,
+      idempotency_key: `direct-${randomUUID()}`,
+      request_hash: 'a'.repeat(64),
+      reverses_transaction_id: original,
+      ...over,
+    };
+    return withRuntimeClient((c) =>
+      c.query(
+        `INSERT INTO deposit_transactions (${Object.keys(row).join(',')})
+         VALUES (${Object.keys(row).map((_, i) => `$${i + 1}`)})`,
+        Object.values(row),
+      ),
+    );
+  };
+  const refused = (promise: Promise<unknown>) =>
+    assert.rejects(promise, (e: any) => ['23503', '23505', '23514'].includes(e.code));
+
+  await refused(insert(b)); // another deposit and hostel
+  await refused(insert(b, { organization_id: a.org.orgId }));
+  await refused(insert(a, { amount: '99.00' }));
+  await refused(insert(a, { type: 'REFUND' }));
+  await refused(insert(a, { method: 'CASH' }));
+  await refused(insert(a, { reason: null }));
+  await refused(insert(a)); // a matching reversal whose totals were never updated: refused at commit
+  await refused(insert(a, { reverses_transaction_id: null }));
+  await refused(
+    withRuntimeClient((c) =>
+      c.query(`UPDATE resident_deposits SET collected_amount = 1 WHERE id = $1`, [a.depositId]),
+    ),
+  );
+  assert.equal((await current(a)).collectedAmount, '100.00');
+});
+
+test('v1.1: reconciliation finds drift, reads flag it, writes refuse it, nothing repairs it', async () => {
+  const a = await account();
+  await entry(a, 'collections', '100.00');
+  // The query the operator command runs.
+  const sql = readFileSync(
+    new URL('../../../../scripts/ops/deposit-reconcile.sql', import.meta.url),
+    'utf8',
+  );
+  const mismatches = async () => (await withMigratorClient((c) => c.query(sql))).rows;
+  assert.deepEqual(await mismatches(), []);
+
+  const force = (value: string) =>
+    withMigratorClient(async (c) => {
+      await c.query('ALTER TABLE resident_deposits DISABLE TRIGGER resident_deposits_balance');
+      await c.query('UPDATE resident_deposits SET collected_amount = $2 WHERE id = $1', [
+        a.depositId,
+        value,
+      ]);
+      await c.query('ALTER TABLE resident_deposits ENABLE TRIGGER resident_deposits_balance');
+    });
+  await force('90.00');
+  try {
+    const found = await mismatches();
+    assert.equal(found.length, 1);
+    assert.equal(found[0].deposit_id, a.depositId);
+    assert.equal(found[0].ledger_collected, '100.00');
+    assert.equal((await current(a)).ledgerConsistent, false);
+    const write = await post(
+      a.org,
+      `/deposits/${a.depositId}/deductions`,
+      { amount: '1', reason: 'should refuse' },
+      key(),
+    );
+    assert.equal(write.status, 409);
+    assert.equal((await current(a)).collectedAmount, '90.00');
+  } finally {
+    await force('100.00');
+  }
+});
+
+test('v1.1: deposit activity changes no rent figure', async () => {
+  const a = await account();
+  const reports = async () => {
+    const out = [];
+    for (const path of ['/finance/outstanding', '/finance/reports/monthly']) {
+      const res = await get(a.org, path);
+      assert.equal(res.status, 200, path);
+      delete res.body.generatedAt;
+      out.push(res.body);
+    }
+    return out;
+  };
+  const before = await reports();
+  await entry(a, 'collections', '900.00');
+  await entry(a, 'deductions', '100.00');
+  await entry(a, 'refunds', '800.00');
+  assert.deepEqual(await reports(), before);
+});
+
+// ============================================================
+// PART 2: CHECK-OUT AND CANCELLATION WITH MONEY HELD
+// ============================================================
+
+const pendingAudits = async (org: Org) =>
+  (
+    await withMigratorClient((c) =>
+      c.query(
+        `SELECT actor_user_id, metadata FROM audit_events WHERE organization_id = $1 AND action = 'finance.deposit.settlement.pending'`,
+        [org.orgId],
+      ),
+    )
+  ).rows;
+
+async function checkedInAccount(role: 'OWNER' | 'PROPERTY_MANAGER' = 'OWNER') {
+  const org = await newOrg(role);
+  const ids = await seedResident(org, { checkInAt: new Date(Date.now() - 5 * 86_400_000) });
+  const depositId = (await configureDeposit(org, ids.booking, '1000')).body.id as string;
+  return { org, ids, depositId };
+}
+
+const checkOut = (a: Account, extra: object = {}) =>
+  post(a.org, `/check-ins/${a.ids.checkIn}/check-out`, {
+    checkOutAt: new Date(Date.now() - 60_000).toISOString(),
+    ...extra,
+  });
+
+test('part 2: check-out over a held deposit needs an audited reason, for a manager too', async () => {
+  const a = await checkedInAccount('PROPERTY_MANAGER');
+  await entry(a, 'collections', '600.00');
+
+  const refused = await checkOut(a);
+  assert.equal(refused.status, 409);
+  assert.equal(refused.body.code, 'DEPOSIT_REFUND_PENDING');
+  assert.equal((await checkOut(a, { depositPendingReason: ' a ' })).status, 400);
+  assert.equal((await current(a)).heldBalance, '600.00');
+  assert.deepEqual(await pendingAudits(a.org), []);
+
+  const done = await checkOut(a, { depositPendingReason: 'Owner will pay on Friday' });
+  assert.equal(done.status, 201, JSON.stringify(done.body));
+  const audit = await pendingAudits(a.org);
+  assert.equal(audit.length, 1);
+  assert.equal(audit[0].actor_user_id, a.org.userId);
+  assert.equal(audit[0].metadata.depositHeld, '600.00');
+
+  const view = (await readDeposit(a.org, a.ids.booking)).body;
+  assert.equal(view.settlementStatus, 'REFUND_PENDING');
+  assert.equal(view.deposit.heldBalance, '600.00', 'nothing is refunded automatically');
+  assert.equal(view.deposit.transactions.length, 1);
+  const listed = (await get(a.org, `/residents/${a.ids.resident}/deposits`)).body.items;
+  assert.equal(listed[0].deposit.settlementStatus, 'REFUND_PENDING');
+});
+
+test('part 2: a settled or unused deposit does not block check-out', async () => {
+  const settled = await checkedInAccount();
+  await entry(settled, 'collections', '500.00');
+  await entry(settled, 'deductions', '100.00');
+  await entry(settled, 'refunds', '400.00');
+  assert.equal((await checkOut(settled)).status, 201);
+  assert.equal(
+    (await readDeposit(settled.org, settled.ids.booking)).body.settlementStatus,
+    'SETTLED',
+  );
+
+  const unused = await checkedInAccount();
+  assert.equal((await checkOut(unused)).status, 201);
+  assert.deepEqual(await pendingAudits(unused.org), []);
+});
+
+test('part 2: cancelling a booking that holds a deposit needs a reason and keeps the history', async () => {
+  const org = await newOrg();
+  const ids = await seedResident(org, { withCheckIn: false });
+  const depositId = (await configureDeposit(org, ids.booking, '700')).body.id as string;
+  const a = { org, ids, depositId };
+  await entry(a, 'collections', '700.00');
+  await withMigratorClient((c) =>
+    c.query(`UPDATE admissions SET status = 'CANCELLED' WHERE id = $1`, [ids.admission]),
+  );
+  const cancel = (body: object) =>
+    put(org, `/bookings/${ids.booking}`, { status: 'CANCELLED', ...body });
+
+  const refused = await cancel({});
+  assert.equal(refused.status, 409);
+  assert.equal(refused.body.code, 'DEPOSIT_REFUND_PENDING');
+  const remove = () =>
+    server
+      .delete(`/api/v1/bookings/${ids.booking}`)
+      .set('Origin', ORIGIN)
+      .set('Cookie', `${org.cookies.session}; ${org.cookies.csrf}`)
+      .set('x-csrf-token', org.cookies.token);
+  assert.equal((await remove()).status, 409, 'the DELETE route is guarded too');
+
+  assert.equal((await cancel({ depositPendingReason: 'Refund after notice' })).status, 200);
+  assert.equal((await pendingAudits(org)).length, 1);
+  const view = (await readDeposit(org, ids.booking)).body;
+  assert.equal(view.bookingStatus, 'CANCELLED');
+  assert.equal(view.settlementStatus, 'REFUND_PENDING');
+  await entry(a, 'refunds', '700.00');
+  assert.equal((await readDeposit(org, ids.booking)).body.settlementStatus, 'SETTLED');
+});
+
+test('part 2: resident deposit list is tenant scoped', async () => {
+  const a = await checkedInAccount();
+  const other = await newOrg();
+  assert.equal((await get(other, `/residents/${a.ids.resident}/deposits`)).status, 404);
 });

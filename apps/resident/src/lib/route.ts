@@ -1,6 +1,8 @@
 /** Hash routes, so the portal needs no server-side rewrite rules. Unknown paths are a "not found" page, never a blank screen. */
 export type Route =
   | { name: 'home' }
+  | { name: 'deposits' }
+  | { name: 'vacating-notice' }
   | { name: 'stay' }
   | { name: 'rent' }
   | { name: 'invoice'; id: string }
@@ -18,6 +20,8 @@ export function parseRoute(hash: string): Route {
   const [a, b, c] = parts;
   if (parts.length === 0) return { name: 'home' };
   if (parts.length === 1) {
+    if (a === 'deposits') return { name: 'deposits' };
+    if (a === 'vacating-notice') return { name: 'vacating-notice' };
     if (a === 'stay') return { name: 'stay' };
     if (a === 'rent') return { name: 'rent' };
     if (a === 'payments') return { name: 'payments' };
@@ -32,6 +36,8 @@ export function parseRoute(hash: string): Route {
 
 export const hrefs = {
   home: '#/',
+  deposits: '#/deposits',
+  vacatingNotice: '#/vacating-notice',
   stay: '#/stay',
   rent: '#/rent',
   payments: '#/payments',
@@ -52,6 +58,9 @@ export function sectionOf(route: Route): NavSection {
       return 'payments';
     case 'profile':
       return 'profile';
+    case 'deposits':
+    case 'vacating-notice':
+      return 'rent';
     default:
       return 'home';
   }
@@ -61,6 +70,10 @@ export function titleOf(route: Route): string {
   switch (route.name) {
     case 'home':
       return 'Home';
+    case 'deposits':
+      return 'Security Deposit';
+    case 'vacating-notice':
+      return 'Vacating Notice';
     case 'stay':
       return 'My Stay';
     case 'rent':

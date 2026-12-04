@@ -31,7 +31,7 @@ migrated PostgreSQL 17 database.
 Atomicity: not changed and not probed, per the owner's decision. Prisma 7.10.1 applies a script without a `DO $$` block
 statement by statement (runbook `docs/production/TENANT_COMPOSITE_KEY_MIGRATION_RUNBOOK.md`), so a mid-script failure could leave
 partial new objects. Only new objects are created, so no existing data is at risk, and recovery is to verify the real database
-state, drop the partial new objects and resolve the ledger row. 20 of the 26 approved migrations share this property.
+state and use a reviewed forward corrective migration. Retain every deposit table, type, financial row and integrity trigger; do not resolve a migration as applied unless its complete intended schema has been independently verified. The current authoritative chain has 32 historical migrations plus the new notice migration; the 26 count in this historical report describes its original audit snapshot.
 
 ## What changed
 

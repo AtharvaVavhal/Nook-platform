@@ -7,6 +7,7 @@ import {
   Param,
   ParseUUIDPipe,
   Post,
+  Query,
   Put,
   Req,
   UseGuards,
@@ -23,6 +24,18 @@ import { DepositService } from './deposit.service.js';
 @Controller()
 export class DepositController {
   constructor(@Inject(DepositService) private readonly deposits: DepositService) {}
+
+  @Get('deposits')
+  @RequirePermission('finance.read')
+  report(@Req() req: AuthenticatedRequest, @Query() query: unknown) {
+    return this.deposits.report(req.auth!, query);
+  }
+
+  @Get('residents/:residentId/deposits')
+  @RequirePermission('finance.read')
+  forResident(@Req() req: AuthenticatedRequest, @Param('residentId', ParseUUIDPipe) id: string) {
+    return this.deposits.forResident(req.auth!, id);
+  }
 
   @Get('bookings/:bookingId/deposit')
   @RequirePermission('finance.read')
@@ -75,5 +88,29 @@ export class DepositController {
     @Headers('idempotency-key') key: string | undefined,
   ) {
     return this.deposits.record(req.auth!, id, 'REFUND', body, key);
+  }
+
+  @Post('deposits/:depositId/reversals')
+  @RequirePermission('finance.adjust')
+  @UseGuards(OriginGuard, CsrfGuard)
+  reverse(
+    @Req() req: AuthenticatedRequest,
+    @Param('depositId', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+    @Headers('idempotency-key') key: string | undefined,
+  ) {
+    return this.deposits.reverse(req.auth!, id, body, key);
+  }
+
+  @Post('deposits/:depositId/opening-balance')
+  @RequirePermission('finance.adjust')
+  @UseGuards(OriginGuard, CsrfGuard)
+  openingBalance(
+    @Req() req: AuthenticatedRequest,
+    @Param('depositId', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+    @Headers('idempotency-key') key: string | undefined,
+  ) {
+    return this.deposits.openingBalance(req.auth!, id, body, key);
   }
 }

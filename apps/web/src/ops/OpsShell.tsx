@@ -4,12 +4,14 @@ import { AdmissionDetail, AdmissionPanel } from './Admissions';
 import { BulkRooms } from './BulkRooms';
 import { CorrectionDetail, CorrectionList, CorrectionNew, FinanceReviews } from './Corrections';
 import { BookingDetail, BookingList, BookingNew } from './Bookings';
+import { DepositReceipt } from './DepositReceipt';
 import { CheckInDetail, CheckInList, CheckInNew } from './CheckIns';
 import { EnquiryDetail, EnquiryList, EnquiryNew, FollowUpList } from './Enquiries';
 import { ResidentDetail, ResidentList, ResidentNew } from './Residents';
 import { correctionsLinks, opsLinks, parseOpsRoute, type OpsRoute } from './opsRoute';
 
 import { ResidentProfile } from './ResidentProfile';
+import { OwnerVacatingNotices } from '../finance/OwnerVacatingNotices';
 import {
   PropertyList,
   PropertyNew,
@@ -32,11 +34,20 @@ const TABS: Array<{ href: string; label: string; match: OpsRoute['name'][] }> = 
     match: ['residents', 'resident-new', 'resident', 'resident-profile'],
   },
   {
+    href: opsLinks.vacatingNotices,
+    label: 'Vacating Notices',
+    match: ['vacating-notices'],
+  },
+  {
     href: opsLinks.enquiries,
     label: 'Enquiries',
     match: ['enquiries', 'enquiry-new', 'enquiry', 'overdue-follow-ups', 'upcoming-follow-ups'],
   },
-  { href: opsLinks.bookings, label: 'Bookings', match: ['bookings', 'booking-new', 'booking'] },
+  {
+    href: opsLinks.bookings,
+    label: 'Bookings',
+    match: ['bookings', 'booking-new', 'booking', 'deposit-receipt'],
+  },
   { href: opsLinks.admissions, label: 'Admissions', match: ['admissions', 'admission'] },
   { href: opsLinks.checkIns, label: 'Check-ins', match: ['check-ins', 'check-in-new', 'check-in'] },
   {
@@ -94,6 +105,7 @@ export function OpsShell() {
         ) : null}
         {route.name === 'resident-new' ? <ResidentNew /> : null}
         {route.name === 'resident' ? <ResidentDetail key={route.id} id={route.id} /> : null}
+        {route.name === 'vacating-notices' ? <OwnerVacatingNotices /> : null}
         {route.name === 'enquiries' ? <EnquiryList /> : null}
         {route.name === 'enquiry-new' ? <EnquiryNew /> : null}
         {route.name === 'enquiry' ? <EnquiryDetail id={route.id} /> : null}
@@ -101,6 +113,9 @@ export function OpsShell() {
         {route.name === 'upcoming-follow-ups' ? <FollowUpList upcoming /> : null}
         {route.name === 'bookings' ? <BookingList /> : null}
         {route.name === 'booking' ? <BookingDetail key={route.id} id={route.id} /> : null}
+        {route.name === 'deposit-receipt' ? (
+          <DepositReceipt bookingId={route.id} transactionId={route.transactionId} />
+        ) : null}
         {route.name === 'booking-new' ? <BookingNew /> : null}
         {route.name === 'admissions' ? <AdmissionPanel /> : null}
         {route.name === 'admission' ? <AdmissionDetail id={route.id} /> : null}

@@ -84,10 +84,22 @@ function makeWorld() {
           (x) => x.id === where.id && x.organizationId === where.organizationId,
         );
         return b
-          ? { ...b, resident: { organizationId: b.organizationId }, admission: b.admission ?? null }
+          ? {
+              ...b,
+              resident: {
+                organizationId: b.organizationId,
+                firstName: 'Test',
+                lastName: 'Resident',
+              },
+              admission: b.admission ?? null,
+              checkIns: [],
+              bed: { room: { floor: { property: { name: 'Test hostel' } } } },
+            }
           : null;
       },
     },
+    organization: { findUnique: async () => ({ name: 'Test hostel' }) },
+    checkIn: { findMany: async () => [] },
     residentDeposit: {
       findUnique: async ({ where, include }: any) => {
         const key = where.bookingId_organizationId;
@@ -144,17 +156,12 @@ function makeWorld() {
         state.transactions.push(row);
         return { ...row };
       },
-      count: async ({ where }: any) =>
-        state.transactions.filter(
-          (t) => t.depositId === where.depositId && t.organizationId === where.organizationId,
-        ).length,
-      groupBy: async ({ where }: any) => {
-        const sums = new Map<string, Prisma.Decimal>();
-        for (const t of state.transactions)
-          if (t.depositId === where.depositId && t.organizationId === where.organizationId)
-            sums.set(t.type, (sums.get(t.type) ?? D('0')).plus(t.amount));
-        return [...sums].map(([type, amount]) => ({ type, _sum: { amount } }));
-      },
+      findMany: async ({ where }: any) =>
+        state.transactions
+          .filter(
+            (t) => t.depositId === where.depositId && t.organizationId === where.organizationId,
+          )
+          .map((t) => ({ ...t })),
     },
     auditEvent: {
       create: async ({ data }: any) => {
@@ -314,11 +321,17 @@ test('configure: the requirement may change before any transaction, and the audi
 test('configure: the requirement is fixed after the first financial transaction', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '100.00' }, KEY('a'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '100.00' },
+    KEY('a'),
+  );
   await refused(
     world.service.configure(s.ctx, s.bookingId, { requiredAmount: '2000.00' }),
     ConflictException,
-    /fixed after the first/,
+    /fixed while any/,
   );
   assert.equal(world.state.deposits[0].requiredAmount.toFixed(2), '1000.00');
   // Restating the same amount is still harmless.
@@ -396,7 +409,7 @@ test('record: partial collection, partial deduction and partial refund keep exac
     s.ctx,
     s.depositId,
     'COLLECTION',
-    { amount: '600.50', reference: 'UPI-1' },
+    { method: 'CASH', amount: '600.50', reference: 'UPI-1' },
     KEY('c1'),
   );
   assert.equal(collected.idempotentReplay, false);
@@ -418,7 +431,7 @@ test('record: partial collection, partial deduction and partial refund keep exac
     s.ctx,
     s.depositId,
     'REFUND',
-    { amount: '200.00', reason: 'Partial refund' },
+    { method: 'CASH', amount: '200.00', reason: 'Partial refund' },
     KEY('r1'),
   );
   assert.equal(refunded.transaction.type, 'REFUND');
@@ -436,8 +449,20 @@ test('record: partial collection, partial deduction and partial refund keep exac
 test('record: totals on the summary always equal the sum of the ledger', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '0.10' }, KEY('1'));
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '0.20' }, KEY('2'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '0.10' },
+    KEY('1'),
+  );
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '0.20' },
+    KEY('2'),
+  );
   await world.service.record(
     s.ctx,
     s.depositId,
@@ -463,13 +488,25 @@ test('record: totals on the summary always equal the sum of the ledger', async (
 test('record: over-collection, over-deduction, over-refund and recollection are refused and write nothing', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '500.00' }, KEY('c'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '500.00' },
+    KEY('c'),
+  );
   const before = () =>
     `${world.state.transactions.length}/${world.state.audits.length}/${world.state.deposits[0].collectedAmount}`;
   const snapshot = before();
 
   await refused(
-    world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '500.01' }, KEY('c2')),
+    world.service.record(
+      s.ctx,
+      s.depositId,
+      'COLLECTION',
+      { method: 'CASH', amount: '500.01' },
+      KEY('c2'),
+    ),
     BadRequestException,
     /outstanding/,
   );
@@ -489,7 +526,7 @@ test('record: over-collection, over-deduction, over-refund and recollection are 
       s.ctx,
       s.depositId,
       'REFUND',
-      { amount: '500.01', reason: 'Too much' },
+      { method: 'CASH', amount: '500.01', reason: 'Too much' },
       KEY('r2'),
     ),
     BadRequestException,
@@ -505,7 +542,13 @@ test('record: over-collection, over-deduction, over-refund and recollection are 
     KEY('d3'),
   );
   await refused(
-    world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '1.00' }, KEY('c3')),
+    world.service.record(
+      s.ctx,
+      s.depositId,
+      'COLLECTION',
+      { method: 'CASH', amount: '1.00' },
+      KEY('c3'),
+    ),
     BadRequestException,
     /Recollection/,
   );
@@ -514,7 +557,13 @@ test('record: over-collection, over-deduction, over-refund and recollection are 
 test('record: a deduction and a refund cannot together exceed what is held', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '1000.00' }, KEY('c'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '1000.00' },
+    KEY('c'),
+  );
   await world.service.record(
     s.ctx,
     s.depositId,
@@ -527,7 +576,7 @@ test('record: a deduction and a refund cannot together exceed what is held', asy
       s.ctx,
       s.depositId,
       'REFUND',
-      { amount: '600.00', reason: 'Return' },
+      { method: 'CASH', amount: '600.00', reason: 'Return' },
       KEY('r'),
     ),
     BadRequestException,
@@ -537,7 +586,7 @@ test('record: a deduction and a refund cannot together exceed what is held', asy
     s.ctx,
     s.depositId,
     'REFUND',
-    { amount: '400.00', reason: 'Return' },
+    { method: 'CASH', amount: '400.00', reason: 'Return' },
     KEY('r2'),
   );
   assert.equal((await world.service.read(s.ctx, s.bookingId)).deposit?.heldBalance, '0.00');
@@ -546,7 +595,13 @@ test('record: a deduction and a refund cannot together exceed what is held', asy
 test('record: deductions and refunds need a reason of 3-500 characters, a collection does not', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '500.00' }, KEY('c'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '500.00' },
+    KEY('c'),
+  );
   for (const type of ['DEDUCTION', 'REFUND'] as const) {
     await refused(
       world.service.record(s.ctx, s.depositId, type, { amount: '10.00' }, KEY(`${type}1`)),
@@ -580,10 +635,22 @@ test('record: deductions and refunds need a reason of 3-500 characters, a collec
 test('record: collecting against a cancelled booking or admission is refused, but a held deposit can still be deducted and refunded', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '400.00' }, KEY('c'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '400.00' },
+    KEY('c'),
+  );
   world.state.bookings[0].status = 'CANCELLED';
   await refused(
-    world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '100.00' }, KEY('c2')),
+    world.service.record(
+      s.ctx,
+      s.depositId,
+      'COLLECTION',
+      { method: 'CASH', amount: '100.00' },
+      KEY('c2'),
+    ),
     BadRequestException,
     /cancelled/,
   );
@@ -599,7 +666,7 @@ test('record: collecting against a cancelled booking or admission is refused, bu
     s.ctx,
     s.depositId,
     'REFUND',
-    { amount: '350.00', reason: 'Cancelled stay' },
+    { method: 'CASH', amount: '350.00', reason: 'Cancelled stay' },
     KEY('r'),
   );
   assert.equal(world.state.deposits[0].refundedAmount.toFixed(2), '350.00');
@@ -635,7 +702,13 @@ test('record: only OWNER can refund; PROPERTY_MANAGER can collect and deduct but
   const s = await configured(world, 'OWNER');
   const manager = addMember(world, s.orgId, 'PROPERTY_MANAGER');
 
-  await world.service.record(manager, s.depositId, 'COLLECTION', { amount: '500.00' }, KEY('mc'));
+  await world.service.record(
+    manager,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '500.00' },
+    KEY('mc'),
+  );
   await world.service.record(
     manager,
     s.depositId,
@@ -648,7 +721,7 @@ test('record: only OWNER can refund; PROPERTY_MANAGER can collect and deduct but
       manager,
       s.depositId,
       'REFUND',
-      { amount: '10.00', reason: 'Return' },
+      { method: 'CASH', amount: '10.00', reason: 'Return' },
       KEY('mr'),
     ),
     ForbiddenException,
@@ -660,7 +733,7 @@ test('record: only OWNER can refund; PROPERTY_MANAGER can collect and deduct but
     s.ctx,
     s.depositId,
     'REFUND',
-    { amount: '450.00', reason: 'Checkout' },
+    { method: 'CASH', amount: '450.00', reason: 'Checkout' },
     KEY('or'),
   );
   assert.equal(refund.transaction.performedBy, s.userId);
@@ -672,7 +745,13 @@ test('record: roles outside OWNER/PROPERTY_MANAGER, inactive members, users and 
   const s = await configured(world);
   const viewer = addMember(world, s.orgId, 'VIEWER');
   await refused(
-    world.service.record(viewer, s.depositId, 'COLLECTION', { amount: '10.00' }, KEY('v')),
+    world.service.record(
+      viewer,
+      s.depositId,
+      'COLLECTION',
+      { method: 'CASH', amount: '10.00' },
+      KEY('v'),
+    ),
     ForbiddenException,
   );
 
@@ -681,7 +760,13 @@ test('record: roles outside OWNER/PROPERTY_MANAGER, inactive members, users and 
     const x = await configured(w);
     (w.state.members[0] as any)[field] = 'REVOKED';
     await refused(
-      w.service.record(x.ctx, x.depositId, 'COLLECTION', { amount: '10.00' }, KEY(field)),
+      w.service.record(
+        x.ctx,
+        x.depositId,
+        'COLLECTION',
+        { method: 'CASH', amount: '10.00' },
+        KEY(field),
+      ),
       ForbiddenException,
     );
     await refused(w.service.read(x.ctx, x.bookingId), ForbiddenException);
@@ -693,7 +778,13 @@ test('record: roles outside OWNER/PROPERTY_MANAGER, inactive members, users and 
   }
   const stranger = { organizationId: s.orgId, userId: randomUUID() };
   await refused(
-    world.service.record(stranger, s.depositId, 'COLLECTION', { amount: '10.00' }, KEY('s')),
+    world.service.record(
+      stranger,
+      s.depositId,
+      'COLLECTION',
+      { method: 'CASH', amount: '10.00' },
+      KEY('s'),
+    ),
     ForbiddenException,
   );
   assert.equal(world.state.transactions.length, 0);
@@ -708,7 +799,7 @@ test('record: the same key and the same request returns the original with idempo
     s.ctx,
     s.depositId,
     'COLLECTION',
-    { amount: '300.00', reference: 'R1' },
+    { method: 'CASH', amount: '300.00', reference: 'R1' },
     KEY('same'),
   );
   const audits = world.state.audits.length;
@@ -716,7 +807,7 @@ test('record: the same key and the same request returns the original with idempo
     s.ctx,
     s.depositId,
     'COLLECTION',
-    { amount: '300.00', reference: 'R1' },
+    { method: 'CASH', amount: '300.00', reference: 'R1' },
     KEY('same'),
   );
   assert.equal(first.idempotentReplay, false);
@@ -737,14 +828,14 @@ test('record: a replay is recognized by value, not spelling ("300" and "300.00",
     s.ctx,
     s.depositId,
     'COLLECTION',
-    { amount: '300', reference: ' R1 ' },
+    { method: 'CASH', amount: '300', reference: ' R1 ' },
     KEY('spell'),
   );
   const replay = await world.service.record(
     s.ctx,
     s.depositId,
     'COLLECTION',
-    { amount: '300.00', reference: 'R1' },
+    { method: 'CASH', amount: '300.00', reference: 'R1' },
     KEY('spell'),
   );
   assert.equal(replay.idempotentReplay, true);
@@ -759,7 +850,7 @@ test('record: the same key with a changed amount, reason, reference, type, depos
     s.ctx,
     s.depositId,
     'COLLECTION',
-    { amount: '500.00', reason: 'Initial', reference: 'REF' },
+    { method: 'CASH', amount: '500.00', reason: 'Initial', reference: 'REF' },
     KEY('k'),
   );
   const attempts: [string, () => Promise<unknown>][] = [
@@ -770,7 +861,7 @@ test('record: the same key with a changed amount, reason, reference, type, depos
           s.ctx,
           s.depositId,
           'COLLECTION',
-          { amount: '400.00', reason: 'Initial', reference: 'REF' },
+          { method: 'CASH', amount: '400.00', reason: 'Initial', reference: 'REF' },
           KEY('k'),
         ),
     ],
@@ -781,7 +872,7 @@ test('record: the same key with a changed amount, reason, reference, type, depos
           s.ctx,
           s.depositId,
           'COLLECTION',
-          { amount: '500.00', reason: 'Changed', reference: 'REF' },
+          { method: 'CASH', amount: '500.00', reason: 'Changed', reference: 'REF' },
           KEY('k'),
         ),
     ],
@@ -792,7 +883,7 @@ test('record: the same key with a changed amount, reason, reference, type, depos
           s.ctx,
           s.depositId,
           'COLLECTION',
-          { amount: '500.00', reason: 'Initial', reference: 'OTHER' },
+          { method: 'CASH', amount: '500.00', reason: 'Initial', reference: 'OTHER' },
           KEY('k'),
         ),
     ],
@@ -814,7 +905,7 @@ test('record: the same key with a changed amount, reason, reference, type, depos
           other,
           s.depositId,
           'COLLECTION',
-          { amount: '500.00', reason: 'Initial', reference: 'REF' },
+          { method: 'CASH', amount: '500.00', reason: 'Initial', reference: 'REF' },
           KEY('k'),
         ),
     ],
@@ -834,12 +925,18 @@ test('record: the idempotency lookup is scoped to the organization, so another o
   const world = makeWorld();
   const a = await configured(world);
   const b = await configured(world);
-  await world.service.record(a.ctx, a.depositId, 'COLLECTION', { amount: '100.00' }, KEY('shared'));
+  await world.service.record(
+    a.ctx,
+    a.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '100.00' },
+    KEY('shared'),
+  );
   const second = await world.service.record(
     b.ctx,
     b.depositId,
     'COLLECTION',
-    { amount: '100.00' },
+    { method: 'CASH', amount: '100.00' },
     KEY('shared'),
   );
   assert.equal(second.idempotentReplay, false);
@@ -852,7 +949,13 @@ test('record: a missing or malformed Idempotency-Key is refused before the datab
   const opened = world.begun();
   for (const key of [undefined, null, '', 'short', 'has space in it', 'x'.repeat(129)]) {
     await refused(
-      world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '10.00' }, key),
+      world.service.record(
+        s.ctx,
+        s.depositId,
+        'COLLECTION',
+        { method: 'CASH', amount: '10.00' },
+        key,
+      ),
       BadRequestException,
       /Idempotency-Key/,
     );
@@ -867,11 +970,23 @@ test('record: a deposit of another organization is 404 and nothing is written to
   const a = await configured(world);
   const b = await configured(world);
   await refused(
-    world.service.record(a.ctx, b.depositId, 'COLLECTION', { amount: '10.00' }, KEY('x1')),
+    world.service.record(
+      a.ctx,
+      b.depositId,
+      'COLLECTION',
+      { method: 'CASH', amount: '10.00' },
+      KEY('x1'),
+    ),
     NotFoundException,
   );
   await refused(
-    world.service.record(a.ctx, randomUUID(), 'COLLECTION', { amount: '10.00' }, KEY('x2')),
+    world.service.record(
+      a.ctx,
+      randomUUID(),
+      'COLLECTION',
+      { method: 'CASH', amount: '10.00' },
+      KEY('x2'),
+    ),
     NotFoundException,
   );
   assert.equal(world.state.transactions.length, 0);
@@ -895,7 +1010,13 @@ test("read: another organization's booking is 404, and an unconfigured booking r
 test('read: lists the ledger in order with the performer name, and reports when collecting is closed', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '100.00' }, KEY('1'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '100.00' },
+    KEY('1'),
+  );
   await world.service.record(
     s.ctx,
     s.depositId,
@@ -918,7 +1039,13 @@ test('record: an inconsistent booking/admission context is a conflict, never a w
   const s = await configured(world);
   world.state.bookings[0].admission.residentId = randomUUID();
   await refused(
-    world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '10.00' }, KEY('i')),
+    world.service.record(
+      s.ctx,
+      s.depositId,
+      'COLLECTION',
+      { method: 'CASH', amount: '10.00' },
+      KEY('i'),
+    ),
     ConflictException,
     /inconsistent/,
   );
@@ -930,10 +1057,22 @@ test('record: an inconsistent booking/admission context is a conflict, never a w
 test('record: totals that differ from the ledger stop the write with a conflict (the history is the authority)', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '300.00' }, KEY('c'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '300.00' },
+    KEY('c'),
+  );
   world.state.deposits[0].collectedAmount = D('999.00'); // summary tampered or drifted
   await refused(
-    world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '1.00' }, KEY('c2')),
+    world.service.record(
+      s.ctx,
+      s.depositId,
+      'COLLECTION',
+      { method: 'CASH', amount: '1.00' },
+      KEY('c2'),
+    ),
     ConflictException,
     /differ from history/,
   );
@@ -948,10 +1087,22 @@ test('record: totals that differ from the ledger stop the write with a conflict 
 test('record: if the audit write fails, the ledger row and the summary change are rolled back with it', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '100.00' }, KEY('c'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '100.00' },
+    KEY('c'),
+  );
   world.failNextAudit();
   await assert.rejects(
-    world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '200.00' }, KEY('c2')),
+    world.service.record(
+      s.ctx,
+      s.depositId,
+      'COLLECTION',
+      { method: 'CASH', amount: '200.00' },
+      KEY('c2'),
+    ),
     /synthetic audit failure/,
   );
   assert.equal(world.state.transactions.length, 1);
@@ -961,7 +1112,7 @@ test('record: if the audit write fails, the ledger row and the summary change ar
     s.ctx,
     s.depositId,
     'COLLECTION',
-    { amount: '200.00' },
+    { method: 'CASH', amount: '200.00' },
     KEY('c2'),
   );
   assert.equal(retry.idempotentReplay, false);
@@ -981,7 +1132,13 @@ test('record: the audit event names the actor, the organization, the transaction
     )
     .catch(() => null);
   assert.equal(result, null, 'nothing is held yet, so a deduction is refused');
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '50.00' }, KEY('c1'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '50.00' },
+    KEY('c1'),
+  );
   const done = await world.service.record(
     s.ctx,
     s.depositId,
@@ -1008,7 +1165,13 @@ test('record: takes the idempotency lock first, then the organization gate, and 
   const s = await configured(world);
   world.locks.length = 0;
   world.transactionOptions.length = 0;
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '10.00' }, KEY('lock'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '10.00' },
+    KEY('lock'),
+  );
   const advisory = world.locks.filter((l) => l.includes('pg_advisory_xact_lock'));
   assert.equal(advisory.length, 2, 'one command-key lock and one organization gate');
   assert.ok(
@@ -1025,8 +1188,20 @@ test('record: takes the idempotency lock first, then the organization gate, and 
 test('record: a replay takes the key lock but never reaches the organization gate or a row lock', async () => {
   const world = makeWorld();
   const s = await configured(world);
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '10.00' }, KEY('lock2'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '10.00' },
+    KEY('lock2'),
+  );
   world.locks.length = 0;
-  await world.service.record(s.ctx, s.depositId, 'COLLECTION', { amount: '10.00' }, KEY('lock2'));
+  await world.service.record(
+    s.ctx,
+    s.depositId,
+    'COLLECTION',
+    { method: 'CASH', amount: '10.00' },
+    KEY('lock2'),
+  );
   assert.equal(world.locks.filter((l) => l.includes('pg_advisory_xact_lock')).length, 1);
 });

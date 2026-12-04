@@ -12,6 +12,7 @@ import {
   type StaySummaryFinanceBalance,
 } from './opsApi';
 import { opsLinks } from './opsRoute';
+import { ResidentDepositsCard } from './Deposit';
 import { dateOnly, label as formatLabel } from './opsFormat';
 import { Icon } from '../components/BrandIllustration';
 import { CorrectionHistory } from './Corrections';
@@ -392,6 +393,8 @@ function OverviewTab({
         residentStatus={resident.status}
         residentPhone={resident.phone ?? null}
       />
+
+      <ResidentDepositsCard residentId={resident.id} />
 
       {/* Current Stay */}
       <section className="profile-card" aria-labelledby="current-stay-heading">

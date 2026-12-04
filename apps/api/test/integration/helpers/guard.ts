@@ -250,6 +250,7 @@ export const FULL_APPLICATION_TABLES: readonly string[] = [
   'transfer_finance_reviews',
   'transfers',
   'users',
+  'vacating_notices',
 ];
 
 /** The nine tables the first migration creates; the database-migration test asserts exactly these. */

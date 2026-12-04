@@ -8,7 +8,10 @@ import type {
   Profile,
   Receipt,
   RentSummary,
+  ResidentDepositList,
   Stay,
+  VacatingNotice,
+  VacatingNoticeList,
 } from './types.js';
 
 /**
@@ -112,6 +115,36 @@ export function createResidentApi(client: ApiClient) {
       client.get<Page<Payment>>(paged('/me/payments', page, limit), signal),
     receipt: (paymentId: string, signal?: AbortSignal) =>
       client.get<Receipt>(`/me/receipts/${encodeURIComponent(paymentId)}`, signal),
+    deposits: (signal?: AbortSignal) => client.get<ResidentDepositList>('/me/deposits', signal),
+    vacatingNotices: (signal?: AbortSignal) =>
+      client.get<VacatingNoticeList>('/me/vacating-notices', signal),
+    submitVacatingNotice: (
+      bookingId: string,
+      intendedDepartureDate: string,
+      signal?: AbortSignal,
+    ) =>
+      client.post<VacatingNotice>(
+        `/me/vacating-notices/${encodeURIComponent(bookingId)}`,
+        { intendedDepartureDate },
+        { csrf: true, ...(signal ? { signal } : {}) },
+      ),
+    requestNoticeModification: (
+      noticeId: string,
+      modifiedDepartureDate: string,
+      reason: string,
+      signal?: AbortSignal,
+    ) =>
+      client.put<VacatingNotice>(
+        `/me/vacating-notices/${encodeURIComponent(noticeId)}/modification`,
+        { modifiedDepartureDate, reason },
+        { csrf: true, ...(signal ? { signal } : {}) },
+      ),
+    requestNoticeWithdrawal: (noticeId: string, reason: string, signal?: AbortSignal) =>
+      client.put<VacatingNotice>(
+        `/me/vacating-notices/${encodeURIComponent(noticeId)}/withdrawal`,
+        { reason },
+        { csrf: true, ...(signal ? { signal } : {}) },
+      ),
   };
 }
 

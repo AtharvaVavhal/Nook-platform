@@ -1,0 +1,63 @@
+/* Security deposit screens: layout only; colours and controls come from the shared Nook styles. */
+.dep-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.dep-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.dep-card small {
+  display: block;
+  color: var(--color-text-secondary, #625e78);
+  font-size: 0.75rem;
+}
+.dep-card strong {
+  font-size: 1.15rem;
+  font-variant-numeric: tabular-nums;
+}
+.dep-card.is-held {
+  background: var(--color-brand-subtle);
+}
+.dep-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+.dep-warning {
+  border: 1px solid #b26a00;
+  border-radius: 10px;
+  padding: 10px 14px;
+  margin: 10px 0;
+}
+.dep-review {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+}
+.dep-review > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+.dep-review dd {
+  margin: 0;
+  font-weight: 600;
+  text-align: right;
+}
+.dep-check {
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+.dep-sign {
+  margin: 36px 0 18px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+}

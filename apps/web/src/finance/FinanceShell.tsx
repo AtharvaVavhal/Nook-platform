@@ -1,3 +1,4 @@
+import { DepositDashboard } from './DepositDashboard';
 import { useEffect, useState } from 'react';
 import './finance.css';
 import { CorrectionHistory } from './CorrectionHistory';
@@ -18,6 +19,7 @@ const TABS: Array<{ href: string; label: string; match: FinanceRoute['name'][] }
     match: ['invoices', 'invoice', 'new-invoice', 'receipt'],
   },
   { href: financeLinks.outstanding, label: 'Outstanding', match: ['outstanding'] },
+  { href: financeLinks.deposits, label: 'Deposits', match: ['deposits'] },
   { href: financeLinks.reports, label: 'Reports', match: ['reports'] },
   { href: financeLinks.corrections, label: 'Corrections', match: ['corrections'] },
 ];
@@ -55,6 +57,7 @@ export function FinanceShell() {
       </nav>
       <div key={window.location.hash}>
         {route.name === 'dashboard' ? <FinanceDashboard /> : null}
+        {route.name === 'deposits' ? <DepositDashboard /> : null}
         {route.name === 'invoices' ? <InvoiceList /> : null}
         {route.name === 'new-invoice' ? <CreateInvoice /> : null}
         {route.name === 'invoice' ? <InvoiceDetail id={route.id} /> : null}

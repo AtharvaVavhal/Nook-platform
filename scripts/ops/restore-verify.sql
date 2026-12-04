@@ -31,7 +31,15 @@ SELECT 'column', c.relname,
 
 SELECT 'index', indexname, md5(indexdef) FROM pg_indexes WHERE schemaname = 'public';
 
-SELECT 'constraint', conrelid::regclass::text || '.' || conname, md5(pg_get_constraintdef(oid))
+-- pg_dump/restore flattens the first nested AND group in this historical CHECK. Canonicalize only
+-- that exact equivalent spelling (including its original bounds); preserve every other token so a
+-- changed bound, arithmetic operator, OR, dropped clause or any other constraint still differs.
+SELECT 'constraint', conrelid::regclass::text || '.' || conname,
+       md5(CASE WHEN conrelid = to_regclass('public.resident_deposits') AND conname = 'resident_deposits_money_valid'
+         THEN replace(pg_get_constraintdef(oid),
+           'CHECK ((((required_amount >= (0)::numeric) AND (required_amount <= 9999999999.99)) AND ',
+           'CHECK (((required_amount >= (0)::numeric) AND (required_amount <= 9999999999.99) AND ')
+         ELSE pg_get_constraintdef(oid) END)
   FROM pg_constraint
  WHERE connamespace = 'public'::regnamespace;
 
@@ -135,16 +143,16 @@ SELECT 'ledger', k, v FROM (
    WHERE NOT EXISTS (SELECT 1 FROM payments p WHERE p.id = r.payment_id)
 ) x;
 
--- Security deposit v1: the stored totals on resident_deposits must equal the sum of the append-only ledger (the application
--- reconciles before every write; the database does not enforce it). Every line is a COUNT of drifting deposits and must be 0.
+-- Security deposit: the stored totals on resident_deposits must equal the effective ledger (entries minus reversals; the
+-- column is read through to_jsonb so that a database restored from before reversals existed still verifies). Every line is a COUNT of drifting deposits and must be 0.
 -- Skipped on a database restored from before migration 20261128100000_security_deposit_v1.
 SELECT to_regclass('public.deposit_transactions') IS NOT NULL AND to_regclass('public.resident_deposits') IS NOT NULL AS has_deposits \gset
 \if :has_deposits
 WITH sums AS (
   SELECT d.id,
-         coalesce(sum(t.amount) FILTER (WHERE t.type = 'COLLECTION'), 0) AS c,
-         coalesce(sum(t.amount) FILTER (WHERE t.type = 'DEDUCTION'), 0) AS d,
-         coalesce(sum(t.amount) FILTER (WHERE t.type = 'REFUND'), 0) AS r
+         coalesce(sum(CASE WHEN to_jsonb(t)->>'reverses_transaction_id' IS NULL THEN t.amount ELSE -t.amount END) FILTER (WHERE t.type = 'COLLECTION'), 0) AS c,
+         coalesce(sum(CASE WHEN to_jsonb(t)->>'reverses_transaction_id' IS NULL THEN t.amount ELSE -t.amount END) FILTER (WHERE t.type = 'DEDUCTION'), 0) AS d,
+         coalesce(sum(CASE WHEN to_jsonb(t)->>'reverses_transaction_id' IS NULL THEN t.amount ELSE -t.amount END) FILTER (WHERE t.type = 'REFUND'), 0) AS r
     FROM resident_deposits d
     LEFT JOIN deposit_transactions t ON t.deposit_id = d.id AND t.organization_id = d.organization_id
    GROUP BY d.id
@@ -182,4 +190,15 @@ SELECT 'total', 'migrations_unfinished', count(*)::text FROM _prisma_migrations 
 SELECT 'total', 'latest_migration', coalesce(max(migration_name), '') FROM _prisma_migrations;
 \else
 SELECT 'total', 'migrations_table', 'absent';
+\endif
+
+-- Notice history and policy must survive backup/restore with no tenant or date drift.
+SELECT to_regclass('public.vacating_notices') IS NOT NULL AS has_notices \gset
+\if :has_notices
+SELECT 'ledger','notice_policy_drift',count(*)::text FROM vacating_notices
+ WHERE notice_period_days<>30 OR notice_completion_date<>(submitted_at AT TIME ZONE 'Asia/Kolkata')::date+30;
+SELECT 'ledger','notice_tenant_drift',count(*)::text FROM vacating_notices n
+ WHERE NOT EXISTS(SELECT 1 FROM bookings b WHERE b.id=n.booking_id AND b.organization_id=n.organization_id AND b.resident_id=n.resident_id);
+SELECT 'total','vacating_notices',count(*)::text FROM vacating_notices;
+SELECT 'total','notice_history_digest',md5(coalesce(string_agg(to_jsonb(n)::text,'|' ORDER BY id),'')) FROM vacating_notices n;
 \endif

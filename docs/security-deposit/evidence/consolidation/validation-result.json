@@ -1,0 +1,69 @@
+{
+  "status": "PASS",
+  "full": {
+    "passed": 644,
+    "failed": 0,
+    "optionalPerformanceSkipped": 1
+  },
+  "performanceCorrections": {
+    "passed": 61,
+    "failed": 0,
+    "skipped": 0
+  },
+  "unit": {
+    "api": 873,
+    "web": 197,
+    "resident": 54,
+    "platform": 13
+  },
+  "retainedOfflineCI": 803,
+  "retainedResidentBrowser": 62,
+  "guardSelfTests": 76,
+  "scopeChecks": 18,
+  "liveBrowser": {
+    "status": "PASS",
+    "liveBackend": true,
+    "ownerCollectionUi": true,
+    "residentNoticeUi": true,
+    "depositReceipt": true,
+    "studio": true,
+    "superadminMfa": true,
+    "screenshots": 10,
+    "consoleErrors": []
+  },
+  "permissions": {
+    "status": "PASS",
+    "productionMatrixViolations": 0,
+    "migrationCount": 33,
+    "allAppliedChecksumsMatch": true,
+    "unfinishedMigrations": 0,
+    "migrationNamesSha256": "0e1fdca60741f2e12730459c9c268894f139db6d9a89bed86956a8f4670cec50",
+    "localDataDirectoryVerified": true,
+    "backupRoleReadOnly": true
+  },
+  "backupRestore": {
+    "status": "PASS",
+    "sourceDatabase": "nook_integration_resume_final_20261205",
+    "restoredDatabase": "nook_integration_restore_final",
+    "encryptedArtifactSha256": "cdc41281864e02a430480f304f4ef1dba4691a6e3c3e6cd81ff476deb629a372",
+    "fingerprintFacts": 1106,
+    "everyFactIdentical": true,
+    "financialAndNoticeInvariants": [
+      "ledger|deposit_collected_drift|0",
+      "ledger|deposit_deducted_drift|0",
+      "ledger|deposit_refunded_drift|0",
+      "ledger|deposit_transactions_without_deposit|0",
+      "ledger|notice_policy_drift|0",
+      "ledger|notice_tenant_drift|0"
+    ],
+    "weakMoneyBoundDetected": true,
+    "negativeProbeRolledBack": true,
+    "knownAndDeparserCanonicalization": true,
+    "syntheticInvoiceFixtureExceptions": [
+      "ledger|adjustment_total_drift|2",
+      "ledger|cancelled_without_void|2",
+      "ledger|paid_amount_drift|37"
+    ]
+  },
+  "storageFreeGiBBeforeConsolidation": 4.845
+}

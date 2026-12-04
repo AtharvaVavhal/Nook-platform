@@ -344,7 +344,7 @@ sql() { query 'database preflight query failed' -c "$1"; }
 stage preflight
 server="$(sql 'SHOW server_version_num')"
 [[ "$server" =~ ^17[0-9]{4}$ ]] || fail 'unexpected server major version'
-for rel in _prisma_migrations audit_events payments; do
+for rel in _prisma_migrations audit_events payments resident_deposits deposit_transactions vacating_notices; do
   [ "$(sql "SELECT to_regclass('public.$rel') IS NOT NULL")" = t ] || fail 'database schema is not initialized'
 done
 # Explicit delimiter, independent of a user's psql configuration (-X).
