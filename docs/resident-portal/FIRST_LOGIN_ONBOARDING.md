@@ -50,7 +50,11 @@ Browser checks cover all six screens at 320, 390, 768 and 1440 px, deep-link gat
 Local screenshot directory: `/private/tmp/nook-onboarding-qa-20261205/screenshots`.
 Representative files: `onboarding-1-1440.png`, `onboarding-2-390.png`, `onboarding-3-390.png`, `onboarding-4-390.png`, `onboarding-5-390.png`, `onboarding-6-390.png`.
 
-## Deployment requirements — approval still required
+## Scope approval
+
+The repository owner explicitly approved this implementation and production deployment in the conversation on 2026-12-05, subject to successful release safety checks. The approved scope is one `ResidentOnboarding` model/table, `GET /api/v1/me/onboarding` and `PUT /api/v1/me/onboarding`, the tenant-scoped row lock in `resident-self/onboarding.service.ts`, and the resident/staff UI described above. This approval does not authorize resident imports, welcome messages, KYC, agreements or payment integration. A failed release gate stops deployment.
+
+## Deployment requirements
 
 1. Review the additive migration and application diff. Apply the new migration to the target database only through the approved deployment procedure. It creates one new table and index, adds no resident backfill and changes no existing record.
 2. Run the existing `docs/production/deploy-kit/grants.sql` after migration. The new table needs runtime SELECT/INSERT/UPDATE and backup SELECT; no DELETE, schema or elevated function rights. The existing grant script already covers newly created application tables.

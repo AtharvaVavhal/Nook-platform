@@ -33,6 +33,7 @@ FILES = [
     "docs/resident-portal/RENFLAIR_OWNER_DECISIONS.md",
     "docs/resident-portal/HOSTEL_QR_PHASE_1.md",
     "docs/resident-portal/RESIDENT_REGISTRATION_PHASE_2.md",
+    "docs/resident-portal/FIRST_LOGIN_ONBOARDING.md",
     "docs/designer/HOSTEL_DESIGNER.md",
     "docs/platform/SUPERADMIN_PHASE1.md",
     "docs/platform/SUPERADMIN_PHASE2.md",
