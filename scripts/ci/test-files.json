@@ -43,6 +43,7 @@
     "pg-tls-proxy",
     "resident-auth.rules",
     "resident-self.rules",
+    "resident-onboarding.rules",
     "resident-retention.rules",
     "resident-sms.rules",
     "resident-renflair-whatsapp.rules",
@@ -79,6 +80,7 @@
     "resident-document-isolation",
     "resident-enquiry",
     "resident-self",
+    "resident-onboarding",
     "tenant-isolation",
     "transfer-execution",
     "uuid-params"

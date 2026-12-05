@@ -54,7 +54,11 @@ export class ResidentAccountService {
     suspendedAt: Date | null;
     revokedAt: Date | null;
     lastLoginAt: Date | null;
-    resident?: { firstName: string; lastName: string } | null;
+    resident?: {
+      firstName: string;
+      lastName: string;
+      portalOnboarding?: { profileIssue: string | null; profileReviewedAt: Date | null } | null;
+    } | null;
   }) {
     return {
       id: a.id,
@@ -68,6 +72,14 @@ export class ResidentAccountService {
       suspendedAt: a.suspendedAt?.toISOString() ?? null,
       revokedAt: a.revokedAt?.toISOString() ?? null,
       lastLoginAt: a.lastLoginAt?.toISOString() ?? null,
+      ...(a.resident?.portalOnboarding?.profileIssue
+        ? {
+            onboardingIssue: {
+              message: a.resident.portalOnboarding.profileIssue,
+              reportedAt: a.resident.portalOnboarding.profileReviewedAt?.toISOString() ?? null,
+            },
+          }
+        : {}),
     };
   }
 
@@ -148,7 +160,15 @@ export class ResidentAccountService {
       },
       orderBy: { createdAt: 'desc' },
       take: 100,
-      include: { resident: { select: { firstName: true, lastName: true } } },
+      include: {
+        resident: {
+          select: {
+            firstName: true,
+            lastName: true,
+            portalOnboarding: { select: { profileIssue: true, profileReviewedAt: true } },
+          },
+        },
+      },
     });
     return { data: { items: items.map((a) => this.view(a)) } };
   }

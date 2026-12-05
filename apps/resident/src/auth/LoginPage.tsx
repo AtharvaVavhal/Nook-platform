@@ -130,6 +130,7 @@ export function LoginPage({
     setInfo(null);
     try {
       await api.verifyOtp(toE164(digits), value);
+      window.location.hash = '#/';
       // The server set the session cookie; "signed in" is whatever GET /me says next, and it must actually say so.
       const session = await refresh({ signIn: { phone: formatNational(digits) } });
       if (session.kind === 'noSession') {

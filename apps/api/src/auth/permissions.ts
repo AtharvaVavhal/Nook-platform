@@ -86,7 +86,7 @@ export const ROUTE_ACCESS_KEY = 'nook:route-access';
  * cookie, its own session table and its own permission table, and it holds NO staff permission. The table below is the
  * only place that decides what a resident may do, and it starts with the single capability the sign-in flow itself needs.
  */
-export const RESIDENT_PERMISSIONS = ['resident.self.read'] as const;
+export const RESIDENT_PERMISSIONS = ['resident.self.read', 'resident.onboarding.write'] as const;
 export type ResidentPermission = (typeof RESIDENT_PERMISSIONS)[number];
 const RESIDENT_GRANTS: ReadonlySet<string> = new Set<string>(RESIDENT_PERMISSIONS);
 

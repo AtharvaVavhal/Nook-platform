@@ -21,6 +21,9 @@ export interface Behavior {
   meFailsOnce: number | null;
   dataset: 'normal' | 'long';
   resendAfterSeconds: number;
+  onboardingRequired: boolean;
+  missingOnboarding: boolean;
+  onboardingFailsOnce: boolean;
 }
 const MIME: Record<string, string> = {
   '.html': 'text/html',
@@ -123,6 +126,21 @@ export async function startFakeApi(distDir: string) {
     meFailsOnce: null,
     dataset: 'normal',
     resendAfterSeconds: 2,
+    onboardingRequired: false,
+    missingOnboarding: false,
+    onboardingFailsOnce: false,
+  };
+  const onboarding = {
+    step: 0,
+    version: 0,
+    profileReview: null as string | null,
+    profileIssue: null as string | null,
+    profileReviewedAt: null as string | null,
+    termsVersion: null as string | null,
+    privacyVersion: null as string | null,
+    acknowledgedAt: null as string | null,
+    completedAt: null as string | null,
+    noticeVersion: '2026-12-03',
   };
   const session = { csrf: null as string | null };
   const cookiesOf = (req: http.IncomingMessage) =>
@@ -220,7 +238,80 @@ export async function startFakeApi(distDir: string) {
         behavior.meFailsOnce = null;
         return send(s, { statusCode: s, message: 'x' });
       }
-      if (p === '/me') return send(200, { data: d.profile });
+      if (p === '/me')
+        return send(200, {
+          data: {
+            ...d.profile,
+            onboardingRequired: behavior.onboardingRequired && !onboarding.completedAt,
+          },
+        });
+      if (p === '/me/onboarding' && req.method === 'GET')
+        return send(200, {
+          data: {
+            state: onboarding,
+            hostelName: d.profile.organizationName,
+            profile: {
+              firstName: d.profile.firstName,
+              lastName: d.profile.lastName,
+              phone: d.profile.phone,
+              email: behavior.missingOnboarding ? null : 'asha@example.invalid',
+              dateOfBirth: '2002-08-15',
+              gender: 'Female',
+              emergencyContactName: null,
+              emergencyContactPhone: null,
+            },
+            accommodation: behavior.missingOnboarding
+              ? null
+              : {
+                  property: 'Deccan Gymkhana',
+                  floor: 'First floor',
+                  room: '104',
+                  bed: 'B2',
+                  joiningDate: '2024-06-01T00:00:00+05:30',
+                },
+            finances: {
+              monthlyRent: behavior.missingOnboarding ? null : '6500.50',
+              nextDueDate: null,
+              requiredDeposit: behavior.missingOnboarding ? null : '10000.00',
+              previouslyCollectedDeposit: behavior.missingOnboarding ? null : '9000.00',
+              depositUnderReview: false,
+              outstandingRent: null,
+              outstandingScope: 'NOT_RECORDED',
+              asOf: '2026-12-05T12:00:00Z',
+            },
+          },
+        });
+      if (p === '/me/onboarding' && req.method === 'PUT') {
+        if (!entry.csrfMatchesCookie) return send(403, { code: 'INVALID_CSRF_TOKEN' });
+        if (behavior.onboardingFailsOnce) {
+          behavior.onboardingFailsOnce = false;
+          return send(503, { code: 'UNAVAILABLE' });
+        }
+        const command = JSON.parse(body || '{}');
+        if (command.version !== onboarding.version)
+          return send(409, { code: 'ONBOARDING_CHANGED' });
+        if (command.action === 'advance' && command.step === onboarding.step + 1)
+          onboarding.step = command.step;
+        else if (command.action === 'review-profile' && onboarding.step >= 1) {
+          onboarding.step = Math.max(onboarding.step, 2);
+          onboarding.profileReview = command.review;
+          onboarding.profileIssue = command.issue ?? null;
+          onboarding.profileReviewedAt = new Date().toISOString();
+        } else if (
+          command.action === 'complete' &&
+          onboarding.step === 4 &&
+          command.termsVersion === onboarding.noticeVersion &&
+          command.privacyVersion === onboarding.noticeVersion
+        ) {
+          onboarding.step = 5;
+          onboarding.termsVersion = command.termsVersion;
+          onboarding.privacyVersion = command.privacyVersion;
+          onboarding.acknowledgedAt = new Date().toISOString();
+          onboarding.completedAt = onboarding.acknowledgedAt;
+        } else return send(400, { code: 'INVALID_ONBOARDING' });
+        onboarding.version++;
+        return send(200, { data: onboarding });
+      }
       if (p === '/me/stay') return send(200, { data: d.stay });
       if (p === '/me/rent-summary') return send(200, { data: d.rent });
       const page = (items: unknown[]) => ({
@@ -250,6 +341,7 @@ export async function startFakeApi(distDir: string) {
     url: `http://127.0.0.1:${port}`,
     log,
     behavior,
+    onboarding,
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
 }

@@ -624,6 +624,7 @@ export class DepositService {
             const ended = stayIsOver(d.booking, d.booking.checkIns);
             return {
               ...this.summary(d),
+              ledgerConsistent: totalsMatch(d, ledgerTotals(d.transactions)),
               bookingId: d.bookingId,
               hostelName: d.booking.bed.room.floor.property.name,
               startDate: dateOnly(d.booking.startDate),

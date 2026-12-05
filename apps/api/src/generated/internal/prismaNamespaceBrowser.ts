@@ -88,6 +88,7 @@ export const ModelName = {
   TransferFinanceReview: 'TransferFinanceReview',
   TransferFinanceResolution: 'TransferFinanceResolution',
   ResidentAccount: 'ResidentAccount',
+  ResidentOnboarding: 'ResidentOnboarding',
   ResidentOtpChallenge: 'ResidentOtpChallenge',
   ResidentSession: 'ResidentSession',
   ResidentAuthThrottle: 'ResidentAuthThrottle',
@@ -776,6 +777,25 @@ export const ResidentAccountScalarFieldEnum = {
 } as const
 
 export type ResidentAccountScalarFieldEnum = (typeof ResidentAccountScalarFieldEnum)[keyof typeof ResidentAccountScalarFieldEnum]
+
+
+export const ResidentOnboardingScalarFieldEnum = {
+  residentId: 'residentId',
+  organizationId: 'organizationId',
+  step: 'step',
+  version: 'version',
+  profileReview: 'profileReview',
+  profileIssue: 'profileIssue',
+  profileReviewedAt: 'profileReviewedAt',
+  termsVersion: 'termsVersion',
+  privacyVersion: 'privacyVersion',
+  acknowledgedAt: 'acknowledgedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResidentOnboardingScalarFieldEnum = (typeof ResidentOnboardingScalarFieldEnum)[keyof typeof ResidentOnboardingScalarFieldEnum]
 
 
 export const ResidentOtpChallengeScalarFieldEnum = {

@@ -434,6 +434,7 @@ export const ModelName = {
   TransferFinanceReview: 'TransferFinanceReview',
   TransferFinanceResolution: 'TransferFinanceResolution',
   ResidentAccount: 'ResidentAccount',
+  ResidentOnboarding: 'ResidentOnboarding',
   ResidentOtpChallenge: 'ResidentOtpChallenge',
   ResidentSession: 'ResidentSession',
   ResidentAuthThrottle: 'ResidentAuthThrottle',
@@ -460,7 +461,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "residentDeposit" | "vacatingNotice" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession" | "hostelLayout" | "platformAdmin" | "platformSession" | "platformRecoveryCode"
+    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "residentDeposit" | "vacatingNotice" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOnboarding" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession" | "hostelLayout" | "platformAdmin" | "platformSession" | "platformRecoveryCode"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3202,6 +3203,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ResidentOnboarding: {
+      payload: Prisma.$ResidentOnboardingPayload<ExtArgs>
+      fields: Prisma.ResidentOnboardingFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ResidentOnboardingFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ResidentOnboardingFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload>
+        }
+        findFirst: {
+          args: Prisma.ResidentOnboardingFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ResidentOnboardingFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload>
+        }
+        findMany: {
+          args: Prisma.ResidentOnboardingFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload>[]
+        }
+        create: {
+          args: Prisma.ResidentOnboardingCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload>
+        }
+        createMany: {
+          args: Prisma.ResidentOnboardingCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ResidentOnboardingCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload>[]
+        }
+        delete: {
+          args: Prisma.ResidentOnboardingDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload>
+        }
+        update: {
+          args: Prisma.ResidentOnboardingUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload>
+        }
+        deleteMany: {
+          args: Prisma.ResidentOnboardingDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ResidentOnboardingUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ResidentOnboardingUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload>[]
+        }
+        upsert: {
+          args: Prisma.ResidentOnboardingUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentOnboardingPayload>
+        }
+        aggregate: {
+          args: Prisma.ResidentOnboardingAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateResidentOnboarding>
+        }
+        groupBy: {
+          args: Prisma.ResidentOnboardingGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResidentOnboardingGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ResidentOnboardingCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResidentOnboardingCountAggregateOutputType> | number
+        }
+      }
+    }
     ResidentOtpChallenge: {
       payload: Prisma.$ResidentOtpChallengePayload<ExtArgs>
       fields: Prisma.ResidentOtpChallengeFieldRefs
@@ -4716,6 +4791,25 @@ export const ResidentAccountScalarFieldEnum = {
 export type ResidentAccountScalarFieldEnum = (typeof ResidentAccountScalarFieldEnum)[keyof typeof ResidentAccountScalarFieldEnum]
 
 
+export const ResidentOnboardingScalarFieldEnum = {
+  residentId: 'residentId',
+  organizationId: 'organizationId',
+  step: 'step',
+  version: 'version',
+  profileReview: 'profileReview',
+  profileIssue: 'profileIssue',
+  profileReviewedAt: 'profileReviewedAt',
+  termsVersion: 'termsVersion',
+  privacyVersion: 'privacyVersion',
+  acknowledgedAt: 'acknowledgedAt',
+  completedAt: 'completedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResidentOnboardingScalarFieldEnum = (typeof ResidentOnboardingScalarFieldEnum)[keyof typeof ResidentOnboardingScalarFieldEnum]
+
+
 export const ResidentOtpChallengeScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -5634,6 +5728,7 @@ export type GlobalOmitConfig = {
   transferFinanceReview?: Prisma.TransferFinanceReviewOmit
   transferFinanceResolution?: Prisma.TransferFinanceResolutionOmit
   residentAccount?: Prisma.ResidentAccountOmit
+  residentOnboarding?: Prisma.ResidentOnboardingOmit
   residentOtpChallenge?: Prisma.ResidentOtpChallengeOmit
   residentSession?: Prisma.ResidentSessionOmit
   residentAuthThrottle?: Prisma.ResidentAuthThrottleOmit

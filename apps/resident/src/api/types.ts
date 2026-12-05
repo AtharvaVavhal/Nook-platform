@@ -14,6 +14,55 @@ export interface Profile {
   organizationName: string;
   memberSince: string;
   serviceRestricted?: boolean;
+  onboardingRequired?: boolean;
+}
+
+export interface OnboardingState {
+  step: number;
+  version: number;
+  profileReview: string | null;
+  profileIssue: string | null;
+  profileReviewedAt: string | null;
+  termsVersion: string | null;
+  privacyVersion: string | null;
+  acknowledgedAt: string | null;
+  completedAt: string | null;
+  noticeVersion: string;
+}
+export type OnboardingCommand =
+  | { action: 'advance'; version: number; step: number }
+  | { action: 'review-profile'; version: number; review: 'CONFIRMED' | 'REPORTED'; issue?: string }
+  | { action: 'complete'; version: number; termsVersion: string; privacyVersion: string };
+export interface Onboarding {
+  state: OnboardingState;
+  hostelName: string;
+  profile: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    email: string | null;
+    dateOfBirth: string | null;
+    gender: string | null;
+    emergencyContactName: string | null;
+    emergencyContactPhone: string | null;
+  };
+  accommodation: {
+    property: string;
+    floor: string;
+    room: string;
+    bed: string;
+    joiningDate: string;
+  } | null;
+  finances: {
+    monthlyRent: string | null;
+    nextDueDate: string | null;
+    requiredDeposit: string | null;
+    previouslyCollectedDeposit: string | null;
+    depositUnderReview: boolean;
+    outstandingRent: string | null;
+    outstandingScope: 'ISSUED_INVOICES' | 'NOT_RECORDED';
+    asOf: string;
+  };
 }
 
 export type StayStatus = 'CURRENT' | 'UPCOMING' | 'COMPLETED' | 'NONE' | 'UNDER_REVIEW';

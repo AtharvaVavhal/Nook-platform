@@ -83,6 +83,15 @@ export function PortalAccessView({
           ))}
         </div>
       ) : null}
+      {(open ?? revoked)?.onboardingIssue ? (
+        <section className="fin-note" aria-label="Resident detail correction request">
+          <strong>Resident reported incorrect details</strong>
+          <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
+            {(open ?? revoked)!.onboardingIssue!.message}
+          </p>
+          <p>Review the resident’s profile and contact them before changing their records.</p>
+        </section>
+      ) : null}
       {plan.blockedReason ? <p className="fin-note">{plan.blockedReason}</p> : null}
     </>
   );

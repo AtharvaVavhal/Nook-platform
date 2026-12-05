@@ -202,6 +202,7 @@ test('this app calls only the documented endpoints: no payment, resident edit, o
     [
       '/me',
       '/me/deposits',
+      '/me/onboarding',
       '/me/vacating-notices',
       '/me/vacating-notices/',
       '/me/invoices',
@@ -226,7 +227,7 @@ test('this app calls only the documented endpoints: no payment, resident edit, o
   // Sign in and out (3), and joining a hostel: code, verify, submit, end, plus saving the draft.
   assert.deepEqual(methods.sort(), [
     ...Array<string>(8).fill('post'),
-    ...Array<string>(3).fill('put'),
+    ...Array<string>(4).fill('put'),
   ]);
   for (const banned of [
     'razorpay',
