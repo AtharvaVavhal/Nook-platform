@@ -233,6 +233,11 @@ export type TransferFinanceResolution = Prisma.TransferFinanceResolutionModel
  */
 export type ResidentAccount = Prisma.ResidentAccountModel
 /**
+ * Model ResidentOnboarding
+ * First portal introduction, independent of account re-provisioning. Never changes the underlying resident, stay or money.
+ */
+export type ResidentOnboarding = Prisma.ResidentOnboardingModel
+/**
  * Model ResidentOtpChallenge
  * One sign-in code. Only a keyed hash of the code is stored. At most one live (unconsumed, not invalidated) challenge per account.
  */

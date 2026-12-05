@@ -50,12 +50,30 @@ export class ResidentSelfService {
         phoneE164: true,
         status: true,
         createdAt: true,
-        resident: { select: { firstName: true, lastName: true, status: true } },
+        resident: {
+          select: {
+            firstName: true,
+            lastName: true,
+            status: true,
+            portalOnboarding: { select: { completedAt: true } },
+            admissions: {
+              where: { organizationId: ctx.organizationId, status: 'ADMITTED' },
+              take: 1,
+              select: { id: true },
+            },
+          },
+        },
         organization: { select: { name: true, suspendedAt: true } },
       },
     });
     if (!account) throw notFound();
-    return toProfileDto(account);
+    return {
+      ...toProfileDto(account),
+      onboardingRequired:
+        !ctx.serviceRestricted &&
+        account.resident.admissions.length > 0 &&
+        !account.resident.portalOnboarding?.completedAt,
+    };
   }
 
   async stay(ctx: ResidentAuthContext) {

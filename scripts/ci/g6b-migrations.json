@@ -133,6 +133,10 @@
     {
       "name": "20261208100000_vacating_notices",
       "checksum": "e1c1c715cc64b56f3ae865a81a4efea58d2e8c4401146b295b7e462680eb6fa1"
+    },
+    {
+      "name": "20261209090000_resident_first_login",
+      "checksum": "ecbf94eaf633af2f814f204250d34b4c6cb317157575fdfdb426b8bb040b8134"
     }
   ]
 }

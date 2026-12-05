@@ -688,6 +688,21 @@
       ],
       "allowsVocabulary": ["settlement", "deposit", "refund"],
       "allowsTypes": []
+    },
+    "5.12": {
+      "status": "approved",
+      "approver": "Repository owner (explicit implementation and release approval in conversation)",
+      "date": "2026-12-05",
+      "ref": "docs/resident-portal/FIRST_LOGIN_ONBOARDING.md#scope-approval",
+      "description": "Resident first-login introduction, resumable progress and versioned notices; read-only stay and money, staff-visible correction reports. Production release requires successful safety gates.",
+      "models": ["ResidentOnboarding"],
+      "enums": [],
+      "tables": ["resident_onboardings"],
+      "functions": [],
+      "extensions": [],
+      "routes": ["GET /api/v1/me/onboarding", "PUT /api/v1/me/onboarding"],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],
@@ -872,7 +887,8 @@
     "apps/api/src/resident-auth/resident-throttle.service.ts",
     "apps/api/src/finance/deposit.service.ts",
     "apps/api/src/finance/deposit-reporting.ts",
-    "apps/api/src/finance/notice-period.service.ts"
+    "apps/api/src/finance/notice-period.service.ts",
+    "apps/api/src/resident-self/onboarding.service.ts"
   ],
   "migrationSlices": {
     "20261101093228_add_resident_model": "3.1",
@@ -898,6 +914,7 @@
     "20261110100000_p4_2_correction_guards": "4.1",
     "20261119100000_resident_otp_auth": "5.1",
     "20261128100000_security_deposit_v1": "5.3",
-    "20261208100000_vacating_notices": "5.11"
+    "20261208100000_vacating_notices": "5.11",
+    "20261209090000_resident_first_login": "5.12"
   }
 }

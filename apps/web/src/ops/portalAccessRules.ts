@@ -19,6 +19,7 @@ export interface PortalAccount {
   suspendedAt: string | null;
   revokedAt: string | null;
   lastLoginAt: string | null;
+  onboardingIssue?: { message: string; reportedAt: string | null };
 }
 
 export type PortalAccessAction = 'suspend' | 'reactivate' | 'revoke';

@@ -470,6 +470,7 @@ test('profile: a resident reads their own profile; the phone is masked and no co
     'firstName',
     'lastName',
     'memberSince',
+    'onboardingRequired',
     'organizationName',
     'phone',
     'residentStatus',
