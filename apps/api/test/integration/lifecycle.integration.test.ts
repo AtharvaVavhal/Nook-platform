@@ -361,19 +361,19 @@ test('tenant: the database refuses cross-organization links on every Phase 3.3-3
       );
     // bookings: org B row pointing at org A's resident / bed
     await reject(
-      `INSERT INTO bookings (organization_id, resident_id, bed_id, start_date, end_date, monthly_price, status, updated_at) VALUES ($1,$2,$3,now(),now(),1,'CONFIRMED',now())`,
+      `INSERT INTO bookings (organization_id, resident_id, bed_id, start_date, end_date, monthly_price, status, updated_at) VALUES ($1,$2,$3,now(),now() + interval '1 day',1,'CONFIRMED',now())`,
       [orgB.orgId, a.residentId, b.bedId],
       /bookings_resident_id_organization_id_fkey/,
     );
     await reject(
-      `INSERT INTO bookings (organization_id, resident_id, bed_id, start_date, end_date, monthly_price, status, updated_at) VALUES ($1,$2,$3,now(),now(),1,'CONFIRMED',now())`,
+      `INSERT INTO bookings (organization_id, resident_id, bed_id, start_date, end_date, monthly_price, status, updated_at) VALUES ($1,$2,$3,now(),now() + interval '1 day',1,'CONFIRMED',now())`,
       [orgB.orgId, b.residentId, a.bedId],
       /bookings_bed_id_organization_id_fkey/,
     );
     // admissions: foreign booking / resident / bed
     const ownBooking = randomUUID();
     await c.query(
-      `INSERT INTO bookings (id, organization_id, resident_id, bed_id, start_date, end_date, monthly_price, status, updated_at) VALUES ($1,$2,$3,$4,now(),now(),1,'CONFIRMED',now())`,
+      `INSERT INTO bookings (id, organization_id, resident_id, bed_id, start_date, end_date, monthly_price, status, updated_at) VALUES ($1,$2,$3,$4,now(),now() + interval '1 day',1,'CONFIRMED',now())`,
       [ownBooking, orgB.orgId, b.residentId, b.bedId],
     );
     const adm = `INSERT INTO admissions (organization_id, booking_id, resident_id, bed_id, admission_date, status, updated_at) VALUES ($1,$2,$3,$4,now(),'PENDING',now())`;
