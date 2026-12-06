@@ -42,7 +42,9 @@ export function DepositsPage() {
           <Card>
             <EmptyState
               icon="card"
-              title="No deposit recorded"
+              title={
+                state.data.financialSetupPending ? 'Financial setup pending' : 'No deposit recorded'
+              }
               text="Your hostel has not configured a deposit for your bookings. Contact management if you have already paid."
             />
           </Card>

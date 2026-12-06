@@ -13,6 +13,7 @@ export default [
       'apps/api/**/*.ts',
       'prisma.config.ts',
       'scripts/**/*.js',
+      'scripts/ops/*.mjs',
       'scripts/qa/*.{mjs,ts}',
       'apps/web/vite.config.ts',
       'apps/resident/vite.config.ts',

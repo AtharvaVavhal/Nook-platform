@@ -785,7 +785,6 @@ test('booking queries: bad filters and ids are 400, not 500', async () => {
     `/bookings?search=${'x'.repeat(101)}`,
     '/bookings/not-a-uuid',
     '/bookings/beds/available',
-    '/bookings/beds/available?startDate=2026-12-01',
     '/bookings/beds/available?startDate=abc&endDate=2026-12-31',
     '/bookings/beds/available?startDate=2026-12-31&endDate=2026-12-01',
     '/bookings/beds/available?startDate=2026-12-01&endDate=2026-12-31&propertyId=x',
@@ -795,6 +794,7 @@ test('booking queries: bad filters and ids are 400, not 500', async () => {
   }
   await server.put('/api/v1/bookings/not-a-uuid').set(org.headers).send({}).expect(400);
   await server.delete('/api/v1/bookings/not-a-uuid').set(org.headers).expect(400);
+  await get('/bookings/beds/available?startDate=2026-12-01').expect(200); // approved open-ended query
   // valid queries still work
   await get('/bookings?status=CONFIRMED&fromDate=2026-01-01&toDate=2027-01-01').expect(200);
   await get('/bookings/beds/available?startDate=2026-12-01&endDate=2026-12-31').expect(200);

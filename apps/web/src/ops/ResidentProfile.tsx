@@ -137,7 +137,8 @@ function getEventIcon(
   return 'layers';
 }
 
-function formatISTDate(dateString: string): string {
+function formatISTDate(dateString: string | null): string {
+  if (dateString === null) return 'Open-ended';
   try {
     const d = new Date(dateString);
     return d.toLocaleDateString('en-IN', {
@@ -527,7 +528,11 @@ function CurrentStayCard({ stay }: { stay: StaySummaryCurrentStay }) {
           {formatISTDate(booking.startDate)} – {formatISTDate(booking.endDate)}
         </dd>
         <dt>Monthly Rent</dt>
-        <dd>{formatCurrency(booking.monthlyPrice)}</dd>
+        <dd>
+          {booking.monthlyPrice === null
+            ? 'Financial setup pending'
+            : formatCurrency(booking.monthlyPrice)}
+        </dd>
         <dt>Booking Status</dt>
         <dd>
           <Tag>{formatLabel(booking.status)}</Tag>

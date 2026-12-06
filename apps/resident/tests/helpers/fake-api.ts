@@ -15,6 +15,7 @@ export interface LogEntry {
   csrfMatchesCookie: boolean | null;
 }
 export interface Behavior {
+  financialPending: boolean;
   /** 'no-cookie' = the code is accepted (200) but no session cookie is ever set, like a browser blocking the cookie. */
   verifyMode: 'ok' | 'no-cookie';
   /** The next GET /me answers this status once, then recovers (simulates a failed session initialisation). */
@@ -122,6 +123,7 @@ function data(kind: 'normal' | 'long') {
 export async function startFakeApi(distDir: string) {
   const log: LogEntry[] = [];
   const behavior: Behavior = {
+    financialPending: false,
     verifyMode: 'ok',
     meFailsOnce: null,
     dataset: 'normal',
@@ -242,6 +244,7 @@ export async function startFakeApi(distDir: string) {
         return send(200, {
           data: {
             ...d.profile,
+            ...(behavior.financialPending ? { financialSetupPending: true } : {}),
             onboardingRequired: behavior.onboardingRequired && !onboarding.completedAt,
           },
         });
@@ -313,12 +316,27 @@ export async function startFakeApi(distDir: string) {
         return send(200, { data: onboarding });
       }
       if (p === '/me/stay') return send(200, { data: d.stay });
-      if (p === '/me/rent-summary') return send(200, { data: d.rent });
+      if (p === '/me/rent-summary')
+        return send(200, {
+          data: behavior.financialPending
+            ? {
+                financialSetupPending: true,
+                totalInvoiced: null,
+                totalPaid: null,
+                outstanding: null,
+                overdue: null,
+                nextDueDate: null,
+                status: 'PENDING',
+                invoiceCount: 0,
+              }
+            : d.rent,
+        });
       const page = (items: unknown[]) => ({
         items,
         pagination: { page: 1, limit: 10, total: items.length, totalPages: 1 },
       });
-      if (p === '/me/invoices') return send(200, { data: page([d.invoice]) });
+      if (p === '/me/invoices')
+        return send(200, { data: page(behavior.financialPending ? [] : [d.invoice]) });
       if (p === '/me/payments')
         return send(200, {
           data: page([{ ...d.payment, invoice: { id: d.invoice.id, number: d.invoice.number } }]),

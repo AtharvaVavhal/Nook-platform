@@ -53,7 +53,8 @@
     "restore-drill",
     "backup-tooling",
     "backup-restore-adversarial",
-    "totp"
+    "totp",
+    "operational-onboarding.rules"
   ],
   "initial-migration": ["database-migration"],
   "full": [
@@ -83,7 +84,8 @@
     "resident-onboarding",
     "tenant-isolation",
     "transfer-execution",
-    "uuid-params"
+    "uuid-params",
+    "operational-onboarding"
   ],
   "manual": []
 }

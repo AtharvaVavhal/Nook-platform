@@ -105,7 +105,12 @@ export function DepositSettlement({
         </div>
       )}
 
-      {s && s.outstandingRent !== '0.00' && (
+      {s?.financialSetupPending ? (
+        <p className="fin-warning">
+          Financial setup pending. Historical arrears remain unresolved.
+        </p>
+      ) : null}
+      {s && s.outstandingRent !== null && s.outstandingRent !== '0.00' && (
         <p className="fin-warning">Outstanding rent: {s.outstandingRent}</p>
       )}
 

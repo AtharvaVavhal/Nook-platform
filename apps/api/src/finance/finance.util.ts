@@ -142,12 +142,14 @@ export function monthRangeIst(period: BillingPeriod): { from: Date; to: Date } {
  * month does not bill that month. Both bounds are compared as Asia/Kolkata calendar dates.
  */
 export function bookingCoversMonth(
-  booking: { startDate: Date; endDate: Date },
+  booking: { startDate: Date; endDate: Date | null },
   period: BillingPeriod,
 ): boolean {
   const start = istDateOf(booking.startDate).getTime();
-  const end = istDateOf(booking.endDate).getTime();
-  return start < period.nextPeriodStart.getTime() && end > period.periodStart.getTime();
+  const end = booking.endDate === null ? null : istDateOf(booking.endDate).getTime();
+  return (
+    start < period.nextPeriodStart.getTime() && (end === null || end > period.periodStart.getTime())
+  );
 }
 
 export interface StayFacts {
@@ -180,7 +182,7 @@ export function stayOverlapsMonth(stay: StayFacts, period: BillingPeriod): boole
  */
 export function isMonthBillable(
   stay: StayFacts,
-  booking: { startDate: Date; endDate: Date },
+  booking: { startDate: Date; endDate: Date | null },
   period: BillingPeriod,
 ): boolean {
   return stayOverlapsMonth(stay, period) && bookingCoversMonth(booking, period);

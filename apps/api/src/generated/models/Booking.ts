@@ -43,6 +43,8 @@ export type BookingMinAggregateOutputType = {
   endDate: Date | null
   status: $Enums.BookingStatus | null
   paymentStatus: $Enums.PaymentStatus | null
+  financialSetupPending: boolean | null
+  billingFromMonth: Date | null
   monthlyPrice: runtime.Decimal | null
   notes: string | null
   createdAt: Date | null
@@ -58,6 +60,8 @@ export type BookingMaxAggregateOutputType = {
   endDate: Date | null
   status: $Enums.BookingStatus | null
   paymentStatus: $Enums.PaymentStatus | null
+  financialSetupPending: boolean | null
+  billingFromMonth: Date | null
   monthlyPrice: runtime.Decimal | null
   notes: string | null
   createdAt: Date | null
@@ -73,6 +77,9 @@ export type BookingCountAggregateOutputType = {
   endDate: number
   status: number
   paymentStatus: number
+  financialSetupPending: number
+  billingFromMonth: number
+  financialSetup: number
   monthlyPrice: number
   notes: number
   createdAt: number
@@ -98,6 +105,8 @@ export type BookingMinAggregateInputType = {
   endDate?: true
   status?: true
   paymentStatus?: true
+  financialSetupPending?: true
+  billingFromMonth?: true
   monthlyPrice?: true
   notes?: true
   createdAt?: true
@@ -113,6 +122,8 @@ export type BookingMaxAggregateInputType = {
   endDate?: true
   status?: true
   paymentStatus?: true
+  financialSetupPending?: true
+  billingFromMonth?: true
   monthlyPrice?: true
   notes?: true
   createdAt?: true
@@ -128,6 +139,9 @@ export type BookingCountAggregateInputType = {
   endDate?: true
   status?: true
   paymentStatus?: true
+  financialSetupPending?: true
+  billingFromMonth?: true
+  financialSetup?: true
   monthlyPrice?: true
   notes?: true
   createdAt?: true
@@ -227,10 +241,13 @@ export type BookingGroupByOutputType = {
   residentId: string
   bedId: string
   startDate: Date
-  endDate: Date
+  endDate: Date | null
   status: $Enums.BookingStatus
   paymentStatus: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal
+  financialSetupPending: boolean
+  billingFromMonth: Date | null
+  financialSetup: runtime.JsonValue | null
+  monthlyPrice: runtime.Decimal | null
   notes: string | null
   createdAt: Date
   updatedAt: Date
@@ -265,10 +282,13 @@ export type BookingWhereInput = {
   residentId?: Prisma.UuidFilter<"Booking"> | string
   bedId?: Prisma.UuidFilter<"Booking"> | string
   startDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
-  endDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
+  endDate?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Booking"> | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFilter<"Booking"> | boolean
+  billingFromMonth?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  financialSetup?: Prisma.JsonNullableFilter<"Booking">
+  monthlyPrice?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -296,10 +316,13 @@ export type BookingOrderByWithRelationInput = {
   residentId?: Prisma.SortOrder
   bedId?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
-  endDate?: Prisma.SortOrder
+  endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
-  monthlyPrice?: Prisma.SortOrder
+  financialSetupPending?: Prisma.SortOrder
+  billingFromMonth?: Prisma.SortOrderInput | Prisma.SortOrder
+  financialSetup?: Prisma.SortOrderInput | Prisma.SortOrder
+  monthlyPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -331,10 +354,13 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   residentId?: Prisma.UuidFilter<"Booking"> | string
   bedId?: Prisma.UuidFilter<"Booking"> | string
   startDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
-  endDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
+  endDate?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Booking"> | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFilter<"Booking"> | boolean
+  billingFromMonth?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  financialSetup?: Prisma.JsonNullableFilter<"Booking">
+  monthlyPrice?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -362,10 +388,13 @@ export type BookingOrderByWithAggregationInput = {
   residentId?: Prisma.SortOrder
   bedId?: Prisma.SortOrder
   startDate?: Prisma.SortOrder
-  endDate?: Prisma.SortOrder
+  endDate?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
-  monthlyPrice?: Prisma.SortOrder
+  financialSetupPending?: Prisma.SortOrder
+  billingFromMonth?: Prisma.SortOrderInput | Prisma.SortOrder
+  financialSetup?: Prisma.SortOrderInput | Prisma.SortOrder
+  monthlyPrice?: Prisma.SortOrderInput | Prisma.SortOrder
   notes?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -385,10 +414,13 @@ export type BookingScalarWhereWithAggregatesInput = {
   residentId?: Prisma.UuidWithAggregatesFilter<"Booking"> | string
   bedId?: Prisma.UuidWithAggregatesFilter<"Booking"> | string
   startDate?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
-  endDate?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
+  endDate?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
   status?: Prisma.EnumBookingStatusWithAggregatesFilter<"Booking"> | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusWithAggregatesFilter<"Booking"> | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolWithAggregatesFilter<"Booking"> | boolean
+  billingFromMonth?: Prisma.DateTimeNullableWithAggregatesFilter<"Booking"> | Date | string | null
+  financialSetup?: Prisma.JsonNullableWithAggregatesFilter<"Booking">
+  monthlyPrice?: Prisma.DecimalNullableWithAggregatesFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.StringNullableWithAggregatesFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Booking"> | Date | string
@@ -397,10 +429,13 @@ export type BookingScalarWhereWithAggregatesInput = {
 export type BookingCreateInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -428,10 +463,13 @@ export type BookingUncheckedCreateInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -453,10 +491,13 @@ export type BookingUncheckedCreateInput = {
 export type BookingUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -484,10 +525,13 @@ export type BookingUncheckedUpdateInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -512,10 +556,13 @@ export type BookingCreateManyInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -524,10 +571,13 @@ export type BookingCreateManyInput = {
 export type BookingUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -539,10 +589,13 @@ export type BookingUncheckedUpdateManyInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -572,6 +625,9 @@ export type BookingCountOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
+  financialSetupPending?: Prisma.SortOrder
+  billingFromMonth?: Prisma.SortOrder
+  financialSetup?: Prisma.SortOrder
   monthlyPrice?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -591,6 +647,8 @@ export type BookingMaxOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
+  financialSetupPending?: Prisma.SortOrder
+  billingFromMonth?: Prisma.SortOrder
   monthlyPrice?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -606,6 +664,8 @@ export type BookingMinOrderByAggregateInput = {
   endDate?: Prisma.SortOrder
   status?: Prisma.SortOrder
   paymentStatus?: Prisma.SortOrder
+  financialSetupPending?: Prisma.SortOrder
+  billingFromMonth?: Prisma.SortOrder
   monthlyPrice?: Prisma.SortOrder
   notes?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -758,6 +818,14 @@ export type EnumBookingStatusFieldUpdateOperationsInput = {
 
 export type EnumPaymentStatusFieldUpdateOperationsInput = {
   set?: $Enums.PaymentStatus
+}
+
+export type NullableDecimalFieldUpdateOperationsInput = {
+  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
 export type BookingCreateNestedOneWithoutDepositInput = {
@@ -951,10 +1019,13 @@ export type BookingUpdateOneRequiredWithoutTransferFinanceReviewsNestedInput = {
 export type BookingCreateWithoutOrganizationInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -980,10 +1051,13 @@ export type BookingUncheckedCreateWithoutOrganizationInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1037,10 +1111,13 @@ export type BookingScalarWhereInput = {
   residentId?: Prisma.UuidFilter<"Booking"> | string
   bedId?: Prisma.UuidFilter<"Booking"> | string
   startDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
-  endDate?: Prisma.DateTimeFilter<"Booking"> | Date | string
+  endDate?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
   status?: Prisma.EnumBookingStatusFilter<"Booking"> | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFilter<"Booking"> | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFilter<"Booking"> | boolean
+  billingFromMonth?: Prisma.DateTimeNullableFilter<"Booking"> | Date | string | null
+  financialSetup?: Prisma.JsonNullableFilter<"Booking">
+  monthlyPrice?: Prisma.DecimalNullableFilter<"Booking"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.StringNullableFilter<"Booking"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Booking"> | Date | string
@@ -1049,10 +1126,13 @@ export type BookingScalarWhereInput = {
 export type BookingCreateWithoutBedInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1077,10 +1157,13 @@ export type BookingUncheckedCreateWithoutBedInput = {
   id?: string
   residentId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1128,10 +1211,13 @@ export type BookingUpdateManyWithWhereWithoutBedInput = {
 export type BookingCreateWithoutResidentInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1156,10 +1242,13 @@ export type BookingUncheckedCreateWithoutResidentInput = {
   id?: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1207,10 +1296,13 @@ export type BookingUpdateManyWithWhereWithoutResidentInput = {
 export type BookingCreateWithoutDepositInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1237,10 +1329,13 @@ export type BookingUncheckedCreateWithoutDepositInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1277,10 +1372,13 @@ export type BookingUpdateToOneWithWhereWithoutDepositInput = {
 export type BookingUpdateWithoutDepositInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1307,10 +1405,13 @@ export type BookingUncheckedUpdateWithoutDepositInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1331,10 +1432,13 @@ export type BookingUncheckedUpdateWithoutDepositInput = {
 export type BookingCreateWithoutVacatingNoticesInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1361,10 +1465,13 @@ export type BookingUncheckedCreateWithoutVacatingNoticesInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1401,10 +1508,13 @@ export type BookingUpdateToOneWithWhereWithoutVacatingNoticesInput = {
 export type BookingUpdateWithoutVacatingNoticesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1431,10 +1541,13 @@ export type BookingUncheckedUpdateWithoutVacatingNoticesInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1455,10 +1568,13 @@ export type BookingUncheckedUpdateWithoutVacatingNoticesInput = {
 export type BookingCreateWithoutAdmissionInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1485,10 +1601,13 @@ export type BookingUncheckedCreateWithoutAdmissionInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1525,10 +1644,13 @@ export type BookingUpdateToOneWithWhereWithoutAdmissionInput = {
 export type BookingUpdateWithoutAdmissionInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1555,10 +1677,13 @@ export type BookingUncheckedUpdateWithoutAdmissionInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1579,10 +1704,13 @@ export type BookingUncheckedUpdateWithoutAdmissionInput = {
 export type BookingCreateWithoutCheckInsInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1609,10 +1737,13 @@ export type BookingUncheckedCreateWithoutCheckInsInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1649,10 +1780,13 @@ export type BookingUpdateToOneWithWhereWithoutCheckInsInput = {
 export type BookingUpdateWithoutCheckInsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1679,10 +1813,13 @@ export type BookingUncheckedUpdateWithoutCheckInsInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1703,10 +1840,13 @@ export type BookingUncheckedUpdateWithoutCheckInsInput = {
 export type BookingCreateWithoutCheckOutsInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1733,10 +1873,13 @@ export type BookingUncheckedCreateWithoutCheckOutsInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1773,10 +1916,13 @@ export type BookingUpdateToOneWithWhereWithoutCheckOutsInput = {
 export type BookingUpdateWithoutCheckOutsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1803,10 +1949,13 @@ export type BookingUncheckedUpdateWithoutCheckOutsInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1827,10 +1976,13 @@ export type BookingUncheckedUpdateWithoutCheckOutsInput = {
 export type BookingCreateWithoutInvoicesInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1857,10 +2009,13 @@ export type BookingUncheckedCreateWithoutInvoicesInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1897,10 +2052,13 @@ export type BookingUpdateToOneWithWhereWithoutInvoicesInput = {
 export type BookingUpdateWithoutInvoicesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1927,10 +2085,13 @@ export type BookingUncheckedUpdateWithoutInvoicesInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1951,10 +2112,13 @@ export type BookingUncheckedUpdateWithoutInvoicesInput = {
 export type BookingCreateWithoutCorrectionProposalsInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1981,10 +2145,13 @@ export type BookingUncheckedCreateWithoutCorrectionProposalsInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2021,10 +2188,13 @@ export type BookingUpdateToOneWithWhereWithoutCorrectionProposalsInput = {
 export type BookingUpdateWithoutCorrectionProposalsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2051,10 +2221,13 @@ export type BookingUncheckedUpdateWithoutCorrectionProposalsInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2075,10 +2248,13 @@ export type BookingUncheckedUpdateWithoutCorrectionProposalsInput = {
 export type BookingCreateWithoutCorrectionFinanceLinksInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2105,10 +2281,13 @@ export type BookingUncheckedCreateWithoutCorrectionFinanceLinksInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2145,10 +2324,13 @@ export type BookingUpdateToOneWithWhereWithoutCorrectionFinanceLinksInput = {
 export type BookingUpdateWithoutCorrectionFinanceLinksInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2175,10 +2357,13 @@ export type BookingUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2199,10 +2384,13 @@ export type BookingUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
 export type BookingCreateWithoutStayAssignmentsInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2229,10 +2417,13 @@ export type BookingUncheckedCreateWithoutStayAssignmentsInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2269,10 +2460,13 @@ export type BookingUpdateToOneWithWhereWithoutStayAssignmentsInput = {
 export type BookingUpdateWithoutStayAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2299,10 +2493,13 @@ export type BookingUncheckedUpdateWithoutStayAssignmentsInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2323,10 +2520,13 @@ export type BookingUncheckedUpdateWithoutStayAssignmentsInput = {
 export type BookingCreateWithoutTransfersInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2353,10 +2553,13 @@ export type BookingUncheckedCreateWithoutTransfersInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2393,10 +2596,13 @@ export type BookingUpdateToOneWithWhereWithoutTransfersInput = {
 export type BookingUpdateWithoutTransfersInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2423,10 +2629,13 @@ export type BookingUncheckedUpdateWithoutTransfersInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2447,10 +2656,13 @@ export type BookingUncheckedUpdateWithoutTransfersInput = {
 export type BookingCreateWithoutAssignmentReplacementsInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2477,10 +2689,13 @@ export type BookingUncheckedCreateWithoutAssignmentReplacementsInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2517,10 +2732,13 @@ export type BookingUpdateToOneWithWhereWithoutAssignmentReplacementsInput = {
 export type BookingUpdateWithoutAssignmentReplacementsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2547,10 +2765,13 @@ export type BookingUncheckedUpdateWithoutAssignmentReplacementsInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2571,10 +2792,13 @@ export type BookingUncheckedUpdateWithoutAssignmentReplacementsInput = {
 export type BookingCreateWithoutEffectiveAssignmentsInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2601,10 +2825,13 @@ export type BookingUncheckedCreateWithoutEffectiveAssignmentsInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2641,10 +2868,13 @@ export type BookingUpdateToOneWithWhereWithoutEffectiveAssignmentsInput = {
 export type BookingUpdateWithoutEffectiveAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2671,10 +2901,13 @@ export type BookingUncheckedUpdateWithoutEffectiveAssignmentsInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2695,10 +2928,13 @@ export type BookingUncheckedUpdateWithoutEffectiveAssignmentsInput = {
 export type BookingCreateWithoutTransferFinanceReviewsInput = {
   id?: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2725,10 +2961,13 @@ export type BookingUncheckedCreateWithoutTransferFinanceReviewsInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2765,10 +3004,13 @@ export type BookingUpdateToOneWithWhereWithoutTransferFinanceReviewsInput = {
 export type BookingUpdateWithoutTransferFinanceReviewsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2795,10 +3037,13 @@ export type BookingUncheckedUpdateWithoutTransferFinanceReviewsInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2821,10 +3066,13 @@ export type BookingCreateManyOrganizationInput = {
   residentId: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2833,10 +3081,13 @@ export type BookingCreateManyOrganizationInput = {
 export type BookingUpdateWithoutOrganizationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2862,10 +3113,13 @@ export type BookingUncheckedUpdateWithoutOrganizationInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2889,10 +3143,13 @@ export type BookingUncheckedUpdateManyWithoutOrganizationInput = {
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2902,10 +3159,13 @@ export type BookingCreateManyBedInput = {
   id?: string
   residentId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2914,10 +3174,13 @@ export type BookingCreateManyBedInput = {
 export type BookingUpdateWithoutBedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2942,10 +3205,13 @@ export type BookingUncheckedUpdateWithoutBedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2968,10 +3234,13 @@ export type BookingUncheckedUpdateManyWithoutBedInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   residentId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2981,10 +3250,13 @@ export type BookingCreateManyResidentInput = {
   id?: string
   bedId: string
   startDate: Date | string
-  endDate: Date | string
+  endDate?: Date | string | null
   status?: $Enums.BookingStatus
   paymentStatus?: $Enums.PaymentStatus
-  monthlyPrice: runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2993,10 +3265,13 @@ export type BookingCreateManyResidentInput = {
 export type BookingUpdateWithoutResidentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3021,10 +3296,13 @@ export type BookingUncheckedUpdateWithoutResidentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3047,10 +3325,13 @@ export type BookingUncheckedUpdateManyWithoutResidentInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   bedId?: Prisma.StringFieldUpdateOperationsInput | string
   startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
-  endDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
   paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
-  monthlyPrice?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3186,6 +3467,9 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   endDate?: boolean
   status?: boolean
   paymentStatus?: boolean
+  financialSetupPending?: boolean
+  billingFromMonth?: boolean
+  financialSetup?: boolean
   monthlyPrice?: boolean
   notes?: boolean
   createdAt?: boolean
@@ -3218,6 +3502,9 @@ export type BookingSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   endDate?: boolean
   status?: boolean
   paymentStatus?: boolean
+  financialSetupPending?: boolean
+  billingFromMonth?: boolean
+  financialSetup?: boolean
   monthlyPrice?: boolean
   notes?: boolean
   createdAt?: boolean
@@ -3236,6 +3523,9 @@ export type BookingSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   endDate?: boolean
   status?: boolean
   paymentStatus?: boolean
+  financialSetupPending?: boolean
+  billingFromMonth?: boolean
+  financialSetup?: boolean
   monthlyPrice?: boolean
   notes?: boolean
   createdAt?: boolean
@@ -3254,13 +3544,16 @@ export type BookingSelectScalar = {
   endDate?: boolean
   status?: boolean
   paymentStatus?: boolean
+  financialSetupPending?: boolean
+  billingFromMonth?: boolean
+  financialSetup?: boolean
   monthlyPrice?: boolean
   notes?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "residentId" | "bedId" | "startDate" | "endDate" | "status" | "paymentStatus" | "monthlyPrice" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
+export type BookingOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "organizationId" | "residentId" | "bedId" | "startDate" | "endDate" | "status" | "paymentStatus" | "financialSetupPending" | "billingFromMonth" | "financialSetup" | "monthlyPrice" | "notes" | "createdAt" | "updatedAt", ExtArgs["result"]["booking"]>
 export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   deposit?: boolean | Prisma.Booking$depositArgs<ExtArgs>
   vacatingNotices?: boolean | Prisma.Booking$vacatingNoticesArgs<ExtArgs>
@@ -3317,10 +3610,13 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     residentId: string
     bedId: string
     startDate: Date
-    endDate: Date
+    endDate: Date | null
     status: $Enums.BookingStatus
     paymentStatus: $Enums.PaymentStatus
-    monthlyPrice: runtime.Decimal
+    financialSetupPending: boolean
+    billingFromMonth: Date | null
+    financialSetup: runtime.JsonValue | null
+    monthlyPrice: runtime.Decimal | null
     notes: string | null
     createdAt: Date
     updatedAt: Date
@@ -3771,6 +4067,9 @@ export interface BookingFieldRefs {
   readonly endDate: Prisma.FieldRef<"Booking", 'DateTime'>
   readonly status: Prisma.FieldRef<"Booking", 'BookingStatus'>
   readonly paymentStatus: Prisma.FieldRef<"Booking", 'PaymentStatus'>
+  readonly financialSetupPending: Prisma.FieldRef<"Booking", 'Boolean'>
+  readonly billingFromMonth: Prisma.FieldRef<"Booking", 'DateTime'>
+  readonly financialSetup: Prisma.FieldRef<"Booking", 'Json'>
   readonly monthlyPrice: Prisma.FieldRef<"Booking", 'Decimal'>
   readonly notes: Prisma.FieldRef<"Booking", 'String'>
   readonly createdAt: Prisma.FieldRef<"Booking", 'DateTime'>

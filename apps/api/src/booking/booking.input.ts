@@ -28,9 +28,10 @@ export interface CreateBookingInput {
   residentId: string;
   bedId: string;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   /** Two-decimal string, greater than zero. */
-  monthlyPrice: string;
+  monthlyPrice: string | null;
+  financialSetupPending: boolean;
   notes: string | null;
 }
 
@@ -52,8 +53,8 @@ export function parseMonthlyPrice(value: unknown, field = 'monthlyPrice'): strin
 }
 
 /** The end date is exclusive, so a booking must cover at least one night: its end is a later IST calendar day. */
-export function assertValidPeriod(startDate: Date, endDate: Date): void {
-  if (istDateOf(endDate).getTime() <= istDateOf(startDate).getTime()) {
+export function assertValidPeriod(startDate: Date, endDate: Date | null): void {
+  if (endDate !== null && istDateOf(endDate).getTime() <= istDateOf(startDate).getTime()) {
     throw new BadRequestException('endDate must be after startDate');
   }
 }
@@ -62,22 +63,31 @@ export function assertValidPeriod(startDate: Date, endDate: Date): void {
  * Whether a calendar date falls inside the booking period [start, end) when all three are read as Asia/Kolkata
  * days (the end is exclusive). Used to keep an admission date consistent with the booking it belongs to.
  */
-export function periodContains(startDate: Date, endDate: Date, date: Date): boolean {
+export function periodContains(startDate: Date, endDate: Date | null, date: Date): boolean {
   const day = istDateOf(date).getTime();
-  return day >= istDateOf(startDate).getTime() && day < istDateOf(endDate).getTime();
+  return (
+    day >= istDateOf(startDate).getTime() &&
+    (endDate === null || day < istDateOf(endDate).getTime())
+  );
 }
 
 export function parseCreateBooking(body: unknown): CreateBookingInput {
   const input = requireObject(body);
   const startDate = requiredDate(input, 'startDate');
-  const endDate = requiredDate(input, 'endDate');
+  const endDate = optionalDate(input, 'endDate') ?? null;
+  const financialSetupPending = input.financialSetupPending === true;
+  if (input.financialSetupPending !== undefined && typeof input.financialSetupPending !== 'boolean')
+    throw new BadRequestException('financialSetupPending must be boolean');
+  if (financialSetupPending && input.monthlyPrice !== undefined && input.monthlyPrice !== null)
+    throw new BadRequestException('Pending rent must be unknown, not a placeholder amount');
   assertValidPeriod(startDate, endDate);
   return {
     residentId: requireUuid(input.residentId, 'residentId'),
     bedId: requireUuid(input.bedId, 'bedId'),
     startDate,
     endDate,
-    monthlyPrice: parseMonthlyPrice(input.monthlyPrice),
+    monthlyPrice: financialSetupPending ? null : parseMonthlyPrice(input.monthlyPrice),
+    financialSetupPending,
     notes: optionalText(input, 'notes', MAX_NOTES) ?? null,
   };
 }
@@ -137,15 +147,15 @@ export function parseBookingQuery(raw: unknown): BookingQuery {
 
 export interface AvailabilityQuery {
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
   propertyId?: string | undefined;
 }
 
 export function parseAvailabilityQuery(raw: unknown): AvailabilityQuery {
   const query = asQuery(raw);
   const startDate = queryDate(query, 'startDate');
-  const endDate = queryDate(query, 'endDate');
-  if (!startDate || !endDate) {
+  const endDate = queryDate(query, 'endDate') ?? null;
+  if (!startDate) {
     throw new BadRequestException('startDate and endDate are required valid dates');
   }
   assertValidPeriod(startDate, endDate);

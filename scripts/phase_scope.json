@@ -703,6 +703,28 @@
       "routes": ["GET /api/v1/me/onboarding", "PUT /api/v1/me/onboarding"],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.13": {
+      "status": "approved",
+      "approver": "Repository owner (explicit local implementation approval in conversation)",
+      "date": "2026-12-05",
+      "ref": "docs/ops/OPERATIONAL_ONBOARDING.md#authorization",
+      "description": "Open-ended bookings and pending financial onboarding, invoice gates, retry-safe same-record finance completion; local implementation only, no deployment or production imports.",
+      "models": [],
+      "enums": [],
+      "tables": [
+        "bookings",
+        "invoices"
+      ],
+      "functions": [
+        "guard_pending_finance_invoice"
+      ],
+      "extensions": [],
+      "routes": [
+        "PUT /api/v1/bookings/:id/financial-setup"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],

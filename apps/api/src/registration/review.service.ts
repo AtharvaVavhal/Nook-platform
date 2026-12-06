@@ -311,7 +311,7 @@ export class ReviewService {
     if (
       existingBooking &&
       (existingBooking.bedId !== plan.bedId ||
-        !existingBooking.monthlyPrice.equals(new Decimal(plan.monthlyRent)))
+        !existingBooking.monthlyPrice?.equals(new Decimal(plan.monthlyRent)))
     )
       throw new ConflictException({ code: 'STAY_ALREADY_CREATED_WITH_OTHER_DETAILS' });
 

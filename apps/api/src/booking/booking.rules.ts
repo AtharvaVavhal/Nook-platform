@@ -15,7 +15,7 @@ export interface OverlapQuery {
   organizationId: string;
   bedId: string;
   start: Date;
-  end: Date;
+  end: Date | null;
   /** The booking being changed, so it never conflicts with itself. */
   excludeBookingId?: string;
 }
@@ -38,15 +38,18 @@ export async function findOverlappingBooking(
   query: OverlapQuery,
 ): Promise<string | null> {
   const startDay = istDayKey(query.start);
-  const endDay = istDayKey(query.end);
+  const endDay = query.end === null ? null : istDayKey(query.end);
   const rows = await db.$queryRaw<{ id: string }[]>`
     SELECT id FROM bookings
     WHERE organization_id = ${query.organizationId}::uuid
       AND bed_id = ${query.bedId}::uuid
       AND status <> 'CANCELLED'
       AND id <> ${query.excludeBookingId ?? NO_BOOKING}::uuid
-      AND (start_date AT TIME ZONE 'Asia/Kolkata')::date < ${endDay}::date
-      AND (end_date AT TIME ZONE 'Asia/Kolkata')::date > ${startDay}::date
+      AND (${endDay}::date IS NULL OR (start_date AT TIME ZONE 'Asia/Kolkata')::date < ${endDay}::date)
+      AND ((end_date AT TIME ZONE 'Asia/Kolkata')::date > ${startDay}::date OR (end_date IS NULL AND NOT EXISTS (
+        SELECT 1 FROM check_ins ci JOIN check_outs co ON co.check_in_id=ci.id AND co.organization_id=ci.organization_id
+        WHERE ci.booking_id=bookings.id AND ci.organization_id=bookings.organization_id
+        AND ci.status='CHECKED_OUT' AND (co.check_out_at AT TIME ZONE 'Asia/Kolkata')::date <= ${startDay}::date)))
     UNION ALL
     SELECT b.id FROM bookings b
     JOIN effective_stay_assignments s ON s.booking_id = b.id AND s.organization_id = b.organization_id
@@ -54,8 +57,8 @@ export async function findOverlappingBooking(
       AND s.bed_id = ${query.bedId}::uuid
       AND b.status <> 'CANCELLED' AND s.status = 'ACTIVE' AND s.end_at IS NULL
       AND b.id <> ${query.excludeBookingId ?? NO_BOOKING}::uuid
-      AND (s.start_at AT TIME ZONE 'Asia/Kolkata')::date < ${endDay}::date
-      AND (b.end_date AT TIME ZONE 'Asia/Kolkata')::date > ${startDay}::date
+      AND (${endDay}::date IS NULL OR (s.start_at AT TIME ZONE 'Asia/Kolkata')::date < ${endDay}::date)
+      AND (b.end_date IS NULL OR (b.end_date AT TIME ZONE 'Asia/Kolkata')::date > ${startDay}::date)
     LIMIT 1`;
   return rows[0]?.id ?? null;
 }
@@ -81,7 +84,7 @@ export interface BookableBedFacts {
  */
 export function assertBedBookable(
   bed: BookableBedFacts,
-  context: { hasActiveCheckIn: boolean; start: Date; end: Date; today: Date },
+  context: { hasActiveCheckIn: boolean; start: Date; end: Date | null; today: Date },
 ): void {
   if (
     bed.archivedAt ||

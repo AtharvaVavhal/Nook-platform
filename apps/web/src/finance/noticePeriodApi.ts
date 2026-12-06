@@ -49,7 +49,8 @@ export type CheckoutSettlement = {
     heldBalance: string;
     refundPayable: string;
   } | null;
-  outstandingRent: string;
+  outstandingRent: string | null;
+  financialSetupPending?: boolean;
 };
 
 export const noticeStatusLabels: Record<string, string> = {

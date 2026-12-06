@@ -100,8 +100,8 @@ export interface StayDto {
     roomNumber: string;
     bedNumber: string;
     checkInDate: string;
-    expectedCheckOutDate: string;
-    monthlyRent: string;
+    expectedCheckOutDate: string | null;
+    monthlyRent: string | null;
     stayStatus: 'ACTIVE';
   } | null;
   upcoming: Array<{
@@ -109,8 +109,8 @@ export interface StayDto {
     roomNumber: string;
     bedNumber: string;
     startDate: string;
-    endDate: string;
-    monthlyRent: string;
+    endDate: string | null;
+    monthlyRent: string | null;
     stage: 'BOOKED' | 'ADMISSION_PENDING' | 'ADMITTED_AWAITING_CHECK_IN' | 'START_DATE_PASSED';
   }>;
   lastStay: { checkedOutAt: string } | null;
@@ -123,8 +123,8 @@ export interface StaySummaryInput {
       bedLabel: string;
       roomLabel: string;
       propertyName: string;
-      endDate: string;
-      monthlyPrice: string;
+      endDate: string | null;
+      monthlyPrice: string | null;
     };
     activeCheckIn: { checkInAt: string };
   } | null;
@@ -135,8 +135,8 @@ export interface StaySummaryInput {
       roomLabel: string;
       propertyName: string;
       startDate: string;
-      endDate: string;
-      monthlyPrice: string;
+      endDate: string | null;
+      monthlyPrice: string | null;
     };
     classification: string;
   }>;
@@ -165,7 +165,10 @@ export function toStayDto(summary: StaySummaryInput, organizationName: string): 
       bedNumber: entry.booking.bedLabel,
       startDate: entry.booking.startDate,
       endDate: entry.booking.endDate,
-      monthlyRent: formatMoney(new Decimal(entry.booking.monthlyPrice)),
+      monthlyRent:
+        entry.booking.monthlyPrice === null
+          ? null
+          : formatMoney(new Decimal(entry.booking.monthlyPrice)),
       stage: UPCOMING_STAGES[entry.classification]!,
     }));
   if (summary.currentStayStatus === 'ACTIVE' && summary.currentStay) {
@@ -179,7 +182,8 @@ export function toStayDto(summary: StaySummaryInput, organizationName: string): 
         bedNumber: booking.bedLabel,
         checkInDate: activeCheckIn.checkInAt,
         expectedCheckOutDate: booking.endDate,
-        monthlyRent: formatMoney(new Decimal(booking.monthlyPrice)),
+        monthlyRent:
+          booking.monthlyPrice === null ? null : formatMoney(new Decimal(booking.monthlyPrice)),
         stayStatus: 'ACTIVE',
       },
       upcoming,

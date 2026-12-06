@@ -393,10 +393,13 @@ model Booking {
   residentId             String                      @map("resident_id") @db.Uuid
   bedId                  String                      @map("bed_id") @db.Uuid
   startDate              DateTime                    @map("start_date") @db.Timestamptz(6)
-  endDate                DateTime                    @map("end_date") @db.Timestamptz(6)
+  endDate                DateTime?                   @map("end_date") @db.Timestamptz(6)
   status                 BookingStatus               @default(CONFIRMED)
   paymentStatus          PaymentStatus               @default(PENDING) @map("payment_status")
-  monthlyPrice           Decimal                     @map("monthly_price") @db.Decimal(10, 2)
+  financialSetupPending  Boolean                     @default(false) @map("financial_setup_pending")
+  billingFromMonth       DateTime?                   @map("billing_from_month") @db.Date
+  financialSetup         Json?                       @map("financial_setup")
+  monthlyPrice           Decimal?                    @map("monthly_price") @db.Decimal(10, 2)
   notes                  String?
   createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)

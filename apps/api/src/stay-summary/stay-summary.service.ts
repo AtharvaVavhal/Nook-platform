@@ -21,8 +21,8 @@ interface CheckInWithRelations {
   booking: {
     id: string;
     startDate: Date;
-    endDate: Date;
-    monthlyPrice: Prisma.Decimal;
+    endDate: Date | null;
+    monthlyPrice: Prisma.Decimal | null;
     status: string;
     paymentStatus: string;
     bed: {
@@ -61,8 +61,8 @@ interface CheckInWithRelations {
 interface BookingWithRelations {
   id: string;
   startDate: Date;
-  endDate: Date;
-  monthlyPrice: Prisma.Decimal;
+  endDate: Date | null;
+  monthlyPrice: Prisma.Decimal | null;
   status: string;
   paymentStatus: string;
   bedId: string;
@@ -101,8 +101,8 @@ export interface StaySummaryCurrentStay {
     roomLabel: string;
     propertyName: string;
     startDate: string;
-    endDate: string;
-    monthlyPrice: string;
+    endDate: string | null;
+    monthlyPrice: string | null;
     status: string;
     paymentStatus: string;
     extensions: StaySummaryExtension[];
@@ -121,7 +121,7 @@ export interface StaySummaryCurrentStay {
     bedLabel: string;
     roomLabel: string;
     isOverstay: boolean;
-    bookingEndDate: string;
+    bookingEndDate: string | null;
   };
   status: 'ACTIVE';
 }
@@ -242,7 +242,9 @@ export class StaySummaryService {
           const currentBed = physical?.bed ?? checkIn.bed;
           const currentBedId = physical?.bedId ?? checkIn.bedId;
           const now = new Date();
-          const isOverstay = istDateOf(booking.endDate).getTime() <= istDateOf(now).getTime();
+          const isOverstay =
+            booking.endDate !== null &&
+            istDateOf(booking.endDate).getTime() <= istDateOf(now).getTime();
 
           currentStay = {
             booking: {
@@ -255,8 +257,8 @@ export class StaySummaryService {
                 booking.bed?.room?.floor?.property?.name ??
                 '',
               startDate: booking.startDate.toISOString(),
-              endDate: booking.endDate.toISOString(),
-              monthlyPrice: booking.monthlyPrice.toString(),
+              endDate: booking.endDate?.toISOString() ?? null,
+              monthlyPrice: booking.monthlyPrice?.toString() ?? null,
               status: booking.status,
               paymentStatus: booking.paymentStatus,
               extensions: await this.extensionsOf(tx, organizationId, booking.id),
@@ -277,7 +279,7 @@ export class StaySummaryService {
               bedLabel: currentBed?.label ?? '',
               roomLabel: currentBed?.room?.label ?? '',
               isOverstay,
-              bookingEndDate: booking.endDate.toISOString(),
+              bookingEndDate: booking.endDate?.toISOString() ?? null,
             },
             status: 'ACTIVE',
           };
@@ -328,12 +330,12 @@ export class StaySummaryService {
               | 'START_DATE_PASSED_NO_CHECKIN'
               | 'HISTORICAL' = 'HISTORICAL';
 
-            const bookingEndIst = istDateOf(booking.endDate);
+            const bookingEndIst = booking.endDate === null ? null : istDateOf(booking.endDate);
             const bookingStartIst = istDateOf(booking.startDate);
             const todayIstDate = istDateOf(today);
 
             // The end date is exclusive (the first day the bed is no longer booked), so on the end day the booking is already history.
-            if (bookingEndIst.getTime() <= todayIstDate.getTime()) {
+            if (bookingEndIst !== null && bookingEndIst.getTime() <= todayIstDate.getTime()) {
               classification = 'HISTORICAL';
             } else if (bookingStartIst.getTime() > todayIstDate.getTime()) {
               if (!admission) {
@@ -362,8 +364,8 @@ export class StaySummaryService {
                 roomLabel: booking.bed?.room?.label ?? '',
                 propertyName: booking.bed?.room?.floor?.property?.name ?? '',
                 startDate: booking.startDate.toISOString(),
-                endDate: booking.endDate.toISOString(),
-                monthlyPrice: booking.monthlyPrice.toString(),
+                endDate: booking.endDate?.toISOString() ?? null,
+                monthlyPrice: booking.monthlyPrice?.toString() ?? null,
                 status: booking.status,
                 paymentStatus: booking.paymentStatus,
                 extensions: await this.extensionsOf(tx, organizationId, booking.id),

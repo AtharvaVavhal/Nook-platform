@@ -619,7 +619,17 @@ export class DepositService {
           },
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
         });
+        const financialSetupPending =
+          (await tx.booking.count({
+            where: {
+              organizationId: ctx.organizationId,
+              residentId: ctx.residentId,
+              financialSetupPending: true,
+              status: { not: 'CANCELLED' },
+            },
+          })) > 0;
         return {
+          financialSetupPending,
           items: rows.map((d) => {
             const ended = stayIsOver(d.booking, d.booking.checkIns);
             return {

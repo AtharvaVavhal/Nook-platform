@@ -5,6 +5,7 @@ export interface Page<T> {
 }
 
 export interface Profile {
+  financialSetupPending?: boolean;
   displayName: string;
   firstName: string;
   lastName: string;
@@ -72,8 +73,8 @@ export interface CurrentStay {
   roomNumber: string;
   bedNumber: string;
   checkInDate: string;
-  expectedCheckOutDate: string;
-  monthlyRent: string;
+  expectedCheckOutDate: string | null;
+  monthlyRent: string | null;
   stayStatus: string;
 }
 export interface UpcomingStay {
@@ -81,8 +82,8 @@ export interface UpcomingStay {
   roomNumber: string;
   bedNumber: string;
   startDate: string;
-  endDate: string;
-  monthlyRent: string;
+  endDate: string | null;
+  monthlyRent: string | null;
   stage: string;
 }
 export interface Stay {
@@ -93,10 +94,14 @@ export interface Stay {
 }
 
 export interface RentSummary {
-  totalInvoiced: string;
-  totalPaid: string;
-  outstanding: string;
-  overdue: string;
+  historicalOutstanding?: string;
+  historicalOutstandingAsOf?: string;
+  historicalOutstandingScope?: string;
+  financialSetupPending?: boolean;
+  totalInvoiced: string | null;
+  totalPaid: string | null;
+  outstanding: string | null;
+  overdue: string | null;
   nextDueDate: string | null;
   status: string;
   invoiceCount: number;
@@ -197,7 +202,7 @@ export interface ResidentDeposit {
   bookingId: string;
   hostelName: string;
   startDate: string;
-  endDate: string;
+  endDate: string | null;
   requiredAmount: string;
   collectedAmount: string;
   outstandingCollection: string;
@@ -221,4 +226,5 @@ export interface ResidentDeposit {
 
 export interface ResidentDepositList {
   items: ResidentDeposit[];
+  financialSetupPending?: boolean;
 }

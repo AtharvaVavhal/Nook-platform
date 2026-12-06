@@ -87,6 +87,16 @@ export function RentPage() {
 
 function Summary({ data }: { data: RentSummary }) {
   if (data.status === 'NO_INVOICES') return null;
+  if (data.financialSetupPending)
+    return (
+      <section aria-label="Financial setup pending">
+        <h2>Financial setup pending</h2>
+        <p>
+          Your hostel is verifying rent, security deposit and historical dues. Billing has not been
+          authorized.
+        </p>
+      </section>
+    );
   const overdue = !isZeroAmount(data.overdue);
   // Very large figures get a full-width card on phones, so an amount is never squeezed or split.
   const large = [data.totalInvoiced, data.totalPaid, data.overdue].some(
@@ -94,6 +104,13 @@ function Summary({ data }: { data: RentSummary }) {
   );
   return (
     <section aria-label="Rent summary" className="rp-stack">
+      {data.historicalOutstanding ? (
+        <p>
+          Historical rent recorded by your hostel as of {formatDate(data.historicalOutstandingAsOf)}
+          : {formatInr(data.historicalOutstanding)}. This amount is tracked separately from Nook
+          invoices; contact management for the current balance.
+        </p>
+      ) : null}
       <div className={`rp-stats rp-stats--4${large ? ' rp-stats--stack' : ''}`}>
         <div className="rp-stat rp-stat--wide">
           <div className="rp-stat__label">Outstanding balance</div>

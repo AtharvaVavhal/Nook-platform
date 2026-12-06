@@ -318,9 +318,9 @@ export class CheckInService {
         bookingId: row.booking.id,
         bedId: physicalBedId(row),
         residentName: `${row.resident.firstName} ${row.resident.lastName}`.trim(),
-        bookingEndDate: row.booking.endDate.toISOString(),
+        bookingEndDate: row.booking.endDate?.toISOString() ?? null,
       }))
-      .sort((a, b) => a.bookingEndDate.localeCompare(b.bookingEndDate));
+      .sort((a, b) => (a.bookingEndDate ?? '').localeCompare(b.bookingEndDate ?? ''));
     const totalBeds = await this.prisma.db.bed.count({
       where: { organizationId, archivedAt: null, room: { archivedAt: null } },
     });

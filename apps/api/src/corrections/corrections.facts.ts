@@ -300,9 +300,13 @@ export function currentEnvelope(
     case 'startDate':
       return { kind: 'date', value: dayOfInstantText(chain!.startDate) };
     case 'endDate':
-      return { kind: 'date', value: dayOfInstantText(chain!.endDate) };
+      return chain!.endDate
+        ? { kind: 'date', value: dayOfInstantText(chain!.endDate) }
+        : { kind: 'null', value: null };
     case 'monthlyPrice':
-      return { kind: 'money', value: chain!.monthlyPrice };
+      return chain!.monthlyPrice
+        ? { kind: 'money', value: chain!.monthlyPrice }
+        : { kind: 'null', value: null };
     case 'admissionDate':
       return { kind: 'date', value: dayOfInstantText(chain!.admissionDate!) };
     case 'checkInAt':
@@ -417,7 +421,10 @@ export function candidateDays(
       break;
     case 'startDate':
     case 'endDate':
-      days.push(original.value!, proposed.value!, need(chain!.startDate, 'booking start'));
+      days.push(
+        ...[original.value, proposed.value].filter((v): v is string => v !== null),
+        need(chain!.startDate, 'booking start'),
+      );
       break;
     case 'monthlyPrice':
       days.push(need(chain!.startDate, 'booking start'));

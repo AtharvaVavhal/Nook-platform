@@ -1287,3 +1287,24 @@ test('assignment validation refuses billing an inconsistent chain before invoice
   assert.equal(f.invoices.length, 0);
   assert.equal(f.audits.length, 0);
 });
+
+test('issue refuses a stale draft when financial setup is pending or its month is before authorization', async () => {
+  for (const mode of ['pending', 'cutover']) {
+    const stay = stayRow();
+    const fake = makeFake([stay]);
+    await fake.service.generateMonthly(ORG, ACTOR, { month });
+    fake.tx.booking.findFirst = async () => ({
+      ...stay.booking,
+      residentId: stay.residentId,
+      financialSetupPending: mode === 'pending',
+      billingFromMonth: mode === 'cutover' ? new Date(period.nextPeriodStart) : null,
+    });
+    await assert.rejects(
+      fake.service.issue(ORG, ACTOR, fake.invoices[0].id),
+      (error: unknown) =>
+        error instanceof ConflictException && /Financial setup pending/.test(error.message),
+    );
+    assert.equal(fake.invoices[0].status, 'DRAFT');
+    assert.equal(fake.invoices[0].issuedAt, null);
+  }
+});

@@ -64,6 +64,17 @@ export class BookingController {
     return this.bookingService.update(organizationId, id, dto, req.auth!.userId, reason);
   }
 
+  @RequirePermission('booking.write')
+  @Put(':id/financial-setup')
+  @UseGuards(OriginGuard, CsrfGuard)
+  async configureFinancialSetup(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.bookingService.configureFinancialSetup(req.auth!, id, body);
+  }
+
   @RequirePermission('booking.extend')
   @Post(':id/extend')
   @UseGuards(OriginGuard, CsrfGuard)

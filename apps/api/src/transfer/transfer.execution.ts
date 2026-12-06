@@ -303,6 +303,10 @@ export class TransferExecutionService {
     )
       throw new ConflictException({ code: 'CONFLICT' });
 
+    if (stay.booking.endDate === null || stay.booking.monthlyPrice === null)
+      throw new ConflictException(
+        'Transfer requires reviewed financial terms and an agreed finite transfer interval',
+      );
     // P1.3: Check resident-level overlap for the transfer period [effectiveAt, bookingEnd)
     // Exclude the source assignment being transferred (it will be closed at effectiveAt)
     const bookingEnd = istStartOfDay(stay.booking.endDate);
@@ -374,7 +378,7 @@ export class TransferExecutionService {
       SELECT b.id FROM bookings b WHERE b.organization_id = ${org}::uuid AND b.bed_id = ${destinationBedId}::uuid
         AND b.id <> ${source.bookingId}::uuid AND b.status = 'CONFIRMED'
         AND ((b.start_date AT TIME ZONE 'Asia/Kolkata')::date::timestamp AT TIME ZONE 'Asia/Kolkata') < ${end}
-        AND ((b.end_date AT TIME ZONE 'Asia/Kolkata')::date::timestamp AT TIME ZONE 'Asia/Kolkata') > ${effectiveAt}
+        AND (b.end_date IS NULL OR ((b.end_date AT TIME ZONE 'Asia/Kolkata')::date::timestamp AT TIME ZONE 'Asia/Kolkata') > ${effectiveAt})
       UNION ALL
       SELECT c.id FROM check_ins c WHERE c.organization_id = ${org}::uuid AND c.bed_id = ${destinationBedId}::uuid
         AND c.status = 'ACTIVE' AND c.check_in_at < ${end}

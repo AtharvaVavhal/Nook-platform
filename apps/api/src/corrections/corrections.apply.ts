@@ -84,25 +84,29 @@ export async function validateCorrection(input: ApplyInput): Promise<void> {
     conflict('A cancelled booking cannot be corrected');
   }
   const startDay = dayOfInstantText(c.startDate);
-  const endDay = dayOfInstantText(c.endDate);
+  const endDay = c.endDate ? dayOfInstantText(c.endDate) : null;
   const liveAdmission = c.admissionId && c.admissionStatus !== 'CANCELLED';
   const checkInDay = c.checkInAt ? dayOfInstantText(c.checkInAt) : null;
 
   switch (fieldKey) {
     case 'startDate': {
-      if (dayOrdinal(value!) >= dayOrdinal(endDay))
+      if (endDay !== null && dayOrdinal(value!) >= dayOrdinal(endDay))
         conflict('The booking start must be before its end');
       const overlap = await findOverlappingBooking(tx, {
         organizationId,
         bedId: c.bedId,
         start: dayToDate(value!),
-        end: dayToDate(endDay),
+        end: endDay === null ? null : dayToDate(endDay),
         excludeBookingId: c.bookingId,
       });
       if (overlap) conflict('Bed already booked for the corrected period');
       if (
         liveAdmission &&
-        !periodContains(dayToDate(value!), dayToDate(endDay), textToDate(c.admissionDate!))
+        !periodContains(
+          dayToDate(value!),
+          endDay === null ? null : dayToDate(endDay),
+          textToDate(c.admissionDate!),
+        )
       ) {
         conflict('The corrected period would leave the admission date outside the booking');
       }
@@ -112,7 +116,7 @@ export async function validateCorrection(input: ApplyInput): Promise<void> {
       return;
     }
     case 'endDate': {
-      if (dayOrdinal(value!) > dayOrdinal(endDay)) {
+      if (endDay !== null && dayOrdinal(value!) > dayOrdinal(endDay)) {
         conflict('A booking cannot be lengthened by correction; use the extension command');
       }
       if (dayOrdinal(value!) <= dayOrdinal(startDay))
@@ -129,11 +133,19 @@ export async function validateCorrection(input: ApplyInput): Promise<void> {
       return;
     }
     case 'monthlyPrice':
+      if (c.monthlyPrice === null)
+        conflict('Use the OWNER initial financial setup command for unknown rent');
       return;
     case 'admissionDate': {
       if (!c.admissionId || c.admissionStatus === 'CANCELLED')
         conflict('The admission is not correctable');
-      if (!periodContains(textToDate(c.startDate), textToDate(c.endDate), dayToDate(value!))) {
+      if (
+        !periodContains(
+          textToDate(c.startDate),
+          c.endDate ? textToDate(c.endDate) : null,
+          dayToDate(value!),
+        )
+      ) {
         conflict('The admission date must fall inside the booking period');
       }
       if (checkInDay && dayOrdinal(value!) > dayOrdinal(checkInDay)) {
@@ -155,7 +167,13 @@ export async function validateCorrection(input: ApplyInput): Promise<void> {
         conflict('A check-in cannot be after its check-out');
       }
       // Like a new check-in, a corrected one must fall inside the booking period: Asia/Kolkata calendar days, end exclusive.
-      if (!periodContains(textToDate(c.startDate), textToDate(c.endDate), textToDate(value!))) {
+      if (
+        !periodContains(
+          textToDate(c.startDate),
+          c.endDate ? textToDate(c.endDate) : null,
+          textToDate(value!),
+        )
+      ) {
         conflict('A check-in must fall inside the booking period');
       }
       if (!replacementPlan)
