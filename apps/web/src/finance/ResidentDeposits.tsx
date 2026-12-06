@@ -23,7 +23,7 @@ export function ResidentDeposits({ residentId }: { residentId: string }) {
         <select value={id} onChange={(e) => setSelected(e.target.value)}>
           {query.data.map((b) => (
             <option value={b.id} key={b.id}>
-              {b.startDate.slice(0, 10)} – {b.endDate.slice(0, 10)} · {b.status} ·{' '}
+              {b.startDate.slice(0, 10)} – {b.endDate?.slice(0, 10) ?? 'Open-ended'} · {b.status} ·{' '}
               {b.id.slice(0, 8)}
             </option>
           ))}

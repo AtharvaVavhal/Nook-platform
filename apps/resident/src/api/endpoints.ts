@@ -2,6 +2,9 @@ import type { ApiClient } from './client.js';
 import type {
   Invoice,
   InvoiceDetail,
+  Onboarding,
+  OnboardingCommand,
+  OnboardingState,
   OtpRequested,
   Page,
   Payment,
@@ -15,8 +18,8 @@ import type {
 } from './types.js';
 
 /**
- * The complete list of API calls this app makes. Reads are GET only. The writes are the three sign-in/out calls; there is no
- * payment, edit or registration call anywhere. A test asserts this list against the source.
+ * The complete list of API calls this app makes. Writes are limited to authentication, applicant registration,
+ * notice requests and first-login progress/acknowledgement. No resident, admission, allocation or financial edits.
  */
 export type JoinState = 'SIGNED_IN' | 'APPLICATION' | 'INACTIVE' | 'OTHER_HOSTEL' | 'CLOSED';
 export interface Application {
@@ -105,6 +108,9 @@ export function createResidentApi(client: ApiClient) {
     },
 
     profile: (signal?: AbortSignal) => client.get<Profile>('/me', signal),
+    onboarding: (signal?: AbortSignal) => client.get<Onboarding>('/me/onboarding', signal),
+    saveOnboarding: (command: OnboardingCommand) =>
+      client.put<OnboardingState>('/me/onboarding', command, { csrf: true }),
     stay: (signal?: AbortSignal) => client.get<Stay>('/me/stay', signal),
     rentSummary: (signal?: AbortSignal) => client.get<RentSummary>('/me/rent-summary', signal),
     invoices: (page: number, limit: number, signal?: AbortSignal) =>

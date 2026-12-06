@@ -82,7 +82,7 @@ test('booking create: every invalid shape is a 400, never an unhandled error', (
   bad(() => parseCreateBooking(booking({ residentId: 'nope' })), /residentId/);
   bad(() => parseCreateBooking(booking({ bedId: undefined })), /bedId/);
   bad(() => parseCreateBooking(booking({ startDate: 'abc' })), /startDate/);
-  bad(() => parseCreateBooking(booking({ endDate: undefined })), /endDate/);
+  assert.equal(parseCreateBooking(booking({ endDate: undefined })).endDate, null);
   bad(
     () => parseCreateBooking(booking({ startDate: '2027-03-01', endDate: '2026-12-01' })),
     /after startDate/,
@@ -176,13 +176,13 @@ test('booking queries: filters are validated, arrays and objects are refused', (
   assert.deepEqual(parseBookingQuery({}).search, undefined);
 });
 
-test('availability query: both dates required, end after start, property must be a UUID', () => {
+test('availability query: start required, optional end after start, property must be a UUID', () => {
   assert.equal(
     parseAvailabilityQuery({ startDate: '2026-12-01', endDate: '2026-12-31' }).propertyId,
     undefined,
   );
   bad(() => parseAvailabilityQuery({}), /required/);
-  bad(() => parseAvailabilityQuery({ startDate: '2026-12-01' }), /required/);
+  assert.equal(parseAvailabilityQuery({ startDate: '2026-12-01' }).endDate, null);
   bad(() => parseAvailabilityQuery({ startDate: 'x', endDate: '2026-12-31' }), /startDate/);
   bad(
     () => parseAvailabilityQuery({ startDate: '2026-12-31', endDate: '2026-12-01' }),

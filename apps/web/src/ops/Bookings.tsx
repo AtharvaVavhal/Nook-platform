@@ -1,3 +1,4 @@
+import { istDateString } from './opsFormat';
 import { useState, type FormEvent } from 'react';
 import { EmptyState, ErrorState, LoadingState, Pager, useAsync } from '../finance/shared';
 import { Field, FormError, PageHead, Tag, useGuardedAction } from './ui';
@@ -105,10 +106,12 @@ export function BookingList() {
                     )}
                   </td>
                   <td>{bedLabel(b.bed)}</td>
-                  <td>{dateOnly(b.startDate)}</td>
-                  <td>{dateOnly(b.endDate)}</td>
+                  <td>{dateOnly(istDateString(b.startDate))}</td>
+                  <td>{b.endDate ? dateOnly(b.endDate) : 'Open-ended'}</td>
                   <td className="num">
-                    ₹{Number(b.monthlyPrice).toLocaleString('en-IN', { minimumFractionDigits: 2 })}
+                    {b.financialSetupPending
+                      ? 'Financial setup pending'
+                      : `₹${Number(b.monthlyPrice).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
                   </td>
                   <td>
                     <Tag>{label(b.status)}</Tag>
@@ -176,19 +179,30 @@ export function BookingDetail({ id }: { id: string }) {
         <dt>Bed</dt>
         <dd>{bedLabel(data.bed)}</dd>
         <dt>From</dt>
-        <dd>{dateOnly(data.startDate)}</dd>
+        <dd>{dateOnly(istDateString(data.startDate))}</dd>
         <dt>Exclusive end date</dt>
-        <dd>{dateOnly(data.endDate)}</dd>
+        <dd>{data.endDate ? dateOnly(data.endDate) : 'Open-ended'}</dd>
         <dt>Monthly rent</dt>
-        <dd>₹{Number(data.monthlyPrice).toLocaleString('en-IN')}</dd>
+        <dd>
+          {data.financialSetupPending
+            ? 'Financial setup pending'
+            : `₹${Number(data.monthlyPrice).toLocaleString('en-IN')}`}
+        </dd>
       </dl>
+      {data.financialSetup?.outstandingRent && data.financialSetup.outstandingRent !== '0.00' ? (
+        <p className="fin-warning">
+          Historical arrears: ₹{data.financialSetup.outstandingRent} as of{' '}
+          {data.financialSetup.rentBalanceAsOf}. Tracked in the reconciled external ledger (
+          {data.financialSetup.arrearsReference}); excluded from Nook invoice totals.
+        </p>
+      ) : null}
       <DepositSection bookingId={id} />
       {notice ? (
         <p className="fin-success" role="status">
           {notice}
         </p>
       ) : null}
-      {permitted && data.status === 'CONFIRMED' ? (
+      {permitted && data.status === 'CONFIRMED' && data.endDate ? (
         <form
           className="fin-form"
           onSubmit={(event) => {

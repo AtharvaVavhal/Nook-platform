@@ -43,6 +43,7 @@
     "pg-tls-proxy",
     "resident-auth.rules",
     "resident-self.rules",
+    "resident-onboarding.rules",
     "resident-retention.rules",
     "resident-sms.rules",
     "resident-renflair-whatsapp.rules",
@@ -52,7 +53,8 @@
     "restore-drill",
     "backup-tooling",
     "backup-restore-adversarial",
-    "totp"
+    "totp",
+    "operational-onboarding.rules"
   ],
   "initial-migration": ["database-migration"],
   "full": [
@@ -73,11 +75,13 @@
     "lifecycle",
     "notice-period",
     "observability",
+    "operational-onboarding",
     "platform-auth",
     "registration",
     "resident-auth",
     "resident-document-isolation",
     "resident-enquiry",
+    "resident-onboarding",
     "resident-self",
     "tenant-isolation",
     "transfer-execution",

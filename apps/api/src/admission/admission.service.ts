@@ -392,7 +392,7 @@ export class AdmissionService {
 /** An admission date must lie inside its booking's period, compared as Asia/Kolkata calendar days. */
 function assertWithinBooking(
   admissionDate: Date,
-  booking: { startDate: Date; endDate: Date },
+  booking: { startDate: Date; endDate: Date | null },
 ): void {
   if (!periodContains(booking.startDate, booking.endDate, admissionDate)) {
     throw new BadRequestException(

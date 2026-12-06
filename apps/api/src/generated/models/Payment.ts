@@ -778,14 +778,6 @@ export type EnumPaymentMethodFieldUpdateOperationsInput = {
   set?: $Enums.PaymentMethod
 }
 
-export type NullableDecimalFieldUpdateOperationsInput = {
-  set?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
-  increment?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  decrement?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  multiply?: runtime.Decimal | runtime.DecimalJsLike | number | string
-  divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
-}
-
 export type PaymentUpdateOneWithoutReplacementsNestedInput = {
   create?: Prisma.XOR<Prisma.PaymentCreateWithoutReplacementsInput, Prisma.PaymentUncheckedCreateWithoutReplacementsInput>
   connectOrCreate?: Prisma.PaymentCreateOrConnectWithoutReplacementsInput

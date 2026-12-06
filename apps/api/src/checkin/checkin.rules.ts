@@ -15,8 +15,8 @@ export { resolveInstant } from '../common/time.js';
  * exclusive, so on the end date itself (Asia/Kolkata) the stay is already beyond what was booked.
  * Overstay days are never billed unless an extension is approved.
  */
-export function isOverstay(bookingEndDate: Date, now: Date = new Date()): boolean {
-  return istDateOf(bookingEndDate).getTime() <= istDateOf(now).getTime();
+export function isOverstay(bookingEndDate: Date | null, now: Date = new Date()): boolean {
+  return bookingEndDate !== null && istDateOf(bookingEndDate).getTime() <= istDateOf(now).getTime();
 }
 
 export const MAX_REASON_LENGTH = 500;
@@ -35,7 +35,7 @@ export function optionalText(value: unknown, field: string, max: number): string
 
 export interface CheckInFacts {
   admission: { status: string };
-  booking: { status: string; startDate: Date; endDate: Date };
+  booking: { status: string; startDate: Date; endDate: Date | null };
   bed: {
     archivedAt: Date | null;
     operationalStatus: string;

@@ -5,6 +5,7 @@ export interface Page<T> {
 }
 
 export interface Profile {
+  financialSetupPending?: boolean;
   displayName: string;
   firstName: string;
   lastName: string;
@@ -14,6 +15,55 @@ export interface Profile {
   organizationName: string;
   memberSince: string;
   serviceRestricted?: boolean;
+  onboardingRequired?: boolean;
+}
+
+export interface OnboardingState {
+  step: number;
+  version: number;
+  profileReview: string | null;
+  profileIssue: string | null;
+  profileReviewedAt: string | null;
+  termsVersion: string | null;
+  privacyVersion: string | null;
+  acknowledgedAt: string | null;
+  completedAt: string | null;
+  noticeVersion: string;
+}
+export type OnboardingCommand =
+  | { action: 'advance'; version: number; step: number }
+  | { action: 'review-profile'; version: number; review: 'CONFIRMED' | 'REPORTED'; issue?: string }
+  | { action: 'complete'; version: number; termsVersion: string; privacyVersion: string };
+export interface Onboarding {
+  state: OnboardingState;
+  hostelName: string;
+  profile: {
+    firstName: string;
+    lastName: string;
+    phone: string;
+    email: string | null;
+    dateOfBirth: string | null;
+    gender: string | null;
+    emergencyContactName: string | null;
+    emergencyContactPhone: string | null;
+  };
+  accommodation: {
+    property: string;
+    floor: string;
+    room: string;
+    bed: string;
+    joiningDate: string;
+  } | null;
+  finances: {
+    monthlyRent: string | null;
+    nextDueDate: string | null;
+    requiredDeposit: string | null;
+    previouslyCollectedDeposit: string | null;
+    depositUnderReview: boolean;
+    outstandingRent: string | null;
+    outstandingScope: 'ISSUED_INVOICES' | 'NOT_RECORDED';
+    asOf: string;
+  };
 }
 
 export type StayStatus = 'CURRENT' | 'UPCOMING' | 'COMPLETED' | 'NONE' | 'UNDER_REVIEW';
@@ -23,8 +73,8 @@ export interface CurrentStay {
   roomNumber: string;
   bedNumber: string;
   checkInDate: string;
-  expectedCheckOutDate: string;
-  monthlyRent: string;
+  expectedCheckOutDate: string | null;
+  monthlyRent: string | null;
   stayStatus: string;
 }
 export interface UpcomingStay {
@@ -32,8 +82,8 @@ export interface UpcomingStay {
   roomNumber: string;
   bedNumber: string;
   startDate: string;
-  endDate: string;
-  monthlyRent: string;
+  endDate: string | null;
+  monthlyRent: string | null;
   stage: string;
 }
 export interface Stay {
@@ -44,10 +94,14 @@ export interface Stay {
 }
 
 export interface RentSummary {
-  totalInvoiced: string;
-  totalPaid: string;
-  outstanding: string;
-  overdue: string;
+  historicalOutstanding?: string;
+  historicalOutstandingAsOf?: string;
+  historicalOutstandingScope?: string;
+  financialSetupPending?: boolean;
+  totalInvoiced: string | null;
+  totalPaid: string | null;
+  outstanding: string | null;
+  overdue: string | null;
   nextDueDate: string | null;
   status: string;
   invoiceCount: number;
@@ -148,7 +202,7 @@ export interface ResidentDeposit {
   bookingId: string;
   hostelName: string;
   startDate: string;
-  endDate: string;
+  endDate: string | null;
   requiredAmount: string;
   collectedAmount: string;
   outstandingCollection: string;
@@ -172,4 +226,5 @@ export interface ResidentDeposit {
 
 export interface ResidentDepositList {
   items: ResidentDeposit[];
+  financialSetupPending?: boolean;
 }

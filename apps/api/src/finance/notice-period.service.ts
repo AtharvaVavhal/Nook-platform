@@ -84,7 +84,7 @@ export class NoticePeriodService {
   private summary(
     notice: VacatingNotice & {
       resident?: { firstName: string; lastName: string };
-      booking?: { startDate: Date; endDate: Date };
+      booking?: { startDate: Date; endDate: Date | null };
       checkIn?: { id: string } | null;
     },
   ) {
@@ -598,21 +598,25 @@ export class NoticePeriodService {
                 refundPayable: heldAmount.gt(0) ? heldAmount.toFixed(2) : '0.00',
               }
             : null,
-          outstandingRent: (
-            await tx.invoice.findMany({
-              where: {
-                organizationId: ctx.organizationId,
-                residentId: booking.residentId,
-                status: { notIn: ['DRAFT', 'CANCELLED'] },
-              },
-            })
-          )
-            .reduce(
-              // paidAmount already includes invoice credits, matching FinanceService.balance.
-              (sum, i) => sum.plus(i.amount).minus(i.paidAmount),
-              new Prisma.Decimal(0),
-            )
-            .toFixed(2),
+          financialSetupPending: booking.financialSetupPending,
+          historicalArrearsStatus: booking.financialSetupPending ? 'UNRESOLVED' : null,
+          outstandingRent: booking.financialSetupPending
+            ? null
+            : (
+                await tx.invoice.findMany({
+                  where: {
+                    organizationId: ctx.organizationId,
+                    residentId: booking.residentId,
+                    status: { notIn: ['DRAFT', 'CANCELLED'] },
+                  },
+                })
+              )
+                .reduce(
+                  // paidAmount already includes invoice credits, matching FinanceService.balance.
+                  (sum, i) => sum.plus(i.amount).minus(i.paidAmount),
+                  new Prisma.Decimal(0),
+                )
+                .toFixed(2),
         };
       },
       { ...ORDINARY_TX_OPTIONS, isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead },

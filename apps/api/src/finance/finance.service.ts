@@ -1,3 +1,4 @@
+import { assertFinanciallyReady } from './financial-readiness.js';
 import { assertAssignmentTimeline } from '../common/stay-occupancy.js';
 import { createHash } from 'node:crypto';
 import {
@@ -307,7 +308,18 @@ export class FinanceService {
         booking: {
           is: {
             startDate: { lt: new Date(period.nextPeriodStart.getTime() + day) },
-            endDate: { gt: new Date(period.periodStart.getTime() - day) },
+            financialSetupPending: false,
+            AND: [
+              {
+                OR: [
+                  { endDate: null },
+                  { endDate: { gt: new Date(period.periodStart.getTime() - day) } },
+                ],
+              },
+              {
+                OR: [{ billingFromMonth: null }, { billingFromMonth: { lte: period.periodStart } }],
+              },
+            ],
           },
         },
       },
@@ -372,9 +384,13 @@ export class FinanceService {
       await this.lockNumbering(tx, organizationId);
       const booking = await tx.booking.findFirst({
         where: { id: input.bookingId, organizationId, residentId: input.residentId },
-        select: { startDate: true },
+        select: { startDate: true, financialSetupPending: true, billingFromMonth: true },
       });
       if (!booking) throw new NotFoundException('Booking not found for this resident');
+      if (booking.financialSetupPending || booking.billingFromMonth)
+        throw new ConflictException(
+          'Historical arrears require reconciliation; this booking cannot create a synthetic opening invoice',
+        );
       const startMonth = booking.startDate.toLocaleDateString('en-CA', {
         timeZone: 'Asia/Kolkata',
       });
@@ -459,9 +475,16 @@ export class FinanceService {
         if (!resident) throw new NotFoundException('Resident not found');
         const booking = await tx.booking.findFirst({
           where: { id: bookingId, organizationId, residentId },
-          select: { monthlyPrice: true, startDate: true, endDate: true },
+          select: {
+            financialSetupPending: true,
+            billingFromMonth: true,
+            monthlyPrice: true,
+            startDate: true,
+            endDate: true,
+          },
         });
         if (!booking) throw new NotFoundException('Booking not found for this resident');
+        assertFinanciallyReady(booking, period.periodStart);
         if (!bookingCoversMonth(booking, period)) {
           throw new BadRequestException(
             'The booking does not cover this billing month (the booking end date is exclusive); ' +
@@ -479,7 +502,7 @@ export class FinanceService {
         }
         // Price snapshot: the booking's monthly price, charged in full (no proration).
         const invoiceAmount = booking.monthlyPrice;
-        if (!invoiceAmount.gt(0)) {
+        if (!invoiceAmount?.gt(0)) {
           throw new BadRequestException('The booking has no positive monthly price to invoice');
         }
         // A booking-month that a correction made newly billable waits for an independent OWNER review.
@@ -562,8 +585,28 @@ export class FinanceService {
       }
       const draft = await tx.invoice.findFirstOrThrow({
         where: { id: invoiceId, organizationId },
-        select: { periodStart: true, dueDate: true, bookingId: true, amount: true },
+        select: {
+          residentId: true,
+          periodStart: true,
+          dueDate: true,
+          bookingId: true,
+          amount: true,
+        },
       });
+      if (
+        !draft.bookingId &&
+        (await tx.booking.count({
+          where: {
+            organizationId,
+            residentId: draft.residentId,
+            OR: [
+              { financialSetupPending: true, status: { not: 'CANCELLED' } },
+              { billingFromMonth: { gt: draft.periodStart } },
+            ],
+          },
+        }))
+      )
+        throw new ConflictException('Financial setup pending or billing month not authorized');
       await this.assertDraftStillEligible(tx, organizationId, draft);
       // The due date is fixed here, at issue: later of the 5th and the issue date. A draft that
       // carries an explicit later date keeps it.
@@ -610,8 +653,16 @@ export class FinanceService {
     const period = parseBillingMonth(draft.periodStart.toISOString().slice(0, 7));
     const booking = await tx.booking.findFirst({
       where: { id: draft.bookingId, organizationId },
-      select: { monthlyPrice: true, startDate: true, endDate: true, residentId: true },
+      select: {
+        financialSetupPending: true,
+        billingFromMonth: true,
+        monthlyPrice: true,
+        startDate: true,
+        endDate: true,
+        residentId: true,
+      },
     });
+    if (booking) assertFinanciallyReady(booking, period.periodStart);
     const stays = booking
       ? await this.billableStays(tx, organizationId, period, { bookingId: draft.bookingId })
       : [];
@@ -619,6 +670,7 @@ export class FinanceService {
       !booking ||
       !bookingCoversMonth(booking, period) ||
       stays.length === 0 ||
+      !booking.monthlyPrice ||
       !draft.amount.equals(booking.monthlyPrice)
     ) {
       throw new ConflictException(
@@ -691,7 +743,7 @@ export class FinanceService {
       if (!byBooking.has(row.booking.id)) {
         byBooking.set(row.booking.id, {
           residentId: row.residentId,
-          amount: row.booking.monthlyPrice,
+          amount: row.booking.monthlyPrice!,
         });
       }
     }
@@ -709,7 +761,7 @@ export class FinanceService {
     let skippedZeroPrice = 0;
     for (const [bookingId, candidate] of byBooking) {
       if (billedBookings.has(bookingId) || legacyResidents.has(candidate.residentId)) continue;
-      if (!candidate.amount.gt(0)) {
+      if (!candidate.amount?.gt(0)) {
         skippedZeroPrice += 1;
         continue;
       }
@@ -1575,11 +1627,14 @@ export class FinanceService {
             });
             reviews += 1;
           }
-        } else if (isBillable && !invoice.amount.equals(booking.monthlyPrice)) {
+        } else if (
+          isBillable &&
+          (!booking.monthlyPrice || !invoice.amount.equals(booking.monthlyPrice))
+        ) {
           if (genuineDraft) {
             await tx.invoice.update({
               where: { id: invoice.id },
-              data: { amount: booking.monthlyPrice },
+              data: { amount: booking.monthlyPrice! },
             });
             await this.audit(
               tx,
@@ -1591,7 +1646,7 @@ export class FinanceService {
               {
                 proposalId,
                 month,
-                amount: formatMoney(booking.monthlyPrice),
+                amount: formatMoney(booking.monthlyPrice!),
               },
             );
             draftsRecalculated += 1;

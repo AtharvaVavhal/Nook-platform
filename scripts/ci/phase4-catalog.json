@@ -131,6 +131,14 @@
     {
       "name": "20261208100000_vacating_notices",
       "checksum": "e1c1c715cc64b56f3ae865a81a4efea58d2e8c4401146b295b7e462680eb6fa1"
+    },
+    {
+      "name": "20261209090000_resident_first_login",
+      "checksum": "ecbf94eaf633af2f814f204250d34b4c6cb317157575fdfdb426b8bb040b8134"
+    },
+    {
+      "name": "20261210090000_operational_onboarding",
+      "checksum": "e265fbe23f6d3a3c6d3c06ba72f165e04bf8633aa591813d1b98c55b1dff8561"
     }
   ],
   "catalog": {
@@ -409,6 +417,14 @@
       },
       {
         "name": "resident_deposits",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "resident_onboardings",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -916,7 +932,7 @@
         "name": "end_date",
         "position": 6,
         "type": "timestamp(6) with time zone",
-        "notNull": true,
+        "notNull": false,
         "identity": "",
         "generated": "",
         "default": null
@@ -946,7 +962,7 @@
         "name": "monthly_price",
         "position": 9,
         "type": "numeric(10,2)",
-        "notNull": true,
+        "notNull": false,
         "identity": "",
         "generated": "",
         "default": null
@@ -977,6 +993,36 @@
         "position": 12,
         "type": "timestamp(6) with time zone",
         "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "bookings",
+        "name": "financial_setup_pending",
+        "position": 13,
+        "type": "boolean",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "false"
+      },
+      {
+        "relation": "bookings",
+        "name": "billing_from_month",
+        "position": 14,
+        "type": "date",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "bookings",
+        "name": "financial_setup",
+        "position": 15,
+        "type": "jsonb",
+        "notNull": false,
         "identity": "",
         "generated": "",
         "default": null
@@ -4322,6 +4368,136 @@
         "default": "CURRENT_TIMESTAMP"
       },
       {
+        "relation": "resident_onboardings",
+        "name": "resident_id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "step",
+        "position": 3,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "0"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "version",
+        "position": 4,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "1"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "profile_review",
+        "position": 5,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "profile_issue",
+        "position": 6,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "profile_reviewed_at",
+        "position": 7,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "terms_version",
+        "position": 8,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "privacy_version",
+        "position": 9,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "acknowledged_at",
+        "position": 10,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "completed_at",
+        "position": 11,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "created_at",
+        "position": 12,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "updated_at",
+        "position": 13,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
         "relation": "resident_otp_challenges",
         "name": "id",
         "position": 1,
@@ -6041,12 +6217,30 @@
       },
       {
         "relation": "bookings",
+        "name": "bookings_optional_end_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((end_date IS NULL) OR (((end_date AT TIME ZONE 'Asia/Kolkata'::text))::date > ((start_date AT TIME ZONE 'Asia/Kolkata'::text))::date)))"
+      },
+      {
+        "relation": "bookings",
         "name": "bookings_organization_id_fkey",
         "type": "f",
         "validated": true,
         "deferrable": false,
         "deferred": false,
         "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "bookings",
+        "name": "bookings_pending_finance_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((financial_setup_pending AND (monthly_price IS NULL) AND (billing_from_month IS NULL)) OR ((NOT financial_setup_pending) AND (monthly_price IS NOT NULL))))"
       },
       {
         "relation": "bookings",
@@ -7604,6 +7798,60 @@
         "deferrable": false,
         "deferred": false,
         "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "resident_onboardings_completion_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((step < 5) AND (completed_at IS NULL) AND (acknowledged_at IS NULL) AND (terms_version IS NULL) AND (privacy_version IS NULL)) OR ((step = 5) AND (completed_at IS NOT NULL) AND (acknowledged_at IS NOT NULL) AND (terms_version IS NOT NULL) AND (privacy_version IS NOT NULL))))"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "resident_onboardings_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "resident_onboardings_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (resident_id, organization_id)"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "resident_onboardings_profile_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((((profile_review IS NULL) AND (profile_issue IS NULL) AND (profile_reviewed_at IS NULL) AND (step < 2)) OR ((profile_review = 'CONFIRMED'::text) AND (profile_issue IS NULL) AND (profile_reviewed_at IS NOT NULL)) OR ((profile_review = 'REPORTED'::text) AND ((length(profile_issue) >= 3) AND (length(profile_issue) <= 1000)) AND (profile_reviewed_at IS NOT NULL))) IS TRUE))"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "resident_onboardings_progress_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((step >= 0) AND (step <= 5)) AND (version >= 1)))"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "resident_onboardings_resident_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (resident_id, organization_id) REFERENCES residents(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
       },
       {
         "relation": "resident_otp_challenges",
@@ -9550,6 +9798,24 @@
         "valid": true,
         "ready": true,
         "definition": "CREATE UNIQUE INDEX resident_deposits_pkey ON public.resident_deposits USING btree (id)"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "resident_onboardings_organization_id_profile_review_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX resident_onboardings_organization_id_profile_review_idx ON public.resident_onboardings USING btree (organization_id, profile_review)"
+      },
+      {
+        "relation": "resident_onboardings",
+        "name": "resident_onboardings_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX resident_onboardings_pkey ON public.resident_onboardings USING btree (resident_id, organization_id)"
       },
       {
         "relation": "resident_otp_challenges",
@@ -13082,6 +13348,21 @@
         "extension": "btree_gist"
       },
       {
+        "signature": "guard_pending_finance_invoice()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nBEGIN\n -- Historical issued invoices remain settleable; only generation/reconfiguration/issuance is gated.\n IF TG_OP = 'UPDATE' THEN\n   IF NEW.status = 'CANCELLED' OR (OLD.status <> 'DRAFT' AND NEW.status <> 'DRAFT'\n     AND NEW.booking_id IS NOT DISTINCT FROM OLD.booking_id AND NEW.resident_id=OLD.resident_id\n     AND NEW.organization_id=OLD.organization_id AND NEW.period_start=OLD.period_start AND NEW.amount=OLD.amount)\n   THEN RETURN NEW; END IF;\n END IF;\n IF EXISTS (SELECT 1 FROM bookings b WHERE b.organization_id=NEW.organization_id\n   AND ((NEW.booking_id IS NOT NULL AND b.id=NEW.booking_id)\n     OR (NEW.booking_id IS NULL AND b.resident_id=NEW.resident_id AND b.status <> 'CANCELLED'))\n   AND (b.financial_setup_pending OR (b.billing_from_month IS NOT NULL AND NEW.period_start < b.billing_from_month)))\n THEN RAISE EXCEPTION 'Financial setup pending or billing month not authorized' USING ERRCODE='23514'; END IF;\n RETURN NEW;\nEND ",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
+      },
+      {
         "signature": "int2_dist(smallint, smallint)",
         "owner": "postgres",
         "language": "c",
@@ -14148,6 +14429,14 @@
         "extension": null
       },
       {
+        "name": "_resident_onboardings",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_resident_otp_challenges",
         "type": "b",
         "category": "A",
@@ -14580,6 +14869,14 @@
         "extension": null
       },
       {
+        "name": "resident_onboardings",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "resident_otp_challenges",
         "type": "c",
         "category": "C",
@@ -14792,6 +15089,12 @@
         "name": "invoice_voids_immutable",
         "enabled": "O",
         "definition": "CREATE TRIGGER invoice_voids_immutable BEFORE DELETE OR UPDATE ON public.invoice_voids FOR EACH ROW EXECUTE FUNCTION finance_forbid_correction_change()"
+      },
+      {
+        "relation": "invoices",
+        "name": "invoices_finance_readiness_guard",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER invoices_finance_readiness_guard BEFORE INSERT OR UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION guard_pending_finance_invoice()"
       },
       {
         "relation": "invoices",

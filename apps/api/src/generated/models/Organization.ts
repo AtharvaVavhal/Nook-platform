@@ -331,6 +331,7 @@ export type OrganizationWhereInput = {
   residentAccounts?: Prisma.ResidentAccountListRelationFilter
   residentOtpChallenges?: Prisma.ResidentOtpChallengeListRelationFilter
   residentSessions?: Prisma.ResidentSessionListRelationFilter
+  residentOnboardings?: Prisma.ResidentOnboardingListRelationFilter
   registrationSettings?: Prisma.XOR<Prisma.RegistrationSettingsNullableScalarRelationFilter, Prisma.RegistrationSettingsWhereInput> | null
   registrationApplications?: Prisma.RegistrationApplicationListRelationFilter
   registrationCodes?: Prisma.RegistrationCodeListRelationFilter
@@ -381,6 +382,7 @@ export type OrganizationOrderByWithRelationInput = {
   residentAccounts?: Prisma.ResidentAccountOrderByRelationAggregateInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeOrderByRelationAggregateInput
   residentSessions?: Prisma.ResidentSessionOrderByRelationAggregateInput
+  residentOnboardings?: Prisma.ResidentOnboardingOrderByRelationAggregateInput
   registrationSettings?: Prisma.RegistrationSettingsOrderByWithRelationInput
   registrationApplications?: Prisma.RegistrationApplicationOrderByRelationAggregateInput
   registrationCodes?: Prisma.RegistrationCodeOrderByRelationAggregateInput
@@ -434,6 +436,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   residentAccounts?: Prisma.ResidentAccountListRelationFilter
   residentOtpChallenges?: Prisma.ResidentOtpChallengeListRelationFilter
   residentSessions?: Prisma.ResidentSessionListRelationFilter
+  residentOnboardings?: Prisma.ResidentOnboardingListRelationFilter
   registrationSettings?: Prisma.XOR<Prisma.RegistrationSettingsNullableScalarRelationFilter, Prisma.RegistrationSettingsWhereInput> | null
   registrationApplications?: Prisma.RegistrationApplicationListRelationFilter
   registrationCodes?: Prisma.RegistrationCodeListRelationFilter
@@ -530,6 +533,7 @@ export type OrganizationCreateInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -580,6 +584,7 @@ export type OrganizationUncheckedCreateInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -630,6 +635,7 @@ export type OrganizationUpdateInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -680,6 +686,7 @@ export type OrganizationUncheckedUpdateInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1202,6 +1209,20 @@ export type OrganizationUpdateOneRequiredWithoutResidentAccountsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutResidentAccountsInput, Prisma.OrganizationUpdateWithoutResidentAccountsInput>, Prisma.OrganizationUncheckedUpdateWithoutResidentAccountsInput>
 }
 
+export type OrganizationCreateNestedOneWithoutResidentOnboardingsInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutResidentOnboardingsInput, Prisma.OrganizationUncheckedCreateWithoutResidentOnboardingsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutResidentOnboardingsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+}
+
+export type OrganizationUpdateOneRequiredWithoutResidentOnboardingsNestedInput = {
+  create?: Prisma.XOR<Prisma.OrganizationCreateWithoutResidentOnboardingsInput, Prisma.OrganizationUncheckedCreateWithoutResidentOnboardingsInput>
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutResidentOnboardingsInput
+  upsert?: Prisma.OrganizationUpsertWithoutResidentOnboardingsInput
+  connect?: Prisma.OrganizationWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OrganizationUpdateToOneWithWhereWithoutResidentOnboardingsInput, Prisma.OrganizationUpdateWithoutResidentOnboardingsInput>, Prisma.OrganizationUncheckedUpdateWithoutResidentOnboardingsInput>
+}
+
 export type OrganizationCreateNestedOneWithoutResidentOtpChallengesInput = {
   create?: Prisma.XOR<Prisma.OrganizationCreateWithoutResidentOtpChallengesInput, Prisma.OrganizationUncheckedCreateWithoutResidentOtpChallengesInput>
   connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutResidentOtpChallengesInput
@@ -1329,6 +1350,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -1378,6 +1400,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1443,6 +1466,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -1492,6 +1516,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1541,6 +1566,7 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -1590,6 +1616,7 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1655,6 +1682,7 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -1704,6 +1732,7 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1753,6 +1782,7 @@ export type OrganizationCreateWithoutPropertiesInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -1802,6 +1832,7 @@ export type OrganizationUncheckedCreateWithoutPropertiesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1867,6 +1898,7 @@ export type OrganizationUpdateWithoutPropertiesInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -1916,6 +1948,7 @@ export type OrganizationUncheckedUpdateWithoutPropertiesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1965,6 +1998,7 @@ export type OrganizationCreateWithoutResidentsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -2014,6 +2048,7 @@ export type OrganizationUncheckedCreateWithoutResidentsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2079,6 +2114,7 @@ export type OrganizationUpdateWithoutResidentsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -2128,6 +2164,7 @@ export type OrganizationUncheckedUpdateWithoutResidentsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2177,6 +2214,7 @@ export type OrganizationCreateWithoutBookingsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -2226,6 +2264,7 @@ export type OrganizationUncheckedCreateWithoutBookingsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2291,6 +2330,7 @@ export type OrganizationUpdateWithoutBookingsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -2340,6 +2380,7 @@ export type OrganizationUncheckedUpdateWithoutBookingsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2389,6 +2430,7 @@ export type OrganizationCreateWithoutResidentDepositsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -2438,6 +2480,7 @@ export type OrganizationUncheckedCreateWithoutResidentDepositsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2503,6 +2546,7 @@ export type OrganizationUpdateWithoutResidentDepositsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -2552,6 +2596,7 @@ export type OrganizationUncheckedUpdateWithoutResidentDepositsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2601,6 +2646,7 @@ export type OrganizationCreateWithoutVacatingNoticesInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -2650,6 +2696,7 @@ export type OrganizationUncheckedCreateWithoutVacatingNoticesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2715,6 +2762,7 @@ export type OrganizationUpdateWithoutVacatingNoticesInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -2764,6 +2812,7 @@ export type OrganizationUncheckedUpdateWithoutVacatingNoticesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2813,6 +2862,7 @@ export type OrganizationCreateWithoutAdmissionsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -2862,6 +2912,7 @@ export type OrganizationUncheckedCreateWithoutAdmissionsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2927,6 +2978,7 @@ export type OrganizationUpdateWithoutAdmissionsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -2976,6 +3028,7 @@ export type OrganizationUncheckedUpdateWithoutAdmissionsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3025,6 +3078,7 @@ export type OrganizationCreateWithoutEnquiriesInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -3074,6 +3128,7 @@ export type OrganizationUncheckedCreateWithoutEnquiriesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3139,6 +3194,7 @@ export type OrganizationUpdateWithoutEnquiriesInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -3188,6 +3244,7 @@ export type OrganizationUncheckedUpdateWithoutEnquiriesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3237,6 +3294,7 @@ export type OrganizationCreateWithoutCheckInsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -3286,6 +3344,7 @@ export type OrganizationUncheckedCreateWithoutCheckInsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3351,6 +3410,7 @@ export type OrganizationUpdateWithoutCheckInsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -3400,6 +3460,7 @@ export type OrganizationUncheckedUpdateWithoutCheckInsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3449,6 +3510,7 @@ export type OrganizationCreateWithoutCheckOutsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -3498,6 +3560,7 @@ export type OrganizationUncheckedCreateWithoutCheckOutsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3563,6 +3626,7 @@ export type OrganizationUpdateWithoutCheckOutsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -3612,6 +3676,7 @@ export type OrganizationUncheckedUpdateWithoutCheckOutsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3661,6 +3726,7 @@ export type OrganizationCreateWithoutInvoicesInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -3710,6 +3776,7 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3775,6 +3842,7 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -3824,6 +3892,7 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3873,6 +3942,7 @@ export type OrganizationCreateWithoutPaymentsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -3922,6 +3992,7 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3987,6 +4058,7 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -4036,6 +4108,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4085,6 +4158,7 @@ export type OrganizationCreateWithoutPaymentReversalsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -4134,6 +4208,7 @@ export type OrganizationUncheckedCreateWithoutPaymentReversalsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4199,6 +4274,7 @@ export type OrganizationUpdateWithoutPaymentReversalsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -4248,6 +4324,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentReversalsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4297,6 +4374,7 @@ export type OrganizationCreateWithoutInvoiceAdjustmentsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -4346,6 +4424,7 @@ export type OrganizationUncheckedCreateWithoutInvoiceAdjustmentsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4411,6 +4490,7 @@ export type OrganizationUpdateWithoutInvoiceAdjustmentsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -4460,6 +4540,7 @@ export type OrganizationUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4509,6 +4590,7 @@ export type OrganizationCreateWithoutInvoiceVoidsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -4558,6 +4640,7 @@ export type OrganizationUncheckedCreateWithoutInvoiceVoidsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4623,6 +4706,7 @@ export type OrganizationUpdateWithoutInvoiceVoidsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -4672,6 +4756,7 @@ export type OrganizationUncheckedUpdateWithoutInvoiceVoidsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4721,6 +4806,7 @@ export type OrganizationCreateWithoutPaymentIdempotencyKeysInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -4770,6 +4856,7 @@ export type OrganizationUncheckedCreateWithoutPaymentIdempotencyKeysInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4835,6 +4922,7 @@ export type OrganizationUpdateWithoutPaymentIdempotencyKeysInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -4884,6 +4972,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentIdempotencyKeysInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4933,6 +5022,7 @@ export type OrganizationCreateWithoutCorrectionProposalsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -4982,6 +5072,7 @@ export type OrganizationUncheckedCreateWithoutCorrectionProposalsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5047,6 +5138,7 @@ export type OrganizationUpdateWithoutCorrectionProposalsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -5096,6 +5188,7 @@ export type OrganizationUncheckedUpdateWithoutCorrectionProposalsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5145,6 +5238,7 @@ export type OrganizationCreateWithoutCorrectionReceiptsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -5194,6 +5288,7 @@ export type OrganizationUncheckedCreateWithoutCorrectionReceiptsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5259,6 +5354,7 @@ export type OrganizationUpdateWithoutCorrectionReceiptsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -5308,6 +5404,7 @@ export type OrganizationUncheckedUpdateWithoutCorrectionReceiptsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5357,6 +5454,7 @@ export type OrganizationCreateWithoutCorrectionFinanceLinksInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -5406,6 +5504,7 @@ export type OrganizationUncheckedCreateWithoutCorrectionFinanceLinksInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5471,6 +5570,7 @@ export type OrganizationUpdateWithoutCorrectionFinanceLinksInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -5520,6 +5620,7 @@ export type OrganizationUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5569,6 +5670,7 @@ export type OrganizationCreateWithoutStayAssignmentsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -5618,6 +5720,7 @@ export type OrganizationUncheckedCreateWithoutStayAssignmentsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5683,6 +5786,7 @@ export type OrganizationUpdateWithoutStayAssignmentsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -5732,6 +5836,7 @@ export type OrganizationUncheckedUpdateWithoutStayAssignmentsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5781,6 +5886,7 @@ export type OrganizationCreateWithoutTransfersInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -5830,6 +5936,7 @@ export type OrganizationUncheckedCreateWithoutTransfersInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5895,6 +6002,7 @@ export type OrganizationUpdateWithoutTransfersInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -5944,6 +6052,7 @@ export type OrganizationUncheckedUpdateWithoutTransfersInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5993,6 +6102,7 @@ export type OrganizationCreateWithoutAssignmentReplacementsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -6042,6 +6152,7 @@ export type OrganizationUncheckedCreateWithoutAssignmentReplacementsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6107,6 +6218,7 @@ export type OrganizationUpdateWithoutAssignmentReplacementsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -6156,6 +6268,7 @@ export type OrganizationUncheckedUpdateWithoutAssignmentReplacementsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6205,6 +6318,7 @@ export type OrganizationCreateWithoutTransferFinanceReviewsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -6254,6 +6368,7 @@ export type OrganizationUncheckedCreateWithoutTransferFinanceReviewsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6319,6 +6434,7 @@ export type OrganizationUpdateWithoutTransferFinanceReviewsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -6368,6 +6484,7 @@ export type OrganizationUncheckedUpdateWithoutTransferFinanceReviewsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6417,6 +6534,7 @@ export type OrganizationCreateWithoutResidentAccountsInput = {
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -6466,6 +6584,7 @@ export type OrganizationUncheckedCreateWithoutResidentAccountsInput = {
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6531,6 +6650,7 @@ export type OrganizationUpdateWithoutResidentAccountsInput = {
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -6578,6 +6698,223 @@ export type OrganizationUncheckedUpdateWithoutResidentAccountsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutOrganizationNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
+  registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
+  registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
+  registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
+  registrationSessions?: Prisma.RegistrationSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationCreateWithoutResidentOnboardingsInput = {
+  id?: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  publicId?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
+  residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
+  vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
+  correctionProposals?: Prisma.CorrectionProposalCreateNestedManyWithoutOrganizationInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptCreateNestedManyWithoutOrganizationInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutOrganizationInput
+  stayAssignments?: Prisma.StayAssignmentCreateNestedManyWithoutOrganizationInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput
+  properties?: Prisma.PropertyCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutOrganizationInput
+  residents?: Prisma.ResidentCreateNestedManyWithoutOrganizationInput
+  enquiries?: Prisma.EnquiryCreateNestedManyWithoutOrganizationInput
+  bookings?: Prisma.BookingCreateNestedManyWithoutOrganizationInput
+  admissions?: Prisma.AdmissionCreateNestedManyWithoutOrganizationInput
+  checkIns?: Prisma.CheckInCreateNestedManyWithoutOrganizationInput
+  checkOuts?: Prisma.CheckOutCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput
+  paymentIdempotencyKeys?: Prisma.PaymentIdempotencyKeyCreateNestedManyWithoutOrganizationInput
+  paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutOrganizationInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutOrganizationInput
+  invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutOrganizationInput
+  residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
+  residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
+  residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
+  registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
+  registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
+  registrationSessions?: Prisma.RegistrationSessionCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationUncheckedCreateWithoutResidentOnboardingsInput = {
+  id?: string
+  name: string
+  status?: $Enums.OrganizationStatus
+  publicId?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  pendingActivation?: boolean
+  suspendedAt?: Date | string | null
+  suspensionKind?: string | null
+  suspensionReason?: string | null
+  invoicingFromMonth?: string | null
+  contactName?: string | null
+  contactPhone?: string | null
+  contactEmail?: string | null
+  city?: string | null
+  bedCapacity?: number | null
+  residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
+  vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutOrganizationInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedCreateNestedManyWithoutOrganizationInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutOrganizationInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedCreateNestedManyWithoutOrganizationInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutOrganizationInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput
+  properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutOrganizationInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutOrganizationInput
+  residents?: Prisma.ResidentUncheckedCreateNestedManyWithoutOrganizationInput
+  enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutOrganizationInput
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutOrganizationInput
+  admissions?: Prisma.AdmissionUncheckedCreateNestedManyWithoutOrganizationInput
+  checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutOrganizationInput
+  checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutOrganizationInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentIdempotencyKeys?: Prisma.PaymentIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput
+  paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutOrganizationInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutOrganizationInput
+  residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
+  residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
+  registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
+  registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
+  registrationSessions?: Prisma.RegistrationSessionUncheckedCreateNestedManyWithoutOrganizationInput
+}
+
+export type OrganizationCreateOrConnectWithoutResidentOnboardingsInput = {
+  where: Prisma.OrganizationWhereUniqueInput
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutResidentOnboardingsInput, Prisma.OrganizationUncheckedCreateWithoutResidentOnboardingsInput>
+}
+
+export type OrganizationUpsertWithoutResidentOnboardingsInput = {
+  update: Prisma.XOR<Prisma.OrganizationUpdateWithoutResidentOnboardingsInput, Prisma.OrganizationUncheckedUpdateWithoutResidentOnboardingsInput>
+  create: Prisma.XOR<Prisma.OrganizationCreateWithoutResidentOnboardingsInput, Prisma.OrganizationUncheckedCreateWithoutResidentOnboardingsInput>
+  where?: Prisma.OrganizationWhereInput
+}
+
+export type OrganizationUpdateToOneWithWhereWithoutResidentOnboardingsInput = {
+  where?: Prisma.OrganizationWhereInput
+  data: Prisma.XOR<Prisma.OrganizationUpdateWithoutResidentOnboardingsInput, Prisma.OrganizationUncheckedUpdateWithoutResidentOnboardingsInput>
+}
+
+export type OrganizationUpdateWithoutResidentOnboardingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
+  vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUpdateManyWithoutOrganizationNestedInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUpdateManyWithoutOrganizationNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUpdateManyWithoutOrganizationNestedInput
+  stayAssignments?: Prisma.StayAssignmentUpdateManyWithoutOrganizationNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput
+  properties?: Prisma.PropertyUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutOrganizationNestedInput
+  residents?: Prisma.ResidentUpdateManyWithoutOrganizationNestedInput
+  enquiries?: Prisma.EnquiryUpdateManyWithoutOrganizationNestedInput
+  bookings?: Prisma.BookingUpdateManyWithoutOrganizationNestedInput
+  admissions?: Prisma.AdmissionUpdateManyWithoutOrganizationNestedInput
+  checkIns?: Prisma.CheckInUpdateManyWithoutOrganizationNestedInput
+  checkOuts?: Prisma.CheckOutUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput
+  paymentIdempotencyKeys?: Prisma.PaymentIdempotencyKeyUpdateManyWithoutOrganizationNestedInput
+  paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutOrganizationNestedInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutOrganizationNestedInput
+  invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutOrganizationNestedInput
+  residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
+  residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
+  residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
+  registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
+  registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
+  registrationSessions?: Prisma.RegistrationSessionUpdateManyWithoutOrganizationNestedInput
+}
+
+export type OrganizationUncheckedUpdateWithoutResidentOnboardingsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
+  vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutOrganizationNestedInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedUpdateManyWithoutOrganizationNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutOrganizationNestedInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutOrganizationNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput
+  properties?: Prisma.PropertyUncheckedUpdateManyWithoutOrganizationNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput
+  residents?: Prisma.ResidentUncheckedUpdateManyWithoutOrganizationNestedInput
+  enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutOrganizationNestedInput
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutOrganizationNestedInput
+  admissions?: Prisma.AdmissionUncheckedUpdateManyWithoutOrganizationNestedInput
+  checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutOrganizationNestedInput
+  checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentIdempotencyKeys?: Prisma.PaymentIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput
+  paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
@@ -6629,6 +6966,7 @@ export type OrganizationCreateWithoutResidentOtpChallengesInput = {
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutOrganizationInput
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -6678,6 +7016,7 @@ export type OrganizationUncheckedCreateWithoutResidentOtpChallengesInput = {
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutOrganizationInput
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6743,6 +7082,7 @@ export type OrganizationUpdateWithoutResidentOtpChallengesInput = {
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutOrganizationNestedInput
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -6792,6 +7132,7 @@ export type OrganizationUncheckedUpdateWithoutResidentOtpChallengesInput = {
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutOrganizationNestedInput
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6841,6 +7182,7 @@ export type OrganizationCreateWithoutResidentSessionsInput = {
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutOrganizationInput
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -6890,6 +7232,7 @@ export type OrganizationUncheckedCreateWithoutResidentSessionsInput = {
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutOrganizationInput
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6955,6 +7298,7 @@ export type OrganizationUpdateWithoutResidentSessionsInput = {
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutOrganizationNestedInput
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -7004,6 +7348,7 @@ export type OrganizationUncheckedUpdateWithoutResidentSessionsInput = {
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutOrganizationNestedInput
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7054,6 +7399,7 @@ export type OrganizationCreateWithoutRegistrationSettingsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
   registrationSessions?: Prisma.RegistrationSessionCreateNestedManyWithoutOrganizationInput
@@ -7103,6 +7449,7 @@ export type OrganizationUncheckedCreateWithoutRegistrationSettingsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSessions?: Prisma.RegistrationSessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7168,6 +7515,7 @@ export type OrganizationUpdateWithoutRegistrationSettingsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
   registrationSessions?: Prisma.RegistrationSessionUpdateManyWithoutOrganizationNestedInput
@@ -7217,6 +7565,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrationSettingsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSessions?: Prisma.RegistrationSessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7266,6 +7615,7 @@ export type OrganizationCreateWithoutRegistrationApplicationsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
   registrationSessions?: Prisma.RegistrationSessionCreateNestedManyWithoutOrganizationInput
@@ -7315,6 +7665,7 @@ export type OrganizationUncheckedCreateWithoutRegistrationApplicationsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSessions?: Prisma.RegistrationSessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7380,6 +7731,7 @@ export type OrganizationUpdateWithoutRegistrationApplicationsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
   registrationSessions?: Prisma.RegistrationSessionUpdateManyWithoutOrganizationNestedInput
@@ -7429,6 +7781,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrationApplicationsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSessions?: Prisma.RegistrationSessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7478,6 +7831,7 @@ export type OrganizationCreateWithoutRegistrationCodesInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationSessions?: Prisma.RegistrationSessionCreateNestedManyWithoutOrganizationInput
@@ -7527,6 +7881,7 @@ export type OrganizationUncheckedCreateWithoutRegistrationCodesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSessions?: Prisma.RegistrationSessionUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7592,6 +7947,7 @@ export type OrganizationUpdateWithoutRegistrationCodesInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationSessions?: Prisma.RegistrationSessionUpdateManyWithoutOrganizationNestedInput
@@ -7641,6 +7997,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrationCodesInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSessions?: Prisma.RegistrationSessionUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7690,6 +8047,7 @@ export type OrganizationCreateWithoutRegistrationSessionsInput = {
   residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput
@@ -7739,6 +8097,7 @@ export type OrganizationUncheckedCreateWithoutRegistrationSessionsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7804,6 +8163,7 @@ export type OrganizationUpdateWithoutRegistrationSessionsInput = {
   residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput
@@ -7853,6 +8213,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrationSessionsInput = {
   residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput
   registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7891,6 +8252,7 @@ export type OrganizationCountOutputType = {
   residentAccounts: number
   residentOtpChallenges: number
   residentSessions: number
+  residentOnboardings: number
   registrationApplications: number
   registrationCodes: number
   registrationSessions: number
@@ -7924,6 +8286,7 @@ export type OrganizationCountOutputTypeSelect<ExtArgs extends runtime.Types.Exte
   residentAccounts?: boolean | OrganizationCountOutputTypeCountResidentAccountsArgs
   residentOtpChallenges?: boolean | OrganizationCountOutputTypeCountResidentOtpChallengesArgs
   residentSessions?: boolean | OrganizationCountOutputTypeCountResidentSessionsArgs
+  residentOnboardings?: boolean | OrganizationCountOutputTypeCountResidentOnboardingsArgs
   registrationApplications?: boolean | OrganizationCountOutputTypeCountRegistrationApplicationsArgs
   registrationCodes?: boolean | OrganizationCountOutputTypeCountRegistrationCodesArgs
   registrationSessions?: boolean | OrganizationCountOutputTypeCountRegistrationSessionsArgs
@@ -8131,6 +8494,13 @@ export type OrganizationCountOutputTypeCountResidentSessionsArgs<ExtArgs extends
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountResidentOnboardingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResidentOnboardingWhereInput
+}
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountRegistrationApplicationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.RegistrationApplicationWhereInput
 }
@@ -8194,6 +8564,7 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   residentAccounts?: boolean | Prisma.Organization$residentAccountsArgs<ExtArgs>
   residentOtpChallenges?: boolean | Prisma.Organization$residentOtpChallengesArgs<ExtArgs>
   residentSessions?: boolean | Prisma.Organization$residentSessionsArgs<ExtArgs>
+  residentOnboardings?: boolean | Prisma.Organization$residentOnboardingsArgs<ExtArgs>
   registrationSettings?: boolean | Prisma.Organization$registrationSettingsArgs<ExtArgs>
   registrationApplications?: boolean | Prisma.Organization$registrationApplicationsArgs<ExtArgs>
   registrationCodes?: boolean | Prisma.Organization$registrationCodesArgs<ExtArgs>
@@ -8287,6 +8658,7 @@ export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.Interna
   residentAccounts?: boolean | Prisma.Organization$residentAccountsArgs<ExtArgs>
   residentOtpChallenges?: boolean | Prisma.Organization$residentOtpChallengesArgs<ExtArgs>
   residentSessions?: boolean | Prisma.Organization$residentSessionsArgs<ExtArgs>
+  residentOnboardings?: boolean | Prisma.Organization$residentOnboardingsArgs<ExtArgs>
   registrationSettings?: boolean | Prisma.Organization$registrationSettingsArgs<ExtArgs>
   registrationApplications?: boolean | Prisma.Organization$registrationApplicationsArgs<ExtArgs>
   registrationCodes?: boolean | Prisma.Organization$registrationCodesArgs<ExtArgs>
@@ -8326,6 +8698,7 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     residentAccounts: Prisma.$ResidentAccountPayload<ExtArgs>[]
     residentOtpChallenges: Prisma.$ResidentOtpChallengePayload<ExtArgs>[]
     residentSessions: Prisma.$ResidentSessionPayload<ExtArgs>[]
+    residentOnboardings: Prisma.$ResidentOnboardingPayload<ExtArgs>[]
     registrationSettings: Prisma.$RegistrationSettingsPayload<ExtArgs> | null
     registrationApplications: Prisma.$RegistrationApplicationPayload<ExtArgs>[]
     registrationCodes: Prisma.$RegistrationCodePayload<ExtArgs>[]
@@ -8778,6 +9151,7 @@ export interface Prisma__OrganizationClient<T, Null = never, ExtArgs extends run
   residentAccounts<T extends Prisma.Organization$residentAccountsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$residentAccountsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   residentOtpChallenges<T extends Prisma.Organization$residentOtpChallengesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$residentOtpChallengesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentOtpChallengePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   residentSessions<T extends Prisma.Organization$residentSessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$residentSessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  residentOnboardings<T extends Prisma.Organization$residentOnboardingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$residentOnboardingsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentOnboardingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   registrationSettings<T extends Prisma.Organization$registrationSettingsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$registrationSettingsArgs<ExtArgs>>): Prisma.Prisma__RegistrationSettingsClient<runtime.Types.Result.GetResult<Prisma.$RegistrationSettingsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   registrationApplications<T extends Prisma.Organization$registrationApplicationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$registrationApplicationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistrationApplicationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   registrationCodes<T extends Prisma.Organization$registrationCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Organization$registrationCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RegistrationCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -9865,6 +10239,30 @@ export type Organization$residentSessionsArgs<ExtArgs extends runtime.Types.Exte
   take?: number
   skip?: number
   distinct?: Prisma.ResidentSessionScalarFieldEnum | Prisma.ResidentSessionScalarFieldEnum[]
+}
+
+/**
+ * Organization.residentOnboardings
+ */
+export type Organization$residentOnboardingsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResidentOnboarding
+   */
+  select?: Prisma.ResidentOnboardingSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResidentOnboarding
+   */
+  omit?: Prisma.ResidentOnboardingOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResidentOnboardingInclude<ExtArgs> | null
+  where?: Prisma.ResidentOnboardingWhereInput
+  orderBy?: Prisma.ResidentOnboardingOrderByWithRelationInput | Prisma.ResidentOnboardingOrderByWithRelationInput[]
+  cursor?: Prisma.ResidentOnboardingWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResidentOnboardingScalarFieldEnum | Prisma.ResidentOnboardingScalarFieldEnum[]
 }
 
 /**

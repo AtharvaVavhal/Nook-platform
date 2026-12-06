@@ -1,5 +1,10 @@
 # Importing existing residents
 
+For the release `40ee0d8` onboarding workflow, including supported opening security deposits,
+use [Existing-resident onboarding](EXISTING_RESIDENT_ONBOARDING.md) and
+`scripts/ops/onboard-existing-residents.mjs`. The instructions below describe the older importer,
+which intentionally leaves both deposits and rent balances outside Nook.
+
 Tool: `scripts/ops/import-residents.ts`. Template: `resident-import-template.csv`.
 It uses the ordinary API as the OWNER and never writes to the database directly.
 
@@ -21,8 +26,9 @@ Rows are residents who have already moved in. At most 500 rows.
 
 ## What is not imported
 
-`opening_balance` and `deposit_held` are checked, totalled and listed per resident in `balances-outside-nook.csv` only. Nook has no opening-balance feature, so nothing is
-invoiced, paid or recorded for them. Keep them in the hostel's own record until an approved method exists.
+`opening_balance` and `deposit_held` are checked, totalled and listed per resident in `balances-outside-nook.csv` only. This older importer has no opening-balance support, so nothing is
+invoiced, paid or recorded for them by this older tool. The current API supports opening security deposits,
+but still has no dedicated opening-rent-balance operation; see the current workflow above.
 Do not generate invoices for months already settled outside Nook.
 
 ## Steps

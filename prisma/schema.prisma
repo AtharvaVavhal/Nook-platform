@@ -148,6 +148,7 @@ model Organization {
   residentAccounts         ResidentAccount[]
   residentOtpChallenges    ResidentOtpChallenge[]
   residentSessions         ResidentSession[]
+  residentOnboardings      ResidentOnboarding[]
   registrationSettings     RegistrationSettings?
   registrationApplications RegistrationApplication[]
   registrationCodes        RegistrationCode[]
@@ -264,7 +265,7 @@ model Property {
   enquiries      Enquiry[]
   admissions     Admission[]
 
-    @@unique([id, organizationId])
+  @@unique([id, organizationId])
   @@map("properties")
 }
 
@@ -369,6 +370,7 @@ model Resident {
   invoices                   Invoice[]
   payments                   Payment[]
   portalAccounts             ResidentAccount[]
+  portalOnboarding           ResidentOnboarding?
   registrations              RegistrationApplication[]   @relation("RegistrationResident")
   registrationMatches        RegistrationApplication[]   @relation("RegistrationExistingResident")
 
@@ -391,10 +393,13 @@ model Booking {
   residentId             String                      @map("resident_id") @db.Uuid
   bedId                  String                      @map("bed_id") @db.Uuid
   startDate              DateTime                    @map("start_date") @db.Timestamptz(6)
-  endDate                DateTime                    @map("end_date") @db.Timestamptz(6)
+  endDate                DateTime?                   @map("end_date") @db.Timestamptz(6)
   status                 BookingStatus               @default(CONFIRMED)
   paymentStatus          PaymentStatus               @default(PENDING) @map("payment_status")
-  monthlyPrice           Decimal                     @map("monthly_price") @db.Decimal(10, 2)
+  financialSetupPending  Boolean                     @default(false) @map("financial_setup_pending")
+  billingFromMonth       DateTime?                   @map("billing_from_month") @db.Date
+  financialSetup         Json?                       @map("financial_setup")
+  monthlyPrice           Decimal?                    @map("monthly_price") @db.Decimal(10, 2)
   notes                  String?
   createdAt              DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt              DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
@@ -451,49 +456,50 @@ model ResidentDeposit {
   booking         Booking              @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
   transactions    DepositTransaction[]
 
-@@unique([id, organizationId])
+  @@unique([id, organizationId])
   @@unique([bookingId, organizationId])
   @@map("resident_deposits")
 }
+
 model VacatingNotice {
-  id                        String                @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId            String                @map("organization_id") @db.Uuid
-  residentId                String                @map("resident_id") @db.Uuid
-  bookingId                 String                @map("booking_id") @db.Uuid
-  checkInId                 String?               @map("check_in_id") @db.Uuid
+  id             String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId String  @map("organization_id") @db.Uuid
+  residentId     String  @map("resident_id") @db.Uuid
+  bookingId      String  @map("booking_id") @db.Uuid
+  checkInId      String? @map("check_in_id") @db.Uuid
 
-  submittedAt               DateTime              @map("submitted_at") @db.Timestamptz(6)
-  receivedAt                DateTime?             @map("received_at") @db.Timestamptz(6)
-  intendedDepartureDate     DateTime              @map("intended_departure_date") @db.Date
-  noticePeriodDays          Int                   @default(30) @map("notice_period_days")
-  noticeCompletionDate      DateTime              @map("notice_completion_date") @db.Date
+  submittedAt           DateTime  @map("submitted_at") @db.Timestamptz(6)
+  receivedAt            DateTime? @map("received_at") @db.Timestamptz(6)
+  intendedDepartureDate DateTime  @map("intended_departure_date") @db.Date
+  noticePeriodDays      Int       @default(30) @map("notice_period_days")
+  noticeCompletionDate  DateTime  @map("notice_completion_date") @db.Date
 
-  status                    VacatingNoticeStatus  @default(PENDING)
+  status VacatingNoticeStatus @default(PENDING)
 
-  waiverReason              String?               @map("waiver_reason")
-  waivedBy                  String?               @map("waived_by") @db.Uuid
-  waivedAt                  DateTime?             @map("waived_at") @db.Timestamptz(6)
+  waiverReason String?   @map("waiver_reason")
+  waivedBy     String?   @map("waived_by") @db.Uuid
+  waivedAt     DateTime? @map("waived_at") @db.Timestamptz(6)
 
-  modificationRequestedAt   DateTime?             @map("modification_requested_at") @db.Timestamptz(6)
-  modificationReason        String?               @map("modification_reason")
-  modifiedDepartureDate     DateTime?             @map("modified_departure_date") @db.Date
+  modificationRequestedAt DateTime? @map("modification_requested_at") @db.Timestamptz(6)
+  modificationReason      String?   @map("modification_reason")
+  modifiedDepartureDate   DateTime? @map("modified_departure_date") @db.Date
 
-  withdrawalRequestedAt     DateTime?             @map("withdrawal_requested_at") @db.Timestamptz(6)
-  withdrawalReason          String?               @map("withdrawal_reason")
+  withdrawalRequestedAt DateTime? @map("withdrawal_requested_at") @db.Timestamptz(6)
+  withdrawalReason      String?   @map("withdrawal_reason")
 
-  enteredBy                 String?               @map("entered_by") @db.Uuid
-  enteredAt                 DateTime?             @map("entered_at") @db.Timestamptz(6)
-  offlineReason             String?               @map("offline_reason")
+  enteredBy     String?   @map("entered_by") @db.Uuid
+  enteredAt     DateTime? @map("entered_at") @db.Timestamptz(6)
+  offlineReason String?   @map("offline_reason")
 
-  createdAt                 DateTime              @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                 DateTime              @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
 
-  organization Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  resident     Resident              @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  booking      Booking               @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  checkIn      CheckIn?              @relation(fields: [checkInId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  waiverActor  User?                 @relation("VacatingNoticeWaiver", fields: [waivedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  enteredByUser User?               @relation("VacatingNoticeEnteredBy", fields: [enteredBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  organization  Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident      Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  booking       Booking      @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  checkIn       CheckIn?     @relation(fields: [checkInId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  waiverActor   User?        @relation("VacatingNoticeWaiver", fields: [waivedBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  enteredByUser User?        @relation("VacatingNoticeEnteredBy", fields: [enteredBy], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@index([organizationId, residentId])
   @@index([organizationId, status])
@@ -503,6 +509,7 @@ model VacatingNotice {
   @@index([enteredBy])
   @@map("vacating_notices")
 }
+
 model DepositTransaction {
   id                    String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
   organizationId        String                 @map("organization_id") @db.Uuid
@@ -1215,6 +1222,29 @@ model ResidentAccount {
   @@unique([id, organizationId])
   @@index([organizationId, residentId])
   @@map("resident_accounts")
+}
+
+/// First portal introduction, independent of account re-provisioning. Never changes the underlying resident, stay or money.
+model ResidentOnboarding {
+  residentId        String       @map("resident_id") @db.Uuid
+  organizationId    String       @map("organization_id") @db.Uuid
+  step              Int          @default(0)
+  version           Int          @default(1)
+  profileReview     String?      @map("profile_review")
+  profileIssue      String?      @map("profile_issue")
+  profileReviewedAt DateTime?    @map("profile_reviewed_at") @db.Timestamptz(6)
+  termsVersion      String?      @map("terms_version")
+  privacyVersion    String?      @map("privacy_version")
+  acknowledgedAt    DateTime?    @map("acknowledged_at") @db.Timestamptz(6)
+  completedAt       DateTime?    @map("completed_at") @db.Timestamptz(6)
+  createdAt         DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  resident          Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([residentId, organizationId])
+  @@index([organizationId, profileReview])
+  @@map("resident_onboardings")
 }
 
 /// One sign-in code. Only a keyed hash of the code is stored. At most one live (unconsumed, not invalidated) challenge per account.

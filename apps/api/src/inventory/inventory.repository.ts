@@ -382,7 +382,15 @@ export class PrismaInventoryRepository implements InventoryRepository {
             ),
           }),
           tx.booking.count({
-            where: { organizationId, bedId, status: 'CONFIRMED', endDate: { gte: new Date() } },
+            where: {
+              organizationId,
+              bedId,
+              status: 'CONFIRMED',
+              OR: [
+                { endDate: { gte: new Date() } },
+                { endDate: null, checkIns: { none: { status: 'CHECKED_OUT' } } },
+              ],
+            },
           }),
           tx.admission.count({
             where: { organizationId, bedId, status: { in: ['PENDING', 'ADMITTED'] } },

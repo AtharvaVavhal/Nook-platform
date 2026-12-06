@@ -114,8 +114,9 @@ export interface StaySummaryBooking {
   roomLabel: string;
   propertyName: string;
   startDate: string;
-  endDate: string;
-  monthlyPrice: string;
+  endDate: string | null;
+  monthlyPrice: string | null;
+  financialSetupPending?: boolean;
   status: string;
   paymentStatus: string;
   extensions: Array<{
@@ -498,11 +499,17 @@ export interface InventorySummary {
 }
 
 export interface Booking {
+  financialSetup?: {
+    outstandingRent?: string;
+    rentBalanceAsOf?: string;
+    arrearsReference?: string;
+  } | null;
+  financialSetupPending?: boolean;
   id: string;
   residentId: string;
   bedId: string;
   startDate: string;
-  endDate: string;
+  endDate: string | null;
   monthlyPrice: string | number;
   status: 'CONFIRMED' | 'CANCELLED';
   paymentStatus: 'PENDING' | 'PAID' | 'OVERDUE' | 'REFUNDED';
@@ -516,7 +523,7 @@ export interface BookingInput {
   residentId: string;
   bedId: string;
   startDate: string;
-  endDate: string;
+  endDate: string | null;
   monthlyPrice: string | number;
   notes?: string | null;
 }
@@ -546,7 +553,7 @@ export interface Admission {
     status: string;
     paymentStatus: string;
     startDate: string;
-    endDate: string;
+    endDate: string | null;
   };
   resident?: { firstName: string; lastName: string; phone?: string | null; email?: string | null };
   bed?: {
@@ -656,7 +663,8 @@ export interface TransferPreview {
   unresolvedDecisions: string[];
   conflicts: Array<{ bedId: string; checkInAt: string; checkOutAt: string | null }>;
   finance: {
-    monthlyPrice: string;
+    monthlyPrice: string | null;
+    financialSetupPending?: boolean;
     sourceReferencePrice: string;
     destinationReferencePrice: string;
     referencePriceDifference: string;

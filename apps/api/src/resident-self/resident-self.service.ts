@@ -1,3 +1,4 @@
+import { Prisma } from '../generated/client.js';
 import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Decimal, todayIst } from '../finance/finance.util.js';
 import { FinanceService, OPEN_STATUSES } from '../finance/finance.service.js';
@@ -44,18 +45,46 @@ export class ResidentSelfService {
   }
 
   async profile(ctx: ResidentAuthContext) {
+    const financialSetupPending =
+      (await this.prisma.db.booking.count({
+        where: {
+          organizationId: ctx.organizationId,
+          residentId: ctx.residentId,
+          financialSetupPending: true,
+          status: { not: 'CANCELLED' },
+        },
+      })) > 0;
     const account = await this.prisma.db.residentAccount.findFirst({
       where: { id: ctx.accountId, residentId: ctx.residentId, organizationId: ctx.organizationId },
       select: {
         phoneE164: true,
         status: true,
         createdAt: true,
-        resident: { select: { firstName: true, lastName: true, status: true } },
+        resident: {
+          select: {
+            firstName: true,
+            lastName: true,
+            status: true,
+            portalOnboarding: { select: { completedAt: true } },
+            admissions: {
+              where: { organizationId: ctx.organizationId, status: 'ADMITTED' },
+              take: 1,
+              select: { id: true },
+            },
+          },
+        },
         organization: { select: { name: true, suspendedAt: true } },
       },
     });
     if (!account) throw notFound();
-    return toProfileDto(account);
+    return {
+      ...toProfileDto(account),
+      ...(financialSetupPending ? { financialSetupPending: true } : {}),
+      onboardingRequired:
+        !ctx.serviceRestricted &&
+        account.resident.admissions.length > 0 &&
+        !account.resident.portalOnboarding?.completedAt,
+    };
   }
 
   async stay(ctx: ResidentAuthContext) {
@@ -71,6 +100,26 @@ export class ResidentSelfService {
   }
 
   async rentSummary(ctx: ResidentAuthContext) {
+    if (
+      await this.prisma.db.booking.count({
+        where: {
+          organizationId: ctx.organizationId,
+          residentId: ctx.residentId,
+          financialSetupPending: true,
+          status: { not: 'CANCELLED' },
+        },
+      })
+    )
+      return {
+        financialSetupPending: true,
+        outstanding: null,
+        overdue: null,
+        totalInvoiced: null,
+        totalPaid: null,
+        invoiceCount: 0,
+        nextDueDate: null,
+        status: 'PENDING',
+      };
     const where = this.visibleInvoices(ctx);
     const today = todayIst();
     const [billed, outstanding, next] = await Promise.all([
@@ -93,14 +142,36 @@ export class ResidentSelfService {
       }),
     ]);
     const zero = new Decimal(0);
-    return toRentSummaryDto({
-      invoiced: billed._sum.amount ?? zero,
-      paid: billed._sum.paidAmount ?? zero,
-      invoiceCount: billed._count,
-      outstanding: outstanding.totals.outstandingAmount,
-      overdue: outstanding.totals.overdueAmount,
-      nextDueDate: next?.dueDate ?? null,
+    const setup = await this.prisma.db.booking.findFirst({
+      where: {
+        organizationId: ctx.organizationId,
+        residentId: ctx.residentId,
+        financialSetup: { not: Prisma.DbNull },
+      },
+      orderBy: { startDate: 'desc' },
+      select: { financialSetup: true },
     });
+    const evidence = setup?.financialSetup as {
+      outstandingRent?: string;
+      rentBalanceAsOf?: string;
+    } | null;
+    return {
+      ...toRentSummaryDto({
+        invoiced: billed._sum.amount ?? zero,
+        paid: billed._sum.paidAmount ?? zero,
+        invoiceCount: billed._count,
+        outstanding: outstanding.totals.outstandingAmount,
+        overdue: outstanding.totals.overdueAmount,
+        nextDueDate: next?.dueDate ?? null,
+      }),
+      ...(evidence?.outstandingRent && evidence.outstandingRent !== '0.00'
+        ? {
+            historicalOutstanding: evidence.outstandingRent,
+            historicalOutstandingAsOf: evidence.rentBalanceAsOf,
+            historicalOutstandingScope: 'EXTERNAL_LEDGER',
+          }
+        : {}),
+    };
   }
 
   async invoices(ctx: ResidentAuthContext, query: unknown) {

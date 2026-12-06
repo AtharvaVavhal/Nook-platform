@@ -440,7 +440,7 @@ test('booking interval ends at IST midnight and adjacent reservations do not col
   );
   const g = fixture();
   g.tx.booking.findMany = async ({ where }: any) => {
-    assert.equal(where.endDate.gt.getTime() - Date.now() <= 330 * 60_000 + 1000, true);
+    assert.equal(where.OR[1].endDate.gt.getTime() - Date.now() <= 330 * 60_000 + 1000, true);
     assert.equal(where.startDate.lt.toISOString(), '2090-01-01T00:00:00.000Z');
     return [];
   };

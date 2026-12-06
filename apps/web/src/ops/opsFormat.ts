@@ -98,10 +98,10 @@ export const isPastBookingEnd = (bookingEnd: string, now: Date = new Date()) =>
  * exclusive), otherwise the first booked day. The API refuses an admission date outside the period.
  */
 export function suggestedAdmissionDate(
-  booking: { startDate: string; endDate: string },
+  booking: { startDate: string; endDate: string | null },
   today: string,
 ): string {
   const start = istDateString(booking.startDate);
-  const end = istDateString(booking.endDate);
-  return today >= start && today < end ? today : start;
+  const end = booking.endDate === null ? null : istDateString(booking.endDate);
+  return today >= start && (end === null || today < end) ? today : start;
 }

@@ -235,7 +235,7 @@ export class DashboardService {
             roomLabel: bed.room.label,
             floorLabel: bed.room.floor.label,
             checkInAt: stay.row.checkInAt.toISOString(),
-            endDate: istDateKey(stay.row.booking.endDate),
+            endDate: stay.row.booking.endDate ? istDateKey(stay.row.booking.endDate) : '',
           };
         };
         const byEnd = (a: StayEnding, b: StayEnding) =>
@@ -292,7 +292,7 @@ export class DashboardService {
               residentName: fullName(row.resident),
               ...place(row.bed),
               startDate: istDateKey(row.startDate),
-              endDate: istDateKey(row.endDate),
+              endDate: row.endDate ? istDateKey(row.endDate) : '',
               admissionStatus: sources.admission
                 ? ((row as { admission?: { status: string } | null }).admission?.status ?? 'NONE')
                 : null,
@@ -322,7 +322,7 @@ export class DashboardService {
             residentName: fullName(row.resident),
             ...place(row.bed),
             startDate: istDateKey(row.startDate),
-            endDate: istDateKey(row.endDate),
+            endDate: row.endDate ? istDateKey(row.endDate) : '',
             status: row.status,
             createdAt: row.createdAt.toISOString(),
           }));

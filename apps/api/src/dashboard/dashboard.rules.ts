@@ -155,7 +155,8 @@ export type StayEndClass = 'PAST_END' | 'UPCOMING' | 'LATER';
  * ending today is therefore NOT past end date. This is deliberately different from `isOverstay` (end <= today), which is
  * unchanged and keeps driving /check-ins/occupancy and the Finance overstay banner.
  */
-export function classifyStayEnd(endDate: Date, windows: DashboardWindows): StayEndClass {
+export function classifyStayEnd(endDate: Date | null, windows: DashboardWindows): StayEndClass {
+  if (endDate === null) return 'LATER';
   const end = istDateOf(endDate).getTime();
   if (end < windows.today.getTime()) return 'PAST_END';
   if (end < windows.upcomingToExclusive.getTime()) return 'UPCOMING';
@@ -163,7 +164,8 @@ export function classifyStayEnd(endDate: Date, windows: DashboardWindows): StayE
 }
 
 /** Whole IST days between a past end date and today (at least 1 for a past-end-date stay). */
-export function daysPastEnd(endDate: Date, today: Date): number {
+export function daysPastEnd(endDate: Date | null, today: Date): number {
+  if (endDate === null) return 0;
   return Math.round((today.getTime() - istDateOf(endDate).getTime()) / MS_PER_DAY);
 }
 

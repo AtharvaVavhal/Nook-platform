@@ -138,6 +138,16 @@ function RentHero({ resource, onRetry }: { resource: Resource<RentSummary>; onRe
       </Card>
     );
   const rent = resource.data;
+  if (rent.financialSetupPending)
+    return (
+      <section className="rp-hero rp-hero--calm" aria-label="Rent">
+        <h2>Financial setup pending</h2>
+        <p>
+          Your hostel is verifying rent, security deposit and historical dues. Billing has not been
+          authorized.
+        </p>
+      </section>
+    );
   if (rent.status === 'NO_INVOICES')
     return (
       <section className="rp-hero rp-hero--calm" aria-label="Rent">

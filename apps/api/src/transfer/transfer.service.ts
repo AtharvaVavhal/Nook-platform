@@ -50,7 +50,7 @@ interface BookingInfo {
   id: string;
   monthlyPrice: Prisma.Decimal;
   startDate: Date;
-  endDate: Date;
+  endDate: Date | null;
 }
 
 interface ConflictInfo {
@@ -183,6 +183,10 @@ export class TransferService {
     }
 
     const activeCheckIn = activeCheckIns[0]!;
+    if (activeCheckIn.booking.endDate === null || activeCheckIn.booking.monthlyPrice === null)
+      throw new ConflictException(
+        'Transfer requires reviewed financial terms and an agreed finite transfer interval',
+      );
 
     // Load the active stay assignment for this booking
     const activeStayAssignment = await db.effectiveStayAssignment.findFirst({
@@ -464,7 +468,10 @@ export class TransferService {
         status: 'CONFIRMED',
         // Booking dates are calendar values stored at UTC midnight; occupancy uses IST instants.
         startDate: { lt: new Date(bookingEndDate.getTime() + IST_OFFSET_MS) },
-        endDate: { gt: new Date(effectiveAt.getTime() + IST_OFFSET_MS) },
+        OR: [
+          { endDate: null },
+          { endDate: { gt: new Date(effectiveAt.getTime() + IST_OFFSET_MS) } },
+        ],
       },
     });
     conflicts.push(
@@ -472,7 +479,7 @@ export class TransferService {
         bedId: destinationBedId,
         bookingId: booking.id,
         checkInAt: istStartOfDay(booking.startDate),
-        checkOutAt: istStartOfDay(booking.endDate),
+        checkOutAt: booking.endDate === null ? null : istStartOfDay(booking.endDate),
       })),
     );
     return conflicts;

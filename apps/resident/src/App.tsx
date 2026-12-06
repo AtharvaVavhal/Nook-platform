@@ -16,6 +16,8 @@ import { DepositsPage } from './features/deposits/DepositsPage.js';
 import { VacatingNoticePage } from './features/vacating-notice/VacatingNoticePage.js';
 import { NotFoundPage } from './features/NotFoundPage.js';
 import { ErrorBoundary } from './ErrorBoundary.js';
+import { OnboardingWizard } from './features/onboarding/OnboardingWizard.js';
+import { useInstall } from './features/onboarding/useInstall.js';
 
 function Screen({ route }: { route: Route }) {
   switch (route.name) {
@@ -45,6 +47,7 @@ function Screen({ route }: { route: Route }) {
 function Gate() {
   const { state, retry } = useAuth();
   const route = useRoute();
+  const install = useInstall();
   if (state.status === 'checking')
     return (
       <div className="rp-splash" role="status" aria-live="polite">
@@ -62,6 +65,7 @@ function Gate() {
     );
   if (state.status === 'signedOut')
     return <LoginPage notice={state.notice} initialPhone={state.phone ?? null} />;
+  if (state.profile.onboardingRequired) return <OnboardingWizard install={install} />;
   return (
     <AppShell route={route}>
       <Screen route={route} />

@@ -1,3 +1,6 @@
+import type { AuthenticatedContext } from '../auth/auth.types.js';
+import { depositMoney, totalsMatch, ledgerTotals } from '../finance/deposit.rules.js';
+import { parseMonthlyPrice } from './booking.input.js';
 import { acknowledgeHeldDeposit } from '../common/deposit-pending.js';
 import { activeBedOccupancyWhere, physicalBedId } from '../common/stay-occupancy.js';
 import {
@@ -86,6 +89,7 @@ export class BookingService {
         startDate: dto.startDate,
         endDate: dto.endDate,
         monthlyPrice: dto.monthlyPrice,
+        financialSetupPending: dto.financialSetupPending,
         notes: dto.notes,
         status: 'CONFIRMED',
         paymentStatus: 'PENDING',
@@ -106,12 +110,127 @@ export class BookingService {
             residentId: dto.residentId,
             bedId: dto.bedId,
             startDate: dto.startDate.toISOString(),
-            endDate: dto.endDate.toISOString(),
-            monthlyPrice: dto.monthlyPrice.toString(),
+            endDate: dto.endDate?.toISOString() ?? null,
+            monthlyPrice: dto.monthlyPrice,
+            financialSetupPending: dto.financialSetupPending,
           },
         },
       });
       return booking;
+    }, ORDINARY_TX_OPTIONS);
+  }
+
+  async configureFinancialSetup(auth: AuthenticatedContext, bookingId: string, value: unknown) {
+    if (auth.role !== 'OWNER') throw new ForbiddenException('Only OWNER may authorize billing');
+    const input = value as Record<string, unknown>;
+    if (!input || typeof input !== 'object' || input.authorizeBilling !== true)
+      throw new BadRequestException('Explicit billing authorization is required');
+    const monthlyRent = parseMonthlyPrice(input.monthlyRent);
+    const billingFromMonth = String(input.billingFromMonth ?? '');
+    const currentMonth = todayIst().toISOString().slice(0, 7);
+    if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(billingFromMonth))
+      throw new BadRequestException(
+        'First billing month must be current or future; historical back-billing is not authorized',
+      );
+    const amounts = Object.fromEntries(
+      [
+        'depositRequired',
+        'openingCollected',
+        'openingDeducted',
+        'openingRefunded',
+        'openingHeld',
+        'outstandingRent',
+      ].map((k) => [k, depositMoney(input[k], true).toFixed(2)]),
+    );
+    const positiveArrears = depositMoney(amounts.outstandingRent!, true).gt(0);
+    const arrearsReference =
+      typeof input.arrearsReference === 'string' ? input.arrearsReference.trim() : '';
+    const rentBalanceAsOf = String(input.rentBalanceAsOf ?? '');
+    if (
+      input.historicalArrearsVerified !== true ||
+      (positiveArrears &&
+        (arrearsReference.length < 3 ||
+          arrearsReference.length > 500 ||
+          !/^\d{4}-\d{2}-\d{2}$/.test(rentBalanceAsOf) ||
+          !Number.isFinite(Date.parse(rentBalanceAsOf)) ||
+          new Date(rentBalanceAsOf).toISOString().slice(0, 10) !== rentBalanceAsOf ||
+          rentBalanceAsOf > todayIst().toISOString().slice(0, 10)))
+    )
+      throw new BadRequestException(
+        'Historical arrears remain unresolved: verified zero or a reconciled external-ledger reference and as-of date is required',
+      );
+    const request = {
+      monthlyRent,
+      billingFromMonth,
+      ...amounts,
+      historicalArrearsVerified: true,
+      arrearsReference,
+      rentBalanceAsOf,
+      authorizeBilling: true,
+    };
+    return this.prisma.db.$transaction(async (tx) => {
+      await acquireOrgGate(tx, auth.organizationId);
+      await tx.$queryRaw`SELECT id FROM bookings WHERE id=${bookingId}::uuid AND organization_id=${auth.organizationId}::uuid FOR UPDATE`;
+      const booking = await tx.booking.findFirst({
+        where: { id: bookingId, organizationId: auth.organizationId },
+        include: { deposit: { include: { transactions: true } } },
+      });
+      if (!booking) throw new NotFoundException('Booking not found');
+      if (!booking.financialSetupPending) {
+        if (JSON.stringify(booking.financialSetup) === JSON.stringify(request)) return booking;
+        // JSONB key order is not stable; compare named values, never overwrite a completed setup.
+        const previous = booking.financialSetup as Record<string, unknown> | null;
+        if (previous && Object.entries(request).every(([k, v]) => previous[k] === v))
+          return booking;
+        throw new ConflictException(
+          'Financial setup already completed; changed terms require the existing correction workflow',
+        );
+      }
+      if (billingFromMonth < currentMonth)
+        throw new BadRequestException('Historical back-billing is not authorized');
+      if (
+        booking.status !== 'CONFIRMED' ||
+        booking.monthlyPrice !== null ||
+        (await tx.invoice.count({ where: { organizationId: auth.organizationId, bookingId } }))
+      )
+        throw new ConflictException('Booking is not eligible for initial financial setup');
+      const d = booking.deposit;
+      if (
+        !d ||
+        !totalsMatch(d, ledgerTotals(d.transactions)) ||
+        !d.requiredAmount.equals(amounts.depositRequired!) ||
+        !d.collectedAmount.equals(amounts.openingCollected!) ||
+        !d.deductedAmount.equals(amounts.openingDeducted!) ||
+        !d.refundedAmount.equals(amounts.openingRefunded!) ||
+        !d.collectedAmount
+          .minus(d.deductedAmount)
+          .minus(d.refundedAmount)
+          .equals(amounts.openingHeld!)
+      )
+        throw new ConflictException(
+          'Verified opening deposit does not match the existing deposit ledger',
+        );
+      const updated = await tx.booking.update({
+        where: { id: bookingId },
+        data: {
+          monthlyPrice: monthlyRent,
+          financialSetupPending: false,
+          billingFromMonth: new Date(billingFromMonth + '-01T00:00:00Z'),
+          financialSetup: request,
+        },
+      });
+      await tx.auditEvent.create({
+        data: {
+          organizationId: auth.organizationId,
+          actorUserId: auth.userId,
+          action: 'booking.financial_setup_authorized',
+          targetType: 'booking',
+          targetId: bookingId,
+          requestId: auditRequestId(),
+          metadata: request,
+        },
+      });
+      return updated;
     }, ORDINARY_TX_OPTIONS);
   }
 
@@ -261,6 +380,8 @@ export class BookingService {
       if (booking.status !== 'CONFIRMED') {
         throw new ConflictException('Only a confirmed booking can be extended');
       }
+      if (booking.endDate === null)
+        throw new BadRequestException('An open-ended booking does not need an extension');
       const currentEnd = istDateOf(booking.endDate);
       if (request.newEndDate.getTime() <= currentEnd.getTime()) {
         throw new BadRequestException('newEndDate must be later than the current end date');
@@ -378,6 +499,8 @@ export class BookingService {
         assertValidPeriod(start, end);
         if (
           dto.endDate !== undefined &&
+          end !== null &&
+          current.endDate !== null &&
           istDateOf(end).getTime() > istDateOf(current.endDate).getTime()
         ) {
           throw new BadRequestException(
@@ -386,6 +509,8 @@ export class BookingService {
         }
         shortenedFrom =
           dto.endDate !== undefined &&
+          end !== null &&
+          current.endDate !== null &&
           istDateOf(end).getTime() < istDateOf(current.endDate).getTime()
             ? current.endDate
             : null;
@@ -477,17 +602,17 @@ export class BookingService {
           previousValues.startDate = current.startDate.toISOString();
           newValues.startDate = dto.startDate.toISOString();
         }
-        if (dto.endDate !== undefined && dto.endDate.getTime() !== current.endDate.getTime()) {
+        if (dto.endDate !== undefined && dto.endDate.getTime() !== current.endDate?.getTime()) {
           changedFields.push('endDate');
-          previousValues.endDate = current.endDate.toISOString();
+          previousValues.endDate = current.endDate?.toISOString() ?? null;
           newValues.endDate = dto.endDate.toISOString();
         }
         if (
           dto.monthlyPrice !== undefined &&
-          dto.monthlyPrice !== current.monthlyPrice.toString()
+          dto.monthlyPrice !== (current.monthlyPrice?.toString() ?? null)
         ) {
           changedFields.push('monthlyPrice');
-          previousValues.monthlyPrice = current.monthlyPrice.toString();
+          previousValues.monthlyPrice = current.monthlyPrice?.toString() ?? null;
           newValues.monthlyPrice = dto.monthlyPrice.toString();
         }
         if (dto.notes !== undefined && dto.notes !== current.notes) {
@@ -512,7 +637,7 @@ export class BookingService {
             requestId: auditRequestId(),
             metadata: {
               previousEndInstant: shortenedFrom.toISOString(),
-              newEndInstant: updated.endDate.toISOString(),
+              newEndInstant: updated.endDate?.toISOString() ?? null,
               ...(additionalChanges ? { additionalChanges } : {}),
             } as Prisma.InputJsonObject,
           },
@@ -530,17 +655,17 @@ export class BookingService {
           previousValues.startDate = current.startDate.toISOString();
           newValues.startDate = dto.startDate.toISOString();
         }
-        if (dto.endDate !== undefined && dto.endDate.getTime() !== current.endDate.getTime()) {
+        if (dto.endDate !== undefined && dto.endDate.getTime() !== current.endDate?.getTime()) {
           changedFields.push('endDate');
-          previousValues.endDate = current.endDate.toISOString();
+          previousValues.endDate = current.endDate?.toISOString() ?? null;
           newValues.endDate = dto.endDate.toISOString();
         }
         if (
           dto.monthlyPrice !== undefined &&
-          dto.monthlyPrice !== current.monthlyPrice.toString()
+          dto.monthlyPrice !== (current.monthlyPrice?.toString() ?? null)
         ) {
           changedFields.push('monthlyPrice');
-          previousValues.monthlyPrice = current.monthlyPrice.toString();
+          previousValues.monthlyPrice = current.monthlyPrice?.toString() ?? null;
           newValues.monthlyPrice = dto.monthlyPrice.toString();
         }
         if (dto.notes !== undefined && dto.notes !== current.notes) {
@@ -589,7 +714,7 @@ export class BookingService {
   async getAvailableBeds(
     organizationId: string,
     startDate: Date,
-    endDate: Date,
+    endDate: Date | null,
     propertyId?: string,
   ) {
     const whereBed: Prisma.BedWhereInput = {

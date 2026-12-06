@@ -1,0 +1,30 @@
+column,required,example,meaning
+external_ref,yes,NAL-0001,Permanent unique hostel reference; never change after a row starts
+first_name,yes,Asha,Resident's actual first name
+last_name,yes,Example,Resident's actual last name
+phone,yes,9000000001,Indian mobile number; keep as text in Excel
+email,no,,Actual email if known
+gender,no,Female,Optional resident field
+date_of_birth,no,2002-08-15,Actual YYYY-MM-DD; blank if unknown
+emergency_contact_name,no,,Actual contact name if known
+emergency_contact_phone,no,,Indian mobile number if known
+property_code,yes,COPY_FROM_INVENTORY,Existing property code from the API inventory export
+floor,no,COPY_FROM_INVENTORY,Optional existing floor label; must agree with the selected room and bed
+room,yes,COPY_FROM_INVENTORY,Existing room label within the property
+bed,yes,COPY_FROM_INVENTORY,Existing active bed label within the room
+bed_id,no,,Optional existing UUID copied from inventory-beds.csv; must agree with all labels
+monthly_rent,yes,6500.50,Individually agreed positive monthly rent; no symbols or thousands separators
+joining_date,yes,2024-06-01,Historical booking start and admission date; YYYY-MM-DD in India
+check_in_date,no,2024-06-01,Actual historical move-in; blank means joining_date
+booking_end_date,yes,2027-06-01,Agreed future exclusive booking end date
+deposit_required,yes,10000.00,Individually agreed total deposit requirement; explicit 0 if none
+opening_deposit_collected,yes,9000.00,Cumulative security deposit actually collected before the opening; explicit 0 if none
+opening_deposit_deducted,yes,500.00,Cumulative prior deductions; explicit 0 if none
+opening_deposit_refunded,yes,500.00,Cumulative prior refunds; explicit 0 if none
+opening_deposit_held,yes,8000.00,Currently held deposit; collected minus deducted minus refunded
+deposit_effective_date,when collected is positive,2026-12-05,Opening/cutover date; no later than today and no earlier than joining
+deposit_collection_date,no,,Actual original collection date if known; otherwise blank; cannot exceed effective date
+deposit_reason,when deductions or refunds are positive,Historical hostel ledger,Reason of 3–500 characters for historical deductions/refunds
+outstanding_rent,yes,1250.00,Historical rent arrears; external report ONLY; no opening rent API operation exists
+rent_balance_as_of,when outstanding rent is positive,2026-12-05,As-of date of external rent arrears; YYYY-MM-DD
+notes,no,Existing resident onboarding,Optional notes; leave room for the client's stable import marker
