@@ -107,7 +107,14 @@ for (const width of [320, 390, 768, 1440])
               document.documentElement.style.removeProperty('font-size');
             });
           }
-          if (index === 1) await page.click('input[value=CONFIRMED]');
+          if (index === 1) {
+            // The text-zoom reset can still be reflowing; wait for stable bounds before clicking.
+            await page.locator('input[value=CONFIRMED]').click();
+            assert.equal(
+              await page.$eval('input[value=CONFIRMED]', (e) => (e as HTMLInputElement).checked),
+              true,
+            );
+          }
           if (index === 3) {
             const copy = await page.$eval(
               '.rp-onboarding__content',

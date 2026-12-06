@@ -75,17 +75,17 @@
     "lifecycle",
     "notice-period",
     "observability",
+    "operational-onboarding",
     "platform-auth",
     "registration",
     "resident-auth",
     "resident-document-isolation",
     "resident-enquiry",
-    "resident-self",
     "resident-onboarding",
+    "resident-self",
     "tenant-isolation",
     "transfer-execution",
-    "uuid-params",
-    "operational-onboarding"
+    "uuid-params"
   ],
   "manual": []
 }

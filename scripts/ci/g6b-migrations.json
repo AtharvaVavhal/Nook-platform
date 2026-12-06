@@ -137,6 +137,10 @@
     {
       "name": "20261209090000_resident_first_login",
       "checksum": "ecbf94eaf633af2f814f204250d34b4c6cb317157575fdfdb426b8bb040b8134"
+    },
+    {
+      "name": "20261210090000_operational_onboarding",
+      "checksum": "e265fbe23f6d3a3c6d3c06ba72f165e04bf8633aa591813d1b98c55b1dff8561"
     }
   ]
 }
