@@ -142,7 +142,7 @@ export async function startFakeApi(distDir: string) {
     privacyVersion: null as string | null,
     acknowledgedAt: null as string | null,
     completedAt: null as string | null,
-    noticeVersion: '2026-12-11',
+    noticeVersion: '2026-12-12',
   };
   const blankInformation = () => ({
     minor: false,
@@ -156,12 +156,13 @@ export async function startFakeApi(distDir: string) {
       policy: 'OPTIONAL' as 'OFF' | 'OPTIONAL' | 'REQUIRED',
       present: false,
       updatedAt: null as string | null,
+      guardianConsentRecorded: false,
     },
     openCorrections: [] as Array<{ section: string; requestedAt: string }>,
   });
   const information = blankInformation();
   const resetInformation = () => Object.assign(information, blankInformation());
-  const photoRequests: Array<{ consent: boolean; bytes: number }> = [];
+  const photoRequests: Array<{ bytes: number }> = [];
   // A 1x1 JPEG: enough for the preview to decode.
   const TINY_JPEG = Buffer.from(
     '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
@@ -322,12 +323,10 @@ export async function startFakeApi(distDir: string) {
           return send(503, { code: 'UNAVAILABLE' });
         }
         if (p === '/me/onboarding/photo' && req.method === 'PUT') {
-          if (information.minor && url.searchParams.get('guardianConsent') !== '1')
-            return send(409, { code: 'GUARDIAN_CONSENT_REQUIRED' });
-          photoRequests.push({
-            consent: url.searchParams.get('guardianConsent') === '1',
-            bytes: body.length,
-          });
+          // Management must have recorded the guardian's consent for a minor; the resident cannot supply it.
+          if (information.minor && !information.photo.guardianConsentRecorded)
+            return send(409, { code: 'GUARDIAN_CONSENT_NOT_RECORDED' });
+          photoRequests.push({ bytes: body.length });
           information.photo.present = true;
           information.photo.updatedAt = new Date().toISOString();
           return send(200, { data: { uploaded: true } });

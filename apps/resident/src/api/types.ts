@@ -73,6 +73,7 @@ export interface OnboardingInformation {
     policy: 'OFF' | 'OPTIONAL' | 'REQUIRED';
     present: boolean;
     updatedAt: string | null;
+    guardianConsentRecorded: boolean;
   };
   openCorrections: Array<{ section: string; requestedAt: string }>;
 }

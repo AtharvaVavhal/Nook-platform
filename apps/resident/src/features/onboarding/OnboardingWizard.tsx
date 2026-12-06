@@ -10,7 +10,7 @@ import { Icon, type IconName } from '../../ui/Icon.js';
 import { DefList } from '../../ui/Layout.js';
 import { Logo } from '../../ui/Logo.js';
 import {
-  HOSTEL_RULES,
+  ONBOARDING_HOSTEL_RULES,
   ONBOARDING_NOTICE_VERSION as RULES_VERSION,
   ONBOARDING_PRIVACY_NOTICE,
 } from '../registration/content.js';
@@ -547,7 +547,7 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                       <details className="rp-onboarding__terms" open>
                         <summary>Hostel rules</summary>
                         <ol>
-                          {HOSTEL_RULES.map((rule) => (
+                          {ONBOARDING_HOSTEL_RULES.map((rule) => (
                             <li key={rule}>{rule}</li>
                           ))}
                         </ol>

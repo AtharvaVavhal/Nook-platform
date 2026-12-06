@@ -293,6 +293,8 @@ export interface CompletionFacts {
   guardianAcknowledged: boolean;
   photoPolicy: string;
   hasPhoto: boolean;
+  /** Management has recorded the guardian's consent (only meaningful for a minor). */
+  guardianConsentRecorded: boolean;
 }
 
 /** Everything that must be true before the introduction can be completed. */
@@ -302,7 +304,9 @@ export function completionIssues(f: CompletionFacts): Issue[] {
   if (!f.contactsSubmitted) issues.push({ field: 'contacts', code: 'REQUIRED' });
   if (f.minor && !f.guardianAcknowledged)
     issues.push({ field: 'guardianAcknowledged', code: 'GUARDIAN_ACKNOWLEDGEMENT_REQUIRED' });
-  if (f.photoPolicy === 'REQUIRED' && !f.hasPhoto)
+  // A minor cannot add a photograph until management has recorded guardian consent, so it cannot be demanded of them.
+  const photoPossible = !f.minor || f.guardianConsentRecorded;
+  if (f.photoPolicy === 'REQUIRED' && !f.hasPhoto && photoPossible)
     issues.push({ field: 'photo', code: 'REQUIRED' });
   return issues;
 }

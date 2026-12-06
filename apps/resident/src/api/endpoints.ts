@@ -127,12 +127,8 @@ export function createResidentApi(client: ApiClient) {
         { section, message },
         { csrf: true },
       ),
-    uploadPhoto: (image: Blob, guardianConsent: boolean) =>
-      client.putBytes<{ uploaded: true }>(
-        `/me/onboarding/photo${guardianConsent ? '?guardianConsent=1' : ''}`,
-        image,
-        { csrf: true },
-      ),
+    uploadPhoto: (image: Blob) =>
+      client.putBytes<{ uploaded: true }>('/me/onboarding/photo', image, { csrf: true }),
     removePhoto: () => client.del<{ removed: boolean }>('/me/onboarding/photo', { csrf: true }),
     photo: (signal?: AbortSignal) => client.getBlob('/me/onboarding/photo', signal),
     stay: (signal?: AbortSignal) => client.get<Stay>('/me/stay', signal),

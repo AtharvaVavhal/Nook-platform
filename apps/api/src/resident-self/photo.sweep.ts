@@ -21,3 +21,23 @@ export async function findOrphans(
     .map((o) => o.key)
     .sort();
 }
+
+/** Hostel policy: a photograph is removed when no longer needed, normally within this many days after checkout. */
+export const RETENTION_DAYS = 30;
+
+/**
+ * Residents whose photograph is still held although their last stay ended more than N days ago and they have no active stay.
+ * Read-only. Retention is a hostel policy carried out by staff (the "Remove photograph" action in the owner portal); nothing
+ * removes a photograph automatically.
+ */
+export const RETENTION_DUE_SQL = `
+  SELECT p.organization_id, p.resident_id, max(co.check_out_at) AS last_check_out
+  FROM resident_photos p
+  JOIN check_outs co ON co.resident_id = p.resident_id AND co.organization_id = p.organization_id
+  WHERE p.removed_at IS NULL
+    AND NOT EXISTS (
+      SELECT 1 FROM check_ins ci
+      WHERE ci.resident_id = p.resident_id AND ci.organization_id = p.organization_id AND ci.status = 'ACTIVE')
+  GROUP BY p.organization_id, p.resident_id
+  HAVING max(co.check_out_at) < now() - make_interval(days => $1::int)
+  ORDER BY last_check_out`;

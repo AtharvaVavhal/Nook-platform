@@ -16,15 +16,25 @@ export const HOSTEL_RULES = [
  * covers more (address, contacts and an optional photograph). Changing this text means bumping ONBOARDING_NOTICE_VERSION in
  * the API too. DRAFT: the hostel owner must approve this wording before release.
  */
-export const ONBOARDING_NOTICE_VERSION = '2026-12-11';
+export const ONBOARDING_NOTICE_VERSION = '2026-12-12';
+
+/**
+ * PROPOSED rules for the onboarding screen, pending the hostel owner's approval. They are the owner-approved rules above with
+ * one change: rule 1. The applicant registration form refuses anyone under 18 and keeps the approved wording. A resident under
+ * 18 can only be admitted by hostel staff, so telling them "You must be 18 or older" on the onboarding screen contradicts that.
+ */
+export const ONBOARDING_HOSTEL_RULES = [
+  'You can register yourself if you are 18 or older. A resident under 18 can stay only where the hostel allows it and the hostel has recorded the consent of a parent or guardian.',
+  ...HOSTEL_RULES.slice(1),
+];
 
 export const ONBOARDING_PRIVACY_NOTICE = [
   'The hostel collects these details to manage your stay and billing, and to contact you or someone you name when needed.',
   'We keep your name, phone number, email, date of birth, permanent address, study or work details, and the guardian and emergency contacts you give. We never ask for Aadhaar or other ID here, and we do not collect medical or biometric information.',
   'Your photograph is optional unless your hostel says it needs one. It is used only so hostel staff can recognise you. It is resized and stripped of location data, and it is not used for face recognition or any other analysis.',
-  'Only the hostel owner and authorised staff can see your details and photograph. Other residents never can. The photograph is stored privately and is not available through any public link.',
-  'The hostel keeps your photograph for as long as it keeps your resident record. You can replace or remove it yourself in the portal at any time unless your hostel requires one, or ask the hostel to remove it. Removing it deletes the stored image.',
-  'If you are under 18, you confirm that your parent or guardian agrees to the hostel keeping your photograph. Nook records that confirmation as you give it. It is not independently verified, and the hostel may check it with your guardian.',
+  'Only you, the hostel owner and authorised staff can see your photograph. Other residents never can. It is stored privately and is not available through any public link.',
+  'The hostel’s policy is to remove your photograph when it is no longer needed, normally within 30 days after you check out, unless the hostel must keep it for a documented legal or regulatory reason. Until then you can replace or remove it yourself in the portal, unless your hostel requires one, or ask the hostel to remove it. Removing it deletes the stored image. If the hostel keeps a backup copy of photographs, a removed photograph leaves the backup within 7 days.',
+  'If you are under 18, your photograph is stored only after the hostel has recorded the consent of your parent or guardian. You cannot give that consent yourself in the portal, and the hostel may check it with your guardian.',
   'Your details are not sold or used for advertising. To see, correct or delete your details, ask the hostel. Records the hostel must keep, such as payments, may be retained.',
 ];
 

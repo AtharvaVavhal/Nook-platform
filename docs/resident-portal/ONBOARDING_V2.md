@@ -17,7 +17,7 @@ Extends the first-login introduction (`FIRST_LOGIN_ONBOARDING.md`) from six scre
 
 Steps 2 and 3 are reachable only by saving the information, so a client cannot skip them. Completing onboarding changes no booking, bed, joining date, invoice or billing setting.
 
-## Data model (migration `20261211090000_resident_onboarding_v2`, slice 5.14)
+## Data model (migrations `20261211090000_resident_onboarding_v2` and `20261212090000_onboarding_v2_guardian_consent`, slice 5.14)
 
 Additive. Nothing is backfilled and no unknown value is defaulted.
 
@@ -26,6 +26,8 @@ Additive. Nothing is backfilled and no unknown value is defaulted.
 - `resident_photos` — metadata only: object keys, sizes, dimensions, SHA-256 of the processed image, guardian-consent time for minors, `removed_at`. No image bytes.
 - `organizations.resident_photo_policy` — `OFF`, `OPTIONAL` (default) or `REQUIRED`.
 - `resident_onboardings` progress and completion checks widen from steps 0–5 to 0–7. Completed rows move to step 7; unfinished rows resume at step 1 or earlier. In production no onboarding row exists yet, so the conversion is a no-op there.
+
+- `resident_profiles.guardian_consent_recorded_at/by/reference` (second migration) — consent of a parent or guardian for a resident under 18, **recorded by management**; `reference` says where the signed document is kept (the document itself is not stored). The same migration also lets a completed onboarding row sit at step 5 as well as 7, so the previous release still works if the application is rolled back (see Rollback safety).
 
 Submitted versus verified: every section is _submitted by resident_ until management verifies it. A verified section is locked for the resident; they ask for a change through a correction request, and management reopens the section. Verification does not overwrite the existing `residents` columns.
 
@@ -51,7 +53,7 @@ Submitted versus verified: every section is _submitted by resident_ until manage
 
 ## Privacy notice requirements
 
-The notice shown on screen 6 must state, in plain language: that the hostel keeps the resident's permanent address, occupation details, guardian and emergency contacts and (if provided) a photograph; that these are used to run the hostel and reach someone in an emergency; that the photograph is visible only to hostel management, never to other residents, and can be replaced or removed (unless the hostel requires one); that photographs are processed only to resize them, with no face recognition; and for minors, that a parent or guardian has agreed. The onboarding notice has its own version, `ONBOARDING_NOTICE_VERSION` (`2026-12-11`, in the API and the resident app), separate from the applicant registration notice (`RULES_VERSION`), whose text is unchanged. Bump it whenever the text changes.
+The notice shown on screen 6 must state, in plain language: that the hostel keeps the resident's permanent address, occupation details, guardian and emergency contacts and (if provided) a photograph; that these are used to run the hostel and reach someone in an emergency; that the photograph is visible only to hostel management, never to other residents, and can be replaced or removed (unless the hostel requires one); that photographs are processed only to resize them, with no face recognition; and for minors, that a parent or guardian has agreed. The onboarding notice has its own version, `ONBOARDING_NOTICE_VERSION` (`2026-12-12`, in the API and the resident app), separate from the applicant registration notice (`RULES_VERSION`), whose text is unchanged. Bump it whenever the text changes.
 
 ## API contracts
 
@@ -75,7 +77,42 @@ The same person may be guardian and emergency contact (the "same person" switch,
 
 ## Guardian wording
 
-For residents under 18 the portal records what the resident states: "I confirm my parent or guardian agrees to my hostel keeping my photo" (needed before any photograph is stored) and "My parent or guardian has been told about these rules and this privacy notice" (needed to finish). Both are self-declared and are shown to management as "stated by the resident (not verified with the guardian)". Nook does not verify guardian consent; the hostel may check it with the guardian directly. The privacy notice says so.
+For a resident under 18 there are two separate things, and the portal never presents the first as the second:
+
+- **Consent of a parent or guardian: recorded by management.** Staff record it in the owner portal (resident profile, "Guardian consent (under 18)") with a note of where the signed document is kept. Until it is recorded, a minor cannot add a photograph (API 409 `GUARDIAN_CONSENT_NOT_RECORDED`, nothing is processed or stored), and a REQUIRED-photo hostel does not block that resident's completion. Withdrawing the consent also deletes any photograph held. The audit trail records who and when, never the note.
+- **The resident's own acknowledgement:** on the last screen the resident states that their parent or guardian has been told. It is shown to staff as "recorded, as stated by the resident (not verified with the guardian)" and is not consent.
+
+The resident cannot supply consent: the old `?guardianConsent=1` upload flag and the tick-box were removed.
+
+## Retention and lifecycle of photographs
+
+Policy (stated in the privacy notice, version `2026-12-12`): photographs are collected for identification and hostel administration, visible only to the resident and authorised staff, and removed when no longer necessary, normally within 30 days after checkout unless a documented legal or regulatory reason justifies longer.
+
+**What is enforced by software and what is a staff duty.**
+
+| Part of the policy                                | How it is done                                                                                                                                                       | Automatic?                                                                                 |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| Only the resident and authorised staff can see it | API-proxied, session-scoped, organisation-scoped, tested                                                                                                             | Yes                                                                                        |
+| Resident removes or replaces it                   | Portal; deletes the stored objects                                                                                                                                   | Yes, on request                                                                            |
+| Removal request to the hostel                     | Staff use "Remove photograph" on the resident profile; deletes the stored objects, audited                                                                           | No: a staff action                                                                         |
+| Removal about 30 days after checkout              | `scripts/ops/photo-retention-report.ts` (read-only) lists photographs of residents with no active stay whose last check-out is older than 30 days; staff remove them | **No.** The report finds them; people remove them. Nothing deletes a photograph by itself. |
+| Withdrawing a minor's guardian consent            | Deletes the photograph                                                                                                                                               | Yes, on that action                                                                        |
+| Backup copies                                     | See Photograph backups: expire within 7 days                                                                                                                         | Only once backups exist and the expiry rule is configured (not configured yet)             |
+
+The notice therefore says "the hostel's policy is to remove", and promises the 7-day backup expiry only "if the hostel keeps a backup copy". Run the retention report on a routine (for example weekly) once residents begin checking out. Automating the removal is possible later (a scheduled job calling the same code) and would need its own approval.
+
+## Minors: registration versus staff-assisted admission
+
+The contradiction: the approved registration rules begin "You must be 18 or older…" (`HOSTEL_RULES`, version `2026-12-03`), while the admission workflow accepts a date of birth under 18 and the onboarding V2 code has guardian, consent and photograph safeguards for minors.
+
+Resolution (a proposal, not a silent change):
+
+1. **Self-registration stays 18 or older.** The applicant form refuses anyone under 18. `HOSTEL_RULES` and `RULES_VERSION` are unchanged.
+2. **Staff-assisted admission may admit a minor** only where the hostel's policy allows it and a parent or guardian's consent is documented. The onboarding screen therefore must not tell such a resident "You must be 18 or older".
+3. The onboarding screen shows `ONBOARDING_HOSTEL_RULES`, which equals the approved rules except rule 1: "You can register yourself if you are 18 or older. A resident under 18 can stay only where the hostel allows it and the hostel has recorded the consent of a parent or guardian." This wording is a **draft awaiting the owner's approval**; if the owner rejects it, restore `HOSTEL_RULES` on that screen and decide how minors are handled.
+4. Guardian consent for photographs is management-recorded (above).
+
+Existing records are untouched, including the one resident the owner has asked us to leave alone.
 
 ## Storage (Cloudflare R2, the intended provider)
 
@@ -83,7 +120,7 @@ Architecture is unchanged: private bucket, images served only through the API, n
 
 **Bucket**
 
-1. Create one bucket per environment (for example `nook-photos-prod`, and a separate `nook-photos-test` for testing). Keep **public access off**: do not enable the `r2.dev` public URL and do not attach a custom domain. Leave CORS unset (the browser never talks to the bucket).
+1. Create one bucket per environment (`nook-photos-production` and a separate `nook-photos-test`; a third, `nook-photos-backup`, is planned for backups). Keep **public access off**: do not enable the `r2.dev` public URL and do not attach a custom domain. Leave CORS unset (the browser never talks to the bucket).
 2. Object versioning and lifecycle rules are not needed. Objects are written once under opaque keys (`residents/<organizationId>/<residentId>/<token>.jpg` and `…-thumb.jpg`).
 
 **Credential (least privilege)**
@@ -118,21 +155,60 @@ If the first three are unset the feature is off. Nothing logs the key, secret, e
 
 Order matters; each step needs the owner's go-ahead.
 
-1. **Approve wording:** the owner approves the onboarding privacy notice (`ONBOARDING_PRIVACY_NOTICE` in `apps/resident/src/features/registration/content.ts`) and its version `2026-12-11`. The retention sentence ("as long as it keeps your resident record") is a draft policy for the owner to confirm.
+1. **Approve wording:** the owner approves the onboarding privacy notice (`ONBOARDING_PRIVACY_NOTICE` in `apps/resident/src/features/registration/content.ts`) and its version `2026-12-12`. The retention sentence ("as long as it keeps your resident record") is a draft policy for the owner to confirm.
 2. **Backup first:** take and verify a fresh database backup (existing `nook-backup` procedure).
-3. **Migrate:** `prisma migrate deploy` applies `20261211090000_resident_onboarding_v2` (additive; one script, applied atomically). In production no onboarding row exists yet, so the step conversion changes nothing; nothing is written to residents, bookings, beds, accounts or billing.
+3. **Migrate:** `prisma migrate deploy` applies `20261211090000_resident_onboarding_v2` and `20261212090000_onboarding_v2_guardian_consent` (additive; each script is applied atomically). In production no onboarding row exists yet, so the step conversion changes nothing; nothing is written to residents, bookings, beds, accounts or billing.
 4. **Grants:** run `docs/production/deploy-kit/grants.sql`, then `verify_privileges.sql` (must return no rows). The new tables get `SELECT, INSERT, UPDATE` for `nook_app` (no `DELETE`) and `SELECT` for `nook_backup`.
 5. **Deploy the API and the resident and owner apps** with `PHOTO_STORAGE_*` **unset** first. Everything except photographs works; confirm sign-in, onboarding and the owner profile.
 6. **Enable photographs:** create the production bucket and token, set the five variables, redeploy the API, then test one upload and removal with a synthetic image and an owner view of it.
 
-**Rollback:** the migration only adds. To roll the application back, redeploy the previous release; the new tables are ignored. If residents have already finished V2 onboarding (step 7), reverse the step first so the older release reads valid rows: `UPDATE resident_onboardings SET step = 5 WHERE completed_at IS NOT NULL AND step = 7;`. Photographs already stored remain in the bucket and are re-served when V2 returns.
+**Rollback:** see "Rollback safety" below. The application can be rolled back without database changes; only residents caught mid-flow need a separately approved recovery step.
 
 ## Backup and recovery
 
 - **Database:** the existing logical backup includes the three new tables (`nook_backup` has `SELECT`; verified by `grants.sql`). They hold submitted details, contacts and photograph **metadata** (keys, sizes, hash), not images.
 - **Images are not in the database backup.** They live only in the bucket. R2 does not keep earlier versions, so a deleted or overwritten object is gone. A lost photograph is recoverable only by the resident uploading again; the owner should decide whether a periodic bucket copy is wanted.
 - **Restore:** after restoring the database, rows may point at objects that no longer exist (they are served as "no photo", initials shown, no error) and the bucket may hold objects with no row (the sweep removes them). Neither affects billing, stays or accounts.
+- **Retention and backups:** see Retention and lifecycle of photographs and Photograph backups.
 - **Right to removal:** removing a photo deletes the stored objects at once and hides the row; the metadata row is kept (the application cannot delete rows). Remove objects and, if required, anonymise the row through the owner's data-deletion process.
+
+## R2 test setup (for the owner or developer, once)
+
+Nothing here puts a credential in chat, in the repository or on a command line.
+
+1. Cloudflare dashboard → R2 → **Create bucket** `nook-photos-test`. Leave **Public access disabled** (do not enable the `r2.dev` URL; add no custom domain).
+2. R2 → **Manage API tokens** → **Create API token**: permission **Object Read & Write**, scope **Apply to specific buckets only** → `nook-photos-test`. Do not tick any other bucket. Copy the Access Key ID and Secret on that screen only.
+3. Note the account endpoint, shown as `https://<account-id>.r2.cloudflarestorage.com`.
+4. On the computer that will run the tests, open `~/.config/nook/r2-test.env` **in an editor** (the file exists, mode 600, outside the repository) and fill in `PHOTO_STORAGE_ACCESS_KEY_ID`, `PHOTO_STORAGE_SECRET_ACCESS_KEY` and `PHOTO_STORAGE_ENDPOINT`. Do not paste them into a terminal, a chat or a document.
+5. Preflight (prints only PASS/FAIL, never a value): `set -a; . ~/.config/nook/r2-test.env; set +a; node --import tsx scripts/qa/r2-smoke.ts`. It checks the bucket name, a put/get/list/delete round trip, that an unauthenticated read is refused, and that this credential cannot reach `nook-photos-production`.
+6. Then the real suite: `PHOTO_STORAGE_LIVE_TEST=1` with the same variables loaded, running `resident-profile-details.integration.test.ts`. It uses synthetic images only and refuses any bucket not named `test`/`nonprod`/`staging`/`sandbox`.
+7. The production bucket and its own bucket-scoped token are created later, at release step 6, and are never placed in this file.
+
+## Photograph backups (plan only; nothing is configured)
+
+Goal: recover from losing the bucket, without ever keeping a photograph the resident or hostel has deleted.
+
+- **What:** a daily encrypted snapshot of `nook-photos-production` into a separate private bucket `nook-photos-backup`. The database backup (existing) already holds the metadata, including each image's SHA-256.
+- **How (simple):** a small job run by the operator, using a read-only token on production and a write-only-plus-list token on the backup bucket (two tokens, each bucket-scoped, held outside the application). It downloads the objects, packs them into one archive, encrypts it (for example `age`, to a public key; the private key is held by the owner offline, not on the server), and uploads `photos-YYYY-MM-DD.tar.age`.
+- **Access:** nobody but the owner and operator holds the backup tokens or the decryption key; the application has no access to the backup bucket.
+- **Deletion propagation:** each snapshot is complete, not incremental, and the backup bucket has a lifecycle rule that expires objects 7 days after creation. A photograph deleted today is absent from tomorrow's snapshot, and the last snapshot containing it expires within 7 days. This is what the privacy notice's "within 7 days" relies on. No snapshot is kept beyond 7 days, so there is no permanent copy of a deleted photograph.
+- **Restore verification:** restore into the **test** bucket first. For every non-removed `resident_photos` row, fetch the object and compare its SHA-256 with the row's `sha256`; report counts of matching, missing and extra objects. Restore to production only after a clean comparison, then run the orphan sweep. Do this drill once before relying on the backups, and after any change to the job.
+- **Cost estimate:** a photograph is under 150 KB (typically 20–80 KB). 500 residents is about 25 MB; 7 daily snapshots about 175 MB; 10,000 residents about 1 GB, so about 7 GB of snapshots. Cloudflare R2 listed storage at about US$0.015 per GB-month with a free allowance of 10 GB-month, and no egress fees. That is **US$0 at the current size and about US$0.1 a month at 10,000 residents**. Check Cloudflare's current price list before relying on these figures.
+- **Not done:** no backup bucket, token, key or schedule exists. Decide whether to proceed before the production release or soon after; until then a lost bucket means residents add photographs again (the database metadata would show them as "no photo").
+
+## Rollback safety (tested against the previous release `86791e5`)
+
+Method: a scratch database migrated with every V2 migration, residents seeded in the shapes V2 can leave them in, and the **previous release's code** run against it with its own HTTP API (`scratchpad/old-release`, a worktree of `86791e5`).
+
+| Resident shape under V2                                         | Previous release, observed                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Completed onboarding (step 7)                                   | Works: not asked to onboard again, sign-in, `/me` and stay all 200. A repeated "complete" returns 409.                                                                                                                                                                                                                                                                            |
+| In progress at step 2 or 4                                      | Resumes at that step. From step 4 it can finish onboarding (200); the completed row is written at step 5, which the second migration allows. The first V2 migration alone would have rejected that step-5 completed row (its check allowed only step 7); this was found by reading the constraint and is why the second migration widens it. The failing case itself was not run. |
+| In progress at V2 step 5 or 6 (the financial and rules screens) | Sign-in works and onboarding is required, but the old release **cannot advance or complete** them (409); they are stuck.                                                                                                                                                                                                                                                          |
+
+So rolling the application back is safe for completed residents and for everyone who has not reached screen 6, and loses nothing. Residents mid-way on screens 6 and 7 would be blocked from finishing until V2 is restored or their row is stepped back to 4.
+
+**Recovery procedure (proposal; not executed, needs separate approval at the time):** if a rollback is ever needed, first list the affected rows (`SELECT resident_id, step FROM resident_onboardings WHERE completed_at IS NULL AND step IN (5,6)`), take a database backup, and have the owner approve a single reviewed `UPDATE … SET step = 4, version = version + 1` limited to those rows, run once in a transaction and checked by re-running the listing. No destructive SQL, no deletions. The V2 tables (`resident_profiles`, `resident_photos`, corrections) are ignored by the old release and are left in place.
 
 ## Storage cost and security implications
 

@@ -364,8 +364,11 @@ export interface OnboardingProfile {
     contacts: SectionStatus;
     photo: 'PROVIDED' | 'NOT_PROVIDED';
     guardianAcknowledged: boolean | null;
+    guardianConsentRecorded: boolean | null;
   };
   minor: boolean;
+  /** Consent recorded by management against a document the hostel holds; null when none is recorded. */
+  guardianConsent: { recordedAt: string; reference: string | null } | null;
   /** The emergency contact on the resident record (kept by management): the authoritative one. */
   emergencyContactOnRecord: OnboardingContact | null;
   emergencyDiffersFromRecord: boolean;
@@ -778,6 +781,11 @@ export const opsApi = {
       request<unknown>('POST', `/residents/${id}/onboarding-profile/${section}/verify`, {}),
     reopenSection: (id: string, section: 'DETAILS' | 'CONTACTS') =>
       request<unknown>('POST', `/residents/${id}/onboarding-profile/${section}/reopen`, {}),
+    recordGuardianConsent: (id: string, reference: string) =>
+      request<unknown>('POST', `/residents/${id}/guardian-consent`, { reference }),
+    revokeGuardianConsent: (id: string) =>
+      request<unknown>('POST', `/residents/${id}/guardian-consent/revoke`, {}),
+    removePhoto: (id: string) => request<unknown>('POST', `/residents/${id}/photo/remove`, {}),
     resolveCorrection: (id: string, correctionId: string) =>
       request<unknown>(
         'POST',

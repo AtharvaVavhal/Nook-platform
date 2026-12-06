@@ -5072,6 +5072,9 @@ export const ResidentProfileScalarFieldEnum = {
   contactsVerifiedAt: 'contactsVerifiedAt',
   contactsVerifiedBy: 'contactsVerifiedBy',
   guardianAcknowledgedAt: 'guardianAcknowledgedAt',
+  guardianConsentRecordedAt: 'guardianConsentRecordedAt',
+  guardianConsentRecordedBy: 'guardianConsentRecordedBy',
+  guardianConsentReference: 'guardianConsentReference',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

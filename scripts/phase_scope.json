@@ -712,17 +712,10 @@
       "description": "Open-ended bookings and pending financial onboarding, invoice gates, retry-safe same-record finance completion; local implementation only, no deployment or production imports.",
       "models": [],
       "enums": [],
-      "tables": [
-        "bookings",
-        "invoices"
-      ],
-      "functions": [
-        "guard_pending_finance_invoice"
-      ],
+      "tables": ["bookings", "invoices"],
+      "functions": ["guard_pending_finance_invoice"],
       "extensions": [],
-      "routes": [
-        "PUT /api/v1/bookings/:id/financial-setup"
-      ],
+      "routes": ["PUT /api/v1/bookings/:id/financial-setup"],
       "allowsVocabulary": [],
       "allowsTypes": []
     },
@@ -755,7 +748,10 @@
         "POST /api/v1/residents/:id/onboarding-profile/:section/verify",
         "POST /api/v1/residents/:id/onboarding-profile/:section/reopen",
         "POST /api/v1/residents/:id/onboarding-corrections/:correctionId/resolve",
-        "GET /api/v1/residents/:id/photo"
+        "GET /api/v1/residents/:id/photo",
+        "POST /api/v1/residents/:id/guardian-consent",
+        "POST /api/v1/residents/:id/guardian-consent/revoke",
+        "POST /api/v1/residents/:id/photo/remove"
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
@@ -985,6 +981,7 @@
     "20261128100000_security_deposit_v1": "5.3",
     "20261208100000_vacating_notices": "5.11",
     "20261209090000_resident_first_login": "5.12",
-    "20261211090000_resident_onboarding_v2": "5.14"
+    "20261211090000_resident_onboarding_v2": "5.14",
+    "20261212090000_onboarding_v2_guardian_consent": "5.14"
   }
 }

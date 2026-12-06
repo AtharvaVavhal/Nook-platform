@@ -1,4 +1,5 @@
 import {
+  Body,
   Controller,
   Get,
   HttpCode,
@@ -64,6 +65,34 @@ export class ResidentProfileAdminController {
     @Param('correctionId', ParseUUIDPipe) correctionId: string,
   ) {
     return { data: await this.admin.resolveCorrection(req.auth!, id, correctionId) };
+  }
+
+  @RequirePermission('resident.write')
+  @Post('guardian-consent')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, CsrfGuard)
+  async recordConsent(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: { reference?: unknown },
+  ) {
+    return { data: await this.admin.recordGuardianConsent(req.auth!, id, body?.reference) };
+  }
+
+  @RequirePermission('resident.write')
+  @Post('guardian-consent/revoke')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, CsrfGuard)
+  async revokeConsent(@Req() req: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string) {
+    return { data: await this.admin.revokeGuardianConsent(req.auth!, id) };
+  }
+
+  @RequirePermission('resident.write')
+  @Post('photo/remove')
+  @HttpCode(200)
+  @UseGuards(OriginGuard, CsrfGuard)
+  async removePhoto(@Req() req: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string) {
+    return { data: await this.admin.removePhoto(req.auth!, id) };
   }
 
   /** The photograph, only to signed-in staff of the resident's own hostel. Never cacheable by shared caches. */

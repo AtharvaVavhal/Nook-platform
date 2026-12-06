@@ -145,6 +145,10 @@
     {
       "name": "20261211090000_resident_onboarding_v2",
       "checksum": "78087d6caf632685479038129210ac73e30df83cc340cedf1efde8f100f913f2"
+    },
+    {
+      "name": "20261212090000_onboarding_v2_guardian_consent",
+      "checksum": "5ed2007a5b2343e108341cf26bd19ab27d2537c78aa489b6637241725301ca6f"
     }
   ]
 }

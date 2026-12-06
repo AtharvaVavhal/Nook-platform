@@ -58,6 +58,9 @@ export type ResidentProfileMinAggregateOutputType = {
   contactsVerifiedAt: Date | null
   contactsVerifiedBy: string | null
   guardianAcknowledgedAt: Date | null
+  guardianConsentRecordedAt: Date | null
+  guardianConsentRecordedBy: string | null
+  guardianConsentReference: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -95,6 +98,9 @@ export type ResidentProfileMaxAggregateOutputType = {
   contactsVerifiedAt: Date | null
   contactsVerifiedBy: string | null
   guardianAcknowledgedAt: Date | null
+  guardianConsentRecordedAt: Date | null
+  guardianConsentRecordedBy: string | null
+  guardianConsentReference: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -132,6 +138,9 @@ export type ResidentProfileCountAggregateOutputType = {
   contactsVerifiedAt: number
   contactsVerifiedBy: number
   guardianAcknowledgedAt: number
+  guardianConsentRecordedAt: number
+  guardianConsentRecordedBy: number
+  guardianConsentReference: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -171,6 +180,9 @@ export type ResidentProfileMinAggregateInputType = {
   contactsVerifiedAt?: true
   contactsVerifiedBy?: true
   guardianAcknowledgedAt?: true
+  guardianConsentRecordedAt?: true
+  guardianConsentRecordedBy?: true
+  guardianConsentReference?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -208,6 +220,9 @@ export type ResidentProfileMaxAggregateInputType = {
   contactsVerifiedAt?: true
   contactsVerifiedBy?: true
   guardianAcknowledgedAt?: true
+  guardianConsentRecordedAt?: true
+  guardianConsentRecordedBy?: true
+  guardianConsentReference?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -245,6 +260,9 @@ export type ResidentProfileCountAggregateInputType = {
   contactsVerifiedAt?: true
   contactsVerifiedBy?: true
   guardianAcknowledgedAt?: true
+  guardianConsentRecordedAt?: true
+  guardianConsentRecordedBy?: true
+  guardianConsentReference?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -355,6 +373,9 @@ export type ResidentProfileGroupByOutputType = {
   contactsVerifiedAt: Date | null
   contactsVerifiedBy: string | null
   guardianAcknowledgedAt: Date | null
+  guardianConsentRecordedAt: Date | null
+  guardianConsentRecordedBy: string | null
+  guardianConsentReference: string | null
   createdAt: Date
   updatedAt: Date
   _count: ResidentProfileCountAggregateOutputType | null
@@ -413,6 +434,9 @@ export type ResidentProfileWhereInput = {
   contactsVerifiedAt?: Prisma.DateTimeNullableFilter<"ResidentProfile"> | Date | string | null
   contactsVerifiedBy?: Prisma.UuidNullableFilter<"ResidentProfile"> | string | null
   guardianAcknowledgedAt?: Prisma.DateTimeNullableFilter<"ResidentProfile"> | Date | string | null
+  guardianConsentRecordedAt?: Prisma.DateTimeNullableFilter<"ResidentProfile"> | Date | string | null
+  guardianConsentRecordedBy?: Prisma.UuidNullableFilter<"ResidentProfile"> | string | null
+  guardianConsentReference?: Prisma.StringNullableFilter<"ResidentProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ResidentProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ResidentProfile"> | Date | string
   resident?: Prisma.XOR<Prisma.ResidentScalarRelationFilter, Prisma.ResidentWhereInput>
@@ -452,6 +476,9 @@ export type ResidentProfileOrderByWithRelationInput = {
   contactsVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   contactsVerifiedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   guardianAcknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianConsentRecordedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianConsentRecordedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianConsentReference?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   resident?: Prisma.ResidentOrderByWithRelationInput
@@ -495,6 +522,9 @@ export type ResidentProfileWhereUniqueInput = Prisma.AtLeast<{
   contactsVerifiedAt?: Prisma.DateTimeNullableFilter<"ResidentProfile"> | Date | string | null
   contactsVerifiedBy?: Prisma.UuidNullableFilter<"ResidentProfile"> | string | null
   guardianAcknowledgedAt?: Prisma.DateTimeNullableFilter<"ResidentProfile"> | Date | string | null
+  guardianConsentRecordedAt?: Prisma.DateTimeNullableFilter<"ResidentProfile"> | Date | string | null
+  guardianConsentRecordedBy?: Prisma.UuidNullableFilter<"ResidentProfile"> | string | null
+  guardianConsentReference?: Prisma.StringNullableFilter<"ResidentProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ResidentProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ResidentProfile"> | Date | string
   resident?: Prisma.XOR<Prisma.ResidentScalarRelationFilter, Prisma.ResidentWhereInput>
@@ -534,6 +564,9 @@ export type ResidentProfileOrderByWithAggregationInput = {
   contactsVerifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   contactsVerifiedBy?: Prisma.SortOrderInput | Prisma.SortOrder
   guardianAcknowledgedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianConsentRecordedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianConsentRecordedBy?: Prisma.SortOrderInput | Prisma.SortOrder
+  guardianConsentReference?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.ResidentProfileCountOrderByAggregateInput
@@ -577,6 +610,9 @@ export type ResidentProfileScalarWhereWithAggregatesInput = {
   contactsVerifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ResidentProfile"> | Date | string | null
   contactsVerifiedBy?: Prisma.UuidNullableWithAggregatesFilter<"ResidentProfile"> | string | null
   guardianAcknowledgedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ResidentProfile"> | Date | string | null
+  guardianConsentRecordedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"ResidentProfile"> | Date | string | null
+  guardianConsentRecordedBy?: Prisma.UuidNullableWithAggregatesFilter<"ResidentProfile"> | string | null
+  guardianConsentReference?: Prisma.StringNullableWithAggregatesFilter<"ResidentProfile"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ResidentProfile"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ResidentProfile"> | Date | string
 }
@@ -612,6 +648,9 @@ export type ResidentProfileCreateInput = {
   contactsVerifiedAt?: Date | string | null
   contactsVerifiedBy?: string | null
   guardianAcknowledgedAt?: Date | string | null
+  guardianConsentRecordedAt?: Date | string | null
+  guardianConsentRecordedBy?: string | null
+  guardianConsentReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resident: Prisma.ResidentCreateNestedOneWithoutProfileInput
@@ -651,6 +690,9 @@ export type ResidentProfileUncheckedCreateInput = {
   contactsVerifiedAt?: Date | string | null
   contactsVerifiedBy?: string | null
   guardianAcknowledgedAt?: Date | string | null
+  guardianConsentRecordedAt?: Date | string | null
+  guardianConsentRecordedBy?: string | null
+  guardianConsentReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -686,6 +728,9 @@ export type ResidentProfileUpdateInput = {
   contactsVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contactsVerifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianConsentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resident?: Prisma.ResidentUpdateOneRequiredWithoutProfileNestedInput
@@ -725,6 +770,9 @@ export type ResidentProfileUncheckedUpdateInput = {
   contactsVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contactsVerifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianConsentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -762,6 +810,9 @@ export type ResidentProfileCreateManyInput = {
   contactsVerifiedAt?: Date | string | null
   contactsVerifiedBy?: string | null
   guardianAcknowledgedAt?: Date | string | null
+  guardianConsentRecordedAt?: Date | string | null
+  guardianConsentRecordedBy?: string | null
+  guardianConsentReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -797,6 +848,9 @@ export type ResidentProfileUpdateManyMutationInput = {
   contactsVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contactsVerifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianConsentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -834,6 +888,9 @@ export type ResidentProfileUncheckedUpdateManyInput = {
   contactsVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contactsVerifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianConsentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -891,6 +948,9 @@ export type ResidentProfileCountOrderByAggregateInput = {
   contactsVerifiedAt?: Prisma.SortOrder
   contactsVerifiedBy?: Prisma.SortOrder
   guardianAcknowledgedAt?: Prisma.SortOrder
+  guardianConsentRecordedAt?: Prisma.SortOrder
+  guardianConsentRecordedBy?: Prisma.SortOrder
+  guardianConsentReference?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -928,6 +988,9 @@ export type ResidentProfileMaxOrderByAggregateInput = {
   contactsVerifiedAt?: Prisma.SortOrder
   contactsVerifiedBy?: Prisma.SortOrder
   guardianAcknowledgedAt?: Prisma.SortOrder
+  guardianConsentRecordedAt?: Prisma.SortOrder
+  guardianConsentRecordedBy?: Prisma.SortOrder
+  guardianConsentReference?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -965,6 +1028,9 @@ export type ResidentProfileMinOrderByAggregateInput = {
   contactsVerifiedAt?: Prisma.SortOrder
   contactsVerifiedBy?: Prisma.SortOrder
   guardianAcknowledgedAt?: Prisma.SortOrder
+  guardianConsentRecordedAt?: Prisma.SortOrder
+  guardianConsentRecordedBy?: Prisma.SortOrder
+  guardianConsentReference?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -1074,6 +1140,9 @@ export type ResidentProfileCreateWithoutOrganizationInput = {
   contactsVerifiedAt?: Date | string | null
   contactsVerifiedBy?: string | null
   guardianAcknowledgedAt?: Date | string | null
+  guardianConsentRecordedAt?: Date | string | null
+  guardianConsentRecordedBy?: string | null
+  guardianConsentReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   resident: Prisma.ResidentCreateNestedOneWithoutProfileInput
@@ -1111,6 +1180,9 @@ export type ResidentProfileUncheckedCreateWithoutOrganizationInput = {
   contactsVerifiedAt?: Date | string | null
   contactsVerifiedBy?: string | null
   guardianAcknowledgedAt?: Date | string | null
+  guardianConsentRecordedAt?: Date | string | null
+  guardianConsentRecordedBy?: string | null
+  guardianConsentReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1177,6 +1249,9 @@ export type ResidentProfileScalarWhereInput = {
   contactsVerifiedAt?: Prisma.DateTimeNullableFilter<"ResidentProfile"> | Date | string | null
   contactsVerifiedBy?: Prisma.UuidNullableFilter<"ResidentProfile"> | string | null
   guardianAcknowledgedAt?: Prisma.DateTimeNullableFilter<"ResidentProfile"> | Date | string | null
+  guardianConsentRecordedAt?: Prisma.DateTimeNullableFilter<"ResidentProfile"> | Date | string | null
+  guardianConsentRecordedBy?: Prisma.UuidNullableFilter<"ResidentProfile"> | string | null
+  guardianConsentReference?: Prisma.StringNullableFilter<"ResidentProfile"> | string | null
   createdAt?: Prisma.DateTimeFilter<"ResidentProfile"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ResidentProfile"> | Date | string
 }
@@ -1212,6 +1287,9 @@ export type ResidentProfileCreateWithoutResidentInput = {
   contactsVerifiedAt?: Date | string | null
   contactsVerifiedBy?: string | null
   guardianAcknowledgedAt?: Date | string | null
+  guardianConsentRecordedAt?: Date | string | null
+  guardianConsentRecordedBy?: string | null
+  guardianConsentReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   organization: Prisma.OrganizationCreateNestedOneWithoutResidentProfilesInput
@@ -1248,6 +1326,9 @@ export type ResidentProfileUncheckedCreateWithoutResidentInput = {
   contactsVerifiedAt?: Date | string | null
   contactsVerifiedBy?: string | null
   guardianAcknowledgedAt?: Date | string | null
+  guardianConsentRecordedAt?: Date | string | null
+  guardianConsentRecordedBy?: string | null
+  guardianConsentReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1299,6 +1380,9 @@ export type ResidentProfileUpdateWithoutResidentInput = {
   contactsVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contactsVerifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianConsentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutResidentProfilesNestedInput
@@ -1335,6 +1419,9 @@ export type ResidentProfileUncheckedUpdateWithoutResidentInput = {
   contactsVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contactsVerifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianConsentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1371,6 +1458,9 @@ export type ResidentProfileCreateManyOrganizationInput = {
   contactsVerifiedAt?: Date | string | null
   contactsVerifiedBy?: string | null
   guardianAcknowledgedAt?: Date | string | null
+  guardianConsentRecordedAt?: Date | string | null
+  guardianConsentRecordedBy?: string | null
+  guardianConsentReference?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -1406,6 +1496,9 @@ export type ResidentProfileUpdateWithoutOrganizationInput = {
   contactsVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contactsVerifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianConsentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   resident?: Prisma.ResidentUpdateOneRequiredWithoutProfileNestedInput
@@ -1443,6 +1536,9 @@ export type ResidentProfileUncheckedUpdateWithoutOrganizationInput = {
   contactsVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contactsVerifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianConsentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1479,6 +1575,9 @@ export type ResidentProfileUncheckedUpdateManyWithoutOrganizationInput = {
   contactsVerifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   contactsVerifiedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   guardianAcknowledgedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  guardianConsentRecordedBy?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  guardianConsentReference?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -1518,6 +1617,9 @@ export type ResidentProfileSelect<ExtArgs extends runtime.Types.Extensions.Inter
   contactsVerifiedAt?: boolean
   contactsVerifiedBy?: boolean
   guardianAcknowledgedAt?: boolean
+  guardianConsentRecordedAt?: boolean
+  guardianConsentRecordedBy?: boolean
+  guardianConsentReference?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   resident?: boolean | Prisma.ResidentDefaultArgs<ExtArgs>
@@ -1557,6 +1659,9 @@ export type ResidentProfileSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   contactsVerifiedAt?: boolean
   contactsVerifiedBy?: boolean
   guardianAcknowledgedAt?: boolean
+  guardianConsentRecordedAt?: boolean
+  guardianConsentRecordedBy?: boolean
+  guardianConsentReference?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   resident?: boolean | Prisma.ResidentDefaultArgs<ExtArgs>
@@ -1596,6 +1701,9 @@ export type ResidentProfileSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   contactsVerifiedAt?: boolean
   contactsVerifiedBy?: boolean
   guardianAcknowledgedAt?: boolean
+  guardianConsentRecordedAt?: boolean
+  guardianConsentRecordedBy?: boolean
+  guardianConsentReference?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   resident?: boolean | Prisma.ResidentDefaultArgs<ExtArgs>
@@ -1635,11 +1743,14 @@ export type ResidentProfileSelectScalar = {
   contactsVerifiedAt?: boolean
   contactsVerifiedBy?: boolean
   guardianAcknowledgedAt?: boolean
+  guardianConsentRecordedAt?: boolean
+  guardianConsentRecordedBy?: boolean
+  guardianConsentReference?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ResidentProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"residentId" | "organizationId" | "addressLine1" | "addressLine2" | "city" | "district" | "state" | "pinCode" | "country" | "occupation" | "institution" | "course" | "academicYear" | "employer" | "designation" | "detailsSubmittedAt" | "detailsVerifiedAt" | "detailsVerifiedBy" | "guardianName" | "guardianRelation" | "guardianPhone" | "emergencyName" | "emergencyRelation" | "emergencyPhone" | "emergencySameAsGuardian" | "extraEmergencyName" | "extraEmergencyRelation" | "extraEmergencyPhone" | "contactsSubmittedAt" | "contactsVerifiedAt" | "contactsVerifiedBy" | "guardianAcknowledgedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["residentProfile"]>
+export type ResidentProfileOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"residentId" | "organizationId" | "addressLine1" | "addressLine2" | "city" | "district" | "state" | "pinCode" | "country" | "occupation" | "institution" | "course" | "academicYear" | "employer" | "designation" | "detailsSubmittedAt" | "detailsVerifiedAt" | "detailsVerifiedBy" | "guardianName" | "guardianRelation" | "guardianPhone" | "emergencyName" | "emergencyRelation" | "emergencyPhone" | "emergencySameAsGuardian" | "extraEmergencyName" | "extraEmergencyRelation" | "extraEmergencyPhone" | "contactsSubmittedAt" | "contactsVerifiedAt" | "contactsVerifiedBy" | "guardianAcknowledgedAt" | "guardianConsentRecordedAt" | "guardianConsentRecordedBy" | "guardianConsentReference" | "createdAt" | "updatedAt", ExtArgs["result"]["residentProfile"]>
 export type ResidentProfileInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   resident?: boolean | Prisma.ResidentDefaultArgs<ExtArgs>
   organization?: boolean | Prisma.OrganizationDefaultArgs<ExtArgs>
@@ -1692,6 +1803,9 @@ export type $ResidentProfilePayload<ExtArgs extends runtime.Types.Extensions.Int
     contactsVerifiedAt: Date | null
     contactsVerifiedBy: string | null
     guardianAcknowledgedAt: Date | null
+    guardianConsentRecordedAt: Date | null
+    guardianConsentRecordedBy: string | null
+    guardianConsentReference: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["residentProfile"]>
@@ -2151,6 +2265,9 @@ export interface ResidentProfileFieldRefs {
   readonly contactsVerifiedAt: Prisma.FieldRef<"ResidentProfile", 'DateTime'>
   readonly contactsVerifiedBy: Prisma.FieldRef<"ResidentProfile", 'String'>
   readonly guardianAcknowledgedAt: Prisma.FieldRef<"ResidentProfile", 'DateTime'>
+  readonly guardianConsentRecordedAt: Prisma.FieldRef<"ResidentProfile", 'DateTime'>
+  readonly guardianConsentRecordedBy: Prisma.FieldRef<"ResidentProfile", 'String'>
+  readonly guardianConsentReference: Prisma.FieldRef<"ResidentProfile", 'String'>
   readonly createdAt: Prisma.FieldRef<"ResidentProfile", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ResidentProfile", 'DateTime'>
 }

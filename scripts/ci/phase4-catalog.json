@@ -143,6 +143,10 @@
     {
       "name": "20261211090000_resident_onboarding_v2",
       "checksum": "78087d6caf632685479038129210ac73e30df83cc340cedf1efde8f100f913f2"
+    },
+    {
+      "name": "20261212090000_onboarding_v2_guardian_consent",
+      "checksum": "5ed2007a5b2343e108341cf26bd19ab27d2537c78aa489b6637241725301ca6f"
     }
   ],
   "catalog": {
@@ -5206,6 +5210,36 @@
         "default": "now()"
       },
       {
+        "relation": "resident_profiles",
+        "name": "guardian_consent_recorded_at",
+        "position": 35,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "guardian_consent_recorded_by",
+        "position": 36,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "guardian_consent_reference",
+        "position": 37,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
         "relation": "resident_sessions",
         "name": "id",
         "position": 1,
@@ -8403,7 +8437,7 @@
         "validated": true,
         "deferrable": false,
         "deferred": false,
-        "definition": "CHECK ((((step < 7) AND (completed_at IS NULL) AND (acknowledged_at IS NULL) AND (terms_version IS NULL) AND (privacy_version IS NULL)) OR ((step = 7) AND (completed_at IS NOT NULL) AND (acknowledged_at IS NOT NULL) AND (terms_version IS NOT NULL) AND (privacy_version IS NOT NULL))))"
+        "definition": "CHECK ((((step < 7) AND (completed_at IS NULL) AND (acknowledged_at IS NULL) AND (terms_version IS NULL) AND (privacy_version IS NULL)) OR ((step = ANY (ARRAY[5, 7])) AND (completed_at IS NOT NULL) AND (acknowledged_at IS NOT NULL) AND (terms_version IS NOT NULL) AND (privacy_version IS NOT NULL))))"
       },
       {
         "relation": "resident_onboardings",
@@ -8611,6 +8645,15 @@
         "deferrable": false,
         "deferred": false,
         "definition": "CHECK ((section = ANY (ARRAY['DETAILS'::text, 'CONTACTS'::text, 'PHOTO'::text])))"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_guardian_consent_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((guardian_consent_recorded_at IS NULL) AND (guardian_consent_recorded_by IS NULL) AND (guardian_consent_reference IS NULL)) OR ((guardian_consent_recorded_at IS NOT NULL) AND (guardian_consent_recorded_by IS NOT NULL) AND ((char_length(guardian_consent_reference) >= 3) AND (char_length(guardian_consent_reference) <= 200)))))"
       },
       {
         "relation": "resident_profiles",

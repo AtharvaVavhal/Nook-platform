@@ -171,6 +171,7 @@ export function InformationScreen({
           policy={info.photo.policy}
           present={info.photo.present}
           minor={info.minor}
+          consentRecorded={info.photo.guardianConsentRecorded}
           disabled={busy}
           onChanged={onRefresh}
         />

@@ -7,7 +7,6 @@ import {
   Inject,
   Post,
   Put,
-  Query,
   Req,
   Res,
   StreamableFile,
@@ -82,14 +81,9 @@ export class ResidentProfileController {
   @Put('photo')
   @RequireResidentPermission('resident.onboarding.write')
   @UseGuards(ResidentOriginGuard, ResidentCsrfGuard)
-  async uploadPhoto(
-    @Req() req: ResidentAuthenticatedRequest,
-    @Query('guardianConsent') guardianConsent?: string,
-  ) {
+  async uploadPhoto(@Req() req: ResidentAuthenticatedRequest) {
     const bytes = await readLimitedBody(req, MAX_INCOMING_BYTES);
-    return {
-      data: await this.profile.uploadPhoto(req.residentAuth!, bytes, guardianConsent === '1'),
-    };
+    return { data: await this.profile.uploadPhoto(req.residentAuth!, bytes) };
   }
 
   @Delete('photo')

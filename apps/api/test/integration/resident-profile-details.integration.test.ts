@@ -17,7 +17,7 @@ import {
   photoStorageFromEnv,
   type PhotoStorage,
 } from '../../src/resident-self/photo.storage.js';
-import { findOrphans } from '../../src/resident-self/photo.sweep.js';
+import { findOrphans, RETENTION_DUE_SQL } from '../../src/resident-self/photo.sweep.js';
 import { ResidentProfileAdminService } from '../../src/resident-self/profile-admin.service.js';
 import { ResidentProfileService } from '../../src/resident-self/profile.service.js';
 import { seedBillingOrg, seedStay } from './helpers/billing-fixtures.js';
@@ -192,7 +192,7 @@ async function boot() {
     };
     return {
       get: (path: string) => call('get', path),
-      post: (path: string) => call('post', path).send({}),
+      post: (path: string, body: object = {}) => call('post', path).send(body),
     };
   }
   return { app, api, sms, storage, resident, owner };
@@ -443,29 +443,138 @@ test('information and contacts: save, resume, prefill, validation, verified sect
   }
 });
 
-test('minor safeguards: guardian required, photograph consent, final acknowledgement before completion', async () => {
-  const { app, resident, storage } = await boot();
+test('minor safeguards: guardian required, management-recorded photograph consent, final acknowledgement before completion', async () => {
+  const { app, resident, owner, storage } = await boot();
   const a = await seedBillingOrg();
   try {
     const m = await resident(a, 'Kiran Minor', `+91${ph(2)}`, '2012-05-01');
     assert.equal((await m.state()).information.minor, true);
     await m.advanceTo(2);
     let s = await m.state();
-    // Photograph needs the guardian's consent for a minor.
+    const o = await owner(a);
+    const ob = await owner(await seedBillingOrg());
+    const consentPath = `/residents/${m.id}/guardian-consent`;
+    // A photograph of a minor needs the guardian's consent RECORDED BY MANAGEMENT. Nothing is stored before that.
     const bytes = await jpeg();
-    const noConsent = await m.photo(bytes);
-    assert.equal(noConsent.status, 409);
-    assert.equal(noConsent.body.code, 'GUARDIAN_CONSENT_REQUIRED');
+    const none = await m.photo(bytes);
+    assert.equal(none.status, 409);
+    assert.equal(none.body.code, 'GUARDIAN_CONSENT_NOT_RECORDED');
     assert.equal(
       (await keysOf(storage, a.orgId)).length,
       0,
       'nothing is stored for a refused upload',
     );
-    assert.equal((await m.photo(bytes, '?guardianConsent=1')).status, 200);
+    // The resident saying so themselves (the old query flag) changes nothing.
+    assert.equal((await m.photo(bytes, '?guardianConsent=1')).status, 409);
+    assert.equal((await m.state()).information.photo.guardianConsentRecorded, false);
+    assert.equal((await keysOf(storage, a.orgId)).length, 0);
+
+    // Staff recording: input is validated, organisation-scoped, and only for someone under 18.
+    for (const reference of ['', 'ab', 'x'.repeat(201), 'bad\u0007text', undefined, 42])
+      assert.equal(
+        (await o.post(consentPath, { reference })).status,
+        400,
+        `rejects reference ${String(reference).slice(0, 8)}`,
+      );
+    assert.equal((await ob.post(consentPath, { reference: 'Signed form, file 1' })).status, 404);
+    assert.equal((await ob.post(consentPath + '/revoke')).status, 404);
+    assert.equal((await ob.post(`/residents/${m.id}/photo/remove`)).status, 404);
+    assert.equal((await o.post(consentPath + '/revoke')).status, 409, 'nothing to withdraw yet');
     assert.equal(
-      (await sql('SELECT guardian_consent_at FROM resident_photos WHERE resident_id=$1', [m.id]))[0]
-        .guardian_consent_at !== null,
-      true,
+      (
+        await o.post(consentPath, {
+          reference: 'Signed consent form dated 5 Dec, admission file 12',
+        })
+      ).status,
+      200,
+    );
+    assert.equal((await m.state()).information.photo.guardianConsentRecorded, true);
+    let view = (await o.get(`/residents/${m.id}/onboarding-profile`)).body.data;
+    assert.equal(view.completion.guardianConsentRecorded, true);
+    assert.equal(
+      view.guardianConsent.reference,
+      'Signed consent form dated 5 Dec, admission file 12',
+    );
+    assert.equal(
+      (
+        await sql(
+          'SELECT guardian_consent_recorded_by FROM resident_profiles WHERE resident_id=$1',
+          [m.id],
+        )
+      )[0].guardian_consent_recorded_by,
+      a.userId,
+      'the staff member who recorded it is kept',
+    );
+
+    assert.equal((await m.photo(bytes)).status, 200);
+    const row = (
+      await sql('SELECT guardian_consent_at FROM resident_photos WHERE resident_id=$1', [m.id])
+    )[0];
+    assert.equal(
+      new Date(row.guardian_consent_at).getTime(),
+      new Date(
+        (
+          await sql(
+            'SELECT guardian_consent_recorded_at AS t FROM resident_profiles WHERE resident_id=$1',
+            [m.id],
+          )
+        )[0].t,
+      ).getTime(),
+      'the photograph carries the time management recorded consent',
+    );
+    assert.equal((await keysOf(storage, a.orgId)).length, 2);
+
+    // Withdrawing consent removes the photograph with it; the resident can then no longer add one.
+    const revoked = await o.post(consentPath + '/revoke');
+    assert.equal(revoked.status, 200);
+    assert.equal(revoked.body.data.photoRemoved, true);
+    assert.equal((await keysOf(storage, a.orgId)).length, 0);
+    assert.equal((await m.get('/photo')).status, 404);
+    assert.equal((await m.photo(bytes)).status, 409);
+    // Recorded again, a photograph can be added again.
+    assert.equal(
+      (await o.post(consentPath, { reference: 'Signed consent form dated 9 Dec, file 12' })).status,
+      200,
+    );
+    assert.equal((await m.photo(bytes)).status, 200);
+
+    // Staff can remove a photograph (a removal request, or after checkout); the consent record stays.
+    assert.equal((await o.post(`/residents/${m.id}/photo/remove`)).body.data.removed, true);
+    assert.equal((await keysOf(storage, a.orgId)).length, 0);
+    assert.equal(
+      (await o.post(`/residents/${m.id}/photo/remove`)).body.data.removed,
+      false,
+      'harmless twice',
+    );
+    assert.equal((await m.photo(bytes)).status, 200);
+    view = (await o.get(`/residents/${m.id}/onboarding-profile`)).body.data;
+    assert.equal(view.guardianConsent.recordedAt !== null, true);
+
+    // The audit trail names the events but never the reference text.
+    const audit = await sql(
+      "SELECT action, metadata::text AS meta FROM audit_events WHERE organization_id=$1 AND target_id=$2 AND action LIKE 'resident_profile.%' ORDER BY occurred_at",
+      [a.orgId, m.id],
+    );
+    for (const action of [
+      'resident_profile.guardian_consent_recorded',
+      'resident_profile.guardian_consent_revoked',
+      'resident_profile.photo_removed_by_staff',
+    ])
+      assert.ok(
+        audit.some((e: any) => e.action === action),
+        action,
+      );
+    assert.doesNotMatch(JSON.stringify(audit), /Signed consent form|admission file/);
+
+    // An adult has no guardian consent to record.
+    const adult0 = await resident(a, 'Grown Up', `+91${ph(22)}`, '1999-01-01');
+    assert.equal(
+      (
+        await o.post(`/residents/${adult0.id}/guardian-consent`, {
+          reference: 'Signed form, file 3',
+        })
+      ).status,
+      409,
     );
 
     assert.equal(
@@ -832,6 +941,51 @@ test('storage failure: a retryable 503, nothing left half-written, and the sweep
   } finally {
     await app.close();
   }
+});
+
+test('retention report: lists photographs held more than 30 days after the last stay ended, and nothing else', async () => {
+  const a = await seedBillingOrg();
+  const day = 86_400_000;
+  const insertPhoto = (residentId: string, removed = false) =>
+    sql(
+      `INSERT INTO resident_photos(resident_id, organization_id, object_key, thumb_key, bytes, thumb_bytes, width, height, sha256, removed_at, updated_at)
+       VALUES ($1,$2,$3,$4,1000,100,512,512,$5, ${removed ? 'now()' : 'NULL'}, now())`,
+      [
+        residentId,
+        a.orgId,
+        `residents/${a.orgId}/${residentId}/a.jpg`,
+        `residents/${a.orgId}/${residentId}/a-thumb.jpg`,
+        'a'.repeat(64),
+      ],
+    );
+  const old = Date.now() - 40 * day;
+  const stay = (name: string, checkedOutAt?: Date) =>
+    seedStay(a, {
+      name,
+      price: '6000.00',
+      checkInAt: new Date(old - 60 * day),
+      ...(checkedOutAt ? { checkedOutAt } : {}),
+    });
+  const due = await stay('Left Long Ago', new Date(old));
+  const recent = await stay('Left Recently', new Date(Date.now() - 10 * day));
+  const active = await stay('Still Here');
+  const removed = await stay('Already Removed', new Date(old));
+  const noPhoto = await stay('No Photo', new Date(old));
+  await insertPhoto(due.resident);
+  await insertPhoto(recent.resident);
+  await insertPhoto(active.resident);
+  await insertPhoto(removed.resident, true);
+  const ids = async (days: number) =>
+    (await sql(RETENTION_DUE_SQL, [days]))
+      .filter((r: any) => r.organization_id === a.orgId)
+      .map((r: any) => r.resident_id);
+  assert.deepEqual(await ids(30), [due.resident], 'only the long-departed resident is due');
+  assert.deepEqual(
+    (await ids(5)).sort(),
+    [due.resident, recent.resident].sort(),
+    'the period is a parameter',
+  );
+  assert.equal((await ids(30)).includes(noPhoto.resident), false);
 });
 
 test('completion needs the information and contacts; V2 changes nothing else about the resident, stay or money', async () => {

@@ -225,6 +225,7 @@ export class ResidentProfileService {
       guardianAcknowledged: Boolean(profile?.guardianAcknowledgedAt),
       photoPolicy: this.effectivePolicy(account.resident.organization.residentPhotoPolicy),
       hasPhoto: Boolean(photo),
+      guardianConsentRecorded: Boolean(profile?.guardianConsentRecordedAt),
     });
   }
 
@@ -345,6 +346,8 @@ export class ResidentProfileService {
         policy: this.effectivePolicy(person.organization.residentPhotoPolicy),
         present: Boolean(photo),
         updatedAt: photo?.uploadedAt.toISOString() ?? null,
+        // For a minor, management must record the guardian's consent before a photograph can be added.
+        guardianConsentRecorded: Boolean(profile?.guardianConsentRecordedAt),
       },
       openCorrections: corrections.map((c) => ({
         section: c.section,
@@ -360,8 +363,31 @@ export class ResidentProfileService {
     return this.storage;
   }
 
-  async uploadPhoto(ctx: ResidentAuthContext, bytes: Buffer, guardianConsent: boolean) {
+  /** Serialises with resident-side writes. Staff changes that affect what a resident may do take the same lock. */
+  async lockResident(tx: Db, organizationId: string, residentId: string) {
+    await tx.$queryRaw`SELECT id FROM residents WHERE id = ${residentId}::uuid AND organization_id = ${organizationId}::uuid FOR UPDATE`;
+  }
+
+  async uploadPhoto(ctx: ResidentAuthContext, bytes: Buffer) {
     const storage = this.requireStorage();
+    // Refuse a minor without recorded guardian consent before anything is processed or stored. Re-checked under lock below.
+    const pre = await this.prisma.db.residentAccount.findFirst({
+      where: { id: ctx.accountId, residentId: ctx.residentId, organizationId: ctx.organizationId },
+      select: {
+        resident: {
+          select: {
+            dateOfBirth: true,
+            profile: { select: { guardianConsentRecordedAt: true } },
+          },
+        },
+      },
+    });
+    if (
+      pre &&
+      isMinor(pre.resident.dateOfBirth, new Date()) &&
+      !pre.resident.profile?.guardianConsentRecordedAt
+    )
+      throw new ConflictException({ code: 'GUARDIAN_CONSENT_NOT_RECORDED' });
     // Validation and re-encoding first: nothing is stored for a file that fails.
     const processed = await processPhoto(bytes);
     const token = randomUUID();
@@ -376,8 +402,10 @@ export class ResidentProfileService {
         const policy = this.effectivePolicy(account.resident.organization.residentPhotoPolicy);
         if (policy === 'OFF') throw new ConflictException({ code: 'PHOTO_NOT_ENABLED' });
         const minor = isMinor(account.resident.dateOfBirth, new Date());
-        if (minor && !guardianConsent)
-          throw new ConflictException({ code: 'GUARDIAN_CONSENT_REQUIRED' });
+        const profile = await tx.residentProfile.findUnique({ where: this.onboardingWhere(ctx) });
+        // Resident acknowledgement is never enough: management must have recorded the guardian's consent.
+        if (minor && !profile?.guardianConsentRecordedAt)
+          throw new ConflictException({ code: 'GUARDIAN_CONSENT_NOT_RECORDED' });
         const recent = await tx.auditEvent.count({
           where: {
             organizationId: ctx.organizationId,
@@ -389,7 +417,6 @@ export class ResidentProfileService {
         });
         if (recent >= PHOTO_UPLOADS_PER_HOUR)
           throw new HttpException({ code: 'PHOTO_RATE_LIMITED' }, 429);
-        const profile = await tx.residentProfile.findUnique({ where: this.onboardingWhere(ctx) });
         const open = await tx.residentProfileCorrection.count({
           where: {
             organizationId: ctx.organizationId,
@@ -413,7 +440,7 @@ export class ResidentProfileService {
           width: processed.width,
           height: processed.height,
           sha256,
-          guardianConsentAt: minor ? new Date() : null,
+          guardianConsentAt: minor ? (profile?.guardianConsentRecordedAt ?? null) : null,
           uploadedAt: new Date(),
           removedAt: null,
         };

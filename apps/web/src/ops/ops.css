@@ -535,3 +535,14 @@
   color: #7c2d12;
   font-size: 0.875rem;
 }
+.onb-consent-form {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  margin: 8px 0;
+}
+.onb-consent-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.875rem;
+}

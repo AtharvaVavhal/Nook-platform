@@ -179,6 +179,7 @@ test('completion: minors need the guardian acknowledgement and a REQUIRED photo 
     guardianAcknowledged: false,
     photoPolicy: 'OPTIONAL',
     hasPhoto: false,
+    guardianConsentRecorded: false,
   };
   assert.deepEqual(completionIssues(ready), []);
   assert.equal(
@@ -186,5 +187,9 @@ test('completion: minors need the guardian acknowledgement and a REQUIRED photo 
     'GUARDIAN_ACKNOWLEDGEMENT_REQUIRED',
   );
   assert.equal(completionIssues({ ...ready, photoPolicy: 'REQUIRED' })[0]?.field, 'photo');
+  // A minor without management-recorded guardian consent cannot add a photo, so a REQUIRED policy is not demanded of them.
+  const minor = { ...ready, minor: true, guardianAcknowledged: true, photoPolicy: 'REQUIRED' };
+  assert.deepEqual(completionIssues(minor), []);
+  assert.equal(completionIssues({ ...minor, guardianConsentRecorded: true })[0]?.field, 'photo');
   assert.equal(completionIssues({ ...ready, detailsSubmitted: false })[0]?.field, 'details');
 });

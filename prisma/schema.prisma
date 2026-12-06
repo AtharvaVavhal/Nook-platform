@@ -1258,42 +1258,45 @@ model ResidentOnboarding {
 /// Details the resident submitted at first login. Every column is nullable and nothing is backfilled: unknown stays unknown.
 /// A section is "submitted by resident" until management verifies it. Verified sections are locked for the resident.
 model ResidentProfile {
-  residentId              String       @map("resident_id") @db.Uuid
-  organizationId          String       @map("organization_id") @db.Uuid
-  addressLine1            String?      @map("address_line1")
-  addressLine2            String?      @map("address_line2")
-  city                    String?
-  district                String?
-  state                   String?
-  pinCode                 String?      @map("pin_code")
-  country                 String?
-  occupation              String?
-  institution             String?
-  course                  String?
-  academicYear            String?      @map("academic_year")
-  employer                String?
-  designation             String?
-  detailsSubmittedAt      DateTime?    @map("details_submitted_at") @db.Timestamptz(6)
-  detailsVerifiedAt       DateTime?    @map("details_verified_at") @db.Timestamptz(6)
-  detailsVerifiedBy       String?      @map("details_verified_by") @db.Uuid
-  guardianName            String?      @map("guardian_name")
-  guardianRelation        String?      @map("guardian_relation")
-  guardianPhone           String?      @map("guardian_phone")
-  emergencyName           String?      @map("emergency_name")
-  emergencyRelation       String?      @map("emergency_relation")
-  emergencyPhone          String?      @map("emergency_phone")
-  emergencySameAsGuardian Boolean      @default(false) @map("emergency_same_as_guardian")
-  extraEmergencyName      String?      @map("extra_emergency_name")
-  extraEmergencyRelation  String?      @map("extra_emergency_relation")
-  extraEmergencyPhone     String?      @map("extra_emergency_phone")
-  contactsSubmittedAt     DateTime?    @map("contacts_submitted_at") @db.Timestamptz(6)
-  contactsVerifiedAt      DateTime?    @map("contacts_verified_at") @db.Timestamptz(6)
-  contactsVerifiedBy      String?      @map("contacts_verified_by") @db.Uuid
-  guardianAcknowledgedAt  DateTime?    @map("guardian_acknowledged_at") @db.Timestamptz(6)
-  createdAt               DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt               DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
-  resident                Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  organization            Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  residentId                String       @map("resident_id") @db.Uuid
+  organizationId            String       @map("organization_id") @db.Uuid
+  addressLine1              String?      @map("address_line1")
+  addressLine2              String?      @map("address_line2")
+  city                      String?
+  district                  String?
+  state                     String?
+  pinCode                   String?      @map("pin_code")
+  country                   String?
+  occupation                String?
+  institution               String?
+  course                    String?
+  academicYear              String?      @map("academic_year")
+  employer                  String?
+  designation               String?
+  detailsSubmittedAt        DateTime?    @map("details_submitted_at") @db.Timestamptz(6)
+  detailsVerifiedAt         DateTime?    @map("details_verified_at") @db.Timestamptz(6)
+  detailsVerifiedBy         String?      @map("details_verified_by") @db.Uuid
+  guardianName              String?      @map("guardian_name")
+  guardianRelation          String?      @map("guardian_relation")
+  guardianPhone             String?      @map("guardian_phone")
+  emergencyName             String?      @map("emergency_name")
+  emergencyRelation         String?      @map("emergency_relation")
+  emergencyPhone            String?      @map("emergency_phone")
+  emergencySameAsGuardian   Boolean      @default(false) @map("emergency_same_as_guardian")
+  extraEmergencyName        String?      @map("extra_emergency_name")
+  extraEmergencyRelation    String?      @map("extra_emergency_relation")
+  extraEmergencyPhone       String?      @map("extra_emergency_phone")
+  contactsSubmittedAt       DateTime?    @map("contacts_submitted_at") @db.Timestamptz(6)
+  contactsVerifiedAt        DateTime?    @map("contacts_verified_at") @db.Timestamptz(6)
+  contactsVerifiedBy        String?      @map("contacts_verified_by") @db.Uuid
+  guardianAcknowledgedAt    DateTime?    @map("guardian_acknowledged_at") @db.Timestamptz(6)
+  guardianConsentRecordedAt DateTime?    @map("guardian_consent_recorded_at") @db.Timestamptz(6)
+  guardianConsentRecordedBy String?      @map("guardian_consent_recorded_by") @db.Uuid
+  guardianConsentReference  String?      @map("guardian_consent_reference")
+  createdAt                 DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                 DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  resident                  Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  organization              Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
 
   @@id([residentId, organizationId])
   @@map("resident_profiles")

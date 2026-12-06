@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 /** Version of the rules and privacy notice shown on the last onboarding screen. Bump it whenever that text changes; it is separate from the applicant registration notice. */
-export const ONBOARDING_NOTICE_VERSION = '2026-12-11';
+export const ONBOARDING_NOTICE_VERSION = '2026-12-12';
 export interface OnboardingRecord {
   step: number;
   version: number;
@@ -26,7 +26,8 @@ export const initialOnboarding = (): OnboardingRecord => ({
 });
 export function onboardingState(row: OnboardingRecord) {
   return {
-    step: row.step,
+    // A row finished by the earlier six-screen release sits at step 5; either way a completed row is the last screen.
+    step: row.completedAt ? LAST_STEP : row.step,
     version: row.version,
     profileReview: row.profileReview,
     profileIssue: row.profileIssue,

@@ -1,10 +1,18 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import type { AuthenticatedContext } from '../auth/auth.types.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/client.js';
 import { auditRequestId } from '../observability/request-context.js';
 import { maskPhone, normalizeIndianMobile } from '../resident-auth/phone.js';
+import { log } from '../observability/json-logger.js';
 import { isMinor } from './profile.rules.js';
+import { ResidentProfileService } from './profile.service.js';
 import { PHOTO_STORAGE, storageCall, type PhotoStorage } from './photo.storage.js';
 
 type Section = 'DETAILS' | 'CONTACTS';
@@ -18,6 +26,7 @@ export class ResidentProfileAdminService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(PHOTO_STORAGE) private readonly storage: PhotoStorage | null,
+    @Inject(ResidentProfileService) private readonly profiles: ResidentProfileService,
   ) {}
 
   private async resident(organizationId: string, residentId: string) {
@@ -101,8 +110,17 @@ export class ResidentProfileAdminService {
         contacts,
         photo: photo ? 'PROVIDED' : 'NOT_PROVIDED',
         guardianAcknowledged: minor ? Boolean(profile?.guardianAcknowledgedAt) : null,
+        guardianConsentRecorded: minor ? Boolean(profile?.guardianConsentRecordedAt) : null,
       },
       minor,
+      // Recorded by management against a document the hostel holds. The resident's own acknowledgement is separate.
+      guardianConsent:
+        minor && profile?.guardianConsentRecordedAt
+          ? {
+              recordedAt: profile.guardianConsentRecordedAt.toISOString(),
+              reference: profile.guardianConsentReference,
+            }
+          : null,
       emergencyContactOnRecord: onRecord,
       emergencyDiffersFromRecord:
         Boolean(resident.emergencyContactPhone) &&
@@ -232,6 +250,115 @@ export class ResidentProfileAdminService {
       await this.audit(tx, auth, residentId, 'resident_profile.correction_resolved', {});
       return { resolved: true };
     });
+  }
+
+  private async deleteObjects(keys: { objectKey: string; thumbKey: string }) {
+    const storage = this.storage;
+    if (!storage) return;
+    const results = await Promise.allSettled([
+      storage.delete(keys.objectKey),
+      storage.delete(keys.thumbKey),
+    ]);
+    // A leftover object is unreachable (no row points at it); the sweep script removes it.
+    if (results.some((r) => r.status === 'rejected'))
+      log.error('resident photo object cleanup failed', { context: 'resident-photo' });
+  }
+
+  private reference(raw: unknown): string {
+    const text = typeof raw === 'string' ? raw.trim().replace(/\s+/g, ' ') : '';
+    // eslint-disable-next-line no-control-regex
+    if (text.length < 3 || text.length > 200 || /[\u0000-\u001f\u007f]/.test(text))
+      throw new BadRequestException({ code: 'INVALID_CONSENT_REFERENCE' });
+    return text;
+  }
+
+  /**
+   * Management records that a parent or guardian has consented, pointing at the document the hostel holds (for example
+   * "Signed consent form dated 5 Dec, admission file 12"). Only for a resident under 18. Nook stores the pointer, not the document.
+   */
+  async recordGuardianConsent(
+    auth: AuthenticatedContext,
+    residentId: string,
+    rawReference: unknown,
+  ) {
+    const reference = this.reference(rawReference);
+    const resident = await this.resident(auth.organizationId, residentId);
+    if (!isMinor(resident.dateOfBirth, new Date()))
+      throw new ConflictException({ code: 'NOT_A_MINOR' });
+    return this.prisma.db.$transaction(async (tx) => {
+      await this.profiles.lockResident(tx, auth.organizationId, residentId);
+      const data = {
+        guardianConsentRecordedAt: new Date(),
+        guardianConsentRecordedBy: auth.userId,
+        guardianConsentReference: reference,
+      };
+      await tx.residentProfile.upsert({
+        where: key(auth.organizationId, residentId),
+        create: { residentId, organizationId: auth.organizationId, ...data },
+        update: data,
+      });
+      // The reference text is not copied into the audit trail.
+      await this.audit(tx, auth, residentId, 'resident_profile.guardian_consent_recorded', {});
+      return { recorded: true };
+    });
+  }
+
+  /** Withdraws recorded consent. Any photograph held for the minor is removed with it. */
+  async revokeGuardianConsent(auth: AuthenticatedContext, residentId: string) {
+    await this.resident(auth.organizationId, residentId);
+    const removed = await this.prisma.db.$transaction(async (tx) => {
+      await this.profiles.lockResident(tx, auth.organizationId, residentId);
+      const profile = await tx.residentProfile.findUnique({
+        where: key(auth.organizationId, residentId),
+      });
+      if (!profile?.guardianConsentRecordedAt)
+        throw new ConflictException({ code: 'NO_CONSENT_RECORDED' });
+      await tx.residentProfile.update({
+        where: key(auth.organizationId, residentId),
+        data: {
+          guardianConsentRecordedAt: null,
+          guardianConsentRecordedBy: null,
+          guardianConsentReference: null,
+        },
+      });
+      const photo = await tx.residentPhoto.findFirst({
+        where: { organizationId: auth.organizationId, residentId, removedAt: null },
+      });
+      if (photo)
+        await tx.residentPhoto.update({
+          where: key(auth.organizationId, residentId),
+          data: { removedAt: new Date() },
+        });
+      await this.audit(tx, auth, residentId, 'resident_profile.guardian_consent_revoked', {
+        photoRemoved: Boolean(photo),
+      });
+      return photo ? { objectKey: photo.objectKey, thumbKey: photo.thumbKey } : null;
+    });
+    if (removed) await this.deleteObjects(removed);
+    return { revoked: true, photoRemoved: Boolean(removed) };
+  }
+
+  /**
+   * Staff removal of a photograph: a resident's removal request, or the hostel's retention routine after checkout. It works
+   * whatever the hostel photo policy, because the hostel is the one deciding to stop holding the image.
+   */
+  async removePhoto(auth: AuthenticatedContext, residentId: string) {
+    await this.resident(auth.organizationId, residentId);
+    const removed = await this.prisma.db.$transaction(async (tx) => {
+      await this.profiles.lockResident(tx, auth.organizationId, residentId);
+      const photo = await tx.residentPhoto.findFirst({
+        where: { organizationId: auth.organizationId, residentId, removedAt: null },
+      });
+      if (!photo) return null;
+      await tx.residentPhoto.update({
+        where: key(auth.organizationId, residentId),
+        data: { removedAt: new Date() },
+      });
+      await this.audit(tx, auth, residentId, 'resident_profile.photo_removed_by_staff', {});
+      return { objectKey: photo.objectKey, thumbKey: photo.thumbKey };
+    });
+    if (removed) await this.deleteObjects(removed);
+    return { removed: Boolean(removed) };
   }
 
   async photo(organizationId: string, residentId: string, size: 'full' | 'thumb') {

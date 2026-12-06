@@ -14,7 +14,8 @@ const ERRORS: Record<string, string> = {
   PHOTO_CORRUPT: 'We couldn’t read that picture. Please try another.',
   PHOTO_EMPTY: 'That file is empty. Please try another picture.',
   PHOTO_RATE_LIMITED: 'Too many tries. Please wait a while and try again.',
-  GUARDIAN_CONSENT_REQUIRED: 'Please confirm your parent or guardian agrees.',
+  GUARDIAN_CONSENT_NOT_RECORDED:
+    'Your hostel has not recorded your parent or guardian’s consent yet, so a photo can’t be added.',
   SECTION_VERIFIED: 'Your hostel has accepted your details. Ask for a correction to change this.',
 };
 
@@ -26,12 +27,15 @@ export function PhotoPicker({
   policy,
   present,
   minor,
+  consentRecorded,
   disabled,
   onChanged,
 }: {
   policy: 'OPTIONAL' | 'REQUIRED';
   present: boolean;
   minor: boolean;
+  /** Management has recorded the guardian’s consent. A resident’s own say-so is not enough for someone under 18. */
+  consentRecorded: boolean;
   disabled: boolean;
   onChanged: () => Promise<void> | void;
 }) {
@@ -39,7 +43,7 @@ export function PhotoPicker({
   const [bitmap, setBitmap] = useState<ImageBitmap | null>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
-  const [consent, setConsent] = useState(false);
+  const blocked = minor && !consentRecorded;
   const [busy, setBusy] = useState<'upload' | 'remove' | null>(null);
   const [error, setError] = useState<string | null>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -108,7 +112,6 @@ export function PhotoPicker({
 
   async function upload() {
     if (!bitmap || busy) return;
-    if (minor && !consent) return setError(ERRORS.GUARDIAN_CONSENT_REQUIRED!);
     setBusy('upload');
     setError(null);
     try {
@@ -129,7 +132,7 @@ export function PhotoPicker({
       );
       const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/jpeg', 0.85));
       if (!blob) throw new Error('encode');
-      await api.uploadPhoto(blob, minor && consent);
+      await api.uploadPhoto(blob);
       setBitmap(null);
       await onChanged();
     } catch (failure) {
@@ -163,7 +166,7 @@ export function PhotoPicker({
   }
 
   return (
-    <fieldset className="rp-ob-photo" disabled={disabled}>
+    <fieldset className="rp-ob-photo" disabled={disabled || blocked}>
       <legend>
         Your photo
         {policy === 'REQUIRED' ? null : <span className="rp-ob-field__opt"> · optional</span>}
@@ -172,6 +175,12 @@ export function PhotoPicker({
         Only your hostel’s team can see it. Other residents never can. It’s used to recognise you,
         and nothing else.
       </p>
+      {blocked ? (
+        <p className="rp-onboarding__note" role="status">
+          Because you are under 18, your hostel needs to record your parent or guardian’s consent
+          before a photo can be added. Please ask your hostel. You can carry on without a photo.
+        </p>
+      ) : null}
       {bitmap ? (
         <div className="rp-ob-photo__crop">
           <canvas
@@ -206,19 +215,6 @@ export function PhotoPicker({
               onChange={(e) => setZoom(Number(e.target.value))}
             />
           </label>
-          {minor ? (
-            <label className="rp-onboarding__consent">
-              <input
-                type="checkbox"
-                checked={consent}
-                onChange={(e) => setConsent(e.target.checked)}
-              />
-              <span>I confirm my parent or guardian agrees to my hostel keeping my photo.</span>
-            </label>
-          ) : null}
-          {minor ? (
-            <p className="rp-onboarding__note">Your hostel may check this with your guardian.</p>
-          ) : null}
           <div className="rp-ob-photo__row">
             <Button variant="ghost" size="small" onClick={() => setBitmap(null)} disabled={!!busy}>
               Cancel

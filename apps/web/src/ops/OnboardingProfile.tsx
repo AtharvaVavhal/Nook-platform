@@ -36,6 +36,7 @@ export function OnboardingProfileCard({
   query: ReturnType<typeof useOnboardingProfile>;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
+  const [reference, setReference] = useState('');
   const [problem, setProblem] = useState<string | null>(null);
   const p = query.data;
 
@@ -118,6 +119,12 @@ export function OnboardingProfileCard({
                   {p.completion.guardianAcknowledged
                     ? 'Recorded, as stated by the resident (not verified with the guardian)'
                     : 'Pending (under 18)'}
+                </dd>
+                <dt>Guardian consent</dt>
+                <dd>
+                  {p.completion.guardianConsentRecorded
+                    ? 'Recorded by management'
+                    : 'Not recorded: no photograph can be added'}
                 </dd>
               </>
             ) : null}
@@ -236,6 +243,73 @@ export function OnboardingProfileCard({
             <p>Not provided yet.</p>
           )}
 
+          {p.minor ? (
+            <>
+              <h4>Guardian consent (under 18)</h4>
+              <p className="fin-note">
+                A photograph of a resident under 18 can be added only after you record the consent
+                of a parent or guardian. The resident’s own acknowledgement does not count. Nook
+                stores only where the document is kept, not the document.
+              </p>
+              {p.guardianConsent ? (
+                <p className="onb-who">
+                  <span className="fin-tag onb-verified">Recorded by management</span>
+                  <span>
+                    {' '}
+                    · {dateOnly(p.guardianConsent.recordedAt)}
+                    {p.guardianConsent.reference ? ` · ${p.guardianConsent.reference}` : ''}
+                  </span>
+                  <button
+                    type="button"
+                    className="fin-btn"
+                    disabled={busy !== null}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          'Withdraw guardian consent? Any photograph held for this resident is removed too.',
+                        )
+                      )
+                        void act('consent-revoke', () =>
+                          opsApi.residents.revokeGuardianConsent(residentId),
+                        );
+                    }}
+                  >
+                    {busy === 'consent-revoke' ? 'Withdrawing…' : 'Withdraw consent'}
+                  </button>
+                </p>
+              ) : (
+                <form
+                  className="onb-consent-form"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    void act('consent-record', async () => {
+                      await opsApi.residents.recordGuardianConsent(residentId, reference);
+                      setReference('');
+                    });
+                  }}
+                >
+                  <label htmlFor="consent-reference">
+                    Where is the signed consent kept?
+                    <input
+                      id="consent-reference"
+                      value={reference}
+                      maxLength={200}
+                      onChange={(e) => setReference(e.target.value)}
+                      placeholder="For example: signed form dated 5 Dec, admission file 12"
+                    />
+                  </label>
+                  <button
+                    type="submit"
+                    className="fin-btn"
+                    disabled={busy !== null || reference.trim().length < 3}
+                  >
+                    {busy === 'consent-record' ? 'Recording…' : 'Record guardian consent'}
+                  </button>
+                </form>
+              )}
+            </>
+          ) : null}
+
           <h4>Photograph</h4>
           {p.photo ? (
             <div className="onb-photo">
@@ -247,15 +321,27 @@ export function OnboardingProfileCard({
                 size="full"
                 px={128}
               />
-              <p>
-                Added {dateOnly(p.photo.uploadedAt)}
-                {p.minor
-                  ? p.photo.guardianConsent
-                    ? ' · guardian consent stated by the resident (not verified)'
-                    : ' · no guardian consent recorded'
-                  : ''}
-                . Visible to hostel staff only.
-              </p>
+              <div>
+                <p>
+                  Added {dateOnly(p.photo.uploadedAt)}. Visible to hostel staff and the resident
+                  only.
+                </p>
+                <button
+                  type="button"
+                  className="fin-btn"
+                  disabled={busy !== null}
+                  onClick={() => {
+                    if (
+                      window.confirm(
+                        'Remove this photograph? The stored image is deleted. Use this for a removal request or when the resident has checked out.',
+                      )
+                    )
+                      void act('photo-remove', () => opsApi.residents.removePhoto(residentId));
+                  }}
+                >
+                  {busy === 'photo-remove' ? 'Removing…' : 'Remove photograph'}
+                </button>
+              </div>
             </div>
           ) : (
             <p>Not provided.</p>

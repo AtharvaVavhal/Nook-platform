@@ -489,7 +489,7 @@ test(
 );
 
 test(
-  'photo: choose, crop and upload; remove; a minor must confirm guardian consent',
+  'photo: choose, crop and upload; remove; a minor needs consent recorded by the hostel',
   { skip },
   async () => {
     const { page, ctx } = await openAt(2);
@@ -514,7 +514,6 @@ test(
       await page.click('.rp-ob-photo__row .rp-btn--primary');
       await page.waitForSelector('.rp-ob-photo__avatar img');
       assert.equal(server.photoRequests.length, 1);
-      assert.equal(server.photoRequests[0]!.consent, false);
       await page.reload();
       await page.waitForSelector('.rp-ob-photo__avatar img');
       await page.click('.rp-ob-photo__actions .rp-btn--ghost');
@@ -523,15 +522,49 @@ test(
       server.information.minor = true;
       await page.reload();
       await at(page, 'Complete your information.');
-      await choosePhoto(page, png);
-      await page.click('.rp-ob-photo__row .rp-btn--primary');
-      await page.waitForSelector('.rp-ob-photo [role=alert]');
+      // Until the hostel records the guardian's consent there is nothing to tick: the controls are disabled and explained.
+      const note = await page.$eval('.rp-ob-photo', (e) => e.textContent ?? '');
+      assert.match(note, /hostel needs to record your parent or guardian/);
+      assert.equal(
+        await page.$('.rp-ob-photo input[type=checkbox]'),
+        null,
+        'no self-declared consent box',
+      );
+      assert.equal(
+        await page.$eval('.rp-ob-photo', (e) => (e as HTMLFieldSetElement).disabled),
+        true,
+      );
       assert.equal(server.photoRequests.length, 1);
-      await page.click('.rp-ob-photo__crop input[type=checkbox]');
+      // Once management has recorded it, the minor can add a photograph.
+      server.information.photo.guardianConsentRecorded = true;
+      await page.reload();
+      await at(page, 'Complete your information.');
+      assert.equal(await page.$('.rp-ob-photo input[type=checkbox]'), null);
+      await choosePhoto(page, png);
       await page.click('.rp-ob-photo__row .rp-btn--primary');
       await page.waitForSelector('.rp-ob-photo__avatar img');
       assert.equal(server.photoRequests.length, 2);
-      assert.equal(server.photoRequests[1]!.consent, true);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'rules screen: no 18-or-older contradiction for minors; photo retention is stated as policy, not automation',
+  { skip },
+  async () => {
+    const { page, ctx } = await openAt(6);
+    try {
+      server.information.minor = true;
+      await page.goto(server.url);
+      await at(page, 'Hostel rules and privacy notice.');
+      const text = await page.$eval('.rp-onboarding__content', (e) => (e as HTMLElement).innerText);
+      assert.doesNotMatch(text, /You must be 18 or older/);
+      assert.match(text, /under 18 can stay only where the hostel allows it/);
+      assert.match(text, /policy is to remove your photograph.*within 30 days after you check out/);
+      assert.match(text, /You cannot give that consent yourself in the portal/);
+      assert.doesNotMatch(text, /automatically/i, 'nothing claims automatic enforcement');
     } finally {
       await ctx.close();
     }
