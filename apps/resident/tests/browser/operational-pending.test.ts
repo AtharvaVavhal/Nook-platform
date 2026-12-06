@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdirSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { buildProduction, findChrome, launch } from '../helpers/browser.js';
 import { startFakeApi } from '../helpers/fake-api.js';
 test('pending financial UI communicates unknown amounts without a paid-up or zero-balance claim', async () => {
@@ -25,9 +27,10 @@ test('pending financial UI communicates unknown amounts without a paid-up or zer
         false,
       );
       assert.deepEqual(errors, []);
-      mkdirSync('/private/tmp/nook-operational-ui', { recursive: true });
+      const screenshotDir = join(tmpdir(), 'nook-operational-ui');
+      mkdirSync(screenshotDir, { recursive: true });
       await page.screenshot({
-        path: `/private/tmp/nook-operational-ui/resident-pending-${width}.png`,
+        path: join(screenshotDir, `resident-pending-${width}.png`),
         fullPage: true,
       });
       await page.close();
