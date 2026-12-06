@@ -141,6 +141,10 @@
     {
       "name": "20261210090000_operational_onboarding",
       "checksum": "e265fbe23f6d3a3c6d3c06ba72f165e04bf8633aa591813d1b98c55b1dff8561"
+    },
+    {
+      "name": "20261211090000_resident_onboarding_v2",
+      "checksum": "78087d6caf632685479038129210ac73e30df83cc340cedf1efde8f100f913f2"
     }
   ]
 }

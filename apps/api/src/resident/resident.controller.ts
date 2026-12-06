@@ -48,7 +48,7 @@ export class ResidentController {
   @ApiOperation({ summary: 'Get a resident by id' })
   async findOne(@Req() req: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string) {
     const organizationId = req.auth!.organizationId;
-    return this.residentService.findOne(organizationId, id);
+    return this.residentService.findOneForDisplay(organizationId, id);
   }
 
   @RequirePermission('resident.write')

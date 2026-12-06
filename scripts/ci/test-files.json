@@ -54,7 +54,9 @@
     "backup-tooling",
     "backup-restore-adversarial",
     "totp",
-    "operational-onboarding.rules"
+    "operational-onboarding.rules",
+    "profile.rules",
+    "photo.processor"
   ],
   "initial-migration": ["database-migration"],
   "full": [
@@ -82,6 +84,7 @@
     "resident-document-isolation",
     "resident-enquiry",
     "resident-onboarding",
+    "resident-profile-details",
     "resident-self",
     "tenant-isolation",
     "transfer-execution",

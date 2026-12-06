@@ -252,6 +252,9 @@ export const FULL_APPLICATION_TABLES: readonly string[] = [
   'users',
   'vacating_notices',
   'resident_onboardings',
+  'resident_profiles',
+  'resident_profile_corrections',
+  'resident_photos',
 ];
 
 /** The nine tables the first migration creates; the database-migration test asserts exactly these. */

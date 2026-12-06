@@ -15,6 +15,8 @@ interface RequestOptions {
   /** The request needs a session; a 401 then means the session ended. False for sign-in calls. */
   authenticated?: boolean;
   csrf?: boolean;
+  /** Send these bytes as they are (an image) instead of JSON. */
+  bytes?: Blob;
 }
 
 /**
@@ -34,7 +36,8 @@ export function createApiClient({ baseUrl, fetchFn, onUnauthorized }: ApiClientO
     const url = `${baseUrl}${path}`;
     for (let attempt = 0; ; attempt += 1) {
       const headers: Record<string, string> = { Accept: 'application/json' };
-      if (body !== undefined) headers['Content-Type'] = 'application/json';
+      if (options.bytes) headers['Content-Type'] = options.bytes.type || 'application/octet-stream';
+      else if (body !== undefined) headers['Content-Type'] = 'application/json';
       if (options.csrf) {
         try {
           headers[CSRF_HEADER] = await csrf.token();
@@ -49,7 +52,11 @@ export function createApiClient({ baseUrl, fetchFn, onUnauthorized }: ApiClientO
           headers,
           credentials: 'include',
           cache: 'no-store',
-          ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+          ...(options.bytes
+            ? { body: options.bytes }
+            : body !== undefined
+              ? { body: JSON.stringify(body) }
+              : {}),
           ...(options.signal ? { signal: options.signal } : {}),
         });
       } catch (error) {
@@ -103,6 +110,16 @@ export function createApiClient({ baseUrl, fetchFn, onUnauthorized }: ApiClientO
       request<T>('PUT', path, body, options),
     post: <T>(path: string, body: unknown, options: RequestOptions = {}) =>
       request<T>('POST', path, body, options),
+    del: <T>(path: string, options: RequestOptions = {}) =>
+      request<T>('DELETE', path, undefined, options),
+    putBytes: <T>(path: string, bytes: Blob, options: RequestOptions = {}) =>
+      request<T>('PUT', path, undefined, { ...options, bytes }),
+    /** An image the API protects behind the session; the caller turns it into an object URL. */
+    getBlob: async (path: string, signal?: AbortSignal): Promise<Blob> => {
+      const response = await send('GET', path, undefined, { ...(signal ? { signal } : {}) });
+      if (!response.ok) throw errorFromResponse(response.status, null);
+      return response.blob();
+    },
     clearCsrf: () => csrf.clear(),
   };
 }

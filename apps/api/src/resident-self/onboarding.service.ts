@@ -1,4 +1,5 @@
 import { ConflictException, ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { ResidentProfileService } from './profile.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/client.js';
 import type { ResidentAuthContext } from '../resident-auth/resident-auth.types.js';
@@ -22,6 +23,7 @@ export class ResidentOnboardingService {
     @Inject(StaySummaryService) private readonly stays: StaySummaryService,
     @Inject(ResidentSelfService) private readonly self: ResidentSelfService,
     @Inject(DepositService) private readonly deposits: DepositService,
+    @Inject(ResidentProfileService) private readonly profile: ResidentProfileService,
   ) {}
 
   private async eligible(
@@ -64,7 +66,7 @@ export class ResidentOnboardingService {
 
   async read(ctx: ResidentAuthContext) {
     const account = await this.eligible(this.prisma.db, ctx);
-    const [saved, rent, depositList, summary, dueInvoice] = await Promise.all([
+    const [saved, rent, depositList, summary, dueInvoice, information] = await Promise.all([
       this.prisma.db.residentOnboarding.findUnique({
         where: {
           residentId_organizationId: {
@@ -89,6 +91,7 @@ export class ResidentOnboardingService {
         orderBy: [{ dueDate: 'asc' }, { number: 'asc' }],
         select: { dueDate: true },
       }),
+      this.profile.snapshot(ctx),
     ]);
     const upcoming =
       summary?.upcomingBookings.filter((b) => b.classification === 'ADMITTED_AWAITING_CHECKIN') ??
@@ -114,6 +117,7 @@ export class ResidentOnboardingService {
     return {
       state: onboardingState(saved ?? initialOnboarding()),
       hostelName: ctx.organizationName,
+      information,
       profile: {
         firstName: person.firstName,
         lastName: person.lastName,
@@ -168,6 +172,10 @@ export class ResidentOnboardingService {
         },
       };
       const current = await tx.residentOnboarding.findUnique({ where });
+      if (command.action === 'complete' && !current?.completedAt) {
+        const issues = await this.profile.completionBlockers(tx, ctx);
+        if (issues.length) throw new ConflictException({ code: 'ONBOARDING_INCOMPLETE', issues });
+      }
       const next = nextOnboarding(current ?? initialOnboarding(), command);
       if (next === current) return onboardingState(current);
       const saved = current

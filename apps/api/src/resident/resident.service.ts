@@ -53,11 +53,28 @@ export class ResidentService {
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: 'desc' },
+        include: { photo: { select: { uploadedAt: true, removedAt: true } } },
       }),
       this.prisma.db.resident.count({ where }),
     ]);
 
-    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+    return {
+      items: items.map(withPhotoFlag),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  /** The resident as the owner portal shows it: the record plus whether a photograph exists (never the image or its location). */
+  async findOneForDisplay(organizationId: string, id: string) {
+    const resident = await this.prisma.db.resident.findFirst({
+      where: { id, organizationId },
+      include: { photo: { select: { uploadedAt: true, removedAt: true } } },
+    });
+    if (!resident) throw new NotFoundException('Resident not found');
+    return withPhotoFlag(resident);
   }
 
   async findOne(organizationId: string, id: string) {
@@ -148,4 +165,16 @@ export class ResidentService {
       return archived;
     });
   }
+}
+
+function withPhotoFlag<T extends { photo?: { uploadedAt: Date; removedAt: Date | null } | null }>(
+  row: T,
+) {
+  const { photo, ...rest } = row;
+  const present = photo && !photo.removedAt ? photo : null;
+  return {
+    ...rest,
+    hasPhoto: Boolean(present),
+    photoVersion: present?.uploadedAt.getTime() ?? null,
+  };
 }

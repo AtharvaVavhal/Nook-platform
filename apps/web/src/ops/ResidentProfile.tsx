@@ -18,6 +18,8 @@ import { Icon } from '../components/BrandIllustration';
 import { CorrectionHistory } from './Corrections';
 import { TransferWorkflow, TransferHistory } from './Transfers';
 import { PortalAccessCard } from './PortalAccess';
+import { OnboardingProfileCard, useOnboardingProfile } from './OnboardingProfile';
+import { ResidentAvatar } from '../components/ResidentAvatar';
 import { financeApi } from '../finance/financeApi';
 import {
   formatDateTime as formatPaymentTime,
@@ -179,6 +181,7 @@ export function ResidentProfile({ id }: ResidentProfileProps) {
   const [historyFromDate, setHistoryFromDate] = useState('');
   const [historyToDate, setHistoryToDate] = useState('');
   const [historyLimit] = useState(20);
+  const onboardingQuery = useOnboardingProfile(id);
 
   // Stay Summary query (only active when overview or finance tab is active)
   const staySummaryQuery = useAsync(
@@ -259,6 +262,22 @@ export function ResidentProfile({ id }: ResidentProfileProps) {
       <PageHead
         id="res-profile"
         title={residentName}
+        leading={
+          resident ? (
+            <ResidentAvatar
+              residentId={resident.id}
+              name={residentName}
+              hasPhoto={Boolean(onboardingQuery.data?.photo)}
+              version={
+                onboardingQuery.data?.photo
+                  ? Date.parse(onboardingQuery.data.photo.uploadedAt)
+                  : null
+              }
+              size="full"
+              px={56}
+            />
+          ) : null
+        }
         action={resident ? <Tag>{formatLabel(resident.status)}</Tag> : null}
       />
 
@@ -327,6 +346,7 @@ export function ResidentProfile({ id }: ResidentProfileProps) {
               upcomingBookings={upcomingBookings}
               lastCheckOut={lastCheckOut ?? null}
               onRefresh={staySummaryQuery.reload}
+              onboardingQuery={onboardingQuery}
             />
           )}
           {activeTab === 'history' && (
@@ -367,7 +387,9 @@ function OverviewTab({
   upcomingBookings,
   lastCheckOut,
   onRefresh,
+  onboardingQuery,
 }: {
+  onboardingQuery: ReturnType<typeof useOnboardingProfile>;
   resident: {
     id: string;
     firstName: string;
@@ -393,6 +415,12 @@ function OverviewTab({
         residentName={`${resident.firstName} ${resident.lastName}`.trim()}
         residentStatus={resident.status}
         residentPhone={resident.phone ?? null}
+      />
+
+      <OnboardingProfileCard
+        residentId={resident.id}
+        residentName={`${resident.firstName} ${resident.lastName}`.trim()}
+        query={onboardingQuery}
       />
 
       <ResidentDepositsCard residentId={resident.id} />

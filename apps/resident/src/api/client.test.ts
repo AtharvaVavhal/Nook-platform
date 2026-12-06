@@ -203,6 +203,11 @@ test('this app calls only the documented endpoints: no payment, resident edit, o
       '/me',
       '/me/deposits',
       '/me/onboarding',
+      '/me/onboarding/contacts',
+      '/me/onboarding/corrections',
+      '/me/onboarding/details',
+      '/me/onboarding/guardian-acknowledgement',
+      '/me/onboarding/photo',
       '/me/vacating-notices',
       '/me/vacating-notices/',
       '/me/invoices',
@@ -223,11 +228,16 @@ test('this app calls only the documented endpoints: no payment, resident edit, o
       '/resident-auth/registration/otp/verify',
     ].sort(),
   );
-  const methods = [...source.matchAll(/client\.(post|put|patch|delete)</g)].map((m) => m[1]);
-  // Sign in and out (3), and joining a hostel: code, verify, submit, end, plus saving the draft.
+  const methods = [...source.matchAll(/client\.(post|put|putBytes|patch|delete|del)</g)].map(
+    (m) => m[1],
+  );
+  // Sign in and out (3), and joining a hostel: code, verify, submit, end, plus saving the draft. Onboarding V2 adds
+  // details and contacts (put), guardian acknowledgement and correction requests (post), and the photograph (upload, remove).
   assert.deepEqual(methods.sort(), [
-    ...Array<string>(8).fill('post'),
-    ...Array<string>(4).fill('put'),
+    'del',
+    ...Array<string>(10).fill('post'),
+    ...Array<string>(6).fill('put'),
+    'putBytes',
   ]);
   for (const banned of [
     'razorpay',

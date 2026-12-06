@@ -725,6 +725,40 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.14": {
+      "status": "approved",
+      "approver": "Repository owner (explicit local implementation approval in conversation; photograph scope amendment 2026-12-07)",
+      "date": "2026-12-07",
+      "ref": "docs/resident-portal/ONBOARDING_V2.md#scope-approval",
+      "description": "Resident onboarding V2: eight-screen first login, permanent address, occupation, parent/guardian and emergency contacts, resident-submitted versus management-verified sections, correction requests, and an optional resident photograph in private object storage. Local implementation only; no deployment or production change until the owner approves the release.",
+      "models": ["ResidentProfile", "ResidentProfileCorrection", "ResidentPhoto"],
+      "enums": [],
+      "tables": [
+        "resident_profiles",
+        "resident_profile_corrections",
+        "resident_photos",
+        "resident_onboardings",
+        "organizations"
+      ],
+      "functions": [],
+      "extensions": [],
+      "routes": [
+        "PUT /api/v1/me/onboarding/details",
+        "PUT /api/v1/me/onboarding/contacts",
+        "POST /api/v1/me/onboarding/guardian-acknowledgement",
+        "POST /api/v1/me/onboarding/corrections",
+        "PUT /api/v1/me/onboarding/photo",
+        "DELETE /api/v1/me/onboarding/photo",
+        "GET /api/v1/me/onboarding/photo",
+        "GET /api/v1/residents/:id/onboarding-profile",
+        "POST /api/v1/residents/:id/onboarding-profile/:section/verify",
+        "POST /api/v1/residents/:id/onboarding-profile/:section/reopen",
+        "POST /api/v1/residents/:id/onboarding-corrections/:correctionId/resolve",
+        "GET /api/v1/residents/:id/photo"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],
@@ -843,6 +877,18 @@
       "name": "puppeteer-core",
       "version": "25.16.0",
       "ref": "docs/phase-4/IMPLEMENTATION_AUTHORIZATION.md#current-mission-authorization"
+    },
+    {
+      "file": "apps/api/package.json",
+      "name": "sharp",
+      "version": "0.35.6",
+      "ref": "docs/resident-portal/ONBOARDING_V2.md#scope-approval"
+    },
+    {
+      "file": "apps/api/package.json",
+      "name": "@aws-sdk/client-s3",
+      "version": "3.1185.0",
+      "ref": "docs/resident-portal/ONBOARDING_V2.md#scope-approval"
     }
   ],
   "forbiddenWords": [
@@ -910,7 +956,8 @@
     "apps/api/src/finance/deposit.service.ts",
     "apps/api/src/finance/deposit-reporting.ts",
     "apps/api/src/finance/notice-period.service.ts",
-    "apps/api/src/resident-self/onboarding.service.ts"
+    "apps/api/src/resident-self/onboarding.service.ts",
+    "apps/api/src/resident-self/profile.service.ts"
   ],
   "migrationSlices": {
     "20261101093228_add_resident_model": "3.1",
@@ -937,6 +984,7 @@
     "20261119100000_resident_otp_auth": "5.1",
     "20261128100000_security_deposit_v1": "5.3",
     "20261208100000_vacating_notices": "5.11",
-    "20261209090000_resident_first_login": "5.12"
+    "20261209090000_resident_first_login": "5.12",
+    "20261211090000_resident_onboarding_v2": "5.14"
   }
 }

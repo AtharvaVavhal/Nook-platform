@@ -292,7 +292,7 @@ export interface BedRecord {
   label: string;
   roomId: string;
   state: Exclude<BedState, 'UNLINKED'>;
-  person: { id: string; name: string } | null;
+  person: { id: string; name: string; hasPhoto?: boolean; photoVersion?: number | null } | null;
 }
 
 export const bedState = (bedId: string | undefined, beds: Map<string, BedRecord>): BedState =>

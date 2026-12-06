@@ -40,6 +40,7 @@ import type { Mode } from './materials';
 import { Symbol2D, type Look } from './symbols';
 import { ErrorState, LoadingState, useAsync } from '../finance/shared';
 import { opsApi, request, unwrap, type ApiResponse } from '../ops/opsApi';
+import { ResidentAvatar } from '../components/ResidentAvatar';
 import { opsLinks } from '../ops/opsRoute';
 import { Canvas2D, type Tool } from './Canvas2D';
 import type { Camera } from './View3D';
@@ -971,7 +972,16 @@ function Properties({
           {record?.person ? (
             <>
               {' · '}
-              <a href={opsLinks.resident(record.person.id)}>{record.person.name}</a>
+              <span className="res-name-cell">
+                <ResidentAvatar
+                  residentId={record.person.id}
+                  name={record.person.name}
+                  hasPhoto={record.person.hasPhoto}
+                  version={record.person.photoVersion}
+                  px={28}
+                />
+                <a href={opsLinks.resident(record.person.id)}>{record.person.name}</a>
+              </span>
             </>
           ) : null}
         </p>

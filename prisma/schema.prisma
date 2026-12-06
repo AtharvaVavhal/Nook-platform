@@ -102,57 +102,62 @@ enum PaymentMethod {
 }
 
 model Organization {
-  residentDeposits         ResidentDeposit[]
-  vacatingNotices          VacatingNotice[]
-  assignmentReplacements   StayAssignmentReplacement[]
-  transferFinanceReviews   TransferFinanceReview[]
-  correctionProposals      CorrectionProposal[]
-  correctionReceipts       CorrectionCommandReceipt[]
-  correctionFinanceLinks   CorrectionFinanceLink[]
-  stayAssignments          StayAssignment[]
-  transfers                Transfer[]
-  id                       String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  name                     String
-  status                   OrganizationStatus          @default(ACTIVE)
+  residentDeposits           ResidentDeposit[]
+  vacatingNotices            VacatingNotice[]
+  assignmentReplacements     StayAssignmentReplacement[]
+  transferFinanceReviews     TransferFinanceReview[]
+  correctionProposals        CorrectionProposal[]
+  correctionReceipts         CorrectionCommandReceipt[]
+  correctionFinanceLinks     CorrectionFinanceLink[]
+  stayAssignments            StayAssignment[]
+  transfers                  Transfer[]
+  id                         String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name                       String
+  /// Hostel policy for resident photographs: OFF, OPTIONAL or REQUIRED. Optional by default.
+  residentPhotoPolicy        String                      @default("OPTIONAL") @map("resident_photo_policy")
+  status                     OrganizationStatus          @default(ACTIVE)
   /// Permanent public identifier carried by the hostel's Resident Portal QR link. Immutable (database trigger); grants nothing.
-  publicId                 String                      @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)")) @map("public_id")
-  createdAt                DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt                DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
+  publicId                   String                      @unique @default(dbgenerated("substr(replace((gen_random_uuid())::text, '-'::text, ''::text), 1, 12)")) @map("public_id")
+  createdAt                  DateTime                    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt                  DateTime                    @updatedAt @map("updated_at") @db.Timestamptz(6)
   /// Superadmin lifecycle. Created by the platform: waits for activation. Suspended: staff shut out, residents read only.
-  pendingActivation        Boolean                     @default(false) @map("pending_activation")
-  suspendedAt              DateTime?                   @map("suspended_at") @db.Timestamptz(6)
-  suspensionKind           String?                     @map("suspension_kind")
-  suspensionReason         String?                     @map("suspension_reason")
+  pendingActivation          Boolean                     @default(false) @map("pending_activation")
+  suspendedAt                DateTime?                   @map("suspended_at") @db.Timestamptz(6)
+  suspensionKind             String?                     @map("suspension_kind")
+  suspensionReason           String?                     @map("suspension_reason")
   /// Automatic invoicing never covers a month before this one (YYYY-MM), so nothing is billed retroactively.
-  invoicingFromMonth       String?                     @map("invoicing_from_month")
-  contactName              String?                     @map("contact_name")
-  contactPhone             String?                     @map("contact_phone")
-  contactEmail             String?                     @map("contact_email")
-  city                     String?
-  bedCapacity              Int?                        @map("bed_capacity")
-  memberships              Membership[]
-  properties               Property[]
-  auditEvents              AuditEvent[]
-  residents                Resident[]
-  enquiries                Enquiry[]
-  bookings                 Booking[]
-  admissions               Admission[]
-  checkIns                 CheckIn[]
-  checkOuts                CheckOut[]
-  invoices                 Invoice[]
-  payments                 Payment[]
-  paymentIdempotencyKeys   PaymentIdempotencyKey[]
-  paymentReversals         PaymentReversal[]
-  invoiceAdjustments       InvoiceAdjustment[]
-  invoiceVoids             InvoiceVoid[]
-  residentAccounts         ResidentAccount[]
-  residentOtpChallenges    ResidentOtpChallenge[]
-  residentSessions         ResidentSession[]
-  residentOnboardings      ResidentOnboarding[]
-  registrationSettings     RegistrationSettings?
-  registrationApplications RegistrationApplication[]
-  registrationCodes        RegistrationCode[]
-  registrationSessions     RegistrationSession[]
+  invoicingFromMonth         String?                     @map("invoicing_from_month")
+  contactName                String?                     @map("contact_name")
+  contactPhone               String?                     @map("contact_phone")
+  contactEmail               String?                     @map("contact_email")
+  city                       String?
+  bedCapacity                Int?                        @map("bed_capacity")
+  memberships                Membership[]
+  properties                 Property[]
+  auditEvents                AuditEvent[]
+  residents                  Resident[]
+  enquiries                  Enquiry[]
+  bookings                   Booking[]
+  admissions                 Admission[]
+  checkIns                   CheckIn[]
+  checkOuts                  CheckOut[]
+  invoices                   Invoice[]
+  payments                   Payment[]
+  paymentIdempotencyKeys     PaymentIdempotencyKey[]
+  paymentReversals           PaymentReversal[]
+  invoiceAdjustments         InvoiceAdjustment[]
+  invoiceVoids               InvoiceVoid[]
+  residentAccounts           ResidentAccount[]
+  residentOtpChallenges      ResidentOtpChallenge[]
+  residentSessions           ResidentSession[]
+  residentOnboardings        ResidentOnboarding[]
+  residentProfiles           ResidentProfile[]
+  residentProfileCorrections ResidentProfileCorrection[]
+  residentPhotos             ResidentPhoto[]
+  registrationSettings       RegistrationSettings?
+  registrationApplications   RegistrationApplication[]
+  registrationCodes          RegistrationCode[]
+  registrationSessions       RegistrationSession[]
 
   @@map("organizations")
 }
@@ -371,6 +376,9 @@ model Resident {
   payments                   Payment[]
   portalAccounts             ResidentAccount[]
   portalOnboarding           ResidentOnboarding?
+  profile                    ResidentProfile?
+  profileCorrections         ResidentProfileCorrection[]
+  photo                      ResidentPhoto?
   registrations              RegistrationApplication[]   @relation("RegistrationResident")
   registrationMatches        RegistrationApplication[]   @relation("RegistrationExistingResident")
 
@@ -1245,6 +1253,90 @@ model ResidentOnboarding {
   @@id([residentId, organizationId])
   @@index([organizationId, profileReview])
   @@map("resident_onboardings")
+}
+
+/// Details the resident submitted at first login. Every column is nullable and nothing is backfilled: unknown stays unknown.
+/// A section is "submitted by resident" until management verifies it. Verified sections are locked for the resident.
+model ResidentProfile {
+  residentId              String       @map("resident_id") @db.Uuid
+  organizationId          String       @map("organization_id") @db.Uuid
+  addressLine1            String?      @map("address_line1")
+  addressLine2            String?      @map("address_line2")
+  city                    String?
+  district                String?
+  state                   String?
+  pinCode                 String?      @map("pin_code")
+  country                 String?
+  occupation              String?
+  institution             String?
+  course                  String?
+  academicYear            String?      @map("academic_year")
+  employer                String?
+  designation             String?
+  detailsSubmittedAt      DateTime?    @map("details_submitted_at") @db.Timestamptz(6)
+  detailsVerifiedAt       DateTime?    @map("details_verified_at") @db.Timestamptz(6)
+  detailsVerifiedBy       String?      @map("details_verified_by") @db.Uuid
+  guardianName            String?      @map("guardian_name")
+  guardianRelation        String?      @map("guardian_relation")
+  guardianPhone           String?      @map("guardian_phone")
+  emergencyName           String?      @map("emergency_name")
+  emergencyRelation       String?      @map("emergency_relation")
+  emergencyPhone          String?      @map("emergency_phone")
+  emergencySameAsGuardian Boolean      @default(false) @map("emergency_same_as_guardian")
+  extraEmergencyName      String?      @map("extra_emergency_name")
+  extraEmergencyRelation  String?      @map("extra_emergency_relation")
+  extraEmergencyPhone     String?      @map("extra_emergency_phone")
+  contactsSubmittedAt     DateTime?    @map("contacts_submitted_at") @db.Timestamptz(6)
+  contactsVerifiedAt      DateTime?    @map("contacts_verified_at") @db.Timestamptz(6)
+  contactsVerifiedBy      String?      @map("contacts_verified_by") @db.Uuid
+  guardianAcknowledgedAt  DateTime?    @map("guardian_acknowledged_at") @db.Timestamptz(6)
+  createdAt               DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt               DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  resident                Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  organization            Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([residentId, organizationId])
+  @@map("resident_profiles")
+}
+
+/// A resident's request that management correct something. Management resolves it, optionally reopening the section for editing.
+model ResidentProfileCorrection {
+  id               String       @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId   String       @map("organization_id") @db.Uuid
+  residentId       String       @map("resident_id") @db.Uuid
+  section          String
+  message          String
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  resolvedAt       DateTime?    @map("resolved_at") @db.Timestamptz(6)
+  resolvedByUserId String?      @map("resolved_by_user_id") @db.Uuid
+  resident         Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  organization     Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@index([organizationId, residentId, resolvedAt], map: "resident_profile_corrections_open_idx")
+  @@map("resident_profile_corrections")
+}
+
+/// Metadata only. The image bytes live in private object storage under these keys and are never served from a public URL.
+model ResidentPhoto {
+  residentId        String       @map("resident_id") @db.Uuid
+  organizationId    String       @map("organization_id") @db.Uuid
+  objectKey         String       @map("object_key")
+  thumbKey          String       @map("thumb_key")
+  bytes             Int
+  thumbBytes        Int          @map("thumb_bytes")
+  width             Int
+  height            Int
+  sha256            String
+  guardianConsentAt DateTime?    @map("guardian_consent_at") @db.Timestamptz(6)
+  uploadedAt        DateTime     @default(now()) @map("uploaded_at") @db.Timestamptz(6)
+  /// Set when the resident removes the photograph. The runtime role cannot delete rows, so a removed photo is simply absent.
+  removedAt         DateTime?    @map("removed_at") @db.Timestamptz(6)
+  updatedAt         DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  resident          Resident     @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  organization      Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([residentId, organizationId])
+  @@map("resident_photos")
 }
 
 /// One sign-in code. Only a keyed hash of the code is stored. At most one live (unconsumed, not invalidated) challenge per account.
