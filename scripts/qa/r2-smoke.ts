@@ -87,7 +87,7 @@ try {
   // The bucket must not be readable without credentials (no r2.dev public URL, no custom domain, no public ACL).
   const anonymous = await fetch(`${endpoint}/${bucket}/${key}`);
   report(
-    anonymous.status === 401 || anonymous.status === 403,
+    anonymous.status >= 400 && anonymous.status < 500, // R2 answers an unsigned request with 400; anything but a 2xx is a refusal
     `unauthenticated read is refused (status ${anonymous.status})`,
   );
 } catch (error) {
