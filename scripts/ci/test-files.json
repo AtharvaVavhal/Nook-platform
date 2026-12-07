@@ -56,6 +56,7 @@
     "totp",
     "operational-onboarding.rules",
     "profile.rules",
+    "photo-backup",
     "photo.processor"
   ],
   "initial-migration": ["database-migration"],
@@ -78,6 +79,7 @@
     "notice-period",
     "observability",
     "operational-onboarding",
+    "photo-backup",
     "platform-auth",
     "registration",
     "resident-auth",

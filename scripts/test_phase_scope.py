@@ -34,6 +34,7 @@ FILES = [
     "docs/resident-portal/HOSTEL_QR_PHASE_1.md",
     "docs/resident-portal/RESIDENT_REGISTRATION_PHASE_2.md",
     "docs/resident-portal/FIRST_LOGIN_ONBOARDING.md",
+    "docs/resident-portal/ONBOARDING_V2.md",
     "docs/ops/OPERATIONAL_ONBOARDING.md",
     "docs/designer/HOSTEL_DESIGNER.md",
     "docs/platform/SUPERADMIN_PHASE1.md",
