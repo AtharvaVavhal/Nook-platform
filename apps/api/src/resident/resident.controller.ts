@@ -43,6 +43,16 @@ export class ResidentController {
     return this.residentService.findAll(organizationId, query);
   }
 
+  // Declared before ':id', which only accepts a UUID.
+  @RequirePermission('resident.read')
+  @Get('onboarding-summary')
+  @ApiOperation({
+    summary: 'Onboarding counts for eligible residents (optionally one property or floor)',
+  })
+  async onboardingSummary(@Req() req: AuthenticatedRequest, @Query() query: unknown) {
+    return this.residentService.onboardingSummary(req.auth!.organizationId, query);
+  }
+
   @RequirePermission('resident.read')
   @Get(':id')
   @ApiOperation({ summary: 'Get a resident by id' })
