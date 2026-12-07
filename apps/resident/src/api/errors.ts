@@ -18,6 +18,8 @@ export class ApiError extends Error {
   readonly status: number;
   readonly code: string | null;
   readonly retryAfterSeconds: number | null;
+  /** Field-level problems from a validation refusal, so a form can point at the exact field. */
+  issues: Array<{ field: string; code: string }> = [];
 
   constructor(
     kind: ApiErrorKind,
@@ -51,7 +53,13 @@ export function errorFromResponse(status: number, body: unknown): ApiError {
     typeof record.retryAfterSeconds === 'number' && Number.isFinite(record.retryAfterSeconds)
       ? record.retryAfterSeconds
       : null;
-  return new ApiError(classify(status), status, code, retry);
+  const error = new ApiError(classify(status), status, code, retry);
+  if (Array.isArray(record.issues))
+    error.issues = record.issues.filter(
+      (i): i is { field: string; code: string } =>
+        !!i && typeof i.field === 'string' && typeof i.code === 'string',
+    );
+  return error;
 }
 
 export function asApiError(value: unknown): ApiError {

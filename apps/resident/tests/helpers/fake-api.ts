@@ -25,6 +25,10 @@ export interface Behavior {
   onboardingRequired: boolean;
   missingOnboarding: boolean;
   onboardingFailsOnce: boolean;
+  /** Photograph storage is down: an upload answers 503 PHOTO_STORAGE_UNAVAILABLE. */
+  photoStorageDown?: boolean;
+  /** Management has verified the details: replacing an existing photograph needs a correction request. */
+  photoReplaceLocked?: boolean;
 }
 const MIME: Record<string, string> = {
   '.html': 'text/html',
@@ -142,8 +146,32 @@ export async function startFakeApi(distDir: string) {
     privacyVersion: null as string | null,
     acknowledgedAt: null as string | null,
     completedAt: null as string | null,
-    noticeVersion: '2026-12-03',
+    noticeVersion: '2026-12-13',
   };
+  const blankInformation = () => ({
+    minor: false,
+    details: null as Record<string, string> | null,
+    detailsVerified: false,
+    contacts: null as Record<string, unknown> | null,
+    contactOnFile: null as { name: string | null; relation: string | null; phone: string } | null,
+    contactsVerified: false,
+    guardianAcknowledged: false,
+    photo: {
+      policy: 'OPTIONAL' as 'OFF' | 'OPTIONAL' | 'REQUIRED',
+      present: false,
+      updatedAt: null as string | null,
+      guardianConsentRecorded: false,
+    },
+    openCorrections: [] as Array<{ section: string; requestedAt: string }>,
+  });
+  const information = blankInformation();
+  const resetInformation = () => Object.assign(information, blankInformation());
+  const photoRequests: Array<{ bytes: number }> = [];
+  // A 1x1 JPEG: enough for the preview to decode.
+  const TINY_JPEG = Buffer.from(
+    '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+    'base64',
+  );
   const session = { csrf: null as string | null };
   const cookiesOf = (req: http.IncomingMessage) =>
     Object.fromEntries(
@@ -252,6 +280,7 @@ export async function startFakeApi(distDir: string) {
         return send(200, {
           data: {
             state: onboarding,
+            information,
             hostelName: d.profile.organizationName,
             profile: {
               firstName: d.profile.firstName,
@@ -284,6 +313,135 @@ export async function startFakeApi(distDir: string) {
             },
           },
         });
+      if (p === '/me/onboarding/photo-status' && req.method === 'GET') {
+        const ph = information.photo;
+        const status = ph.present
+          ? 'PROVIDED'
+          : ph.policy !== 'REQUIRED'
+            ? 'NOT_REQUIRED'
+            : information.minor && !ph.guardianConsentRecorded
+              ? 'AWAITING_GUARDIAN_CONSENT'
+              : 'MISSING';
+        return send(200, {
+          data: {
+            policy: ph.policy,
+            status,
+            present: ph.present,
+            updatedAt: ph.updatedAt,
+            minor: information.minor,
+            guardianConsentRecorded: ph.guardianConsentRecorded,
+            replaceLocked: Boolean(behavior.photoReplaceLocked) && ph.present,
+          },
+        });
+      }
+      if (p === '/me/onboarding/photo' && req.method === 'GET') {
+        if (!information.photo.present) return send(404, { code: 'NOT_FOUND' });
+        entry.status = 200;
+        log.push(entry);
+        res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' });
+        return void res.end(TINY_JPEG);
+      }
+      if (p.startsWith('/me/onboarding/') && req.method !== 'GET') {
+        if (!entry.csrfMatchesCookie) return send(403, { code: 'INVALID_CSRF_TOKEN' });
+        if (behavior.onboardingFailsOnce) {
+          behavior.onboardingFailsOnce = false;
+          return send(503, { code: 'UNAVAILABLE' });
+        }
+        if (p === '/me/onboarding/photo' && req.method === 'PUT') {
+          // Management must have recorded the guardian's consent for a minor; the resident cannot supply it.
+          if (information.minor && !information.photo.guardianConsentRecorded)
+            return send(409, { code: 'GUARDIAN_CONSENT_NOT_RECORDED' });
+          if (behavior.photoStorageDown) return send(503, { code: 'PHOTO_STORAGE_UNAVAILABLE' });
+          if (behavior.photoReplaceLocked && information.photo.present)
+            return send(409, { code: 'SECTION_VERIFIED' });
+          photoRequests.push({ bytes: body.length });
+          information.photo.present = true;
+          information.photo.updatedAt = new Date().toISOString();
+          return send(200, { data: { uploaded: true } });
+        }
+        if (p === '/me/onboarding/photo' && req.method === 'DELETE') {
+          if (information.photo.policy === 'REQUIRED')
+            return send(409, { code: 'PHOTO_REQUIRED_BY_HOSTEL' });
+          information.photo.present = false;
+          return send(200, { data: { removed: true } });
+        }
+        if (p === '/me/onboarding/corrections') {
+          const c = JSON.parse(body || '{}');
+          information.openCorrections.push({
+            section: c.section,
+            requestedAt: new Date().toISOString(),
+          });
+          return send(201, { data: { requested: true } });
+        }
+        if (p === '/me/onboarding/guardian-acknowledgement') {
+          if (!information.minor) return send(409, { code: 'NOT_A_MINOR' });
+          information.guardianAcknowledged = true;
+          return send(200, { data: { acknowledged: true } });
+        }
+        if (p === '/me/onboarding/details') {
+          const c = JSON.parse(body || '{}');
+          const dt = c.details ?? {};
+          const issues: Array<{ field: string; code: string }> = [];
+          for (const f of ['addressLine1', 'city', 'district', 'state'])
+            if (!String(dt[f] ?? '').trim()) issues.push({ field: f, code: 'REQUIRED' });
+          if (!/^[1-9][0-9]{5}$/.test(String(dt.pinCode ?? '').trim()))
+            issues.push({
+              field: 'pinCode',
+              code: String(dt.pinCode ?? '') ? 'INVALID' : 'REQUIRED',
+            });
+          if (!['STUDENT', 'WORKING', 'OTHER'].includes(dt.occupation))
+            issues.push({ field: 'occupation', code: 'REQUIRED' });
+          if (dt.occupation === 'STUDENT')
+            for (const f of ['institution', 'course', 'academicYear'])
+              if (!String(dt[f] ?? '').trim()) issues.push({ field: f, code: 'REQUIRED' });
+          if (dt.occupation === 'WORKING' && !String(dt.employer ?? '').trim())
+            issues.push({ field: 'employer', code: 'REQUIRED' });
+          if (issues.length) return send(400, { code: 'INVALID_PROFILE', issues });
+          if (information.detailsVerified) return send(409, { code: 'SECTION_VERIFIED' });
+          if (c.version !== onboarding.version) return send(409, { code: 'ONBOARDING_CHANGED' });
+          information.details = dt;
+          if (onboarding.step === 2) {
+            onboarding.step = 3;
+            onboarding.version++;
+          }
+          return send(200, { data: { saved: true } });
+        }
+        if (p === '/me/onboarding/contacts') {
+          const c = JSON.parse(body || '{}');
+          const ct = c.contacts ?? {};
+          const issues: Array<{ field: string; code: string }> = [];
+          const digits = (v: unknown) =>
+            String(v ?? '')
+              .replace(/\D/g, '')
+              .slice(-10);
+          if (information.minor && !ct.guardian)
+            issues.push({ field: 'guardian', code: 'GUARDIAN_REQUIRED_FOR_MINOR' });
+          if (!ct.sameAsGuardian && !ct.emergency)
+            issues.push({ field: 'emergency', code: 'REQUIRED' });
+          for (const k of ['guardian', 'emergency', 'extra'])
+            if (ct[k] && digits(ct[k].phone) === '9876543210')
+              issues.push({ field: `${k}.phone`, code: 'CONTACT_IS_SELF' });
+          for (const k of ['guardian', 'emergency', 'extra'])
+            if (ct[k] && !/^[6-9][0-9]{9}$/.test(digits(ct[k].phone)))
+              issues.push({ field: `${k}.phone`, code: 'INVALID' });
+          const held = information.contactOnFile;
+          if (
+            held &&
+            ct.emergency &&
+            !ct.sameAsGuardian &&
+            digits(ct.emergency.phone) !== digits(held.phone)
+          )
+            issues.push({ field: 'emergency.phone', code: 'LOCKED_BY_MANAGEMENT' });
+          if (issues.length) return send(400, { code: 'INVALID_PROFILE', issues });
+          if (c.version !== onboarding.version) return send(409, { code: 'ONBOARDING_CHANGED' });
+          information.contacts = ct;
+          if (onboarding.step === 3) {
+            onboarding.step = 4;
+            onboarding.version++;
+          }
+          return send(200, { data: { saved: true } });
+        }
+      }
       if (p === '/me/onboarding' && req.method === 'PUT') {
         if (!entry.csrfMatchesCookie) return send(403, { code: 'INVALID_CSRF_TOKEN' });
         if (behavior.onboardingFailsOnce) {
@@ -293,7 +451,11 @@ export async function startFakeApi(distDir: string) {
         const command = JSON.parse(body || '{}');
         if (command.version !== onboarding.version)
           return send(409, { code: 'ONBOARDING_CHANGED' });
-        if (command.action === 'advance' && command.step === onboarding.step + 1)
+        if (
+          command.action === 'advance' &&
+          command.step === onboarding.step + 1 &&
+          ![2, 3].includes(command.step)
+        )
           onboarding.step = command.step;
         else if (command.action === 'review-profile' && onboarding.step >= 1) {
           onboarding.step = Math.max(onboarding.step, 2);
@@ -302,11 +464,22 @@ export async function startFakeApi(distDir: string) {
           onboarding.profileReviewedAt = new Date().toISOString();
         } else if (
           command.action === 'complete' &&
-          onboarding.step === 4 &&
+          onboarding.step === 6 &&
           command.termsVersion === onboarding.noticeVersion &&
           command.privacyVersion === onboarding.noticeVersion
         ) {
-          onboarding.step = 5;
+          if (information.minor && !information.guardianAcknowledged)
+            return send(409, { code: 'ONBOARDING_INCOMPLETE' });
+          if (
+            information.photo.policy === 'REQUIRED' &&
+            !information.photo.present &&
+            !information.minor
+          )
+            return send(409, {
+              code: 'ONBOARDING_INCOMPLETE',
+              issues: [{ field: 'photo', code: 'REQUIRED' }],
+            });
+          onboarding.step = 7;
           onboarding.termsVersion = command.termsVersion;
           onboarding.privacyVersion = command.privacyVersion;
           onboarding.acknowledgedAt = new Date().toISOString();
@@ -360,6 +533,9 @@ export async function startFakeApi(distDir: string) {
     log,
     behavior,
     onboarding,
+    information,
+    resetInformation,
+    photoRequests,
     close: () => new Promise<void>((resolve) => server.close(() => resolve())),
   };
 }

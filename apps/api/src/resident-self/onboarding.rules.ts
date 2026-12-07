@@ -1,8 +1,7 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
-import { RULES_VERSION } from '../registration/registration.rules.js';
 
-// The existing published hostel rules and privacy notice are shown unchanged.
-export const ONBOARDING_NOTICE_VERSION = RULES_VERSION;
+/** Version of the rules and privacy notice shown on the last onboarding screen. Bump it whenever that text changes; it is separate from the applicant registration notice. */
+export const ONBOARDING_NOTICE_VERSION = '2026-12-13';
 export interface OnboardingRecord {
   step: number;
   version: number;
@@ -27,7 +26,8 @@ export const initialOnboarding = (): OnboardingRecord => ({
 });
 export function onboardingState(row: OnboardingRecord) {
   return {
-    step: row.step,
+    // A row finished by the earlier six-screen release sits at step 5; either way a completed row is the last screen.
+    step: row.completedAt ? LAST_STEP : row.step,
     version: row.version,
     profileReview: row.profileReview,
     profileIssue: row.profileIssue,
@@ -40,8 +40,17 @@ export function onboardingState(row: OnboardingRecord) {
   };
 }
 
+/**
+ * Eight screens, by step: 0 Welcome, 1 Review profile, 2 Complete your information, 3 Contacts, 4 Accommodation,
+ * 5 Financial information, 6 Rules and privacy, 7 Welcome home (completed).
+ */
+export const LAST_STEP = 7;
+export const RULES_STEP = 6;
+
 export type OnboardingCommand =
   | { action: 'advance'; version: number; step: number }
+  | { action: 'details-submitted'; version: number }
+  | { action: 'contacts-submitted'; version: number }
   | {
       action: 'review-profile';
       version: number;
@@ -61,8 +70,12 @@ export function parseOnboardingCommand(raw: unknown): OnboardingCommand {
   };
   if (b.action === 'advance') {
     keys(['action', 'version', 'step']);
-    if (![1, 3, 4].includes(b.step as number)) throw bad();
+    if (![1, 4, 5, 6].includes(b.step as number)) throw bad();
     return { action: 'advance', version, step: b.step as number };
+  }
+  if (b.action === 'details-submitted' || b.action === 'contacts-submitted') {
+    keys(['action', 'version']);
+    return { action: b.action, version };
   }
   if (b.action === 'review-profile') {
     keys(['action', 'version', 'review', 'issue']);
@@ -130,17 +143,24 @@ export function nextOnboarding(
     completedAt: row.completedAt,
   };
   if (command.action === 'advance') {
-    if (command.step !== row.step + 1 || command.step === 2) throw conflict();
+    // Steps 2 and 3 are reached only by saving the information and the contacts, never by a bare advance.
+    if (command.step !== row.step + 1 || command.step === 2 || command.step === 3) throw conflict();
     next.step = command.step;
+  } else if (command.action === 'details-submitted' || command.action === 'contacts-submitted') {
+    const at = command.action === 'details-submitted' ? 2 : 3;
+    // Editing again after moving on is allowed and changes no progress.
+    if (row.step > at) return row;
+    if (row.step !== at) throw conflict();
+    next.step = at + 1;
   } else if (command.action === 'review-profile') {
-    if (row.step < 1 || row.step > 4) throw conflict();
+    if (row.step < 1 || row.step > RULES_STEP) throw conflict();
     next.step = Math.max(row.step, 2);
     next.profileReview = command.review;
     next.profileIssue = command.issue;
     next.profileReviewedAt = now;
   } else {
-    if (row.step !== 4 || !row.profileReview || !row.profileReviewedAt) throw conflict();
-    next.step = 5;
+    if (row.step !== RULES_STEP || !row.profileReview || !row.profileReviewedAt) throw conflict();
+    next.step = LAST_STEP;
     next.termsVersion = command.termsVersion;
     next.privacyVersion = command.privacyVersion;
     next.acknowledgedAt = now;

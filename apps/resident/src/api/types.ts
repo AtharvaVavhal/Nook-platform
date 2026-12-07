@@ -34,9 +34,64 @@ export type OnboardingCommand =
   | { action: 'advance'; version: number; step: number }
   | { action: 'review-profile'; version: number; review: 'CONFIRMED' | 'REPORTED'; issue?: string }
   | { action: 'complete'; version: number; termsVersion: string; privacyVersion: string };
+export type Occupation = 'STUDENT' | 'WORKING' | 'OTHER';
+export interface ProfileDetails {
+  addressLine1: string;
+  addressLine2: string;
+  city: string;
+  district: string;
+  state: string;
+  pinCode: string;
+  country: string;
+  occupation: Occupation | '';
+  institution: string;
+  course: string;
+  academicYear: string;
+  employer: string;
+  designation: string;
+}
+export interface ContactEntry {
+  name: string;
+  relation: string;
+  phone: string;
+}
+export interface ContactsValue {
+  guardian: ContactEntry | null;
+  emergency: ContactEntry | null;
+  sameAsGuardian: boolean;
+  extra: ContactEntry | null;
+}
+export interface OnboardingInformation {
+  minor: boolean;
+  details: Partial<Record<keyof ProfileDetails, string | null>> | null;
+  detailsVerified: boolean;
+  contacts: ContactsValue | null;
+  contactOnFile: { name: string | null; relation: string | null; phone: string } | null;
+  contactsVerified: boolean;
+  guardianAcknowledged: boolean;
+  photo: {
+    policy: 'OFF' | 'OPTIONAL' | 'REQUIRED';
+    present: boolean;
+    updatedAt: string | null;
+    guardianConsentRecorded: boolean;
+  };
+  openCorrections: Array<{ section: string; requestedAt: string }>;
+}
+/** Where the resident's photograph stands: what My Profile and the dashboard act on. Same rule the owner portal uses. */
+export interface PhotoStatus {
+  policy: 'OFF' | 'OPTIONAL' | 'REQUIRED';
+  status: 'PROVIDED' | 'MISSING' | 'AWAITING_GUARDIAN_CONSENT' | 'NOT_REQUIRED';
+  present: boolean;
+  updatedAt: string | null;
+  minor: boolean;
+  guardianConsentRecorded: boolean;
+  /** Management has verified the details: replacing the photograph then needs a correction request. */
+  replaceLocked: boolean;
+}
 export interface Onboarding {
   state: OnboardingState;
   hostelName: string;
+  information: OnboardingInformation;
   profile: {
     firstName: string;
     lastName: string;

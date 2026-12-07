@@ -8,6 +8,7 @@ import type {
   OtpRequested,
   Page,
   Payment,
+  PhotoStatus,
   Profile,
   Receipt,
   RentSummary,
@@ -15,6 +16,8 @@ import type {
   Stay,
   VacatingNotice,
   VacatingNoticeList,
+  ContactsValue,
+  ProfileDetails,
 } from './types.js';
 
 /**
@@ -111,6 +114,26 @@ export function createResidentApi(client: ApiClient) {
     onboarding: (signal?: AbortSignal) => client.get<Onboarding>('/me/onboarding', signal),
     saveOnboarding: (command: OnboardingCommand) =>
       client.put<OnboardingState>('/me/onboarding', command, { csrf: true }),
+    saveDetails: (version: number, details: ProfileDetails) =>
+      client.put<{ saved: true }>('/me/onboarding/details', { version, details }, { csrf: true }),
+    saveContacts: (version: number, contacts: ContactsValue) =>
+      client.put<{ saved: true }>('/me/onboarding/contacts', { version, contacts }, { csrf: true }),
+    acknowledgeAsGuardian: () =>
+      client.post<{ acknowledged: true }>('/me/onboarding/guardian-acknowledgement', undefined, {
+        csrf: true,
+      }),
+    requestCorrection: (section: 'DETAILS' | 'CONTACTS' | 'PHOTO', message: string) =>
+      client.post<{ requested: true }>(
+        '/me/onboarding/corrections',
+        { section, message },
+        { csrf: true },
+      ),
+    uploadPhoto: (image: Blob) =>
+      client.putBytes<{ uploaded: true }>('/me/onboarding/photo', image, { csrf: true }),
+    removePhoto: () => client.del<{ removed: boolean }>('/me/onboarding/photo', { csrf: true }),
+    photo: (signal?: AbortSignal) => client.getBlob('/me/onboarding/photo', signal),
+    photoStatus: (signal?: AbortSignal) =>
+      client.get<PhotoStatus>('/me/onboarding/photo-status', signal),
     stay: (signal?: AbortSignal) => client.get<Stay>('/me/stay', signal),
     rentSummary: (signal?: AbortSignal) => client.get<RentSummary>('/me/rent-summary', signal),
     invoices: (page: number, limit: number, signal?: AbortSignal) =>

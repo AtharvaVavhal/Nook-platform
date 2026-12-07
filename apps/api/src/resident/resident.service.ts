@@ -7,6 +7,7 @@ import { CreateResidentDto, UpdateResidentDto } from './resident.dto.js';
 import type { Prisma } from '../generated/client.js';
 import { CorrectionError } from '../corrections/corrections.rules.js';
 import { endResidentPortalAccess } from '../resident-auth/resident-access.js';
+import { isMinor, photoStatus } from '../resident-self/profile.rules.js';
 
 const RESIDENT_STATUSES = ['ACTIVE', 'INACTIVE', 'ARCHIVED'] as const;
 const DOCUMENT_STATUSES = ['PENDING', 'VERIFIED', 'REJECTED'] as const;
@@ -53,11 +54,44 @@ export class ResidentService {
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: 'desc' },
+        include: {
+          photo: { select: { uploadedAt: true, removedAt: true } },
+          profile: { select: { guardianConsentRecordedAt: true } },
+        },
       }),
       this.prisma.db.resident.count({ where }),
     ]);
+    const policy = await this.photoPolicy(organizationId);
 
-    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
+    return {
+      items: items.map((row) => withPhotoStatus(withPhotoFlag(row), policy)),
+      total,
+      page,
+      limit,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
+
+  /** The resident as the owner portal shows it: the record plus whether a photograph exists (never the image or its location). */
+  async findOneForDisplay(organizationId: string, id: string) {
+    const resident = await this.prisma.db.resident.findFirst({
+      where: { id, organizationId },
+      include: {
+        photo: { select: { uploadedAt: true, removedAt: true } },
+        profile: { select: { guardianConsentRecordedAt: true } },
+      },
+    });
+    if (!resident) throw new NotFoundException('Resident not found');
+    return withPhotoStatus(withPhotoFlag(resident), await this.photoPolicy(organizationId));
+  }
+
+  /** The hostel's photograph policy as stored. The owner portal reports against the policy itself, not against whether storage is switched on. */
+  private async photoPolicy(organizationId: string) {
+    const org = await this.prisma.db.organization.findFirst({
+      where: { id: organizationId },
+      select: { residentPhotoPolicy: true },
+    });
+    return org?.residentPhotoPolicy ?? 'OPTIONAL';
   }
 
   async findOne(organizationId: string, id: string) {
@@ -148,4 +182,38 @@ export class ResidentService {
       return archived;
     });
   }
+}
+
+/**
+ * Adds `photoStatus` for the owner directory and profile. Only an ACTIVE resident can be "missing" a required photograph: an
+ * archived or inactive one is not chased. The guardian consent detail is used for the status and is not passed on.
+ */
+function withPhotoStatus<
+  T extends {
+    hasPhoto: boolean;
+    status: string;
+    dateOfBirth: Date | null;
+    profile?: { guardianConsentRecordedAt: Date | null } | null;
+  },
+>(row: T, policy: string) {
+  const { profile, ...rest } = row;
+  const status = photoStatus({
+    policy: row.status === 'ACTIVE' ? policy : 'OPTIONAL',
+    hasPhoto: row.hasPhoto,
+    minor: isMinor(row.dateOfBirth, new Date()),
+    guardianConsentRecorded: Boolean(profile?.guardianConsentRecordedAt),
+  });
+  return { ...rest, photoStatus: status };
+}
+
+function withPhotoFlag<T extends { photo?: { uploadedAt: Date; removedAt: Date | null } | null }>(
+  row: T,
+) {
+  const { photo, ...rest } = row;
+  const present = photo && !photo.removedAt ? photo : null;
+  return {
+    ...rest,
+    hasPhoto: Boolean(present),
+    photoVersion: present?.uploadedAt.getTime() ?? null,
+  };
 }

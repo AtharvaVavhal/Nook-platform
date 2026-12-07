@@ -39,8 +39,8 @@ export const goodMetadata = () => ({
   primaryKey: ['id'],
 });
 
-test('all 35 exact successes, independent of query return order', () =>
-  assert.equal(verifyFreshLedger(goodRows().reverse(), expected).size, 35));
+test('all 37 exact successes, independent of query return order', () =>
+  assert.equal(verifyFreshLedger(goodRows().reverse(), expected).size, 37));
 for (const [name, mutate] of [
   ['missing', (r) => r.pop()],
   ['unexpected', (r) => (r[0].migration_name = 'unknown')],

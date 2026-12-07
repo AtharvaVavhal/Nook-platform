@@ -9,6 +9,7 @@ import { StatusBadge } from '../../ui/Badge.js';
 import { Banner, EmptyState, ErrorState, SkeletonCard, SkeletonRows } from '../../ui/Feedback.js';
 import { Icon } from '../../ui/Icon.js';
 import { Card, DefList, PageHeader } from '../../ui/Layout.js';
+import { PhotoAction } from './PhotoAction.js';
 import { InvoiceRow, PaymentRow } from '../rows.js';
 
 export function HomePage() {
@@ -28,6 +29,7 @@ export function HomePage() {
         title={`${greeting(new Date().getHours())}, ${profile.firstName}`}
         subtitle={hostel}
       />
+      <PhotoAction />
       <RentHero resource={rent.state} onRetry={rent.reload} />
       <div className="rp-grid rp-grid--2">
         <div className="rp-stack">

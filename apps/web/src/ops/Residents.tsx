@@ -4,6 +4,8 @@ import { Field, FormError, PageHead, Tag, useGuardedAction } from './ui';
 import { opsApi, type Resident, type ResidentInput } from './opsApi';
 import { correctionsLinks, opsLinks } from './opsRoute';
 import { dateOnly, label, todayDate } from './opsFormat';
+import { ResidentAvatar } from '../components/ResidentAvatar';
+import { photoTag } from './photoStatus';
 
 const STATUSES = ['ACTIVE', 'INACTIVE', 'ARCHIVED'] as const;
 
@@ -82,6 +84,7 @@ export function ResidentList() {
                 <th>Name</th>
                 <th>Phone</th>
                 <th>E-mail</th>
+                <th>Photo</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -89,12 +92,21 @@ export function ResidentList() {
               {data.items.map((r) => (
                 <tr key={r.id}>
                   <td>
-                    <a href={opsLinks.resident(r.id)}>
-                      {r.firstName} {r.lastName}
-                    </a>
+                    <span className="res-name-cell">
+                      <ResidentAvatar
+                        residentId={r.id}
+                        name={`${r.firstName} ${r.lastName}`.trim()}
+                        hasPhoto={r.hasPhoto}
+                        version={r.photoVersion}
+                      />
+                      <a href={opsLinks.resident(r.id)}>
+                        {r.firstName} {r.lastName}
+                      </a>
+                    </span>
                   </td>
                   <td>{r.phone ?? '—'}</td>
                   <td>{r.email ?? '—'}</td>
+                  <td>{photoTag(r.photoStatus) ? <Tag>{photoTag(r.photoStatus)}</Tag> : '—'}</td>
                   <td>
                     <Tag>{label(r.status)}</Tag>
                   </td>

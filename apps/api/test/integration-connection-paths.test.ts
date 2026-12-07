@@ -42,6 +42,10 @@ const CLIENT_BUILDERS = [
  *  - backup-reliability.test.ts runs the backup script and the missed-run check with stand-in psql, pg_dump, age and curl
  *    programs on PATH, signalling only the process groups it started inside freshly created temporary directories; it
  *    contacts no database, network or external service and never reads an environment file.
+ *  - photo-backup.test.ts runs `age` and `age-keygen` on throwaway keys in a temporary directory; no database or network.
+ *  - photo-backup.integration.test.ts runs scripts/ops/photo-backup.ts, but only when PHOTO_STORAGE_LIVE_TEST=1 (a real
+ *    non-production bucket). The child inherits the verified disposable-database environment the parent already passed the
+ *    preflight with, and its only database access is one SELECT on resident_photos. Without the flag it spawns nothing.
  */
 const CHILD_PROCESS_USERS = [
   'backup-reliability.test.ts',
@@ -51,6 +55,8 @@ const CHILD_PROCESS_USERS = [
   'integration/invoice-scheduler.integration.test.ts',
   'integration/platform-auth.integration.test.ts',
   'pg-tls-proxy.test.ts',
+  'photo-backup.test.ts',
+  'integration/photo-backup.integration.test.ts',
   'restore-drill.test.ts',
 ];
 

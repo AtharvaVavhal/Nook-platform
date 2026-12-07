@@ -461,3 +461,88 @@
     overflow-x: auto;
   }
 }
+
+/* Onboarding V2: resident photographs and submitted information */
+.res-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #f4f1ff;
+  color: #171338;
+  font-weight: 700;
+  line-height: 1;
+  vertical-align: middle;
+}
+.res-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.res-name-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.onb-who {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.onb-verified {
+  background: #e6f4ed;
+  color: #157b55;
+}
+.onb-submitted {
+  background: #f4f1ff;
+  color: #171338;
+}
+.onb-corrections {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border: 1px solid #e5e1f0;
+  border-left: 4px solid #7657f6;
+  border-radius: 8px;
+}
+.onb-corrections ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.onb-corrections blockquote {
+  margin: 6px 0;
+  overflow-wrap: anywhere;
+}
+.onb-photo {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.onb-tag {
+  color: var(--ops-muted, #5b5878);
+  font-size: 0.8125rem;
+}
+.onb-warn {
+  margin: 0.5rem 0;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #b45309;
+  background: #fff7ed;
+  color: #7c2d12;
+  font-size: 0.875rem;
+}
+.onb-consent-form {
+  display: grid;
+  gap: 8px;
+  max-width: 520px;
+  margin: 8px 0;
+}
+.onb-consent-form label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.875rem;
+}

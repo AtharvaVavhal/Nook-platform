@@ -52,7 +52,10 @@ export class LayoutService {
       },
     });
     const wanted = new Set(bedIds);
-    const occupied = new Map<string, { id: string; name: string } | null>();
+    const occupied = new Map<
+      string,
+      { id: string; name: string; hasPhoto?: boolean; photoVersion?: number | null } | null
+    >();
     for (const row of open) {
       let physical: string;
       try {
@@ -63,6 +66,21 @@ export class LayoutService {
       if (!wanted.has(physical)) continue;
       const { id, firstName, lastName } = row.resident;
       occupied.set(physical, showPeople ? { id, name: `${firstName} ${lastName}`.trim() } : null);
+    }
+    if (showPeople) {
+      const ids = [...occupied.values()].flatMap((p) => (p ? [p.id] : []));
+      const photos = ids.length
+        ? await db.residentPhoto.findMany({
+            where: { organizationId, residentId: { in: ids }, removedAt: null },
+            select: { residentId: true, uploadedAt: true },
+          })
+        : [];
+      const byResident = new Map(photos.map((p) => [p.residentId, p.uploadedAt.getTime()]));
+      for (const person of occupied.values())
+        if (person) {
+          person.hasPhoto = byResident.has(person.id);
+          person.photoVersion = byResident.get(person.id) ?? null;
+        }
     }
     const reserved = new Set(
       (

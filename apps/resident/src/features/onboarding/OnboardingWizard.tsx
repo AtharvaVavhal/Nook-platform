@@ -9,19 +9,39 @@ import { Banner, ErrorState, SkeletonCard } from '../../ui/Feedback.js';
 import { Icon, type IconName } from '../../ui/Icon.js';
 import { DefList } from '../../ui/Layout.js';
 import { Logo } from '../../ui/Logo.js';
-import { HOSTEL_RULES, PRIVACY_NOTICE, RULES_VERSION } from '../registration/content.js';
+import {
+  ONBOARDING_HOSTEL_RULES,
+  ONBOARDING_NOTICE_VERSION as RULES_VERSION,
+  ONBOARDING_PRIVACY_NOTICE,
+  ONBOARDING_PRIVACY_NOTICE_REQUIRED,
+} from '../registration/content.js';
+import { CONTACTS_FORM, ContactsScreen } from './ContactsScreen.js';
+import { INFO_FORM, InformationScreen } from './InformationScreen.js';
 import type { useInstall } from './useInstall.js';
 import './onboarding.css';
 
 const STEPS = [
   'Welcome',
   'Your profile',
+  'Your information',
+  'Your contacts',
   'Your accommodation',
   'Your finances',
-  'Terms & privacy',
+  'Rules & privacy',
   'Welcome home',
 ];
-const ICONS: IconName[] = ['home', 'user', 'bed', 'receipt', 'shield', 'check'];
+const ICONS: IconName[] = [
+  'home',
+  'user',
+  'building',
+  'phone',
+  'bed',
+  'receipt',
+  'shield',
+  'check',
+];
+const LAST = STEPS.length - 1;
+const RULES = 6;
 const text = (value: string | null | undefined) => value?.trim() || 'Not recorded';
 const amount = (value: string | null) => (value === null ? 'Not yet recorded' : formatInr(value));
 
@@ -38,6 +58,7 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
   const [review, setReview] = useState<'CONFIRMED' | 'REPORTED' | ''>('');
   const [issue, setIssue] = useState('');
   const [accepted, setAccepted] = useState(false);
+  const [guardianOk, setGuardianOk] = useState(false);
   const [installHelp, setInstallHelp] = useState(false);
   const heading = useRef<HTMLHeadingElement>(null);
   const issueRef = useRef<HTMLTextAreaElement>(null);
@@ -88,7 +109,16 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
       setStep(state.step);
     } catch (failure) {
       const error = asApiError(failure);
-      if (error.status === 409) {
+      if (
+        error.status === 409 &&
+        error.code === 'ONBOARDING_INCOMPLETE' &&
+        error.issues.some((i) => i.field === 'photo')
+      ) {
+        setStep(2);
+        setMessage(
+          'Your hostel needs a photo before you finish. Please add it here. If it won’t save, you can carry on without it.',
+        );
+      } else if (error.status === 409) {
         try {
           const saved = await api.onboarding();
           if (saved.state.completedAt) {
@@ -113,7 +143,7 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
 
   async function next() {
     if (!data) return;
-    if (step === 5) {
+    if (step === LAST) {
       if (inFlight.current) return;
       inFlight.current = true;
       setBusy(true);
@@ -144,10 +174,22 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
       });
       return;
     }
-    if (step === 4) {
+    if (step === RULES) {
       if (!accepted) {
         setMessage('Please acknowledge the hostel rules and privacy notice to continue.');
         return;
+      }
+      if (data.information.minor && !guardianOk) {
+        setMessage('A parent or guardian needs to be aware of these rules. Please tick the box.');
+        return;
+      }
+      if (data.information.minor && !data.information.guardianAcknowledged) {
+        try {
+          await api.acknowledgeAsGuardian();
+        } catch {
+          setMessage('We couldn’t record the guardian acknowledgement. Please try again.');
+          return;
+        }
       }
       await save({
         action: 'complete',
@@ -165,6 +207,20 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
     await save({ action: 'advance', version: data.state.version, step: step + 1 });
   }
 
+  /** Reloads the saved information (and progress) after a form or photo change, staying on the same screen. */
+  async function reloadInformation() {
+    const saved = await api.onboarding();
+    setData(saved);
+  }
+
+  /** After the information or contacts are saved, move on; re-saving an earlier screen just steps forward. */
+  async function afterFormSave() {
+    const saved = await api.onboarding();
+    setData(saved);
+    setMessage(null);
+    setStep((current) => Math.min(current + 1, LAST));
+  }
+
   async function leave() {
     if (busy) return;
     setBusy(true);
@@ -173,10 +229,22 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
     setBusy(false);
   }
 
-  const title = step === 0 ? 'Welcome to Nook.' : step === 5 ? 'Welcome home.' : `${STEPS[step]}.`;
+  const TITLES = [
+    'Welcome to Nook.',
+    'Review your profile.',
+    'Complete your information.',
+    'Parent, guardian and emergency contacts.',
+    'Your accommodation.',
+    'Financial information.',
+    'Hostel rules and privacy notice.',
+    'Welcome home.',
+  ];
+  const title = TITLES[step] ?? `${STEPS[step]}.`;
   const sub = [
     `Hi ${profile.firstName || 'there'}. Let’s get you settled into your resident portal.`,
     'A quick check of the details your hostel has on file.',
+    'Where you live and what you do, so your hostel knows you well.',
+    'People your hostel can reach if it ever needs to.',
     'Your place, just as your hostel has recorded it.',
     'A clear view of your rent and deposit records.',
     'A moment for the things that keep everyone informed.',
@@ -232,9 +300,9 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                 role="progressbar"
                 aria-label="Introduction progress"
                 aria-valuemin={1}
-                aria-valuemax={6}
+                aria-valuemax={8}
                 aria-valuenow={step + 1}
-                aria-valuetext={`Step ${step + 1} of 6: ${STEPS[step]}`}
+                aria-valuetext={`Step ${step + 1} of 8: ${STEPS[step]}`}
               >
                 <div className="rp-onboarding__tracks" aria-hidden="true">
                   {STEPS.map((label, i) => (
@@ -242,7 +310,7 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                   ))}
                 </div>
                 <span>
-                  {String(step + 1).padStart(2, '0')} / 06
+                  {String(step + 1).padStart(2, '0')} / 08
                   <span className="rp-onboarding__saved">
                     <Icon name="lock" />
                     Progress saved securely
@@ -364,6 +432,24 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                     </>
                   ) : null}
                   {step === 2 ? (
+                    <InformationScreen
+                      data={data}
+                      busy={busy}
+                      onBusy={setBusy}
+                      onSaved={afterFormSave}
+                      onRefresh={reloadInformation}
+                    />
+                  ) : null}
+                  {step === 3 ? (
+                    <ContactsScreen
+                      data={data}
+                      busy={busy}
+                      onBusy={setBusy}
+                      onSaved={afterFormSave}
+                      onRefresh={reloadInformation}
+                    />
+                  ) : null}
+                  {step === 4 ? (
                     <>
                       {data.accommodation ? (
                         <>
@@ -410,7 +496,7 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                       </p>
                     </>
                   ) : null}
-                  {step === 3 ? (
+                  {step === 5 ? (
                     <>
                       <div className="rp-onboarding__rent">
                         <span>Agreed monthly rent</span>
@@ -457,7 +543,7 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                       </p>
                     </>
                   ) : null}
-                  {step === 4 ? (
+                  {step === RULES ? (
                     <>
                       {data.state.noticeVersion !== RULES_VERSION ? (
                         <Banner tone="warning" role="alert">
@@ -471,7 +557,7 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                       <details className="rp-onboarding__terms" open>
                         <summary>Hostel rules</summary>
                         <ol>
-                          {HOSTEL_RULES.map((rule) => (
+                          {ONBOARDING_HOSTEL_RULES.map((rule) => (
                             <li key={rule}>{rule}</li>
                           ))}
                         </ol>
@@ -479,7 +565,10 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                       <details className="rp-onboarding__terms" open>
                         <summary>Privacy notice</summary>
                         <div>
-                          {PRIVACY_NOTICE.map((notice) => (
+                          {(data.information.photo.policy === 'REQUIRED'
+                            ? ONBOARDING_PRIVACY_NOTICE_REQUIRED
+                            : ONBOARDING_PRIVACY_NOTICE
+                          ).map((notice) => (
                             <p key={notice}>{notice}</p>
                           ))}
                         </div>
@@ -495,13 +584,27 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                           I have read and acknowledge the hostel rules and privacy notice.
                         </span>
                       </label>
+                      {data.information.minor ? (
+                        <label className="rp-onboarding__consent">
+                          <input
+                            type="checkbox"
+                            checked={guardianOk}
+                            onChange={(e) => setGuardianOk(e.target.checked)}
+                            disabled={busy}
+                          />
+                          <span>
+                            My parent or guardian has been told about these rules and this privacy
+                            notice.
+                          </span>
+                        </label>
+                      ) : null}
                       <p className="rp-onboarding__note">
                         This acknowledgement is recorded with the notice version and date. It is not
                         a hostel agreement or KYC verification.
                       </p>
                     </>
                   ) : null}
-                  {step === 5 ? (
+                  {step === LAST ? (
                     <>
                       <div className="rp-onboarding__welcome">
                         <span className="rp-onboarding__small-label">
@@ -570,7 +673,7 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                 </Banner>
               ) : null}
               <footer className="rp-onboarding__actions">
-                {step > 0 && step < 5 ? (
+                {step > 0 && step < LAST ? (
                   <Button
                     variant="ghost"
                     onClick={() => {
@@ -586,26 +689,38 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                   <span />
                 )}
                 <Button
-                  onClick={() => void next()}
+                  {...(step === 2 || step === 3
+                    ? { type: 'submit' as const, form: step === 2 ? INFO_FORM : CONTACTS_FORM }
+                    : { onClick: () => void next() })}
                   loading={busy}
-                  loadingLabel={step === 5 ? 'Opening dashboard…' : 'Saving…'}
-                  disabled={step === 4 && (!accepted || data.state.noticeVersion !== RULES_VERSION)}
+                  loadingLabel={step === LAST ? 'Opening dashboard…' : 'Saving…'}
+                  disabled={
+                    step === RULES &&
+                    (!accepted ||
+                      (data.information.minor && !guardianOk) ||
+                      data.state.noticeVersion !== RULES_VERSION)
+                  }
                 >
                   {step === 0
                     ? 'Let’s get started'
-                    : step === 4
+                    : step === RULES
                       ? 'Acknowledge & finish'
-                      : step === 5
+                      : step === LAST
                         ? 'Go to my dashboard'
                         : 'Continue'}
                   <Icon name="chevron" />
                 </Button>
               </footer>
               <p className="rp-onboarding__footnote">
-                {step === 5
+                {step === LAST
                   ? 'Your portal is ready. Your hostel continues to manage verification and admissions.'
                   : 'You can sign out and pick up from your saved step.'}
               </p>
+              <footer className="rp-onboarding__powered">
+                <strong>Powered by Nook</strong>
+                <span>Your hostel, simplified.</span>
+                <span>A product of FORGE Technologies</span>
+              </footer>
             </>
           )}
         </main>

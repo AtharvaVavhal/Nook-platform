@@ -1,6 +1,7 @@
 // Client for the operational APIs (residents, enquiries, bookings, admissions, check-ins).
 // The organization is never sent from the browser: the server derives it from the session.
 import { API_BASE, csrf, notifyPasswordChangeRequired, notifyUnauthorized } from '../apiConfig';
+import type { PhotoStatus } from './photoStatus';
 import {
   accessFailureMessage,
   isPasswordChangeRequired,
@@ -343,9 +344,63 @@ export interface Resident {
   emergencyContactPhone: string | null;
   emergencyContactRelation: string | null;
   documentVerificationStatus: string;
+  /** Whether a photograph exists (the image itself is fetched separately, with the staff session). */
+  hasPhoto?: boolean;
+  photoVersion?: number | null;
+  /** PROVIDED, MISSING (required but none), AWAITING_GUARDIAN_CONSENT (under 18), or NOT_REQUIRED. */
+  photoStatus?: PhotoStatus;
   /** Returned by the API as part of the resident record. */
   documentUrl?: string | null;
   status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
+}
+export type SectionStatus = 'NOT_PROVIDED' | 'SUBMITTED' | 'VERIFIED';
+export interface OnboardingContact {
+  name: string | null;
+  relation: string | null;
+  phone: string | null;
+}
+/** What a resident submitted at first login, with who stands behind each part. Phone numbers arrive masked. */
+export interface OnboardingProfile {
+  completion: {
+    onboardingCompleted: boolean;
+    details: SectionStatus;
+    contacts: SectionStatus;
+    photo: 'PROVIDED' | 'NOT_PROVIDED';
+    photoStatus: PhotoStatus;
+    photoPolicy: 'OFF' | 'OPTIONAL' | 'REQUIRED';
+    guardianAcknowledged: boolean | null;
+    guardianConsentRecorded: boolean | null;
+  };
+  minor: boolean;
+  /** Consent recorded by management against a document the hostel holds; null when none is recorded. */
+  guardianConsent: { recordedAt: string; reference: string | null } | null;
+  /** The emergency contact on the resident record (kept by management): the authoritative one. */
+  emergencyContactOnRecord: OnboardingContact | null;
+  emergencyDiffersFromRecord: boolean;
+  details: {
+    status: SectionStatus;
+    submittedAt: string;
+    verifiedAt: string | null;
+    address: string;
+    occupation: string | null;
+    institution: string | null;
+    course: string | null;
+    academicYear: string | null;
+    employer: string | null;
+    designation: string | null;
+  } | null;
+  contacts: {
+    status: SectionStatus;
+    submittedAt: string;
+    verifiedAt: string | null;
+    guardian: OnboardingContact | null;
+    emergency: OnboardingContact | null;
+    sameAsGuardian: boolean;
+    extra: OnboardingContact | null;
+    guardianAcknowledgedAt: string | null;
+  } | null;
+  photo: { uploadedAt: string; guardianConsent: boolean } | null;
+  openCorrections: Array<{ id: string; section: string; message: string; requestedAt: string }>;
 }
 export type ResidentInput = Partial<Omit<Resident, 'id' | 'documentVerificationStatus'>>;
 export interface FollowUp {
@@ -723,6 +778,25 @@ export const opsApi = {
     get: (id: string) => request<Resident>('GET', `/residents/${id}`),
     create: (body: ResidentInput) => request<Resident>('POST', '/residents', body),
     update: (id: string, body: ResidentInput) => request<Resident>('PUT', `/residents/${id}`, body),
+    onboardingProfile: (id: string) =>
+      request<{ data: OnboardingProfile }>('GET', `/residents/${id}/onboarding-profile`).then(
+        (r) => r.data,
+      ),
+    verifySection: (id: string, section: 'DETAILS' | 'CONTACTS') =>
+      request<unknown>('POST', `/residents/${id}/onboarding-profile/${section}/verify`, {}),
+    reopenSection: (id: string, section: 'DETAILS' | 'CONTACTS') =>
+      request<unknown>('POST', `/residents/${id}/onboarding-profile/${section}/reopen`, {}),
+    recordGuardianConsent: (id: string, reference: string) =>
+      request<unknown>('POST', `/residents/${id}/guardian-consent`, { reference }),
+    revokeGuardianConsent: (id: string) =>
+      request<unknown>('POST', `/residents/${id}/guardian-consent/revoke`, {}),
+    removePhoto: (id: string) => request<unknown>('POST', `/residents/${id}/photo/remove`, {}),
+    resolveCorrection: (id: string, correctionId: string) =>
+      request<unknown>(
+        'POST',
+        `/residents/${id}/onboarding-corrections/${correctionId}/resolve`,
+        {},
+      ),
     staySummary: (residentId: string) =>
       request<StaySummaryResponse>('GET', `/residents/${residentId}/stay-summary`),
     history: (

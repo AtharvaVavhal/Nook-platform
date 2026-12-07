@@ -156,7 +156,12 @@ test('first-login API: real OTP, resumable state, consent, financial truth, dupl
         (await put({ action: 'advance', step: 1, version: 0, [field]: other.resident })).status,
         400,
       );
-    assert.equal((await put({ action: 'advance', step: 3, version: 0 })).status, 409);
+    assert.equal((await put({ action: 'advance', step: 4, version: 0 })).status, 409);
+    assert.equal(
+      (await put({ action: 'advance', step: 3, version: 0 })).status,
+      400,
+      'the information and contacts screens are not reachable by a bare advance',
+    );
     const advanced = await put({ action: 'advance', step: 1, version: 0 });
     assert.equal(advanced.status, 200);
     assert.equal(
@@ -181,11 +186,61 @@ test('first-login API: real OTP, resumable state, consent, financial truth, dupl
       null,
       'other tenant cannot see report',
     );
-    assert.equal((await put({ action: 'advance', step: 3, version: 2 })).status, 200);
-    assert.equal((await put({ action: 'advance', step: 4, version: 3 })).status, 200);
+    // Eight screens: information and contacts are saved (not advanced), then accommodation, finances, rules.
+    assert.equal(
+      (
+        await put({
+          action: 'complete',
+          version: 2,
+          termsVersion: ONBOARDING_NOTICE_VERSION,
+          privacyVersion: ONBOARDING_NOTICE_VERSION,
+        })
+      ).status,
+      409,
+      'cannot finish before the later screens',
+    );
+    assert.equal(
+      (
+        await api
+          .put('/api/v1/me/onboarding/details')
+          .set('Cookie', s.cookie)
+          .set('Origin', ORIGIN)
+          .set('X-CSRF-Token', s.csrf)
+          .send({
+            version: 2,
+            details: {
+              addressLine1: '12 MG Road',
+              city: 'Pune',
+              district: 'Pune',
+              state: 'Maharashtra',
+              pinCode: '411004',
+              occupation: 'OTHER',
+            },
+          })
+      ).status,
+      200,
+    );
+    assert.equal(
+      (
+        await api
+          .put('/api/v1/me/onboarding/contacts')
+          .set('Cookie', s.cookie)
+          .set('Origin', ORIGIN)
+          .set('X-CSRF-Token', s.csrf)
+          .send({
+            version: 3,
+            contacts: {
+              emergency: { name: 'Sunita Patil', relation: 'Mother', phone: '9822222222' },
+            },
+          })
+      ).status,
+      200,
+    );
+    assert.equal((await put({ action: 'advance', step: 5, version: 4 })).status, 200);
+    assert.equal((await put({ action: 'advance', step: 6, version: 5 })).status, 200);
     const finish = {
       action: 'complete',
-      version: 4,
+      version: 6,
       termsVersion: ONBOARDING_NOTICE_VERSION,
       privacyVersion: ONBOARDING_NOTICE_VERSION,
     };

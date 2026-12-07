@@ -139,6 +139,14 @@
     {
       "name": "20261210090000_operational_onboarding",
       "checksum": "e265fbe23f6d3a3c6d3c06ba72f165e04bf8633aa591813d1b98c55b1dff8561"
+    },
+    {
+      "name": "20261211090000_resident_onboarding_v2",
+      "checksum": "78087d6caf632685479038129210ac73e30df83cc340cedf1efde8f100f913f2"
+    },
+    {
+      "name": "20261212090000_onboarding_v2_guardian_consent",
+      "checksum": "5ed2007a5b2343e108341cf26bd19ab27d2537c78aa489b6637241725301ca6f"
     }
   ],
   "catalog": {
@@ -433,6 +441,30 @@
       },
       {
         "name": "resident_otp_challenges",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "resident_photos",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "resident_profile_corrections",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "resident_profiles",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -3138,6 +3170,16 @@
         "default": null
       },
       {
+        "relation": "organizations",
+        "name": "resident_photo_policy",
+        "position": 17,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "'OPTIONAL'::text"
+      },
+      {
         "relation": "payment_idempotency_keys",
         "name": "id",
         "position": 1,
@@ -4616,6 +4658,586 @@
         "identity": "",
         "generated": "",
         "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "relation": "resident_photos",
+        "name": "resident_id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "object_key",
+        "position": 3,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "thumb_key",
+        "position": 4,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "bytes",
+        "position": 5,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "thumb_bytes",
+        "position": 6,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "width",
+        "position": 7,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "height",
+        "position": 8,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "sha256",
+        "position": 9,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "guardian_consent_at",
+        "position": 10,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "uploaded_at",
+        "position": 11,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "resident_photos",
+        "name": "removed_at",
+        "position": 12,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_photos",
+        "name": "updated_at",
+        "position": 13,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resident_id",
+        "position": 3,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "section",
+        "position": 4,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "message",
+        "position": 5,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "created_at",
+        "position": 6,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resolved_at",
+        "position": 7,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resolved_by_user_id",
+        "position": 8,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "address_line1",
+        "position": 3,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "address_line2",
+        "position": 4,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "city",
+        "position": 5,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "district",
+        "position": 6,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "state",
+        "position": 7,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "pin_code",
+        "position": 8,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "country",
+        "position": 9,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "occupation",
+        "position": 10,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "institution",
+        "position": 11,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "course",
+        "position": 12,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "academic_year",
+        "position": 13,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "employer",
+        "position": 14,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "designation",
+        "position": 15,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "details_submitted_at",
+        "position": 16,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "details_verified_at",
+        "position": 17,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "details_verified_by",
+        "position": 18,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "guardian_name",
+        "position": 19,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "guardian_relation",
+        "position": 20,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "guardian_phone",
+        "position": 21,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "emergency_name",
+        "position": 22,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "emergency_relation",
+        "position": 23,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "emergency_phone",
+        "position": 24,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "emergency_same_as_guardian",
+        "position": 25,
+        "type": "boolean",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "false"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "extra_emergency_name",
+        "position": 26,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "extra_emergency_relation",
+        "position": 27,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "extra_emergency_phone",
+        "position": 28,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "contacts_submitted_at",
+        "position": 29,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "contacts_verified_at",
+        "position": 30,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "contacts_verified_by",
+        "position": 31,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "guardian_acknowledged_at",
+        "position": 32,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "created_at",
+        "position": 33,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "updated_at",
+        "position": 34,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "guardian_consent_recorded_at",
+        "position": 35,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "guardian_consent_recorded_by",
+        "position": 36,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "guardian_consent_reference",
+        "position": 37,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
       },
       {
         "relation": "resident_sessions",
@@ -7288,6 +7910,15 @@
       },
       {
         "relation": "organizations",
+        "name": "organizations_resident_photo_policy_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((resident_photo_policy = ANY (ARRAY['OFF'::text, 'OPTIONAL'::text, 'REQUIRED'::text])))"
+      },
+      {
+        "relation": "organizations",
         "name": "organizations_suspension_complete",
         "type": "c",
         "validated": true,
@@ -7806,7 +8437,7 @@
         "validated": true,
         "deferrable": false,
         "deferred": false,
-        "definition": "CHECK ((((step < 5) AND (completed_at IS NULL) AND (acknowledged_at IS NULL) AND (terms_version IS NULL) AND (privacy_version IS NULL)) OR ((step = 5) AND (completed_at IS NOT NULL) AND (acknowledged_at IS NOT NULL) AND (terms_version IS NOT NULL) AND (privacy_version IS NOT NULL))))"
+        "definition": "CHECK ((((step < 7) AND (completed_at IS NULL) AND (acknowledged_at IS NULL) AND (terms_version IS NULL) AND (privacy_version IS NULL)) OR ((step = ANY (ARRAY[5, 7])) AND (completed_at IS NOT NULL) AND (acknowledged_at IS NOT NULL) AND (terms_version IS NOT NULL) AND (privacy_version IS NOT NULL))))"
       },
       {
         "relation": "resident_onboardings",
@@ -7842,7 +8473,7 @@
         "validated": true,
         "deferrable": false,
         "deferred": false,
-        "definition": "CHECK ((((step >= 0) AND (step <= 5)) AND (version >= 1)))"
+        "definition": "CHECK ((((step >= 0) AND (step <= 7)) AND (version >= 1)))"
       },
       {
         "relation": "resident_onboardings",
@@ -7906,6 +8537,195 @@
         "deferrable": false,
         "deferred": false,
         "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "resident_photos",
+        "name": "resident_photos_keys_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((object_key <> thumb_key) AND (char_length(object_key) <= 200) AND (char_length(thumb_key) <= 200)))"
+      },
+      {
+        "relation": "resident_photos",
+        "name": "resident_photos_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_photos",
+        "name": "resident_photos_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (resident_id, organization_id)"
+      },
+      {
+        "relation": "resident_photos",
+        "name": "resident_photos_resident_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (resident_id, organization_id) REFERENCES residents(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_photos",
+        "name": "resident_photos_sha256_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((sha256 ~ '^[0-9a-f]{64}$'::text))"
+      },
+      {
+        "relation": "resident_photos",
+        "name": "resident_photos_size_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((bytes >= 1) AND (bytes <= 512000)) AND ((thumb_bytes >= 1) AND (thumb_bytes <= 65536)) AND ((width >= 1) AND (width <= 512)) AND ((height >= 1) AND (height <= 512))))"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resident_profile_corrections_message_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((char_length(message) >= 3) AND (char_length(message) <= 1000)))"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resident_profile_corrections_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resident_profile_corrections_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resident_profile_corrections_resident_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (resident_id, organization_id) REFERENCES residents(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resident_profile_corrections_resolution_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((resolved_at IS NULL) = (resolved_by_user_id IS NULL)))"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resident_profile_corrections_section_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((section = ANY (ARRAY['DETAILS'::text, 'CONTACTS'::text, 'PHOTO'::text])))"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_guardian_consent_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((guardian_consent_recorded_at IS NULL) AND (guardian_consent_recorded_by IS NULL) AND (guardian_consent_reference IS NULL)) OR ((guardian_consent_recorded_at IS NOT NULL) AND (guardian_consent_recorded_by IS NOT NULL) AND ((char_length(guardian_consent_reference) >= 3) AND (char_length(guardian_consent_reference) <= 200)))))"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_occupation_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((occupation IS NULL) OR (occupation = ANY (ARRAY['STUDENT'::text, 'WORKING'::text, 'OTHER'::text]))))"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_phones_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((guardian_phone IS NULL) OR (guardian_phone ~ '^\\+91[6-9][0-9]{9}$'::text)) AND ((emergency_phone IS NULL) OR (emergency_phone ~ '^\\+91[6-9][0-9]{9}$'::text)) AND ((extra_emergency_phone IS NULL) OR (extra_emergency_phone ~ '^\\+91[6-9][0-9]{9}$'::text))))"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_pin_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((pin_code IS NULL) OR (pin_code ~ '^[1-9][0-9]{5}$'::text)))"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (resident_id, organization_id)"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_resident_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (resident_id, organization_id) REFERENCES residents(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_text_length_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((char_length(COALESCE(address_line1, ''::text)) <= 200) AND (char_length(COALESCE(address_line2, ''::text)) <= 200) AND (char_length(COALESCE(city, ''::text)) <= 80) AND (char_length(COALESCE(district, ''::text)) <= 80) AND (char_length(COALESCE(state, ''::text)) <= 80) AND (char_length(COALESCE(country, ''::text)) <= 80) AND (char_length(COALESCE(institution, ''::text)) <= 160) AND (char_length(COALESCE(course, ''::text)) <= 160) AND (char_length(COALESCE(academic_year, ''::text)) <= 40) AND (char_length(COALESCE(employer, ''::text)) <= 160) AND (char_length(COALESCE(designation, ''::text)) <= 120) AND (char_length(COALESCE(guardian_name, ''::text)) <= 120) AND (char_length(COALESCE(guardian_relation, ''::text)) <= 40) AND (char_length(COALESCE(emergency_name, ''::text)) <= 120) AND (char_length(COALESCE(emergency_relation, ''::text)) <= 40) AND (char_length(COALESCE(extra_emergency_name, ''::text)) <= 120) AND (char_length(COALESCE(extra_emergency_relation, ''::text)) <= 40)))"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_verified_needs_submitted_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((details_verified_at IS NULL) OR (details_submitted_at IS NOT NULL)) AND ((contacts_verified_at IS NULL) OR (contacts_submitted_at IS NOT NULL))))"
       },
       {
         "relation": "resident_sessions",
@@ -9852,6 +10672,42 @@
         "valid": true,
         "ready": true,
         "definition": "CREATE INDEX resident_otp_challenges_resident_account_id_created_at_idx ON public.resident_otp_challenges USING btree (resident_account_id, created_at)"
+      },
+      {
+        "relation": "resident_photos",
+        "name": "resident_photos_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX resident_photos_pkey ON public.resident_photos USING btree (resident_id, organization_id)"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resident_profile_corrections_open_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX resident_profile_corrections_open_idx ON public.resident_profile_corrections USING btree (organization_id, resident_id, resolved_at)"
+      },
+      {
+        "relation": "resident_profile_corrections",
+        "name": "resident_profile_corrections_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX resident_profile_corrections_pkey ON public.resident_profile_corrections USING btree (id)"
+      },
+      {
+        "relation": "resident_profiles",
+        "name": "resident_profiles_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX resident_profiles_pkey ON public.resident_profiles USING btree (resident_id, organization_id)"
       },
       {
         "relation": "resident_sessions",
@@ -14445,6 +15301,30 @@
         "extension": null
       },
       {
+        "name": "_resident_photos",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "_resident_profile_corrections",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "_resident_profiles",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_resident_sessions",
         "type": "b",
         "category": "A",
@@ -14878,6 +15758,30 @@
       },
       {
         "name": "resident_otp_challenges",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "resident_photos",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "resident_profile_corrections",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "resident_profiles",
         "type": "c",
         "category": "C",
         "owner": "nook_ci_full_migrator",

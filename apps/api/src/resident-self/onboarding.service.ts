@@ -1,4 +1,5 @@
 import { ConflictException, ForbiddenException, Inject, Injectable } from '@nestjs/common';
+import { ResidentProfileService } from './profile.service.js';
 import { PrismaService } from '../database/prisma.service.js';
 import type { Prisma } from '../generated/client.js';
 import type { ResidentAuthContext } from '../resident-auth/resident-auth.types.js';
@@ -22,6 +23,7 @@ export class ResidentOnboardingService {
     @Inject(StaySummaryService) private readonly stays: StaySummaryService,
     @Inject(ResidentSelfService) private readonly self: ResidentSelfService,
     @Inject(DepositService) private readonly deposits: DepositService,
+    @Inject(ResidentProfileService) private readonly profile: ResidentProfileService,
   ) {}
 
   private async eligible(
@@ -64,7 +66,7 @@ export class ResidentOnboardingService {
 
   async read(ctx: ResidentAuthContext) {
     const account = await this.eligible(this.prisma.db, ctx);
-    const [saved, rent, depositList, summary, dueInvoice] = await Promise.all([
+    const [saved, rent, depositList, summary, dueInvoice, information] = await Promise.all([
       this.prisma.db.residentOnboarding.findUnique({
         where: {
           residentId_organizationId: {
@@ -89,6 +91,7 @@ export class ResidentOnboardingService {
         orderBy: [{ dueDate: 'asc' }, { number: 'asc' }],
         select: { dueDate: true },
       }),
+      this.profile.snapshot(ctx),
     ]);
     const upcoming =
       summary?.upcomingBookings.filter((b) => b.classification === 'ADMITTED_AWAITING_CHECKIN') ??
@@ -114,6 +117,7 @@ export class ResidentOnboardingService {
     return {
       state: onboardingState(saved ?? initialOnboarding()),
       hostelName: ctx.organizationName,
+      information,
       profile: {
         firstName: person.firstName,
         lastName: person.lastName,
@@ -157,6 +161,9 @@ export class ResidentOnboardingService {
   async update(ctx: ResidentAuthContext, body: unknown) {
     if (ctx.serviceRestricted) throw new ForbiddenException({ code: 'HOSTEL_SERVICE_RESTRICTED' });
     const command = parseOnboardingCommand(body);
+    // Outside the transaction: a slow storage call must not hold the row lock. Only matters for a REQUIRED photograph policy.
+    const storageReachable =
+      command.action === 'complete' ? await this.profile.storageReachable() : true;
     return this.prisma.db.$transaction(async (tx) => {
       // Serialize initialization and concurrent devices. Both identifiers are session-derived and bound by the composite FK.
       await tx.$queryRaw`SELECT id FROM residents WHERE id = ${ctx.residentId}::uuid AND organization_id = ${ctx.organizationId}::uuid FOR UPDATE`;
@@ -168,6 +175,10 @@ export class ResidentOnboardingService {
         },
       };
       const current = await tx.residentOnboarding.findUnique({ where });
+      if (command.action === 'complete' && !current?.completedAt) {
+        const issues = await this.profile.completionBlockers(tx, ctx, storageReachable);
+        if (issues.length) throw new ConflictException({ code: 'ONBOARDING_INCOMPLETE', issues });
+      }
       const next = nextOnboarding(current ?? initialOnboarding(), command);
       if (next === current) return onboardingState(current);
       const saved = current
