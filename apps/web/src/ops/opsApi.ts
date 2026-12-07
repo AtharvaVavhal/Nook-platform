@@ -1,6 +1,7 @@
 // Client for the operational APIs (residents, enquiries, bookings, admissions, check-ins).
 // The organization is never sent from the browser: the server derives it from the session.
 import { API_BASE, csrf, notifyPasswordChangeRequired, notifyUnauthorized } from '../apiConfig';
+import type { PhotoStatus } from './photoStatus';
 import {
   accessFailureMessage,
   isPasswordChangeRequired,
@@ -346,6 +347,8 @@ export interface Resident {
   /** Whether a photograph exists (the image itself is fetched separately, with the staff session). */
   hasPhoto?: boolean;
   photoVersion?: number | null;
+  /** PROVIDED, MISSING (required but none), AWAITING_GUARDIAN_CONSENT (under 18), or NOT_REQUIRED. */
+  photoStatus?: PhotoStatus;
   /** Returned by the API as part of the resident record. */
   documentUrl?: string | null;
   status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
@@ -363,6 +366,8 @@ export interface OnboardingProfile {
     details: SectionStatus;
     contacts: SectionStatus;
     photo: 'PROVIDED' | 'NOT_PROVIDED';
+    photoStatus: PhotoStatus;
+    photoPolicy: 'OFF' | 'OPTIONAL' | 'REQUIRED';
     guardianAcknowledged: boolean | null;
     guardianConsentRecorded: boolean | null;
   };

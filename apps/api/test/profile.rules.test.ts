@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   completionIssues,
   isMinor,
+  photoStatus,
   parseContactsInput,
   parseDetailsInput,
 } from '../src/resident-self/profile.rules.js';
@@ -202,4 +203,24 @@ test('completion: minors need the guardian acknowledgement and a REQUIRED photo 
     completionIssues({ ...required, storageReachable: false, detailsSubmitted: false })[0]?.field,
     'details',
   );
+});
+
+test('photo status: one rule for the resident dashboard and the owner portal', () => {
+  const base = {
+    policy: 'REQUIRED',
+    hasPhoto: false,
+    minor: false,
+    guardianConsentRecorded: false,
+  };
+  assert.equal(photoStatus(base), 'MISSING');
+  assert.equal(photoStatus({ ...base, hasPhoto: true }), 'PROVIDED');
+  // A policy that does not require a photograph never reports one missing.
+  assert.equal(photoStatus({ ...base, policy: 'OPTIONAL' }), 'NOT_REQUIRED');
+  assert.equal(photoStatus({ ...base, policy: 'OFF' }), 'NOT_REQUIRED');
+  // A minor without management-recorded consent is waiting on the hostel, not on themselves; once recorded it is missing.
+  assert.equal(photoStatus({ ...base, minor: true }), 'AWAITING_GUARDIAN_CONSENT');
+  assert.equal(photoStatus({ ...base, minor: true, guardianConsentRecorded: true }), 'MISSING');
+  // Having a photograph wins, including under a different policy or for a minor.
+  assert.equal(photoStatus({ ...base, policy: 'OPTIONAL', hasPhoto: true }), 'PROVIDED');
+  assert.equal(photoStatus({ ...base, minor: true, hasPhoto: true }), 'PROVIDED');
 });

@@ -724,7 +724,7 @@
       "approver": "Repository owner (explicit local implementation approval in conversation; photograph scope amendment 2026-12-07)",
       "date": "2026-12-07",
       "ref": "docs/resident-portal/ONBOARDING_V2.md#scope-approval",
-      "description": "Resident onboarding V2: eight-screen first login, permanent address, occupation, parent/guardian and emergency contacts, resident-submitted versus management-verified sections, correction requests, and an optional resident photograph in private object storage. Local implementation only; no deployment or production change until the owner approves the release.",
+      "description": "Resident onboarding V2: eight-screen first login, permanent address, occupation, parent/guardian and emergency contacts, resident-submitted versus management-verified sections, correction requests, and a resident photograph (optional or required by hostel policy) in private object storage, added or replaced from My Profile after onboarding. Local implementation only; no deployment or production change until the owner approves the release.",
       "models": ["ResidentProfile", "ResidentProfileCorrection", "ResidentPhoto"],
       "enums": [],
       "tables": [
@@ -744,6 +744,7 @@
         "PUT /api/v1/me/onboarding/photo",
         "DELETE /api/v1/me/onboarding/photo",
         "GET /api/v1/me/onboarding/photo",
+        "GET /api/v1/me/onboarding/photo-status",
         "GET /api/v1/residents/:id/onboarding-profile",
         "POST /api/v1/residents/:id/onboarding-profile/:section/verify",
         "POST /api/v1/residents/:id/onboarding-profile/:section/reopen",

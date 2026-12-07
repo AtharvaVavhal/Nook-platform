@@ -25,6 +25,10 @@ export interface Behavior {
   onboardingRequired: boolean;
   missingOnboarding: boolean;
   onboardingFailsOnce: boolean;
+  /** Photograph storage is down: an upload answers 503 PHOTO_STORAGE_UNAVAILABLE. */
+  photoStorageDown?: boolean;
+  /** Management has verified the details: replacing an existing photograph needs a correction request. */
+  photoReplaceLocked?: boolean;
 }
 const MIME: Record<string, string> = {
   '.html': 'text/html',
@@ -309,6 +313,27 @@ export async function startFakeApi(distDir: string) {
             },
           },
         });
+      if (p === '/me/onboarding/photo-status' && req.method === 'GET') {
+        const ph = information.photo;
+        const status = ph.present
+          ? 'PROVIDED'
+          : ph.policy !== 'REQUIRED'
+            ? 'NOT_REQUIRED'
+            : information.minor && !ph.guardianConsentRecorded
+              ? 'AWAITING_GUARDIAN_CONSENT'
+              : 'MISSING';
+        return send(200, {
+          data: {
+            policy: ph.policy,
+            status,
+            present: ph.present,
+            updatedAt: ph.updatedAt,
+            minor: information.minor,
+            guardianConsentRecorded: ph.guardianConsentRecorded,
+            replaceLocked: Boolean(behavior.photoReplaceLocked) && ph.present,
+          },
+        });
+      }
       if (p === '/me/onboarding/photo' && req.method === 'GET') {
         if (!information.photo.present) return send(404, { code: 'NOT_FOUND' });
         entry.status = 200;
@@ -326,6 +351,9 @@ export async function startFakeApi(distDir: string) {
           // Management must have recorded the guardian's consent for a minor; the resident cannot supply it.
           if (information.minor && !information.photo.guardianConsentRecorded)
             return send(409, { code: 'GUARDIAN_CONSENT_NOT_RECORDED' });
+          if (behavior.photoStorageDown) return send(503, { code: 'PHOTO_STORAGE_UNAVAILABLE' });
+          if (behavior.photoReplaceLocked && information.photo.present)
+            return send(409, { code: 'SECTION_VERIFIED' });
           photoRequests.push({ bytes: body.length });
           information.photo.present = true;
           information.photo.updatedAt = new Date().toISOString();

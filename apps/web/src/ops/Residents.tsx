@@ -5,6 +5,7 @@ import { opsApi, type Resident, type ResidentInput } from './opsApi';
 import { correctionsLinks, opsLinks } from './opsRoute';
 import { dateOnly, label, todayDate } from './opsFormat';
 import { ResidentAvatar } from '../components/ResidentAvatar';
+import { photoTag } from './photoStatus';
 
 const STATUSES = ['ACTIVE', 'INACTIVE', 'ARCHIVED'] as const;
 
@@ -83,6 +84,7 @@ export function ResidentList() {
                 <th>Name</th>
                 <th>Phone</th>
                 <th>E-mail</th>
+                <th>Photo</th>
                 <th>Status</th>
               </tr>
             </thead>
@@ -104,6 +106,7 @@ export function ResidentList() {
                   </td>
                   <td>{r.phone ?? '—'}</td>
                   <td>{r.email ?? '—'}</td>
+                  <td>{photoTag(r.photoStatus) ? <Tag>{photoTag(r.photoStatus)}</Tag> : '—'}</td>
                   <td>
                     <Tag>{label(r.status)}</Tag>
                   </td>

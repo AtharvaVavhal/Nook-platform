@@ -687,3 +687,216 @@ test(
     }
   },
 );
+
+// ---- photograph after onboarding: My Profile, the dashboard action, replacement, consent and outages ----
+
+const PNG = Buffer.from(
+  'iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAABlklEQVR4nBXR4RiFMQiG4Q9hCEMIYQghhDCEEIbwIIQQQgghDOHs9Lu7662+72N8zA/5WB/6YR/7wz/OBx/xkR/10R/34/sGYzAHMlgDHdhgD3xwBgxikIMa9OCOByZjMicyWROd2GRPfHImTGKSk5r05M4HhCFMQYQlqGDCFlw4AkIIKZTQwpUHFmMxF7JYC13YYi98cRYsYpGLWvTirgeUoUxFlKWoYspWXDkKSiiplNLK1QeMYUxDjGWoYcY23DgGRhhplNHGtQc2YzM3slkb3dhmb3xzNmxik5va9ObuB5zhTEec5ahjznbcOQ5OOOmU0871Bw7jMA9yWAc92GEf/HAOHOKQhzr04Z4H/s95534HfCd5S77YL8gb/Zr/FZBQ0HDf679gBDOQYAUaWLADD0782yPIoIIObjyQjGQmkqxEE0t24snJ//BIMqmkk5sPFKOYhRSr0MKKXXhx6h8liiyq6OLWA81oZiPNarSxZjfenP4Hjyabarq5/cBlXOZFLuuiF7vsi1/O/a8Zl7zUpS/38gNq4ZAQG74ASAAAAABJRU5ErkJggg==',
+  'base64',
+);
+async function photoFile() {
+  const { mkdtempSync, writeFileSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const file = join(mkdtempSync(join(tmpdir(), 'nook-photo-')), 'me.png');
+  writeFileSync(file, PNG);
+  return file;
+}
+/** A signed-in resident whose onboarding is long finished: the wizard must never appear. */
+async function openFinished(policy: 'OFF' | 'OPTIONAL' | 'REQUIRED', hash: string) {
+  reset();
+  server.behavior.onboardingRequired = false;
+  server.behavior.photoStorageDown = false;
+  server.behavior.photoReplaceLocked = false;
+  server.onboarding.completedAt = new Date().toISOString();
+  server.information.photo.policy = policy;
+  const opened = await open();
+  await opened.page.goto(server.url + '/' + hash);
+  return opened;
+}
+const text = (page: Page, selector: string) =>
+  page.$eval(selector, (e) => e.textContent ?? '').catch(() => '');
+const waitFor = (page: Page, selector: string, pattern: RegExp) =>
+  page.waitForFunction(
+    (sel, source) => new RegExp(source).test(document.querySelector(sel)?.textContent ?? ''),
+    {},
+    selector,
+    pattern.source,
+  );
+const upload = async (page: Page, file: string) => {
+  await choosePhoto(page, file);
+  await page.click('.rp-ob-photo__row .rp-btn--primary');
+};
+
+test(
+  'photo after onboarding: a REQUIRED hostel shows a dashboard action; adding it on Profile clears it, with no wizard',
+  { skip },
+  async () => {
+    const png = await photoFile();
+    const { page, ctx } = await openFinished('REQUIRED', '#/');
+    try {
+      await waitFor(page, '.rp-banner--warning', /Your hostel needs a photo of you/);
+      assert.equal(await page.$('#onboarding-title'), null, 'onboarding is not repeated');
+      const link = await page.$eval('.rp-banner--warning a', (a) => a.getAttribute('href'));
+      assert.equal(link, '#/profile');
+      await page.click('.rp-banner--warning a');
+      await page.waitForSelector('.rp-ob-photo');
+      await waitFor(page, 'main', /Your hostel needs a photo of you\. Please add one below/);
+      assert.equal(await page.$('.rp-ob-photo__actions .rp-btn--ghost'), null, 'cannot be removed');
+      await upload(page, png);
+      await page.waitForSelector('.rp-ob-photo__avatar img');
+      assert.equal(server.photoRequests.length, 1);
+      await page.waitForFunction(
+        () => !/Please add one below/.test(document.querySelector('main')?.textContent ?? ''),
+      );
+      // The dashboard no longer asks.
+      await page.goto(server.url + '/#/');
+      await page.waitForSelector('.rp-page, main');
+      await new Promise((r) => setTimeout(r, 400));
+      assert.equal(await page.$('.rp-banner--warning'), null);
+      // Replacement is offered, removal is not.
+      await page.goto(server.url + '/#/profile');
+      await page.waitForSelector('.rp-ob-photo__avatar img');
+      assert.match(await text(page, '.rp-ob-photo'), /Choose a different one/);
+      assert.equal(await page.$('.rp-ob-photo__actions .rp-btn--ghost'), null);
+      assert.equal(server.information.photo.present, true);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'photo after onboarding: an OPTIONAL hostel is never nagged, and the resident can add, replace and remove',
+  { skip },
+  async () => {
+    const png = await photoFile();
+    const { page, ctx } = await openFinished('OPTIONAL', '#/');
+    try {
+      await new Promise((r) => setTimeout(r, 500));
+      assert.equal(await page.$('.rp-banner--warning'), null, 'no dashboard action when optional');
+      await page.goto(server.url + '/#/profile');
+      await page.waitForSelector('.rp-ob-photo');
+      assert.match(await text(page, '.rp-ob-photo legend'), /optional/);
+      await upload(page, png);
+      await page.waitForSelector('.rp-ob-photo__avatar img');
+      await choosePhoto(page, png);
+      await page.click('.rp-ob-photo__row .rp-btn--primary');
+      await page.waitForFunction(
+        () => document.querySelectorAll('.rp-ob-photo__avatar img').length === 1,
+      );
+      assert.equal(server.photoRequests.length, 2, 'replaced, not duplicated');
+      await page.click('.rp-ob-photo__actions .rp-btn--ghost');
+      await page.waitForFunction(() => !document.querySelector('.rp-ob-photo__avatar img'));
+      assert.equal(server.information.photo.present, false);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'photo after onboarding: once management has verified the details, replacing goes through a request',
+  { skip },
+  async () => {
+    const png = await photoFile();
+    const { page, ctx } = await openFinished('REQUIRED', '#/profile');
+    try {
+      await page.waitForSelector('.rp-ob-photo');
+      await upload(page, png);
+      await page.waitForSelector('.rp-ob-photo__avatar img');
+      server.behavior.photoReplaceLocked = true;
+      await page.reload();
+      await page.waitForSelector('.rp-ob-photo__avatar img');
+      assert.equal(
+        await page.$eval('.rp-ob-photo', (e) => (e as HTMLFieldSetElement).disabled),
+        true,
+      );
+      await waitFor(page, 'main', /changes through a request/);
+      assert.match(await text(page, 'main'), /Ask for a correction/);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'photo after onboarding: a resident under 18 cannot add one until management records consent',
+  { skip },
+  async () => {
+    const png = await photoFile();
+    const { page, ctx } = await openFinished('REQUIRED', '#/');
+    try {
+      server.information.minor = true;
+      server.information.photo.guardianConsentRecorded = false;
+      await page.reload();
+      await waitFor(
+        page,
+        '.rp-banner--info',
+        /once your hostel has recorded your parent or guardian/,
+      );
+      assert.equal(await page.$('.rp-banner--warning'), null, 'not told to do what they cannot');
+      await page.goto(server.url + '/#/profile');
+      await waitFor(page, 'main', /Because you are under 18/);
+      assert.equal(
+        await page.$('.rp-ob-photo'),
+        null,
+        'no upload control while consent is missing',
+      );
+      assert.equal(
+        await page.$('.rp-ob-photo input[type=checkbox]'),
+        null,
+        'no self-declared consent',
+      );
+      assert.equal(server.photoRequests.length, 0);
+      // Management records consent: the action appears and the upload works.
+      server.information.photo.guardianConsentRecorded = true;
+      await page.goto(server.url + '/#/');
+      await page.reload();
+      await waitFor(page, '.rp-banner--warning', /Your hostel needs a photo of you/);
+      await page.goto(server.url + '/#/profile');
+      await page.waitForSelector('.rp-ob-photo');
+      await upload(page, png);
+      await page.waitForSelector('.rp-ob-photo__avatar img');
+      assert.equal(server.photoRequests.length, 1);
+    } finally {
+      server.information.minor = false;
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'photo after onboarding: when storage is unavailable the resident gets retry advice, can leave it for now, and can retry',
+  { skip },
+  async () => {
+    const png = await photoFile();
+    const { page, ctx } = await openFinished('REQUIRED', '#/profile');
+    try {
+      await page.waitForSelector('.rp-ob-photo');
+      server.behavior.photoStorageDown = true;
+      await upload(page, png);
+      await waitFor(page, '.rp-ob-field__err', /try again in a few minutes/);
+      assert.match(await text(page, '.rp-ob-field__err'), /add it from Profile/);
+      assert.equal(server.photoRequests.length, 0, 'nothing was saved');
+      assert.equal(server.information.photo.present, false);
+      // Not now: back to the picker, still pending, nothing is blocked.
+      await page.evaluate(() => {
+        const b = [...document.querySelectorAll('.rp-ob-field__err button')].find(
+          (x) => x.textContent === 'Not now',
+        ) as HTMLButtonElement;
+        b.click();
+      });
+      await page.waitForFunction(() => !document.querySelector('.rp-ob-field__err'));
+      assert.match(await text(page, 'main'), /Your hostel needs a photo of you/);
+      assert.equal(await page.$('#onboarding-title'), null);
+      // Storage recovers; the same screen works.
+      server.behavior.photoStorageDown = false;
+      await upload(page, png);
+      await page.waitForSelector('.rp-ob-photo__avatar img');
+      assert.equal(server.photoRequests.length, 1);
+    } finally {
+      server.behavior.photoStorageDown = false;
+      await ctx.close();
+    }
+  },
+);

@@ -6,8 +6,9 @@ import { StatusBadge } from '../../ui/Badge.js';
 import { Button } from '../../ui/Button.js';
 import { Banner } from '../../ui/Feedback.js';
 import { Card, DefList, PageHeader } from '../../ui/Layout.js';
+import { PhotoCard } from './PhotoCard.js';
 
-/** Read-only by design: only fields the API considers safe for a resident. Details are changed by the hostel, not here. */
+/** Details are read-only here and changed by the hostel. The one thing a resident can do on this screen is add or replace their own photograph. */
 export function ProfilePage() {
   const profile = useProfile();
   const { signOut } = useAuth();
@@ -42,6 +43,7 @@ export function ProfilePage() {
           ]}
         />
       </Card>
+      <PhotoCard />
       <p className="rp-field__hint">
         Your details are managed by your hostel. To change them, please contact your hostel manager.
       </p>

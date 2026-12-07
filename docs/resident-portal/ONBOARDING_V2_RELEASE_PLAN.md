@@ -156,7 +156,7 @@ _Approver: owner._ Set the five `PHOTO_STORAGE_*` variables on `nook-api` (names
 
 ### Step 11b: Set Nalanda Girls PG photograph policy to REQUIRED
 
-_Approver: owner. Not executed; needs the signed approval document and its own go-ahead, after step 12 passes._ One change to one organization row: `resident_photo_policy = 'REQUIRED'` for Nalanda Girls PG only. No resident record changes. Residents who finish without a photograph (under 18 awaiting guardian consent, or storage unreachable) are the follow-up list the hostel must work through. Gate: a synthetic resident cannot finish without a photograph while storage is reachable, and can when it is not. Rollback: set the value back to `OPTIONAL`.
+_Approver: owner. Not executed; needs the signed approval document and its own go-ahead, after step 12 passes._ One change to one organization row: `resident_photo_policy = 'REQUIRED'` for Nalanda Girls PG only. No resident record changes. Residents who finish without a photograph (under 18 awaiting guardian consent, or storage unreachable) are the follow-up list the hostel must work through. Gate: a synthetic resident cannot finish without a photograph while storage is reachable, and can when it is not; a synthetic resident who finished without one sees the dashboard action, adds the photograph from Profile, and the owner portal shows "Photo missing" before and nothing after. The 5 residents who finished the earlier release will see the dashboard action for the same reason once the policy is `REQUIRED`; nothing is sent to them. Rollback: set the value back to `OPTIONAL`.
 
 ### Step 12: Verify production storage with synthetic data
 

@@ -3,6 +3,7 @@ import { ErrorState, LoadingState, useAsync } from '../finance/shared';
 import { opsApi, type OnboardingContact, type SectionStatus } from './opsApi';
 import { ResidentAvatar } from '../components/ResidentAvatar';
 import { dateOnly } from './opsFormat';
+import { photoExplanation } from './photoStatus';
 
 const WHO: Record<SectionStatus, string> = {
   NOT_PROVIDED: 'Not provided',
@@ -111,7 +112,11 @@ export function OnboardingProfileCard({
             <dt>Contacts</dt>
             <dd>{WHO[p.completion.contacts]}</dd>
             <dt>Photograph</dt>
-            <dd>{p.completion.photo === 'PROVIDED' ? 'Provided' : 'Not provided'}</dd>
+            <dd>
+              {p.completion.photo === 'PROVIDED'
+                ? 'Provided'
+                : photoExplanation(p.completion.photoStatus)}
+            </dd>
             {p.completion.guardianAcknowledged !== null ? (
               <>
                 <dt>Guardian acknowledgement</dt>
@@ -344,7 +349,9 @@ export function OnboardingProfileCard({
               </div>
             </div>
           ) : (
-            <p>Not provided.</p>
+            <p role={p.completion.photoStatus === 'MISSING' ? 'status' : undefined}>
+              {photoExplanation(p.completion.photoStatus)}
+            </p>
           )}
         </>
       ) : null}

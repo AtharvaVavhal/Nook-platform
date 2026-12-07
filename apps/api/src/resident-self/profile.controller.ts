@@ -86,6 +86,17 @@ export class ResidentProfileController {
     return { data: await this.profile.uploadPhoto(req.residentAuth!, bytes) };
   }
 
+  /** Where the resident's photograph stands (own record only; no storage call). Used by My Profile and the dashboard. */
+  @Get('photo-status')
+  @RequireResidentPermission('resident.self.read')
+  async photoStatus(
+    @Req() req: ResidentAuthenticatedRequest,
+    @Res({ passthrough: true }) res: HttpResponse,
+  ) {
+    res.setHeader('Cache-Control', 'no-store');
+    return { data: await this.profile.photoStatus(req.residentAuth!) };
+  }
+
   @Delete('photo')
   @RequireResidentPermission('resident.onboarding.write')
   @UseGuards(ResidentOriginGuard, ResidentCsrfGuard)

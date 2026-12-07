@@ -11,7 +11,7 @@ import type { Prisma } from '../generated/client.js';
 import { auditRequestId } from '../observability/request-context.js';
 import { maskPhone, normalizeIndianMobile } from '../resident-auth/phone.js';
 import { log } from '../observability/json-logger.js';
-import { isMinor } from './profile.rules.js';
+import { isMinor, photoStatus } from './profile.rules.js';
 import { ResidentProfileService } from './profile.service.js';
 import { PHOTO_STORAGE, storageCall, type PhotoStorage } from './photo.storage.js';
 
@@ -35,6 +35,7 @@ export class ResidentProfileAdminService {
       select: {
         id: true,
         dateOfBirth: true,
+        organization: { select: { residentPhotoPolicy: true } },
         emergencyContactName: true,
         emergencyContactPhone: true,
         emergencyContactRelation: true,
@@ -109,6 +110,14 @@ export class ResidentProfileAdminService {
         details,
         contacts,
         photo: photo ? 'PROVIDED' : 'NOT_PROVIDED',
+        // What the hostel should do about it: MISSING (required, resident can add it), AWAITING_GUARDIAN_CONSENT (record consent first), NOT_REQUIRED.
+        photoStatus: photoStatus({
+          policy: resident.organization.residentPhotoPolicy,
+          hasPhoto: Boolean(photo),
+          minor,
+          guardianConsentRecorded: Boolean(profile?.guardianConsentRecordedAt),
+        }),
+        photoPolicy: resident.organization.residentPhotoPolicy,
         guardianAcknowledged: minor ? Boolean(profile?.guardianAcknowledgedAt) : null,
         guardianConsentRecorded: minor ? Boolean(profile?.guardianConsentRecordedAt) : null,
       },

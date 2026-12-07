@@ -208,6 +208,7 @@ test('this app calls only the documented endpoints: no payment, resident edit, o
       '/me/onboarding/details',
       '/me/onboarding/guardian-acknowledgement',
       '/me/onboarding/photo',
+      '/me/onboarding/photo-status',
       '/me/vacating-notices',
       '/me/vacating-notices/',
       '/me/invoices',

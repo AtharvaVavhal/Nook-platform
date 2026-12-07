@@ -8,6 +8,7 @@ import type {
   OtpRequested,
   Page,
   Payment,
+  PhotoStatus,
   Profile,
   Receipt,
   RentSummary,
@@ -131,6 +132,8 @@ export function createResidentApi(client: ApiClient) {
       client.putBytes<{ uploaded: true }>('/me/onboarding/photo', image, { csrf: true }),
     removePhoto: () => client.del<{ removed: boolean }>('/me/onboarding/photo', { csrf: true }),
     photo: (signal?: AbortSignal) => client.getBlob('/me/onboarding/photo', signal),
+    photoStatus: (signal?: AbortSignal) =>
+      client.get<PhotoStatus>('/me/onboarding/photo-status', signal),
     stay: (signal?: AbortSignal) => client.get<Stay>('/me/stay', signal),
     rentSummary: (signal?: AbortSignal) => client.get<RentSummary>('/me/rent-summary', signal),
     invoices: (page: number, limit: number, signal?: AbortSignal) =>

@@ -1124,3 +1124,179 @@ test('six-screen rows and existing residents: completed rows stay completed, unf
     await app.close();
   }
 });
+
+test('photograph after onboarding: add, replace, status, consent cannot be bypassed, outage is retryable, owner sees what is missing', async () => {
+  const { app, api, resident, owner, storage: real } = await boot();
+  const flaky = new FlakyStorage(real);
+  (app.get(ResidentProfileService) as any).storage = flaky;
+  (app.get(ResidentProfileAdminService) as any).storage = flaky;
+  const a = await seedBillingOrg();
+  const b = await seedBillingOrg();
+  try {
+    const complete = async (r: { id: string }, org = a) =>
+      sql(
+        "INSERT INTO resident_onboardings(resident_id,organization_id,step,version,profile_review,profile_reviewed_at,terms_version,privacy_version,acknowledged_at,completed_at) VALUES ($1,$2,7,5,'CONFIRMED',now(),$3,$3,now(),now())",
+        [r.id, org.orgId, ONBOARDING_NOTICE_VERSION],
+      );
+    // A resident who finished the earlier release: onboarding complete, no profile row, no photograph.
+    const adult = await resident(a, 'Late Photo', `+91${ph(40)}`, '1999-03-03');
+    await complete(adult);
+    const status = async (r: any) => (await r.get('/photo-status')).body.data;
+    const o = await owner(a);
+    const bytes = await jpeg();
+    const mine = () => keysOf(real, a.orgId);
+
+    // OPTIONAL (the default): nothing is pending, nobody is nagged, the owner sees nothing missing.
+    let s = await status(adult);
+    assert.deepEqual(
+      [s.policy, s.status, s.present, s.replaceLocked],
+      ['OPTIONAL', 'NOT_REQUIRED', false, false],
+    );
+    const listed = async (id: string) =>
+      (await o.get('/residents?limit=50')).body.items.find((x: any) => x.id === id);
+    assert.equal((await listed(adult.id)).photoStatus, 'NOT_REQUIRED');
+
+    // REQUIRED: the dashboard action is pending and the owner sees it missing, in the list, the record and the profile.
+    await sql("UPDATE organizations SET resident_photo_policy='REQUIRED' WHERE id=$1", [a.orgId]);
+    s = await status(adult);
+    assert.deepEqual([s.policy, s.status, s.present], ['REQUIRED', 'MISSING', false]);
+    assert.equal((await listed(adult.id)).photoStatus, 'MISSING');
+    assert.equal((await o.get(`/residents/${adult.id}`)).body.photoStatus, 'MISSING');
+    const missing = (await o.get(`/residents/${adult.id}/onboarding-profile`)).body.data;
+    assert.equal(missing.completion.photoStatus, 'MISSING');
+    assert.equal(missing.completion.photoPolicy, 'REQUIRED');
+    assert.equal(
+      (await listed(adult.id)).profile,
+      undefined,
+      'consent detail is not leaked into the list',
+    );
+
+    // Outage: a retryable 503, nothing stored, nothing recorded, and the status is still readable and still pending.
+    flaky.failPut = () => true;
+    const down = await adult.photo(bytes);
+    assert.equal(down.status, 503);
+    assert.equal(down.body.code, 'PHOTO_STORAGE_UNAVAILABLE');
+    assert.equal((await mine()).length, 0);
+    assert.equal((await status(adult)).status, 'MISSING');
+    flaky.failPut = null;
+
+    // Upload from My Profile, no wizard involved: the same route, after completion.
+    assert.equal((await adult.photo(bytes)).status, 200);
+    s = await status(adult);
+    assert.deepEqual([s.status, s.present, s.replaceLocked], ['PROVIDED', true, false]);
+    assert.equal((await listed(adult.id)).photoStatus, 'PROVIDED');
+    assert.equal(
+      (await sql('SELECT count(*) FROM resident_onboardings WHERE resident_id=$1', [adult.id]))[0]
+        .count,
+      '1',
+    );
+    assert.ok(
+      (
+        await sql('SELECT completed_at FROM resident_onboardings WHERE resident_id=$1', [adult.id])
+      )[0].completed_at,
+      'onboarding is still complete',
+    );
+    assert.equal((await mine()).length, 2, 'image and thumbnail');
+
+    // Replacement: new objects, the old ones gone, audited as a replacement; a REQUIRED hostel cannot be bypassed by removing it.
+    const before = await mine();
+    assert.equal((await adult.photo(bytes)).status, 200);
+    const after = await mine();
+    assert.equal(after.length, 2);
+    assert.equal(
+      after.filter((k: string) => before.includes(k)).length,
+      0,
+      'the replaced objects are gone',
+    );
+    assert.equal(
+      (
+        await sql(
+          "SELECT count(*) FROM audit_events WHERE target_id=$1 AND action='resident_profile.photo_replaced'",
+          [adult.id],
+        )
+      )[0].count,
+      '1',
+    );
+    assert.equal((await adult.del('/photo')).body.code, 'PHOTO_REQUIRED_BY_HOSTEL');
+    assert.equal((await status(adult)).present, true);
+
+    // Once management has verified the details, replacing needs a correction request, exactly as in onboarding.
+    await sql(
+      'INSERT INTO resident_profiles(resident_id,organization_id,details_submitted_at,details_verified_at) VALUES ($1,$2,now(),now())',
+      [adult.id, a.orgId],
+    );
+    assert.equal((await status(adult)).replaceLocked, true);
+    assert.equal((await adult.photo(bytes)).body.code, 'SECTION_VERIFIED');
+    assert.equal(
+      (await adult.post('/corrections', { section: 'PHOTO', message: 'Please let me change it' }))
+        .status,
+      201,
+    );
+    assert.equal((await status(adult)).replaceLocked, false);
+    assert.equal((await adult.photo(bytes)).status, 200);
+
+    // A resident cannot reach anyone else's photograph or status; another hostel's REQUIRED policy is its own.
+    const foreign = await resident(b, 'Other Hostel', `+91${ph(41)}`, '1999-03-03');
+    await complete(foreign, b);
+    assert.equal((await status(foreign)).status, 'NOT_REQUIRED');
+    assert.equal((await foreign.get('/photo')).status, 404);
+    assert.equal((await api.get('/api/v1/me/onboarding/photo-status')).status, 401);
+    assert.equal(
+      (await o.get(`/residents/${foreign.id}`)).status,
+      404,
+      "another hostel's resident is not reachable",
+    );
+
+    // A resident under 18 cannot bypass consent through the post-onboarding route: refused, nothing stored.
+    const minor = await resident(a, 'Minor Later', `+91${ph(42)}`, '2012-05-01');
+    await complete(minor);
+    s = await status(minor);
+    assert.deepEqual(
+      [s.minor, s.status, s.guardianConsentRecorded],
+      [true, 'AWAITING_GUARDIAN_CONSENT', false],
+    );
+    assert.equal((await listed(minor.id)).photoStatus, 'AWAITING_GUARDIAN_CONSENT');
+    const refused = await minor.photo(bytes);
+    assert.equal(refused.status, 409);
+    assert.equal(refused.body.code, 'GUARDIAN_CONSENT_NOT_RECORDED');
+    assert.equal(
+      (await minor.photo(bytes, '?guardianConsent=1')).status,
+      409,
+      'self-declared consent is ignored',
+    );
+    assert.equal(
+      (await sql('SELECT count(*) FROM resident_photos WHERE resident_id=$1', [minor.id]))[0].count,
+      '0',
+    );
+    assert.equal((await mine()).length, 2, 'nothing new was stored for the refused uploads');
+    // Management records consent; only then does the resident see an action and can upload.
+    assert.equal(
+      (
+        await o.post(`/residents/${minor.id}/guardian-consent`, {
+          reference: 'Signed consent form, admission file 14',
+        })
+      ).status,
+      200,
+    );
+    s = await status(minor);
+    assert.deepEqual([s.status, s.guardianConsentRecorded], ['MISSING', true]);
+    assert.equal((await minor.photo(bytes)).status, 200);
+    assert.equal((await status(minor)).status, 'PROVIDED');
+    // Withdrawing consent removes the photograph and puts the resident back to "awaiting consent".
+    assert.equal(
+      (await o.post(`/residents/${minor.id}/guardian-consent/revoke`)).body.data.photoRemoved,
+      true,
+    );
+    assert.equal((await status(minor)).status, 'AWAITING_GUARDIAN_CONSENT');
+    assert.equal((await minor.photo(bytes)).status, 409);
+
+    // An archived resident is never chased, and switching the policy off stops the action.
+    await sql("UPDATE residents SET status='ARCHIVED' WHERE id=$1", [minor.id]);
+    assert.equal((await listed(minor.id)).photoStatus, 'NOT_REQUIRED');
+    await sql("UPDATE organizations SET resident_photo_policy='OFF' WHERE id=$1", [a.orgId]);
+    assert.equal((await status(adult)).policy, 'OFF');
+    assert.equal((await adult.photo(bytes)).body.code, 'PHOTO_NOT_ENABLED');
+  } finally {
+    await app.close();
+  }
+});

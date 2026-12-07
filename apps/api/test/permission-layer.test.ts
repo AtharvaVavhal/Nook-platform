@@ -170,6 +170,7 @@ test('every route declares its access, and the declarations are exactly the expe
     'GET /me/invoices/:id',
     'GET /me/onboarding',
     'GET /me/onboarding/photo',
+    'GET /me/onboarding/photo-status',
     'GET /me/payments',
     'GET /me/receipts/:id',
     'GET /me/rent-summary',

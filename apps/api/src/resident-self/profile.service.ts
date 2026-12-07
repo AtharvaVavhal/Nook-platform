@@ -20,6 +20,7 @@ import {
   DEFAULT_COUNTRY,
   completionIssues,
   isMinor,
+  photoStatus,
   parseContactsInput,
   parseDetailsInput,
 } from './profile.rules.js';
@@ -379,6 +380,61 @@ export class ResidentProfileService {
   }
 
   // ---- photograph ----
+
+  /**
+   * Light read for My Profile and the dashboard, available at any time after sign-in (it does not depend on onboarding being
+   * unfinished). It never touches storage, so a storage outage cannot hide it. `status` is what the dashboard acts on;
+   * `replaceLocked` is true when management has verified the details, so the resident must ask for a correction to replace.
+   */
+  async photoStatus(ctx: ResidentAuthContext) {
+    const [account, profile, photo, openCorrection] = await Promise.all([
+      this.prisma.db.residentAccount.findFirst({
+        where: {
+          id: ctx.accountId,
+          residentId: ctx.residentId,
+          organizationId: ctx.organizationId,
+          status: 'ACTIVE',
+          resident: { status: 'ACTIVE' },
+        },
+        select: {
+          resident: {
+            select: { dateOfBirth: true, organization: { select: { residentPhotoPolicy: true } } },
+          },
+        },
+      }),
+      this.prisma.db.residentProfile.findUnique({ where: this.onboardingWhere(ctx) }),
+      this.prisma.db.residentPhoto.findFirst({
+        where: { ...this.scope(ctx), removedAt: null },
+        select: { uploadedAt: true },
+      }),
+      this.prisma.db.residentProfileCorrection.count({
+        where: {
+          organizationId: ctx.organizationId,
+          residentId: ctx.residentId,
+          section: 'PHOTO',
+          resolvedAt: null,
+        },
+      }),
+    ]);
+    if (!account) throw notFound();
+    const policy = this.effectivePolicy(account.resident.organization.residentPhotoPolicy);
+    const minor = isMinor(account.resident.dateOfBirth, new Date());
+    const consent = Boolean(profile?.guardianConsentRecordedAt);
+    return {
+      policy,
+      status: photoStatus({
+        policy,
+        hasPhoto: Boolean(photo),
+        minor,
+        guardianConsentRecorded: consent,
+      }),
+      present: Boolean(photo),
+      updatedAt: photo?.uploadedAt.toISOString() ?? null,
+      minor,
+      guardianConsentRecorded: consent,
+      replaceLocked: Boolean(photo) && Boolean(profile?.detailsVerifiedAt) && openCorrection === 0,
+    };
+  }
 
   private requireStorage(): PhotoStorage {
     if (!this.storage) throw new HttpException({ code: 'PHOTO_STORAGE_UNAVAILABLE' }, 503);

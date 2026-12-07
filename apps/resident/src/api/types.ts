@@ -77,6 +77,17 @@ export interface OnboardingInformation {
   };
   openCorrections: Array<{ section: string; requestedAt: string }>;
 }
+/** Where the resident's photograph stands: what My Profile and the dashboard act on. Same rule the owner portal uses. */
+export interface PhotoStatus {
+  policy: 'OFF' | 'OPTIONAL' | 'REQUIRED';
+  status: 'PROVIDED' | 'MISSING' | 'AWAITING_GUARDIAN_CONSENT' | 'NOT_REQUIRED';
+  present: boolean;
+  updatedAt: string | null;
+  minor: boolean;
+  guardianConsentRecorded: boolean;
+  /** Management has verified the details: replacing the photograph then needs a correction request. */
+  replaceLocked: boolean;
+}
 export interface Onboarding {
   state: OnboardingState;
   hostelName: string;

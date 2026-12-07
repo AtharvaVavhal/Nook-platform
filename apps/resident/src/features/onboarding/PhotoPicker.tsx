@@ -17,7 +17,7 @@ const ERRORS: Record<string, string> = {
   GUARDIAN_CONSENT_NOT_RECORDED:
     'Your hostel has not recorded your parent or guardian’s consent yet, so a photo can’t be added.',
   PHOTO_STORAGE_UNAVAILABLE:
-    'We couldn’t save your photo just now. Your details are safe. You can try again, or carry on without it and your hostel will ask for it later.',
+    'We couldn’t save your photo just now. Nothing else is affected and your details are safe. Please try again in a few minutes. You can carry on without it for now: your hostel will ask for it later, and you can add it from Profile.',
   SECTION_VERIFIED: 'Your hostel has accepted your details. Ask for a correction to change this.',
 };
 
@@ -32,6 +32,7 @@ export function PhotoPicker({
   consentRecorded,
   disabled,
   onChanged,
+  onDefer,
 }: {
   policy: 'OPTIONAL' | 'REQUIRED';
   present: boolean;
@@ -40,6 +41,8 @@ export function PhotoPicker({
   consentRecorded: boolean;
   disabled: boolean;
   onChanged: () => Promise<void> | void;
+  /** Shown beside the retry advice when storage is unavailable, so the resident can leave this for later without being stuck. */
+  onDefer?: () => void;
 }) {
   const [current, setCurrent] = useState<string | null>(null);
   const [bitmap, setBitmap] = useState<ImageBitmap | null>(null);
@@ -48,6 +51,7 @@ export function PhotoPicker({
   const blocked = minor && !consentRecorded;
   const [busy, setBusy] = useState<'upload' | 'remove' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [storageDown, setStorageDown] = useState(false);
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
 
@@ -135,10 +139,12 @@ export function PhotoPicker({
       const blob = await new Promise<Blob | null>((r) => out.toBlob(r, 'image/jpeg', 0.85));
       if (!blob) throw new Error('encode');
       await api.uploadPhoto(blob);
+      setStorageDown(false);
       setBitmap(null);
       await onChanged();
     } catch (failure) {
       const e = asApiError(failure);
+      setStorageDown(e.code === 'PHOTO_STORAGE_UNAVAILABLE');
       setError(
         (e.code && ERRORS[e.code]) ||
           'We couldn’t upload your photo. Your details are safe. Please try again.',
@@ -287,6 +293,23 @@ export function PhotoPicker({
               </button>
             </>
           )}
+          {storageDown && onDefer ? (
+            <>
+              {' '}
+              <button
+                type="button"
+                className="rp-ob-link"
+                onClick={() => {
+                  setBitmap(null);
+                  setError(null);
+                  setStorageDown(false);
+                  onDefer();
+                }}
+              >
+                Not now
+              </button>
+            </>
+          ) : null}
         </p>
       ) : null}
     </fieldset>

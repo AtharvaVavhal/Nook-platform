@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { photoTag } from './photoStatus';
 import { LoadingState, ErrorState, EmptyState, Pager, Stat } from '../finance/shared';
 import { useAsync } from '../finance/shared';
 import { Field, PageHead, Tag } from './ui';
@@ -278,7 +279,16 @@ export function ResidentProfile({ id }: ResidentProfileProps) {
             />
           ) : null
         }
-        action={resident ? <Tag>{formatLabel(resident.status)}</Tag> : null}
+        action={
+          resident ? (
+            <>
+              <Tag>{formatLabel(resident.status)}</Tag>
+              {photoTag(onboardingQuery.data?.completion.photoStatus) ? (
+                <Tag>{photoTag(onboardingQuery.data?.completion.photoStatus)}</Tag>
+              ) : null}
+            </>
+          ) : null
+        }
       />
 
       {/* Tab Navigation */}

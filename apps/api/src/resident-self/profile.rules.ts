@@ -313,4 +313,23 @@ export function completionIssues(f: CompletionFacts): Issue[] {
   return issues;
 }
 
+/**
+ * Where a resident's photograph stands, for the resident's dashboard and the owner portal. One rule, used by both, so the two
+ * never disagree. PROVIDED wins over everything; a policy that does not require a photograph never reports one as missing; and
+ * a minor whose guardian consent management has not recorded is "awaiting consent", which is not something the resident can fix.
+ */
+export type PhotoStatus = 'PROVIDED' | 'MISSING' | 'AWAITING_GUARDIAN_CONSENT' | 'NOT_REQUIRED';
+
+export function photoStatus(f: {
+  policy: string;
+  hasPhoto: boolean;
+  minor: boolean;
+  guardianConsentRecorded: boolean;
+}): PhotoStatus {
+  if (f.hasPhoto) return 'PROVIDED';
+  if (f.policy !== 'REQUIRED') return 'NOT_REQUIRED';
+  if (f.minor && !f.guardianConsentRecorded) return 'AWAITING_GUARDIAN_CONSENT';
+  return 'MISSING';
+}
+
 export { MINIMUM_AGE };
