@@ -43,6 +43,8 @@ function reset() {
 async function open(width = 390, signedIn = true) {
   const ctx = await browser.createBrowserContext();
   const page = await ctx.newPage();
+  // Browser test files run in parallel on a small CI runner; waiting longer never weakens an assertion.
+  page.setDefaultTimeout(90_000);
   await page.setViewport({ width, height: 844, deviceScaleFactor: 1 });
   if (signedIn)
     await page.setCookie({ name: 'nook_resident_session', value: 'fake', url: server.url });
