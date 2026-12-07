@@ -192,4 +192,14 @@ test('completion: minors need the guardian acknowledgement and a REQUIRED photo 
   assert.deepEqual(completionIssues(minor), []);
   assert.equal(completionIssues({ ...minor, guardianConsentRecorded: true })[0]?.field, 'photo');
   assert.equal(completionIssues({ ...ready, detailsSubmitted: false })[0]?.field, 'details');
+  // Storage unreachable: a REQUIRED photograph is not demanded, so the resident is never trapped. Reachable (or unknown) still demands it.
+  const required = { ...ready, photoPolicy: 'REQUIRED' };
+  assert.deepEqual(completionIssues({ ...required, storageReachable: false }), []);
+  assert.equal(completionIssues({ ...required, storageReachable: true })[0]?.field, 'photo');
+  assert.equal(completionIssues(required)[0]?.field, 'photo');
+  // Details and contacts are still demanded when storage is down.
+  assert.equal(
+    completionIssues({ ...required, storageReachable: false, detailsSubmitted: false })[0]?.field,
+    'details',
+  );
 });

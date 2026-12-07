@@ -13,6 +13,7 @@ import {
   ONBOARDING_HOSTEL_RULES,
   ONBOARDING_NOTICE_VERSION as RULES_VERSION,
   ONBOARDING_PRIVACY_NOTICE,
+  ONBOARDING_PRIVACY_NOTICE_REQUIRED,
 } from '../registration/content.js';
 import { CONTACTS_FORM, ContactsScreen } from './ContactsScreen.js';
 import { INFO_FORM, InformationScreen } from './InformationScreen.js';
@@ -108,7 +109,16 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
       setStep(state.step);
     } catch (failure) {
       const error = asApiError(failure);
-      if (error.status === 409) {
+      if (
+        error.status === 409 &&
+        error.code === 'ONBOARDING_INCOMPLETE' &&
+        error.issues.some((i) => i.field === 'photo')
+      ) {
+        setStep(2);
+        setMessage(
+          'Your hostel needs a photo before you finish. Please add it here. If it won’t save, you can carry on without it.',
+        );
+      } else if (error.status === 409) {
         try {
           const saved = await api.onboarding();
           if (saved.state.completedAt) {
@@ -555,7 +565,10 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                       <details className="rp-onboarding__terms" open>
                         <summary>Privacy notice</summary>
                         <div>
-                          {ONBOARDING_PRIVACY_NOTICE.map((notice) => (
+                          {(data.information.photo.policy === 'REQUIRED'
+                            ? ONBOARDING_PRIVACY_NOTICE_REQUIRED
+                            : ONBOARDING_PRIVACY_NOTICE
+                          ).map((notice) => (
                             <p key={notice}>{notice}</p>
                           ))}
                         </div>

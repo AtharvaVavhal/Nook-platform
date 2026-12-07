@@ -11,7 +11,7 @@ export const INFO_FORM = 'rp-info-form';
 
 const blank = (v: string | null | undefined) => v ?? '';
 
-/** Screen 3 — Complete your information: permanent address, occupation and the optional photograph. */
+/** Screen 3 — Complete your information: permanent address, occupation and the photograph (optional or required, as the hostel decides). */
 export function InformationScreen({
   data,
   busy,

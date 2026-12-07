@@ -1,7 +1,7 @@
 import { BadRequestException, ConflictException } from '@nestjs/common';
 
 /** Version of the rules and privacy notice shown on the last onboarding screen. Bump it whenever that text changes; it is separate from the applicant registration notice. */
-export const ONBOARDING_NOTICE_VERSION = '2026-12-12';
+export const ONBOARDING_NOTICE_VERSION = '2026-12-13';
 export interface OnboardingRecord {
   step: number;
   version: number;

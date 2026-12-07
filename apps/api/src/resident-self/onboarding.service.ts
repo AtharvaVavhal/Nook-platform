@@ -161,6 +161,9 @@ export class ResidentOnboardingService {
   async update(ctx: ResidentAuthContext, body: unknown) {
     if (ctx.serviceRestricted) throw new ForbiddenException({ code: 'HOSTEL_SERVICE_RESTRICTED' });
     const command = parseOnboardingCommand(body);
+    // Outside the transaction: a slow storage call must not hold the row lock. Only matters for a REQUIRED photograph policy.
+    const storageReachable =
+      command.action === 'complete' ? await this.profile.storageReachable() : true;
     return this.prisma.db.$transaction(async (tx) => {
       // Serialize initialization and concurrent devices. Both identifiers are session-derived and bound by the composite FK.
       await tx.$queryRaw`SELECT id FROM residents WHERE id = ${ctx.residentId}::uuid AND organization_id = ${ctx.organizationId}::uuid FOR UPDATE`;
@@ -173,7 +176,7 @@ export class ResidentOnboardingService {
       };
       const current = await tx.residentOnboarding.findUnique({ where });
       if (command.action === 'complete' && !current?.completedAt) {
-        const issues = await this.profile.completionBlockers(tx, ctx);
+        const issues = await this.profile.completionBlockers(tx, ctx, storageReachable);
         if (issues.length) throw new ConflictException({ code: 'ONBOARDING_INCOMPLETE', issues });
       }
       const next = nextOnboarding(current ?? initialOnboarding(), command);

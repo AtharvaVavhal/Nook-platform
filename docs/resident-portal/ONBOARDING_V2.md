@@ -1,19 +1,19 @@
 # Resident Onboarding V2
 
-Extends the first-login introduction (`FIRST_LOGIN_ONBOARDING.md`) from six screens to eight and adds an optional resident photograph. It extends the existing wizard, state table and Renflair-based sign-in; it does not replace them.
+Extends the first-login introduction (`FIRST_LOGIN_ONBOARDING.md`) from six screens to eight and adds a resident photograph, optional or required according to the hostel's policy (required at Nalanda Girls PG). It extends the existing wizard, state table and Renflair-based sign-in; it does not replace them.
 
 ## Screens
 
-| Step | Screen                                                               | Saved by                                           |
-| ---- | -------------------------------------------------------------------- | -------------------------------------------------- |
-| 0    | Welcome to Nook                                                      | `advance` to 1                                     |
-| 1    | Review your profile                                                  | `review-profile` (confirm, or report a correction) |
-| 2    | Complete your information (address, occupation, optional photograph) | `PUT /me/onboarding/details`                       |
-| 3    | Parent, guardian and emergency contacts                              | `PUT /me/onboarding/contacts`                      |
-| 4    | Your accommodation                                                   | `advance` to 5                                     |
-| 5    | Financial information (read-only)                                    | `advance` to 6                                     |
-| 6    | Hostel rules and privacy notice                                      | `complete`                                         |
-| 7    | Welcome home                                                         | completed                                          |
+| Step | Screen                                                      | Saved by                                           |
+| ---- | ----------------------------------------------------------- | -------------------------------------------------- |
+| 0    | Welcome to Nook                                             | `advance` to 1                                     |
+| 1    | Review your profile                                         | `review-profile` (confirm, or report a correction) |
+| 2    | Complete your information (address, occupation, photograph) | `PUT /me/onboarding/details`                       |
+| 3    | Parent, guardian and emergency contacts                     | `PUT /me/onboarding/contacts`                      |
+| 4    | Your accommodation                                          | `advance` to 5                                     |
+| 5    | Financial information (read-only)                           | `advance` to 6                                     |
+| 6    | Hostel rules and privacy notice                             | `complete`                                         |
+| 7    | Welcome home                                                | completed                                          |
 
 Steps 2 and 3 are reachable only by saving the information, so a client cannot skip them. Completing onboarding changes no booking, bed, joining date, invoice or billing setting.
 
@@ -24,7 +24,8 @@ Additive. Nothing is backfilled and no unknown value is defaulted.
 - `resident_profiles` — one row per resident, created on first save. Address, occupation, student or work details, guardian, emergency and additional emergency contacts. Per section (`details`, `contacts`): `*_submitted_at`, `*_verified_at`, `*_verified_by`. `guardian_acknowledged_at` for minors.
 - `resident_profile_corrections` — a resident's request that management correct a section (`DETAILS`, `CONTACTS`, `PHOTO`); open until a staff member resolves it.
 - `resident_photos` — metadata only: object keys, sizes, dimensions, SHA-256 of the processed image, guardian-consent time for minors, `removed_at`. No image bytes.
-- `organizations.resident_photo_policy` — `OFF`, `OPTIONAL` (default) or `REQUIRED`.
+- `organizations.resident_photo_policy` — `OFF`, `OPTIONAL` (default) or `REQUIRED`. Nalanda Girls PG is intended to be `REQUIRED`; that is a separate production step (release plan, step 11b) that has not been taken. Other organizations keep whichever policy they have.
+- Photograph policy and getting stuck: with `REQUIRED`, finishing onboarding needs a photograph **except** (a) a resident under 18 whose guardian consent management has not yet recorded, and (b) a moment when photograph storage cannot be reached (one read with a 4-second limit, made when the resident finishes). With no storage configured the policy behaves as `OFF`. A resident under `REQUIRED` cannot remove their own photograph (`PHOTO_REQUIRED_BY_HOSTEL`); staff can. Known limit: the photograph control exists only inside onboarding and staff cannot upload on a resident's behalf, so a resident who finished without a photograph cannot add one later in the portal until a later release adds that.
 - `resident_onboardings` progress and completion checks widen from steps 0–5 to 0–7. Completed rows move to step 7; unfinished rows resume at step 1 or earlier. In production no onboarding row exists yet, so the conversion is a no-op there.
 
 - `resident_profiles.guardian_consent_recorded_at/by/reference` (second migration) — consent of a parent or guardian for a resident under 18, **recorded by management**; `reference` says where the signed document is kept (the document itself is not stored). The same migration also lets a completed onboarding row sit at step 5 as well as 7, so the previous release still works if the application is rolled back (see Rollback safety).

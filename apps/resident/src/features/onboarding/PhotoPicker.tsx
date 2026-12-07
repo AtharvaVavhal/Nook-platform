@@ -16,6 +16,8 @@ const ERRORS: Record<string, string> = {
   PHOTO_RATE_LIMITED: 'Too many tries. Please wait a while and try again.',
   GUARDIAN_CONSENT_NOT_RECORDED:
     'Your hostel has not recorded your parent or guardian’s consent yet, so a photo can’t be added.',
+  PHOTO_STORAGE_UNAVAILABLE:
+    'We couldn’t save your photo just now. Your details are safe. You can try again, or carry on without it and your hostel will ask for it later.',
   SECTION_VERIFIED: 'Your hostel has accepted your details. Ask for a correction to change this.',
 };
 

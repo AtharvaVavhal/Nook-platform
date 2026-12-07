@@ -655,3 +655,35 @@ test(
     }
   },
 );
+
+test(
+  'required photograph: finishing without one explains why and returns to the photo screen',
+  { skip },
+  async () => {
+    const { page, ctx } = await openAt(6);
+    server.information.photo.policy = 'REQUIRED';
+    try {
+      await page.goto(server.url);
+      await at(page, 'Hostel rules and privacy notice.');
+      const notice = await page.$eval(
+        '.rp-onboarding__terms:last-of-type',
+        (e) => e.textContent ?? '',
+      );
+      assert.match(notice, /Your hostel requires a photograph/);
+      assert.doesNotMatch(notice, /optional/);
+      await page.click('.rp-onboarding__consent input');
+      await next(page);
+      await at(page, 'Complete your information.');
+      const text = await page.$eval('body', (e) => e.textContent ?? '');
+      assert.match(text, /Your hostel needs a photo before you finish/);
+      assert.match(text, /carry on without it/);
+      assert.doesNotMatch(
+        await page.$eval('.rp-ob-photo legend', (e) => e.textContent ?? ''),
+        /optional/,
+      );
+    } finally {
+      server.information.photo.policy = 'OPTIONAL';
+      await ctx.close();
+    }
+  },
+);

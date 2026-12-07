@@ -295,6 +295,8 @@ export interface CompletionFacts {
   hasPhoto: boolean;
   /** Management has recorded the guardian's consent (only meaningful for a minor). */
   guardianConsentRecorded: boolean;
+  /** False when photograph storage could not be reached just now: a photograph cannot be demanded of someone who cannot upload it. */
+  storageReachable?: boolean;
 }
 
 /** Everything that must be true before the introduction can be completed. */
@@ -305,7 +307,7 @@ export function completionIssues(f: CompletionFacts): Issue[] {
   if (f.minor && !f.guardianAcknowledged)
     issues.push({ field: 'guardianAcknowledged', code: 'GUARDIAN_ACKNOWLEDGEMENT_REQUIRED' });
   // A minor cannot add a photograph until management has recorded guardian consent, so it cannot be demanded of them.
-  const photoPossible = !f.minor || f.guardianConsentRecorded;
+  const photoPossible = (!f.minor || f.guardianConsentRecorded) && f.storageReachable !== false;
   if (f.photoPolicy === 'REQUIRED' && !f.hasPhoto && photoPossible)
     issues.push({ field: 'photo', code: 'REQUIRED' });
   return issues;

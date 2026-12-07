@@ -142,7 +142,7 @@ export async function startFakeApi(distDir: string) {
     privacyVersion: null as string | null,
     acknowledgedAt: null as string | null,
     completedAt: null as string | null,
-    noticeVersion: '2026-12-12',
+    noticeVersion: '2026-12-13',
   };
   const blankInformation = () => ({
     minor: false,
@@ -442,6 +442,15 @@ export async function startFakeApi(distDir: string) {
         ) {
           if (information.minor && !information.guardianAcknowledged)
             return send(409, { code: 'ONBOARDING_INCOMPLETE' });
+          if (
+            information.photo.policy === 'REQUIRED' &&
+            !information.photo.present &&
+            !information.minor
+          )
+            return send(409, {
+              code: 'ONBOARDING_INCOMPLETE',
+              issues: [{ field: 'photo', code: 'REQUIRED' }],
+            });
           onboarding.step = 7;
           onboarding.termsVersion = command.termsVersion;
           onboarding.privacyVersion = command.privacyVersion;

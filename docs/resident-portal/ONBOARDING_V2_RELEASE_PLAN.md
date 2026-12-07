@@ -7,7 +7,7 @@ Companion documents: `ONBOARDING_V2.md` (design, storage, backups, rollback), `O
 ## 1. What is being released
 
 - Branch `feat/resident-onboarding-v2`: its commits over `origin/main` (`86791e5`), the latest of which carries this document. Two additive migrations: `20261211090000_resident_onboarding_v2` and `20261212090000_onboarding_v2_guardian_consent`. No existing table loses a column, row or constraint (one check constraint on `resident_onboardings` is replaced by a wider one).
-- Resident app: eight onboarding screens (address, occupation, contacts, optional photograph, privacy notice and rules). Owner app: submitted information, verification, guardian-consent recording, photograph removal. API: private, API-proxied photograph storage on Cloudflare R2, photograph retention report, backup tool.
+- Resident app: eight onboarding screens (address, occupation, contacts, photograph (required at Nalanda Girls PG, optional elsewhere), privacy notice and rules). Owner app: submitted information, verification, guardian-consent recording, photograph removal. API: private, API-proxied photograph storage on Cloudflare R2, photograph retention report, backup tool.
 - **Not** in this release: billing activation, Renflair changes, resident notifications, any change to the 43 residents' data.
 
 ## 2. Pre-release checks (the eight you asked for)
@@ -91,7 +91,7 @@ _Approver: owner._ Not executed.
 ```
 git push -u origin feat/resident-onboarding-v2
 gh pr create --base main --head feat/resident-onboarding-v2 \
-  --title "Resident onboarding V2: details, contacts, optional private photograph" \
+  --title "Resident onboarding V2: details, contacts, private photograph" \
   --body-file docs/resident-portal/ONBOARDING_V2_RELEASE_PLAN.md
 ```
 
@@ -152,7 +152,11 @@ _Approver: owner._ Create the private bucket `nook-photos-backup`, an object-exp
 
 ### Step 11: Enable photograph storage
 
-_Approver: owner._ Set the five `PHOTO_STORAGE_*` variables on `nook-api` (names in `.env.example`), redeploy the API. Gate: `/api/v1/health` 200; organisation photograph policy remains `OPTIONAL`.
+_Approver: owner._ Set the five `PHOTO_STORAGE_*` variables on `nook-api` (names in `.env.example`), redeploy the API. Gate: `/api/v1/health` 200; organisation photograph policy is still `OPTIONAL` (the policy change is step 11b, taken only after storage is verified in step 12).
+
+### Step 11b: Set Nalanda Girls PG photograph policy to REQUIRED
+
+_Approver: owner. Not executed; needs the signed approval document and its own go-ahead, after step 12 passes._ One change to one organization row: `resident_photo_policy = 'REQUIRED'` for Nalanda Girls PG only. No resident record changes. Residents who finish without a photograph (under 18 awaiting guardian consent, or storage unreachable) are the follow-up list the hostel must work through. Gate: a synthetic resident cannot finish without a photograph while storage is reachable, and can when it is not. Rollback: set the value back to `OPTIONAL`.
 
 ### Step 12: Verify production storage with synthetic data
 

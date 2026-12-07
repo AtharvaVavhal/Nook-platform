@@ -212,7 +212,7 @@ export class ResidentProfileService {
   }
 
   /** What `complete` needs on top of the state machine. Called inside the completion transaction. */
-  async completionBlockers(tx: Db, ctx: ResidentAuthContext) {
+  async completionBlockers(tx: Db, ctx: ResidentAuthContext, storageReachable = true) {
     const account = await this.open(tx, ctx);
     const [profile, photo] = await Promise.all([
       tx.residentProfile.findUnique({ where: this.onboardingWhere(ctx) }),
@@ -226,7 +226,29 @@ export class ResidentProfileService {
       photoPolicy: this.effectivePolicy(account.resident.organization.residentPhotoPolicy),
       hasPhoto: Boolean(photo),
       guardianConsentRecorded: Boolean(profile?.guardianConsentRecordedAt),
+      storageReachable,
     });
+  }
+
+  /** One cheap read of a key that never exists, with a short timeout. Used only to avoid trapping a resident when storage is down. */
+  async storageReachable(): Promise<boolean> {
+    const storage = this.storage;
+    if (!storage) return true; // policy is already OFF
+    let timer: NodeJS.Timeout | undefined;
+    try {
+      await Promise.race([
+        storage.get('health/probe'),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('timeout')), 4000);
+        }),
+      ]);
+      return true;
+    } catch {
+      log.error('resident photo storage probe failed', { context: 'resident-photo' });
+      return false;
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
   }
 
   async requestCorrection(ctx: ResidentAuthContext, body: unknown) {
