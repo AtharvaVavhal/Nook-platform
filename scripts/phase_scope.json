@@ -759,6 +759,21 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.15": {
+      "status": "approved",
+      "approver": "Repository owner (explicit local implementation approval in conversation)",
+      "date": "2026-12-08",
+      "ref": "docs/finance/RENT_REVISIONS.md#scope-approval",
+      "description": "Owner-only rent revisions with an effective billing month, mandatory reason, append-only history and an invoice amount guard. Local implementation only; no production migration, deployment or revision without separate approval.",
+      "models": ["BookingPriceRevision"],
+      "enums": [],
+      "tables": ["booking_price_revisions", "bookings", "invoices", "users", "memberships"],
+      "functions": ["forbid_price_revision_change", "guard_price_revision_invoice"],
+      "extensions": [],
+      "routes": ["GET /api/v1/bookings/:id/price", "POST /api/v1/bookings/:id/price-revisions"],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],
@@ -986,6 +1001,7 @@
     "20261208100000_vacating_notices": "5.11",
     "20261209090000_resident_first_login": "5.12",
     "20261211090000_resident_onboarding_v2": "5.14",
-    "20261212090000_onboarding_v2_guardian_consent": "5.14"
+    "20261212090000_onboarding_v2_guardian_consent": "5.14",
+    "20261213090000_booking_price_revisions": "5.15"
   }
 }

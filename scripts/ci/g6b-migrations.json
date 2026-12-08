@@ -149,6 +149,10 @@
     {
       "name": "20261212090000_onboarding_v2_guardian_consent",
       "checksum": "5ed2007a5b2343e108341cf26bd19ab27d2537c78aa489b6637241725301ca6f"
+    },
+    {
+      "name": "20261213090000_booking_price_revisions",
+      "checksum": "48bbab6e38474f1494ef543560d2b3a8cacf94cd92107f8fcd8364f743b6176c"
     }
   ]
 }

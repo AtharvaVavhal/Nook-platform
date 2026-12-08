@@ -8,6 +8,7 @@ import {
 import type { AuthenticatedContext } from '../auth/auth.types.js';
 import { auditRequestId } from '../observability/request-context.js';
 import { rentDueDay } from '../finance/finance.util.js';
+import { currentMonth, rentForMonth, RENT_CHANGE_SELECT } from '../finance/price.rules.js';
 import { setupSheet } from './financial-setup.rules.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { pickResidentFields } from './resident.fields.js';
@@ -189,6 +190,7 @@ export class ResidentService {
           select: {
             id: true,
             monthlyPrice: true,
+            priceRevisions: { select: RENT_CHANGE_SELECT },
             financialSetupPending: true,
             financialSetup: true,
             billingFromMonth: true,
@@ -295,7 +297,13 @@ export class ResidentService {
           roomLabel: bed?.roomLabel ?? null,
           bedLabel: bed?.bedLabel ?? null,
           setupStatus: done ? 'COMPLETED' : 'PENDING',
-          monthlyRent: done ? (stay.booking.monthlyPrice?.toFixed(2) ?? null) : null,
+          monthlyRent: done
+            ? (rentForMonth(
+                stay.booking.monthlyPrice,
+                stay.booking.priceRevisions,
+                currentMonth(),
+              )?.toFixed(2) ?? null)
+            : null,
           billingFromMonth: stay.booking.billingFromMonth?.toISOString().slice(0, 7) ?? null,
           rentDueDay: done ? rentDueDay(stay.booking.financialSetup) : null,
         };

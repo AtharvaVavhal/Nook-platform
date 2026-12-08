@@ -308,6 +308,7 @@ export type BookingWhereInput = {
   checkIns?: Prisma.CheckInListRelationFilter
   checkOuts?: Prisma.CheckOutListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
+  priceRevisions?: Prisma.BookingPriceRevisionListRelationFilter
 }
 
 export type BookingOrderByWithRelationInput = {
@@ -342,6 +343,7 @@ export type BookingOrderByWithRelationInput = {
   checkIns?: Prisma.CheckInOrderByRelationAggregateInput
   checkOuts?: Prisma.CheckOutOrderByRelationAggregateInput
   invoices?: Prisma.InvoiceOrderByRelationAggregateInput
+  priceRevisions?: Prisma.BookingPriceRevisionOrderByRelationAggregateInput
 }
 
 export type BookingWhereUniqueInput = Prisma.AtLeast<{
@@ -380,6 +382,7 @@ export type BookingWhereUniqueInput = Prisma.AtLeast<{
   checkIns?: Prisma.CheckInListRelationFilter
   checkOuts?: Prisma.CheckOutListRelationFilter
   invoices?: Prisma.InvoiceListRelationFilter
+  priceRevisions?: Prisma.BookingPriceRevisionListRelationFilter
 }, "id" | "id_organizationId">
 
 export type BookingOrderByWithAggregationInput = {
@@ -455,6 +458,7 @@ export type BookingCreateInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateInput = {
@@ -486,6 +490,7 @@ export type BookingUncheckedCreateInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUpdateInput = {
@@ -517,6 +522,7 @@ export type BookingUpdateInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateInput = {
@@ -548,6 +554,7 @@ export type BookingUncheckedUpdateInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateManyInput = {
@@ -828,6 +835,20 @@ export type NullableDecimalFieldUpdateOperationsInput = {
   divide?: runtime.Decimal | runtime.DecimalJsLike | number | string
 }
 
+export type BookingCreateNestedOneWithoutPriceRevisionsInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutPriceRevisionsInput, Prisma.BookingUncheckedCreateWithoutPriceRevisionsInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutPriceRevisionsInput
+  connect?: Prisma.BookingWhereUniqueInput
+}
+
+export type BookingUpdateOneRequiredWithoutPriceRevisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.BookingCreateWithoutPriceRevisionsInput, Prisma.BookingUncheckedCreateWithoutPriceRevisionsInput>
+  connectOrCreate?: Prisma.BookingCreateOrConnectWithoutPriceRevisionsInput
+  upsert?: Prisma.BookingUpsertWithoutPriceRevisionsInput
+  connect?: Prisma.BookingWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.BookingUpdateToOneWithWhereWithoutPriceRevisionsInput, Prisma.BookingUpdateWithoutPriceRevisionsInput>, Prisma.BookingUncheckedUpdateWithoutPriceRevisionsInput>
+}
+
 export type BookingCreateNestedOneWithoutDepositInput = {
   create?: Prisma.XOR<Prisma.BookingCreateWithoutDepositInput, Prisma.BookingUncheckedCreateWithoutDepositInput>
   connectOrCreate?: Prisma.BookingCreateOrConnectWithoutDepositInput
@@ -1044,6 +1065,7 @@ export type BookingCreateWithoutOrganizationInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutOrganizationInput = {
@@ -1074,6 +1096,7 @@ export type BookingUncheckedCreateWithoutOrganizationInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutOrganizationInput = {
@@ -1151,6 +1174,7 @@ export type BookingCreateWithoutBedInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutBedInput = {
@@ -1180,6 +1204,7 @@ export type BookingUncheckedCreateWithoutBedInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutBedInput = {
@@ -1236,6 +1261,7 @@ export type BookingCreateWithoutResidentInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutResidentInput = {
@@ -1265,6 +1291,7 @@ export type BookingUncheckedCreateWithoutResidentInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutResidentInput = {
@@ -1291,6 +1318,146 @@ export type BookingUpdateWithWhereUniqueWithoutResidentInput = {
 export type BookingUpdateManyWithWhereWithoutResidentInput = {
   where: Prisma.BookingScalarWhereInput
   data: Prisma.XOR<Prisma.BookingUpdateManyMutationInput, Prisma.BookingUncheckedUpdateManyWithoutResidentInput>
+}
+
+export type BookingCreateWithoutPriceRevisionsInput = {
+  id?: string
+  startDate: Date | string
+  endDate?: Date | string | null
+  status?: $Enums.BookingStatus
+  paymentStatus?: $Enums.PaymentStatus
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositCreateNestedOneWithoutBookingInput
+  vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutBookingInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutBookingInput
+  effectiveAssignments?: Prisma.EffectiveStayAssignmentCreateNestedManyWithoutBookingInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutBookingInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutBookingInput
+  correctionProposals?: Prisma.CorrectionProposalCreateNestedManyWithoutBookingInput
+  stayAssignments?: Prisma.StayAssignmentCreateNestedManyWithoutBookingInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutBookingInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutBookingsInput
+  resident: Prisma.ResidentCreateNestedOneWithoutBookingsInput
+  bed: Prisma.BedCreateNestedOneWithoutBookingsInput
+  admission?: Prisma.AdmissionCreateNestedOneWithoutBookingInput
+  checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
+  checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+}
+
+export type BookingUncheckedCreateWithoutPriceRevisionsInput = {
+  id?: string
+  organizationId: string
+  residentId: string
+  bedId: string
+  startDate: Date | string
+  endDate?: Date | string | null
+  status?: $Enums.BookingStatus
+  paymentStatus?: $Enums.PaymentStatus
+  financialSetupPending?: boolean
+  billingFromMonth?: Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  deposit?: Prisma.ResidentDepositUncheckedCreateNestedOneWithoutBookingInput
+  vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutBookingInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutBookingInput
+  effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedCreateNestedManyWithoutBookingInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutBookingInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutBookingInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutBookingInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedCreateNestedManyWithoutBookingInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutBookingInput
+  admission?: Prisma.AdmissionUncheckedCreateNestedOneWithoutBookingInput
+  checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
+  checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+}
+
+export type BookingCreateOrConnectWithoutPriceRevisionsInput = {
+  where: Prisma.BookingWhereUniqueInput
+  create: Prisma.XOR<Prisma.BookingCreateWithoutPriceRevisionsInput, Prisma.BookingUncheckedCreateWithoutPriceRevisionsInput>
+}
+
+export type BookingUpsertWithoutPriceRevisionsInput = {
+  update: Prisma.XOR<Prisma.BookingUpdateWithoutPriceRevisionsInput, Prisma.BookingUncheckedUpdateWithoutPriceRevisionsInput>
+  create: Prisma.XOR<Prisma.BookingCreateWithoutPriceRevisionsInput, Prisma.BookingUncheckedCreateWithoutPriceRevisionsInput>
+  where?: Prisma.BookingWhereInput
+}
+
+export type BookingUpdateToOneWithWhereWithoutPriceRevisionsInput = {
+  where?: Prisma.BookingWhereInput
+  data: Prisma.XOR<Prisma.BookingUpdateWithoutPriceRevisionsInput, Prisma.BookingUncheckedUpdateWithoutPriceRevisionsInput>
+}
+
+export type BookingUpdateWithoutPriceRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUpdateOneWithoutBookingNestedInput
+  vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutBookingNestedInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutBookingNestedInput
+  effectiveAssignments?: Prisma.EffectiveStayAssignmentUpdateManyWithoutBookingNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutBookingNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUpdateManyWithoutBookingNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUpdateManyWithoutBookingNestedInput
+  stayAssignments?: Prisma.StayAssignmentUpdateManyWithoutBookingNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutBookingNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutBookingsNestedInput
+  resident?: Prisma.ResidentUpdateOneRequiredWithoutBookingsNestedInput
+  bed?: Prisma.BedUpdateOneRequiredWithoutBookingsNestedInput
+  admission?: Prisma.AdmissionUpdateOneWithoutBookingNestedInput
+  checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
+  checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
+  invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+}
+
+export type BookingUncheckedUpdateWithoutPriceRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  residentId?: Prisma.StringFieldUpdateOperationsInput | string
+  bedId?: Prisma.StringFieldUpdateOperationsInput | string
+  startDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  endDate?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumBookingStatusFieldUpdateOperationsInput | $Enums.BookingStatus
+  paymentStatus?: Prisma.EnumPaymentStatusFieldUpdateOperationsInput | $Enums.PaymentStatus
+  financialSetupPending?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  billingFromMonth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  financialSetup?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  monthlyPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  notes?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  deposit?: Prisma.ResidentDepositUncheckedUpdateOneWithoutBookingNestedInput
+  vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutBookingNestedInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutBookingNestedInput
+  effectiveAssignments?: Prisma.EffectiveStayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutBookingNestedInput
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutBookingNestedInput
+  correctionProposals?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutBookingNestedInput
+  stayAssignments?: Prisma.StayAssignmentUncheckedUpdateManyWithoutBookingNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutBookingNestedInput
+  admission?: Prisma.AdmissionUncheckedUpdateOneWithoutBookingNestedInput
+  checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
+  checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutDepositInput = {
@@ -1321,6 +1488,7 @@ export type BookingCreateWithoutDepositInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutDepositInput = {
@@ -1351,6 +1519,7 @@ export type BookingUncheckedCreateWithoutDepositInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutDepositInput = {
@@ -1397,6 +1566,7 @@ export type BookingUpdateWithoutDepositInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutDepositInput = {
@@ -1427,6 +1597,7 @@ export type BookingUncheckedUpdateWithoutDepositInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutVacatingNoticesInput = {
@@ -1457,6 +1628,7 @@ export type BookingCreateWithoutVacatingNoticesInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutVacatingNoticesInput = {
@@ -1487,6 +1659,7 @@ export type BookingUncheckedCreateWithoutVacatingNoticesInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutVacatingNoticesInput = {
@@ -1533,6 +1706,7 @@ export type BookingUpdateWithoutVacatingNoticesInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutVacatingNoticesInput = {
@@ -1563,6 +1737,7 @@ export type BookingUncheckedUpdateWithoutVacatingNoticesInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutAdmissionInput = {
@@ -1593,6 +1768,7 @@ export type BookingCreateWithoutAdmissionInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutAdmissionInput = {
@@ -1623,6 +1799,7 @@ export type BookingUncheckedCreateWithoutAdmissionInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutAdmissionInput = {
@@ -1669,6 +1846,7 @@ export type BookingUpdateWithoutAdmissionInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutAdmissionInput = {
@@ -1699,6 +1877,7 @@ export type BookingUncheckedUpdateWithoutAdmissionInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutCheckInsInput = {
@@ -1729,6 +1908,7 @@ export type BookingCreateWithoutCheckInsInput = {
   admission?: Prisma.AdmissionCreateNestedOneWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutCheckInsInput = {
@@ -1759,6 +1939,7 @@ export type BookingUncheckedCreateWithoutCheckInsInput = {
   admission?: Prisma.AdmissionUncheckedCreateNestedOneWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutCheckInsInput = {
@@ -1805,6 +1986,7 @@ export type BookingUpdateWithoutCheckInsInput = {
   admission?: Prisma.AdmissionUpdateOneWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutCheckInsInput = {
@@ -1835,6 +2017,7 @@ export type BookingUncheckedUpdateWithoutCheckInsInput = {
   admission?: Prisma.AdmissionUncheckedUpdateOneWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutCheckOutsInput = {
@@ -1865,6 +2048,7 @@ export type BookingCreateWithoutCheckOutsInput = {
   admission?: Prisma.AdmissionCreateNestedOneWithoutBookingInput
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutCheckOutsInput = {
@@ -1895,6 +2079,7 @@ export type BookingUncheckedCreateWithoutCheckOutsInput = {
   admission?: Prisma.AdmissionUncheckedCreateNestedOneWithoutBookingInput
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutCheckOutsInput = {
@@ -1941,6 +2126,7 @@ export type BookingUpdateWithoutCheckOutsInput = {
   admission?: Prisma.AdmissionUpdateOneWithoutBookingNestedInput
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutCheckOutsInput = {
@@ -1971,6 +2157,7 @@ export type BookingUncheckedUpdateWithoutCheckOutsInput = {
   admission?: Prisma.AdmissionUncheckedUpdateOneWithoutBookingNestedInput
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutInvoicesInput = {
@@ -2001,6 +2188,7 @@ export type BookingCreateWithoutInvoicesInput = {
   admission?: Prisma.AdmissionCreateNestedOneWithoutBookingInput
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutInvoicesInput = {
@@ -2031,6 +2219,7 @@ export type BookingUncheckedCreateWithoutInvoicesInput = {
   admission?: Prisma.AdmissionUncheckedCreateNestedOneWithoutBookingInput
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutInvoicesInput = {
@@ -2077,6 +2266,7 @@ export type BookingUpdateWithoutInvoicesInput = {
   admission?: Prisma.AdmissionUpdateOneWithoutBookingNestedInput
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutInvoicesInput = {
@@ -2107,6 +2297,7 @@ export type BookingUncheckedUpdateWithoutInvoicesInput = {
   admission?: Prisma.AdmissionUncheckedUpdateOneWithoutBookingNestedInput
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutCorrectionProposalsInput = {
@@ -2137,6 +2328,7 @@ export type BookingCreateWithoutCorrectionProposalsInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutCorrectionProposalsInput = {
@@ -2167,6 +2359,7 @@ export type BookingUncheckedCreateWithoutCorrectionProposalsInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutCorrectionProposalsInput = {
@@ -2213,6 +2406,7 @@ export type BookingUpdateWithoutCorrectionProposalsInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutCorrectionProposalsInput = {
@@ -2243,6 +2437,7 @@ export type BookingUncheckedUpdateWithoutCorrectionProposalsInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutCorrectionFinanceLinksInput = {
@@ -2273,6 +2468,7 @@ export type BookingCreateWithoutCorrectionFinanceLinksInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutCorrectionFinanceLinksInput = {
@@ -2303,6 +2499,7 @@ export type BookingUncheckedCreateWithoutCorrectionFinanceLinksInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutCorrectionFinanceLinksInput = {
@@ -2349,6 +2546,7 @@ export type BookingUpdateWithoutCorrectionFinanceLinksInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
@@ -2379,6 +2577,7 @@ export type BookingUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutStayAssignmentsInput = {
@@ -2409,6 +2608,7 @@ export type BookingCreateWithoutStayAssignmentsInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutStayAssignmentsInput = {
@@ -2439,6 +2639,7 @@ export type BookingUncheckedCreateWithoutStayAssignmentsInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutStayAssignmentsInput = {
@@ -2485,6 +2686,7 @@ export type BookingUpdateWithoutStayAssignmentsInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutStayAssignmentsInput = {
@@ -2515,6 +2717,7 @@ export type BookingUncheckedUpdateWithoutStayAssignmentsInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutTransfersInput = {
@@ -2545,6 +2748,7 @@ export type BookingCreateWithoutTransfersInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutTransfersInput = {
@@ -2575,6 +2779,7 @@ export type BookingUncheckedCreateWithoutTransfersInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutTransfersInput = {
@@ -2621,6 +2826,7 @@ export type BookingUpdateWithoutTransfersInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutTransfersInput = {
@@ -2651,6 +2857,7 @@ export type BookingUncheckedUpdateWithoutTransfersInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutAssignmentReplacementsInput = {
@@ -2681,6 +2888,7 @@ export type BookingCreateWithoutAssignmentReplacementsInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutAssignmentReplacementsInput = {
@@ -2711,6 +2919,7 @@ export type BookingUncheckedCreateWithoutAssignmentReplacementsInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutAssignmentReplacementsInput = {
@@ -2757,6 +2966,7 @@ export type BookingUpdateWithoutAssignmentReplacementsInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutAssignmentReplacementsInput = {
@@ -2787,6 +2997,7 @@ export type BookingUncheckedUpdateWithoutAssignmentReplacementsInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutEffectiveAssignmentsInput = {
@@ -2817,6 +3028,7 @@ export type BookingCreateWithoutEffectiveAssignmentsInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutEffectiveAssignmentsInput = {
@@ -2847,6 +3059,7 @@ export type BookingUncheckedCreateWithoutEffectiveAssignmentsInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutEffectiveAssignmentsInput = {
@@ -2893,6 +3106,7 @@ export type BookingUpdateWithoutEffectiveAssignmentsInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutEffectiveAssignmentsInput = {
@@ -2923,6 +3137,7 @@ export type BookingUncheckedUpdateWithoutEffectiveAssignmentsInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateWithoutTransferFinanceReviewsInput = {
@@ -2953,6 +3168,7 @@ export type BookingCreateWithoutTransferFinanceReviewsInput = {
   checkIns?: Prisma.CheckInCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutBookingInput
 }
 
 export type BookingUncheckedCreateWithoutTransferFinanceReviewsInput = {
@@ -2983,6 +3199,7 @@ export type BookingUncheckedCreateWithoutTransferFinanceReviewsInput = {
   checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutBookingInput
   checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutBookingInput
   invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutBookingInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutBookingInput
 }
 
 export type BookingCreateOrConnectWithoutTransferFinanceReviewsInput = {
@@ -3029,6 +3246,7 @@ export type BookingUpdateWithoutTransferFinanceReviewsInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutTransferFinanceReviewsInput = {
@@ -3059,6 +3277,7 @@ export type BookingUncheckedUpdateWithoutTransferFinanceReviewsInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingCreateManyOrganizationInput = {
@@ -3106,6 +3325,7 @@ export type BookingUpdateWithoutOrganizationInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutOrganizationInput = {
@@ -3136,6 +3356,7 @@ export type BookingUncheckedUpdateWithoutOrganizationInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateManyWithoutOrganizationInput = {
@@ -3199,6 +3420,7 @@ export type BookingUpdateWithoutBedInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutBedInput = {
@@ -3228,6 +3450,7 @@ export type BookingUncheckedUpdateWithoutBedInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateManyWithoutBedInput = {
@@ -3290,6 +3513,7 @@ export type BookingUpdateWithoutResidentInput = {
   checkIns?: Prisma.CheckInUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateWithoutResidentInput = {
@@ -3319,6 +3543,7 @@ export type BookingUncheckedUpdateWithoutResidentInput = {
   checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutBookingNestedInput
   checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutBookingNestedInput
   invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutBookingNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutBookingNestedInput
 }
 
 export type BookingUncheckedUpdateManyWithoutResidentInput = {
@@ -3354,6 +3579,7 @@ export type BookingCountOutputType = {
   checkIns: number
   checkOuts: number
   invoices: number
+  priceRevisions: number
 }
 
 export type BookingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3368,6 +3594,7 @@ export type BookingCountOutputTypeSelect<ExtArgs extends runtime.Types.Extension
   checkIns?: boolean | BookingCountOutputTypeCountCheckInsArgs
   checkOuts?: boolean | BookingCountOutputTypeCountCheckOutsArgs
   invoices?: boolean | BookingCountOutputTypeCountInvoicesArgs
+  priceRevisions?: boolean | BookingCountOutputTypeCountPriceRevisionsArgs
 }
 
 /**
@@ -3457,6 +3684,13 @@ export type BookingCountOutputTypeCountInvoicesArgs<ExtArgs extends runtime.Type
   where?: Prisma.InvoiceWhereInput
 }
 
+/**
+ * BookingCountOutputType without action
+ */
+export type BookingCountOutputTypeCountPriceRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingPriceRevisionWhereInput
+}
+
 
 export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3490,6 +3724,7 @@ export type BookingSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   checkIns?: boolean | Prisma.Booking$checkInsArgs<ExtArgs>
   checkOuts?: boolean | Prisma.Booking$checkOutsArgs<ExtArgs>
   invoices?: boolean | Prisma.Booking$invoicesArgs<ExtArgs>
+  priceRevisions?: boolean | Prisma.Booking$priceRevisionsArgs<ExtArgs>
   _count?: boolean | Prisma.BookingCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["booking"]>
 
@@ -3571,6 +3806,7 @@ export type BookingInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs
   checkIns?: boolean | Prisma.Booking$checkInsArgs<ExtArgs>
   checkOuts?: boolean | Prisma.Booking$checkOutsArgs<ExtArgs>
   invoices?: boolean | Prisma.Booking$invoicesArgs<ExtArgs>
+  priceRevisions?: boolean | Prisma.Booking$priceRevisionsArgs<ExtArgs>
   _count?: boolean | Prisma.BookingCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type BookingIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3603,6 +3839,7 @@ export type $BookingPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     checkIns: Prisma.$CheckInPayload<ExtArgs>[]
     checkOuts: Prisma.$CheckOutPayload<ExtArgs>[]
     invoices: Prisma.$InvoicePayload<ExtArgs>[]
+    priceRevisions: Prisma.$BookingPriceRevisionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4030,6 +4267,7 @@ export interface Prisma__BookingClient<T, Null = never, ExtArgs extends runtime.
   checkIns<T extends Prisma.Booking$checkInsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$checkInsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CheckInPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   checkOuts<T extends Prisma.Booking$checkOutsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$checkOutsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CheckOutPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoices<T extends Prisma.Booking$invoicesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$invoicesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  priceRevisions<T extends Prisma.Booking$priceRevisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Booking$priceRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPriceRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -4774,6 +5012,30 @@ export type Booking$invoicesArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.InvoiceScalarFieldEnum | Prisma.InvoiceScalarFieldEnum[]
+}
+
+/**
+ * Booking.priceRevisions
+ */
+export type Booking$priceRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookingPriceRevision
+   */
+  select?: Prisma.BookingPriceRevisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookingPriceRevision
+   */
+  omit?: Prisma.BookingPriceRevisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingPriceRevisionInclude<ExtArgs> | null
+  where?: Prisma.BookingPriceRevisionWhereInput
+  orderBy?: Prisma.BookingPriceRevisionOrderByWithRelationInput | Prisma.BookingPriceRevisionOrderByWithRelationInput[]
+  cursor?: Prisma.BookingPriceRevisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingPriceRevisionScalarFieldEnum | Prisma.BookingPriceRevisionScalarFieldEnum[]
 }
 
 /**

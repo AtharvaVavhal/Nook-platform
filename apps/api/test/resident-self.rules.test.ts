@@ -219,6 +219,7 @@ test('stay: a current stay maps to resident fields only (hostel, room, bed, date
     checkInDate: '2026-10-01T05:00:00.000Z',
     expectedCheckOutDate: '2027-05-31T00:00:00.000Z',
     monthlyRent: '8000.00',
+    upcomingRent: [],
     stayStatus: 'ACTIVE',
   });
   assert.equal(dto.lastStay, null);

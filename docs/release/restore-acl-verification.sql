@@ -24,6 +24,7 @@ expected_table(name, privs) AS (VALUES
   ('admissions', ARRAY['SELECT','INSERT','UPDATE']),
   ('audit_events', ARRAY['SELECT','INSERT']),
   ('beds', ARRAY['SELECT','INSERT','UPDATE']),
+  ('booking_price_revisions', ARRAY['SELECT','INSERT']),
   ('bookings', ARRAY['SELECT','INSERT','UPDATE']),
   ('check_ins', ARRAY['SELECT','INSERT','UPDATE']),
   ('check_outs', ARRAY['SELECT','INSERT','UPDATE']),

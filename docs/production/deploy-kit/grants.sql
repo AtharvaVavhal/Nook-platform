@@ -3,7 +3,7 @@
 -- Explicit grants for the Nook production database. Run AFTER every `prisma migrate deploy`, as nook_migrator (the owner)
 -- or as the operator. Idempotent. Derived from scripts/ci/integration.js grantRuntime(): the matrix CI proves the
 -- application runs under. Review before use; nothing here is blanket or default-privilege based.
---   nook_app    : SELECT, INSERT, UPDATE on application tables, EXCEPT the append-only set (SELECT, INSERT only; 14 tables);
+--   nook_app    : SELECT, INSERT, UPDATE on application tables, EXCEPT the append-only set (SELECT, INSERT only; 15 tables);
 --                 SELECT on the view effective_stay_assignments; USAGE, SELECT on sequences; NO DELETE, NO DDL.
 --                 platform_admins: SELECT and UPDATE only, so the running API can never create an administrator.
 --   nook_backup : SELECT on every table (including _prisma_migrations), the view and sequences; nothing else.
@@ -20,7 +20,9 @@ DECLARE
     'payments', 'payment_reversals', 'invoice_adjustments', 'payment_idempotency_keys',
     -- Security deposit v1 ledger: BEFORE UPDATE OR DELETE and BEFORE TRUNCATE triggers raise, and the service never updates or
     -- row-locks it (its writes lock bookings and resident_deposits). Privilege removed too, so immutability is not trigger-only.
-    'deposit_transactions'
+    'deposit_transactions',
+    -- Rent revision history: triggers refuse UPDATE, DELETE and TRUNCATE; the privilege is withheld too.
+    'booking_price_revisions'
   ];
 BEGIN
   FOR t IN

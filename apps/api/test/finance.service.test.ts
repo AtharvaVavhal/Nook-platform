@@ -44,7 +44,13 @@ interface StayRow {
   checkInAt: Date;
   updatedAt: Date;
   checkOut: { checkOutAt: Date } | null;
-  booking: { id: string; monthlyPrice: Decimal; startDate: Date; endDate: Date };
+  booking: {
+    id: string;
+    monthlyPrice: Decimal;
+    priceRevisions: [];
+    startDate: Date;
+    endDate: Date;
+  };
 }
 
 function stayRow(over: Partial<StayRow> & { price?: string } = {}): StayRow {
@@ -59,6 +65,7 @@ function stayRow(over: Partial<StayRow> & { price?: string } = {}): StayRow {
     booking: {
       id: bookingId,
       monthlyPrice: new Decimal(over.price ?? '5000.00'),
+      priceRevisions: [],
       startDate: new Date(period.periodStart.getTime() - 5 * DAY),
       endDate: new Date(period.periodStart.getTime() + 300 * DAY),
     },
@@ -322,6 +329,7 @@ test('a stay on a booking that has since ended is not billed beyond the booking 
     booking: {
       id: randomUUID(),
       monthlyPrice: new Decimal('5000.00'),
+      priceRevisions: [],
       startDate: new Date(period.periodStart.getTime() - 60 * DAY),
       endDate: period.periodStart, // exclusive end on the 1st of this month
     },
@@ -449,6 +457,7 @@ test('manual draft: a month outside the booking period or without a stay is refu
     booking: {
       id: randomUUID(),
       monthlyPrice: new Decimal('5000.00'),
+      priceRevisions: [],
       startDate: new Date(period.periodStart.getTime() - 60 * DAY),
       endDate: period.periodStart,
     },

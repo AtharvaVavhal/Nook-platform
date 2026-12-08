@@ -8,7 +8,7 @@ import request from 'supertest';
 import { AppModule } from '../../src/app.module.js';
 import { configureApp } from '../../src/app.setup.js';
 import { loadRuntimeConfig } from '../../src/config.js';
-import { seedBillingOrg } from './helpers/billing-fixtures.js';
+import { seedBillingOrg, seedStay } from './helpers/billing-fixtures.js';
 import { withMigratorClient } from './helpers/db.js';
 import { hashTestPassword, TEST_PASSWORD } from './helpers/fixtures.js';
 import { SMS_PROVIDER } from '../../src/resident-auth/sms/sms.js';
@@ -600,6 +600,182 @@ test('financial activation: sheet dry run and apply, no invoices, per-resident d
     for (const path of ['financial-setup', 'financial-setup-sheet'])
       await http.get(`/api/v1/residents/${path}`).set(headers).expect(403);
     await http.get('/api/v1/residents/financial-setup').expect(401);
+  } finally {
+    await app.close();
+  }
+});
+
+test('rent revisions: months, history, owner only, isolation, invoices and concurrency', async () => {
+  const hash = await hashTestPassword();
+  const org = await seedBillingOrg();
+  const other = await seedBillingOrg();
+  const manager = randomUUID();
+  await sql(
+    "INSERT INTO users (id, login_identifier, password_hash, display_name, updated_at) VALUES ($1,$2,$3,'Manager',now())",
+    [manager, `bill-${manager}@nook.test.invalid`, hash],
+  );
+  await sql(
+    "INSERT INTO memberships (id, organization_id, user_id, role, status) VALUES ($1,$2,$3,'PROPERTY_MANAGER','ACTIVE')",
+    [randomUUID(), org.orgId, manager],
+  );
+  for (const o of [org, other])
+    await sql('UPDATE users SET password_hash=$1 WHERE id=$2', [hash, o.userId]);
+  const monthAt = (offset: number) => {
+    const now = new Date(Date.now() + 330 * 60000);
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset, 1));
+  };
+  const text = (offset: number) => monthAt(offset).toISOString().slice(0, 7);
+  const stay = await seedStay(org, { price: '8000.00', checkInAt: monthAt(-3) });
+  const racer = await seedStay(org, { price: '7000.00', checkInAt: monthAt(-3) });
+
+  const app = await NestFactory.create(AppModule, { logger: false });
+  configureApp(app, loadRuntimeConfig());
+  await app.listen(0, '127.0.0.1');
+  const http = request(app.getHttpServer());
+  const signIn = async (userId: string) => {
+    const login = await http
+      .post('/api/v1/auth/login')
+      .set('Origin', 'http://localhost:5173')
+      .send({ email: `bill-${userId}@nook.test.invalid`, password: TEST_PASSWORD })
+      .expect(200);
+    const Cookie = (login.headers['set-cookie'] as unknown as string[])
+      .map((x) => x.split(';')[0])
+      .join('; ');
+    const csrf = await http.get('/api/v1/auth/csrf').set('Cookie', Cookie).expect(200);
+    return {
+      Origin: 'http://localhost:5173',
+      Cookie,
+      'X-CSRF-Token': csrf.body.data.csrfToken as string,
+    };
+  };
+  try {
+    const owner = await signIn(org.userId);
+    const get = async (path: string) =>
+      (await http.get(`/api/v1${path}`).set(owner).expect(200)).body;
+    const post = (path: string, body: object, headers: Record<string, string> = owner) =>
+      http.post(`/api/v1${path}`).set(headers).send(body);
+    const rent = (id: string) => get(`/bookings/${id}/price`);
+    const revise = (id: string, body: object, headers = owner) =>
+      post(`/bookings/${id}/price-revisions`, body, headers);
+    const change = (month: number, amount: string, basedOn: number, previous: string) => ({
+      monthlyRent: amount,
+      effectiveMonth: text(month),
+      reason: 'Synthetic private reason',
+      basedOnRevision: basedOn,
+      expectedPreviousRent: previous,
+    });
+    const invoice = (ids: typeof stay, month: number) =>
+      post('/finance/invoices', {
+        residentId: ids.resident,
+        bookingId: ids.booking,
+        month: text(month),
+      });
+
+    const old = (await invoice(stay, -1).expect(201)).body;
+    await post(`/finance/invoices/${old.id}/issue`, {}).expect(201);
+
+    // Who may not: signed out, a manager, another organization.
+    const first = change(0, '9000.00', 0, '8000.00');
+    await http.post(`/api/v1/bookings/${stay.booking}/price-revisions`).send(first).expect(401);
+    await http.get(`/api/v1/bookings/${stay.booking}/price`).expect(401);
+    await revise(stay.booking, first, await signIn(manager)).expect(403);
+    const outsider = await signIn(other.userId);
+    await revise(stay.booking, first, outsider).expect(404);
+    await http.get(`/api/v1/bookings/${stay.booking}/price`).set(outsider).expect(404);
+
+    await revise(stay.booking, { ...first, reason: ' ' }).expect(400);
+    await revise(stay.booking, change(-1, '9000.00', 0, '8000.00')).expect(400);
+    await revise(stay.booking, change(0, '8000.00', 0, '8000.00')).expect(409);
+
+    // Current-month increase; a double submit of the same form adds nothing.
+    const twice = await Promise.all([revise(stay.booking, first), revise(stay.booking, first)]);
+    assert.deepEqual(twice.map((r) => r.status).sort(), [201, 409]);
+    // Future decrease, then cancel it by restoring the previous rent for the same month.
+    await revise(stay.booking, change(2, '8500.00', 1, '9000.00')).expect(201);
+    let view = await rent(stay.booking);
+    assert.equal(view.agreedRent, '8000.00');
+    assert.equal(view.currentRent, '9000.00');
+    assert.deepEqual(view.upcoming, [{ effectiveMonth: text(2), amount: '8500.00' }]);
+    await revise(stay.booking, change(1, '9500.00', 2, '9000.00')).expect(400);
+    await revise(stay.booking, change(2, '9000.00', 2, '8500.00')).expect(201);
+    view = await rent(stay.booking);
+    assert.deepEqual(view.upcoming, []);
+    assert.equal(view.history.length, 3);
+    assert.equal(view.history.find((h: any) => h.revisionNo === 2).replaced, true);
+
+    // The issued invoice is untouched; new ones carry the rent of their own month.
+    assert.equal((await get(`/finance/invoices/${old.id}`)).amount, '8000.00');
+    const current = (await invoice(stay, 0).expect(201)).body;
+    assert.equal(current.amount, '9000.00');
+    await post(`/finance/invoices/${current.id}/issue`, {}).expect(201);
+    // Discounts and cancellation still work under the guard.
+    await post(`/finance/invoices/${current.id}/adjustments`, {
+      amount: '-500.00',
+      reason: 'Synthetic discount',
+    }).expect(201);
+    await revise(stay.booking, change(0, '9900.00', 3, '9000.00')).expect(409);
+    await assert.rejects(
+      sql(
+        `INSERT INTO invoices (id, organization_id, resident_id, booking_id, number, period_start, period_end, amount, due_date, status, updated_at)
+         SELECT gen_random_uuid(), organization_id, resident_id, booking_id, 'RAW-' || left(id::text, 8), $2::date, $2::date + 27, 8000, $2::date + 4, 'DRAFT', now()
+         FROM invoices WHERE id = $1`,
+        [current.id, `${text(1)}-01`],
+      ),
+      /revised price/,
+    );
+    for (const statement of [
+      'UPDATE booking_price_revisions SET monthly_price = 1 WHERE booking_id = $1',
+      'DELETE FROM booking_price_revisions WHERE booking_id = $1',
+    ])
+      await assert.rejects(sql(statement, [stay.booking]), /cannot be changed or deleted/);
+    assert.equal(
+      (await sql('SELECT monthly_price::text p FROM bookings WHERE id=$1', [stay.booking]))[0].p,
+      '8000.00',
+    );
+
+    // An invoice issued before the change still takes a payment at its original amount.
+    const pay = (invoiceId: string, amount: string) =>
+      post(
+        '/finance/payments',
+        { invoiceId, amount, method: 'CASH' },
+        { ...owner, 'Idempotency-Key': randomUUID() },
+      );
+    await pay(old.id, '8000.00').expect(201);
+    assert.equal((await get(`/finance/invoices/${old.id}`)).status, 'PAID');
+    // Void and re-create a revised month, then part-pay it and waive the rest.
+    const extra = await seedStay(org, { price: '6000.00', checkInAt: monthAt(-3) });
+    await revise(extra.booking, change(0, '6600.00', 0, '6000.00')).expect(201);
+    const voided = (await invoice(extra, 0).expect(201)).body;
+    await post(`/finance/invoices/${voided.id}/issue`, {}).expect(201);
+    await post(`/finance/invoices/${voided.id}/void`, { reason: 'Synthetic void' }).expect(201);
+    const again = (await invoice(extra, 0).expect(201)).body;
+    assert.equal(again.amount, '6600.00');
+    await post(`/finance/invoices/${again.id}/issue`, {}).expect(201);
+    await pay(again.id, '600.00').expect(201);
+    await post(`/finance/invoices/${again.id}/adjustments`, {
+      amount: '-6000.00',
+      reason: 'Synthetic waiver',
+    }).expect(201);
+    const settled = await get(`/finance/invoices/${again.id}`);
+    assert.deepEqual(
+      [settled.amount, settled.status, settled.balance],
+      ['6600.00', 'PAID', '0.00'],
+    );
+
+    // A revision racing monthly generation: whichever wins, invoice and rent agree.
+    const [raced, run] = await Promise.all([
+      revise(racer.booking, change(1, '7500.00', 0, '7000.00')),
+      post('/finance/invoices/generate-monthly', { month: text(1) }),
+    ]);
+    assert.equal(run.status, 201);
+    assert.ok([201, 409].includes(raced.status));
+    const billed = (
+      await sql('SELECT amount::text a FROM invoices WHERE booking_id=$1 AND period_start=$2', [
+        racer.booking,
+        `${text(1)}-01`,
+      ])
+    )[0].a;
+    assert.equal(billed, raced.status === 201 ? '7500.00' : '7000.00');
   } finally {
     await app.close();
   }

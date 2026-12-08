@@ -130,6 +130,8 @@ export interface CurrentStay {
   checkInDate: string;
   expectedCheckOutDate: string | null;
   monthlyRent: string | null;
+  /** Scheduled rent changes; absent from an older API. */
+  upcomingRent?: Array<{ effectiveMonth: string; amount: string }>;
   stayStatus: string;
 }
 export interface UpcomingStay {

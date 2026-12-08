@@ -35,6 +35,7 @@ function fixture() {
     startDate: date(2020),
     endDate: date(2090),
     monthlyPrice: new Prisma.Decimal(5000),
+    priceRevisions: [],
   };
   const stay = {
     id: 'stay',
@@ -392,6 +393,7 @@ test('finance preview uses IST billing boundaries and exact reference amounts wi
   const { transferFinancePreview } = await import('../src/transfer/transfer.finance.js');
   const input = {
     monthlyPrice: new Prisma.Decimal('5000.10'),
+    priceRevisions: [],
     sourcePrice: new Prisma.Decimal('5000.10'),
     destinationPrice: new Prisma.Decimal('5000.30'),
   };

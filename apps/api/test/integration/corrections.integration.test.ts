@@ -3626,3 +3626,58 @@ test('check-in correction: a collision with another stay of the bed is still ref
   assert.equal(approved.body.status, 'APPLIED');
   assert.equal(await checkInMs(stay.checkInId), Date.parse('2026-09-09T10:00:00+05:30'));
 });
+
+test('price correction beside a rent revision: months before it follow the correction, revised months keep their price', async () => {
+  const org = await newOrg();
+  const stay = await seedStay(org);
+  const current = todayIstKey().slice(0, 7);
+  const following = new Date(`${current}-01T00:00:00Z`);
+  following.setUTCMonth(following.getUTCMonth() + 1);
+  const next = following.toISOString().slice(0, 7);
+  await post(
+    org.owner,
+    `/bookings/${stay.bookingId}/price-revisions`,
+    {
+      monthlyRent: '6000',
+      effectiveMonth: next,
+      reason: 'Synthetic revision',
+      basedOnRevision: 0,
+      expectedPreviousRent: '5000.00',
+    },
+    null,
+  ).expect(201);
+  const draft = async (month: string) =>
+    (
+      await post(
+        org.owner,
+        '/finance/invoices',
+        { residentId: org.residentId, bookingId: stay.bookingId, month },
+        null,
+      ).expect(201)
+    ).body;
+  const before = await draft(current);
+  const after = await draft(next);
+  assert.deepEqual([before.amount, after.amount], ['5000.00', '6000.00']);
+  const proposal = await post(org.pm, '/corrections', {
+    targetType: 'BOOKING',
+    targetId: stay.bookingId,
+    fieldKey: 'monthlyPrice',
+    proposedValue: '5500',
+    reason: 'Recorded wrongly',
+    effectiveAt: new Date().toISOString(),
+    evidenceReference: 'Agreement register entry 42',
+  }).expect(201);
+  await post(org.owner, `/corrections/${proposal.body.id}/approve`, {
+    decisionReason: 'ok',
+  }).expect(200);
+  const amounts = await db(
+    `SELECT amount::text AS amount FROM invoices WHERE organization_id = $1 ORDER BY period_start`,
+    [org.orgId],
+  );
+  assert.deepEqual(
+    amounts.map((row) => row.amount),
+    ['5500.00', '6000.00'],
+  );
+  for (const invoice of [before, after])
+    await post(org.owner, `/finance/invoices/${invoice.id}/issue`, {}, null).expect(201);
+});

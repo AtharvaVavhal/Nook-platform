@@ -102,6 +102,8 @@ export interface StayDto {
     checkInDate: string;
     expectedCheckOutDate: string | null;
     monthlyRent: string | null;
+    /** Scheduled changes: amount and month only. Reasons are internal and never reach the resident. */
+    upcomingRent: Array<{ effectiveMonth: string; amount: string }>;
     stayStatus: 'ACTIVE';
   } | null;
   upcoming: Array<{
@@ -125,6 +127,7 @@ export interface StaySummaryInput {
       propertyName: string;
       endDate: string | null;
       monthlyPrice: string | null;
+      upcomingRent?: Array<{ effectiveMonth: string; amount: string }>;
     };
     activeCheckIn: { checkInAt: string };
   } | null;
@@ -184,6 +187,10 @@ export function toStayDto(summary: StaySummaryInput, organizationName: string): 
         expectedCheckOutDate: booking.endDate,
         monthlyRent:
           booking.monthlyPrice === null ? null : formatMoney(new Decimal(booking.monthlyPrice)),
+        upcomingRent: (booking.upcomingRent ?? []).map((change) => ({
+          effectiveMonth: change.effectiveMonth,
+          amount: formatMoney(new Decimal(change.amount)),
+        })),
         stayStatus: 'ACTIVE',
       },
       upcoming,

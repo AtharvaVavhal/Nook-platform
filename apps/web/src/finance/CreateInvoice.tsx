@@ -4,11 +4,13 @@ import { currentMonth, formatMoney, monthLabel } from './financeFormat';
 import { financeLinks } from './financeRoute';
 import { ErrorState, LoadingState, useAsync } from './shared';
 import { readAllPages } from '../pagination';
+import { rentIn } from '../ops/rentRules';
 
 type ResidentOption = { id: string; firstName: string; lastName: string };
 type BookingOption = {
   id: string;
   monthlyPrice: string | number;
+  priceRevisions?: Array<{ revisionNo: number; effectiveMonth: string; monthlyPrice: string }>;
   startDate: string;
   endDate: string;
   status: string;
@@ -60,8 +62,8 @@ function GenerateMonthly() {
       <h3>Generate monthly invoices</h3>
       <p className="fin-note">
         Bills every resident who is admitted and checked in with a confirmed booking, at the
-        booking’s full monthly price. A late move-in pays the full month. Running it again never
-        creates duplicates.
+        booking’s full rent for that month. A late move-in pays the full month. Running it again
+        never creates duplicates.
       </p>
       <label className="fin-field">
         <span>Billing month</span>
@@ -261,7 +263,7 @@ function SingleInvoice() {
       ) : null}
       {resident ? (
         <label className="fin-field">
-          <span>Booking (its monthly price is the invoice amount)</span>
+          <span>Booking (the invoice amount is the rent for the billing month)</span>
           <select
             value={bookingId}
             onChange={(e) => setBookingId(e.target.value)}
@@ -279,7 +281,8 @@ function SingleInvoice() {
             </option>
             {bookings.map((b) => (
               <option key={b.id} value={b.id}>
-                {formatMoney(String(b.monthlyPrice))} / month · from {b.startDate.slice(0, 10)}
+                {formatMoney(String(rentIn(b.monthlyPrice, b.priceRevisions, month)))} / month ·
+                from {b.startDate.slice(0, 10)}
               </option>
             ))}
           </select>

@@ -94,7 +94,8 @@ SELECT 'acl', c.relname, md5(coalesce(c.relacl::text, ''))
 SELECT 'runtime_priv', t.relname || '.' || p.priv,
        CASE WHEN has_table_privilege(:'runtime_role', format('public.%I', t.relname), p.priv) THEN 'yes' ELSE 'no' END
   FROM (VALUES ('audit_events'), ('payments'), ('payment_reversals'), ('invoice_adjustments'), ('invoice_voids'),
-               ('invoices'), ('residents'), ('bookings'), ('sessions'), ('deposit_transactions')) AS t(relname)
+               ('invoices'), ('residents'), ('bookings'), ('sessions'), ('deposit_transactions'),
+               ('booking_price_revisions')) AS t(relname)
   JOIN pg_class c ON c.relname = t.relname AND c.relnamespace = 'public'::regnamespace
   CROSS JOIN (VALUES ('SELECT'), ('INSERT'), ('UPDATE'), ('DELETE')) AS p(priv);
 \endif

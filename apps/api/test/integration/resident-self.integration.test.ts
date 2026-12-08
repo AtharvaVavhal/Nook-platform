@@ -498,6 +498,7 @@ test('stay: a resident reads their current stay from the existing allocation log
     'organizationName',
     'roomNumber',
     'stayStatus',
+    'upcomingRent',
   ]);
   assert.equal(d.current.hostelName, 'P');
   assert.equal(d.current.roomNumber, 'R');
@@ -1256,4 +1257,28 @@ test('read-only: every resident endpoint leaves the financial and domain records
     (await oGet(W.A, `/finance/invoices/${W.r1.invoices.m0}`)).body.balance,
   );
   assert.equal((await me(W.r1.session, `/me/receipts/${extra}`)).status, 200);
+});
+
+test('stay: a scheduled rent change shows its month and amount, never the reason', async () => {
+  const [row] = await sql<{ id: string }>(
+    `SELECT b.id FROM bookings b JOIN invoices i ON i.booking_id = b.id WHERE i.id = $1`,
+    [W.r1.invoices.m0],
+  );
+  const booking = row!;
+  const view = (await oGet(W.A, `/bookings/${booking.id}/price`)).body;
+  const next = new Date(`${view.currentMonth}-01T00:00:00Z`);
+  next.setUTCMonth(next.getUTCMonth() + 1);
+  const effectiveMonth = next.toISOString().slice(0, 7);
+  const res = await oPost(W.A, `/bookings/${booking.id}/price-revisions`, {
+    monthlyRent: '8600.00',
+    effectiveMonth,
+    reason: 'STAFF-ONLY-REASON',
+    basedOnRevision: view.revisionNo,
+    expectedPreviousRent: view.currentRent,
+  });
+  assert.equal(res.status, 201);
+  const stay = await me(W.r1.session, '/me/stay');
+  assert.equal(stay.body.data.current.monthlyRent, view.currentRent);
+  assert.deepEqual(stay.body.data.current.upcomingRent, [{ effectiveMonth, amount: '8600.00' }]);
+  expectClean(stay.body, ['STAFF-ONLY-REASON']);
 });
