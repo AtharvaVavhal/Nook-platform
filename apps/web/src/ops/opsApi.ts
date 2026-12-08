@@ -932,6 +932,8 @@ export const opsApi = {
     availableBeds: (p: { startDate: string; endDate: string; propertyId?: string }) =>
       request<Bed[]>('GET', `/bookings/beds/available${qs(p)}`),
     create: (body: BookingInput) => request<Booking>('POST', '/bookings', body),
+    financialSetup: (id: string, body: Record<string, unknown>) =>
+      request<Booking>('PUT', `/bookings/${id}/financial-setup`, body),
     update: (id: string, body: BookingUpdateInput) =>
       request<Booking>('PUT', `/bookings/${id}`, body),
     cancel: (id: string, depositPendingReason?: string) =>

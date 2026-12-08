@@ -5,6 +5,7 @@ import { Field, FormError, PageHead, Tag, useGuardedAction } from './ui';
 import { opsApi, type Bed, type Resident } from './opsApi';
 import { opsLinks } from './opsRoute';
 import { DepositSection, PendingRefundDialog } from './Deposit';
+import { FinancialSetup } from './FinancialSetup';
 import { depositApi } from './depositApi';
 import { isZero } from './depositView';
 import { useAuth } from '../auth/AuthContext';
@@ -196,7 +197,11 @@ export function BookingDetail({ id }: { id: string }) {
           {data.financialSetup.arrearsReference}); excluded from Nook invoice totals.
         </p>
       ) : null}
-      <DepositSection bookingId={id} />
+      {data.financialSetupPending && data.status === 'CONFIRMED' ? (
+        <FinancialSetup bookingId={id} onDone={reload} />
+      ) : null}
+      {/* Remounted after setup so it shows the deposit that was just recorded. */}
+      <DepositSection key={data.financialSetupPending ? 'pending' : 'ready'} bookingId={id} />
       {notice ? (
         <p className="fin-success" role="status">
           {notice}

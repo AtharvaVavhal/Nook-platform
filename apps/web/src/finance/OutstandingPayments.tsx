@@ -1,12 +1,16 @@
 import { useState } from 'react';
+import { useAuth } from '../auth/AuthContext';
 import { financeApi } from './financeApi';
 import { formatDate, formatMoney } from './financeFormat';
 import { financeLinks } from './financeRoute';
+import { reminderLink } from './reminder';
 import { EmptyState, ErrorState, LoadingState, Pager, StatusBadge, Stat, useAsync } from './shared';
 
 export function OutstandingPayments() {
   const [page, setPage] = useState(1);
   const [overdueOnly, setOverdueOnly] = useState(false);
+  const { state } = useAuth();
+  const hostel = state.status === 'authenticated' ? state.user.organization.name : '';
   const { data, loading, error, reload } = useAsync(
     () => financeApi.outstanding({ page, limit: 20, overdueOnly }),
     [page, overdueOnly],
@@ -61,6 +65,7 @@ export function OutstandingPayments() {
                     <th>Due</th>
                     <th className="num">Balance</th>
                     <th>Status</th>
+                    <th>Reminder</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -82,6 +87,22 @@ export function OutstandingPayments() {
                       <td className="num">{formatMoney(invoice.balance)}</td>
                       <td>
                         <StatusBadge status={invoice.status} />
+                      </td>
+                      <td>
+                        {reminderLink(invoice, hostel) ? (
+                          <a
+                            href={reminderLink(invoice, hostel)!}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            aria-label={`Open WhatsApp reminder for ${invoice.residentName}, ${invoice.number}`}
+                          >
+                            WhatsApp
+                          </a>
+                        ) : invoice.isOverdue ? (
+                          <small>No valid number</small>
+                        ) : (
+                          '—'
+                        )}
                       </td>
                     </tr>
                   ))}

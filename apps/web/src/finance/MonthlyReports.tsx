@@ -51,13 +51,14 @@ export function MonthlyReports() {
         <div className="fin-table-wrap" aria-busy={loading}>
           <table className="fin-table">
             <caption className="sr-only">
-              Invoiced, collected, outstanding and overdue amounts by month
+              Invoiced, collected, waived, outstanding and overdue amounts by month
             </caption>
             <thead>
               <tr>
                 <th>Month</th>
                 <th className="num">Invoiced</th>
                 <th className="num">Collected</th>
+                <th className="num">Discounts &amp; waivers</th>
                 <th className="num">Outstanding</th>
                 <th className="num">Overdue</th>
                 <th className="num">Invoices</th>
@@ -70,6 +71,7 @@ export function MonthlyReports() {
                   <td>{monthLabel(m.month)}</td>
                   <td className="num">{formatMoney(m.invoiced)}</td>
                   <td className="num">{formatMoney(m.collected)}</td>
+                  <td className="num">{formatMoney(m.waived)}</td>
                   <td className="num">{formatMoney(m.outstanding)}</td>
                   <td className="num">{formatMoney(m.overdue)}</td>
                   <td className="num">{m.invoiceCount}</td>
@@ -82,7 +84,7 @@ export function MonthlyReports() {
       ) : null}
       <p className="fin-note">
         Invoiced covers issued invoices by billing period. Collected is by the date a payment was
-        received. Outstanding and overdue are the unpaid balances of that month’s invoices.
+        received. Discounts and waivers, outstanding and overdue relate to that month’s invoices.
       </p>
     </section>
   );

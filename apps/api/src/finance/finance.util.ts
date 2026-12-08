@@ -117,18 +117,28 @@ export function billingYearIst(now: Date = new Date()): number {
 }
 
 /** Default (provisional) due date: the 5th of the billing month. */
-export function defaultDueDate(periodStart: Date): Date {
-  return new Date(Date.UTC(periodStart.getUTCFullYear(), periodStart.getUTCMonth(), 5));
+export const DEFAULT_DUE_DAY = 5;
+
+/** The resident's own due day from the saved financial setup (1-28), else the 5th. */
+export function rentDueDay(financialSetup: unknown): number {
+  const day = (financialSetup as { rentDueDay?: unknown } | null | undefined)?.rentDueDay;
+  return Number.isInteger(day) && (day as number) >= 1 && (day as number) <= 28
+    ? (day as number)
+    : DEFAULT_DUE_DAY;
+}
+
+export function defaultDueDate(periodStart: Date, day = DEFAULT_DUE_DAY): Date {
+  return new Date(Date.UTC(periodStart.getUTCFullYear(), periodStart.getUTCMonth(), day));
 }
 
 /**
- * Due date of an invoice that is being issued: the later of the 5th of its billing month and the
+ * Due date of an invoice that is being issued: the later of the due day in its billing month and the
  * Asia/Kolkata calendar date of issue, so an invoice is never born overdue.
  */
-export function dueDateAtIssue(periodStart: Date, issuedAt: Date): Date {
-  const fifth = defaultDueDate(periodStart);
+export function dueDateAtIssue(periodStart: Date, issuedAt: Date, day = DEFAULT_DUE_DAY): Date {
+  const scheduled = defaultDueDate(periodStart, day);
   const issueDate = istDateOf(issuedAt);
-  return issueDate.getTime() > fifth.getTime() ? issueDate : fifth;
+  return issueDate.getTime() > scheduled.getTime() ? issueDate : scheduled;
 }
 
 /** The [from, to) instants of a billing month, bounded at Asia/Kolkata midnights. */

@@ -66,7 +66,7 @@ export function atomicPrivateWrite(path, text) {
     closeSync(directory);
   }
 }
-function privateRead(path) {
+export function privateRead(path) {
   const fd = openSync(path, constants.O_RDONLY | constants.O_NOFOLLOW);
   try {
     const stat = lstatSync(path);
