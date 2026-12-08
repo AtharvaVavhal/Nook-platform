@@ -18,6 +18,7 @@ import {
   bookingCoversMonth,
   defaultDueDate,
   dueDateAtIssue,
+  rentDueDay,
   isMonthBillable,
   monthRangeIst,
   effectiveStatus,
@@ -256,7 +257,7 @@ export class FinanceService {
     }
   }
 
-  /** An explicitly requested due date, or null when the rule (later of the 5th and issue date) applies. */
+  /** An explicitly requested due date, or null when the rule (later of the due day and issue date) applies. */
   private explicitDueDate(raw: unknown, periodStart: Date): Date | null {
     if (raw === undefined || raw === null || raw === '') return null;
     const dueDate = parseDateOnly(raw, 'dueDate');
@@ -267,12 +268,18 @@ export class FinanceService {
   }
 
   /**
-   * The due date an invoice carries once issued: the later of the 5th of its billing month and the
+   * The due date an invoice carries once issued: the later of the resident's due day (the 5th unless
+   * configured) in its billing month and the
    * issue date (Asia/Kolkata). An explicitly requested later date is kept, so an explicit date can
    * postpone but never leave an invoice overdue at birth.
    */
-  private issuedDueDate(periodStart: Date, issuedAt: Date, requested: Date | null): Date {
-    const rule = dueDateAtIssue(periodStart, issuedAt);
+  private issuedDueDate(
+    periodStart: Date,
+    issuedAt: Date,
+    requested: Date | null,
+    day?: number,
+  ): Date {
+    const rule = dueDateAtIssue(periodStart, issuedAt, day);
     return requested && requested.getTime() > rule.getTime() ? requested : rule;
   }
 
@@ -335,6 +342,7 @@ export class FinanceService {
           select: {
             id: true,
             monthlyPrice: true,
+            financialSetup: true,
             startDate: true,
             endDate: true,
             effectiveAssignments: {
@@ -459,8 +467,7 @@ export class FinanceService {
     const bookingId = requireUuid(input.bookingId, 'bookingId');
     const period = parseBillingMonth(input.month);
     this.assertBillableMonth(period.periodStart);
-    const dueDate =
-      this.explicitDueDate(input.dueDate, period.periodStart) ?? defaultDueDate(period.periodStart);
+    const requestedDue = this.explicitDueDate(input.dueDate, period.periodStart);
     const notes = optionalText(input.notes, 'notes', 1000);
 
     try {
@@ -479,6 +486,7 @@ export class FinanceService {
             financialSetupPending: true,
             billingFromMonth: true,
             monthlyPrice: true,
+            financialSetup: true,
             startDate: true,
             endDate: true,
           },
@@ -531,6 +539,8 @@ export class FinanceService {
             'An active invoice without a booking already exists for this resident and billing period',
           );
         }
+        const dueDate =
+          requestedDue ?? defaultDueDate(period.periodStart, rentDueDay(booking.financialSetup));
         const year = billingYearIst();
         const sequence = (await this.lastSequence(tx, organizationId, year)) + 1;
         const invoice = await tx.invoice.create({
@@ -608,14 +618,24 @@ export class FinanceService {
       )
         throw new ConflictException('Financial setup pending or billing month not authorized');
       await this.assertDraftStillEligible(tx, organizationId, draft);
-      // The due date is fixed here, at issue: later of the 5th and the issue date. A draft that
-      // carries an explicit later date keeps it.
+      // The due date is fixed here, at issue: later of the resident's due day and the issue date. A
+      // draft that carries an explicit later date keeps it.
       const issuedAt = new Date();
+      const day = draft.bookingId
+        ? rentDueDay(
+            (
+              await tx.booking.findFirst({
+                where: { id: draft.bookingId, organizationId },
+                select: { financialSetup: true },
+              })
+            )?.financialSetup,
+          )
+        : undefined;
       const requested =
-        draft.dueDate.getTime() === defaultDueDate(draft.periodStart).getTime()
+        draft.dueDate.getTime() === defaultDueDate(draft.periodStart, day).getTime()
           ? null
           : draft.dueDate;
-      const dueDate = this.issuedDueDate(draft.periodStart, issuedAt, requested);
+      const dueDate = this.issuedDueDate(draft.periodStart, issuedAt, requested, day);
       const invoice = await tx.invoice.update({
         where: { id: invoiceId },
         data: { status: 'ISSUED', issuedAt, dueDate },
@@ -738,12 +758,13 @@ export class FinanceService {
     period: ReturnType<typeof parseBillingMonth>,
   ) {
     const stays = await this.billableStays(db, organizationId, period);
-    const byBooking = new Map<string, { residentId: string; amount: Decimal }>();
+    const byBooking = new Map<string, { residentId: string; amount: Decimal; dueDay: number }>();
     for (const row of stays) {
       if (!byBooking.has(row.booking.id)) {
         byBooking.set(row.booking.id, {
           residentId: row.residentId,
           amount: row.booking.monthlyPrice!,
+          dueDay: rentDueDay(row.booking.financialSetup),
         });
       }
     }
@@ -757,7 +778,12 @@ export class FinanceService {
     const legacyResidents = new Set(
       existing.filter((row) => !row.bookingId).map((row) => row.residentId),
     );
-    const toCreate: Array<{ residentId: string; bookingId: string; amount: Decimal }> = [];
+    const toCreate: Array<{
+      residentId: string;
+      bookingId: string;
+      amount: Decimal;
+      dueDay: number;
+    }> = [];
     let skippedZeroPrice = 0;
     for (const [bookingId, candidate] of byBooking) {
       if (billedBookings.has(bookingId) || legacyResidents.has(candidate.residentId)) continue;
@@ -835,9 +861,10 @@ export class FinanceService {
       const year = billingYearIst();
       let sequence = await this.lastSequence(tx, organizationId, year);
       const issuedAt = issueNow ? new Date() : null;
-      const dueDate = issuedAt
-        ? this.issuedDueDate(period.periodStart, issuedAt, requestedDue)
-        : (requestedDue ?? defaultDueDate(period.periodStart));
+      const dueDateFor = (day: number) =>
+        issuedAt
+          ? this.issuedDueDate(period.periodStart, issuedAt, requestedDue, day)
+          : (requestedDue ?? defaultDueDate(period.periodStart, day));
       const numbers: string[] = [];
       const rows = toCreate.map((item) => {
         sequence += 1;
@@ -851,7 +878,7 @@ export class FinanceService {
           periodStart: period.periodStart,
           periodEnd: period.periodEnd,
           amount: item.amount,
-          dueDate,
+          dueDate: dueDateFor(item.dueDay),
           status: issueNow ? ('ISSUED' as const) : ('DRAFT' as const),
           issuedAt,
         };
@@ -1739,7 +1766,9 @@ export class FinanceService {
         skip: (page - 1) * limit,
         take: limit,
         orderBy: [{ dueDate: 'asc' }, { number: 'asc' }],
-        include: { resident: { select: { id: true, firstName: true, lastName: true } } },
+        include: {
+          resident: { select: { id: true, firstName: true, lastName: true, phone: true } },
+        },
       }),
       client.invoice.count({ where: listWhere }),
       client.invoice.aggregate({
@@ -1763,7 +1792,11 @@ export class FinanceService {
         overdueAmount: balance(overdueSum._sum),
         overdueCount: overdueSum._count,
       },
-      items: items.map((invoice) => this.serializeInvoice(invoice, today)),
+      items: items.map((invoice) => ({
+        ...this.serializeInvoice(invoice, today),
+        // For the manual reminder link on this list only.
+        residentPhone: invoice.resident.phone,
+      })),
       total,
       page,
       limit,
@@ -1777,6 +1810,7 @@ export class FinanceService {
    * invoiced   = sum of non-draft, non-cancelled invoices whose period starts in the month
    * collected  = sum of payments received in the month that have not been reversed
    *              (cash view, any invoice period; a reversal removes it from its original month)
+   * waived     = discounts and waivers applied to that month's invoices
    * outstanding/overdue = unpaid balance on that month's invoices (overdue: due date passed)
    */
   async monthlyReport(organizationId: string, query: Record<string, unknown>) {
@@ -1799,7 +1833,7 @@ export class FinanceService {
           const [invoiced, collected, overdue] = await Promise.all([
             this.prisma.db.invoice.aggregate({
               where: billed,
-              _sum: { amount: true, paidAmount: true },
+              _sum: { amount: true, paidAmount: true, adjustmentTotal: true },
               _count: true,
             }),
             this.prisma.db.payment.aggregate({
@@ -1821,6 +1855,8 @@ export class FinanceService {
             month: period.month,
             invoiced: formatMoney(invoicedTotal),
             collected: formatMoney(collected._sum.amount ?? zero),
+            // Credits are stored negative; paid_amount already includes them.
+            waived: formatMoney(zero.minus(invoiced._sum.adjustmentTotal ?? zero)),
             outstanding: formatMoney(invoicedTotal.minus(invoiced._sum.paidAmount ?? zero)),
             overdue: formatMoney(
               (overdue._sum.amount ?? zero).minus(overdue._sum.paidAmount ?? zero),

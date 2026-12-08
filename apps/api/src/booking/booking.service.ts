@@ -1,4 +1,5 @@
 import type { AuthenticatedContext } from '../auth/auth.types.js';
+import { DEFAULT_DUE_DAY } from '../finance/finance.util.js';
 import { depositMoney, totalsMatch, ledgerTotals } from '../finance/deposit.rules.js';
 import { parseMonthlyPrice } from './booking.input.js';
 import { acknowledgeHeldDeposit } from '../common/deposit-pending.js';
@@ -159,9 +160,19 @@ export class BookingService {
       throw new BadRequestException(
         'Historical arrears remain unresolved: verified zero or a reconciled external-ledger reference and as-of date is required',
       );
+    // Optional; omitted means the 5th, which is also what earlier setups without the key mean.
+    const rentDueDay = input.rentDueDay ?? DEFAULT_DUE_DAY;
+    if (
+      typeof rentDueDay !== 'number' ||
+      !Number.isInteger(rentDueDay) ||
+      rentDueDay < 1 ||
+      rentDueDay > 28
+    )
+      throw new BadRequestException('rentDueDay must be a whole number from 1 to 28');
     const request = {
       monthlyRent,
       billingFromMonth,
+      rentDueDay,
       ...amounts,
       historicalArrearsVerified: true,
       arrearsReference,
@@ -180,8 +191,11 @@ export class BookingService {
         if (JSON.stringify(booking.financialSetup) === JSON.stringify(request)) return booking;
         // JSONB key order is not stable; compare named values, never overwrite a completed setup.
         const previous = booking.financialSetup as Record<string, unknown> | null;
-        if (previous && Object.entries(request).every(([k, v]) => previous[k] === v))
-          return booking;
+        const saved: Record<string, unknown> | null = previous && {
+          rentDueDay: DEFAULT_DUE_DAY,
+          ...previous,
+        };
+        if (saved && Object.entries(request).every(([k, v]) => saved[k] === v)) return booking;
         throw new ConflictException(
           'Financial setup already completed; changed terms require the existing correction workflow',
         );

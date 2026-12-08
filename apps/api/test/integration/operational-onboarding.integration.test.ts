@@ -385,3 +385,165 @@ test('operational admission, concurrency, no financial fiction, OTP, notice, sam
     await app.close();
   }
 });
+
+test('financial activation: sheet dry run and apply, no invoices, per-resident due day, waivers, isolation', async () => {
+  const importerPath = '../../../../scripts/ops/existing-resident-onboarding.mjs';
+  const sheetPath = '../../../../scripts/ops/financial-setup-import.mjs';
+  const { ApiClient } = await import(importerPath);
+  const sheet = await import(sheetPath);
+  const hash = await hashTestPassword();
+  const org = await seedBillingOrg();
+  const other = await seedBillingOrg();
+  const beds: Record<string, string> = { A: randomUUID(), B: randomUUID(), C: randomUUID() };
+  for (const [label, id] of Object.entries(beds))
+    await sql(
+      'INSERT INTO beds(id,organization_id,property_id,room_id,label,updated_at) VALUES($1,$2,$3,$4,$5,now())',
+      [id, org.orgId, org.propertyId, org.roomId, label],
+    );
+  for (const o of [org, other])
+    await sql('UPDATE users SET password_hash=$1 WHERE id=$2', [hash, o.userId]);
+  const app = await NestFactory.create(AppModule, { logger: false });
+  configureApp(app, loadRuntimeConfig());
+  await app.listen(0, '127.0.0.1');
+  const url = `http://127.0.0.1:${app.getHttpServer().address().port}/api/v1`;
+  const signIn = async (o: typeof org) => {
+    const api = new ApiClient({ api: url, origin: 'http://localhost:5173' });
+    const context = await api.context({
+      email: `bill-${o.userId}@nook.test.invalid`,
+      password: TEST_PASSWORD,
+    });
+    return { api, context };
+  };
+  const count = async (table: string) =>
+    Number(
+      (await sql(`SELECT count(*) n FROM ${table} WHERE organization_id=$1`, [org.orgId]))[0].n,
+    );
+  try {
+    const { api, context } = await signIn(org);
+    const http = request(app.getHttpServer());
+    const headers = {
+      Origin: 'http://localhost:5173',
+      Cookie: [...api.cookies].map(([k, v]: any) => `${k}=${v}`).join('; '),
+      'X-CSRF-Token': api.csrf,
+    };
+    const post = async (path: string, body: object) =>
+      (await http.post(`/api/v1${path}`).set(headers).send(body).expect(201)).body;
+    const today = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+    const month = today.slice(0, 7);
+    const next = new Date(`${month}-01T00:00:00Z`);
+    next.setUTCMonth(next.getUTCMonth() + 1);
+    const billing = next.toISOString().slice(0, 7);
+
+    const rows: Record<string, string>[] = [];
+    for (const [index, label] of ['A', 'B', 'C'].entries()) {
+      const resident = await post('/residents', {
+        firstName: 'Synthetic',
+        lastName: label,
+        phone: `999300000${index}`,
+      });
+      const booking = await post('/bookings', {
+        residentId: resident.id,
+        bedId: beds[label],
+        startDate: '2025-06-01',
+        financialSetupPending: true,
+      });
+      const admission = await post('/admissions', {
+        bookingId: booking.id,
+        admissionDate: '2025-06-01',
+        propertyId: org.propertyId,
+        roomId: org.roomId,
+      });
+      await http
+        .put(`/api/v1/admissions/${admission.id}`)
+        .set(headers)
+        .send({ status: 'ADMITTED' })
+        .expect(200);
+      await post('/check-ins', { admissionId: admission.id });
+      rows.push({
+        ...Object.fromEntries(sheet.COLUMNS.map((name: string) => [name, ''])),
+        booking_id: booking.id,
+        resident_id: resident.id,
+        resident_name: `Synthetic ${label}`,
+        floor: 'F',
+        room: 'R',
+        bed: label,
+      });
+    }
+    const filled = {
+      monthly_rent: '7000',
+      deposit_required: '10000',
+      opening_dues: '0',
+      opening_balance_date: today,
+      first_billing_month: billing,
+      no_rent_collected_from_first_month: 'YES',
+    };
+    // A holds part of a deposit and is due on the 10th; B holds none; C is left unknown.
+    Object.assign(rows[0]!, filled, { deposit_held: '4000', rent_due_day: '10' });
+    Object.assign(rows[1]!, filled, { deposit_held: '0' });
+
+    let plan = await sheet.makePlan(api, context, rows);
+    assert.deepEqual(
+      plan.items.map((item: any) => item.state),
+      ['READY', 'READY', 'INCOMPLETE'],
+    );
+    assert.equal(await count('resident_deposits'), 0, 'a dry run writes nothing');
+
+    // Another organization can neither see nor set up these bookings.
+    const foreign = await signIn(other);
+    const foreignPlan = await sheet.makePlan(foreign.api, foreign.context, rows);
+    assert.deepEqual(
+      foreignPlan.items.map((item: any) => item.state),
+      ['MISMATCH', 'MISMATCH', 'INCOMPLETE'],
+    );
+
+    assert.equal((await sheet.applyPlan(api, plan, rows[0]!.booking_id)).length, 1);
+    plan = await sheet.makePlan(api, context, rows);
+    assert.equal((await sheet.applyPlan(api, plan)).length, 1);
+    plan = await sheet.makePlan(api, context, rows);
+    assert.deepEqual(
+      plan.items.map((item: any) => item.state),
+      ['ALREADY_DONE', 'ALREADY_DONE', 'INCOMPLETE'],
+    );
+    assert.equal((await sheet.applyPlan(api, plan)).length, 0);
+    assert.equal(await count('invoices'), 0);
+    assert.equal(await count('payments'), 0);
+    assert.equal(await count('deposit_transactions'), 1);
+    const pending = await api.get(`/bookings/${rows[2]!.booking_id}`);
+    assert.equal(pending.financialSetupPending, true);
+    assert.equal(pending.monthlyPrice, null);
+
+    // Explicit generation (never automatic): each resident keeps their own due day, once per month.
+    const generated = await post('/finance/invoices/generate-monthly', { month: billing });
+    assert.ok(generated);
+    await post('/finance/invoices/generate-monthly', { month: billing });
+    const drafts = await sql(
+      "SELECT booking_id, to_char(due_date,'DD') d, id FROM invoices WHERE organization_id=$1 ORDER BY d",
+      [org.orgId],
+    );
+    assert.deepEqual(
+      drafts.map((row) => row.d),
+      ['05', '10'],
+    );
+    const tenth = drafts[1]!.id;
+    await http.post(`/api/v1/finance/invoices/${tenth}/issue`).set(headers).send({}).expect(201);
+    assert.equal(
+      (await sql("SELECT to_char(due_date,'DD') d FROM invoices WHERE id=$1", [tenth]))[0]!.d,
+      '10',
+    );
+
+    await post(`/finance/invoices/${tenth}/adjustments`, {
+      amount: '-1500.00',
+      reason: 'Synthetic waiver',
+    });
+    const report = (await api.get(`/finance/reports/monthly?month=${billing}&months=1`)).months[0];
+    assert.deepEqual(
+      [report.invoiced, report.waived, report.outstanding],
+      ['7000.00', '1500.00', '5500.00'],
+    );
+    const outstanding = await api.get('/finance/outstanding');
+    assert.equal(outstanding.items[0].residentPhone, '9993000000');
+    assert.equal((await foreign.api.get('/finance/outstanding')).items.length, 0);
+  } finally {
+    await app.close();
+  }
+});

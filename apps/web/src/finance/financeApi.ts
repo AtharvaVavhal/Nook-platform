@@ -102,7 +102,7 @@ export interface Paged<T> {
   totalPages: number;
 }
 
-export interface OutstandingData extends Paged<Invoice> {
+export interface OutstandingData extends Paged<Invoice & { residentPhone?: string | null }> {
   totals: {
     outstandingAmount: string;
     outstandingCount: number;
@@ -115,6 +115,7 @@ export interface MonthReport {
   month: string;
   invoiced: string;
   collected: string;
+  waived?: string;
   outstanding: string;
   overdue: string;
   invoiceCount: number;
