@@ -136,7 +136,7 @@ export function FinancialSetup({ bookingId, onDone }: { bookingId: string; onDon
           </div>
         </>
       ) : (
-        <form className="fin-form" onSubmit={review} noValidate>
+        <form className="fin-form fin-setup" onSubmit={review} noValidate>
           <Field label="Monthly rent (₹)" error={errors.monthlyRent}>
             {amount('monthlyRent')}
           </Field>

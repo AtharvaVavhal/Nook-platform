@@ -538,3 +538,16 @@
 .fin-warning p {
   margin: 6px 0 0;
 }
+
+/* Space between fields, so an error message reads as belonging to the field above it. */
+.fin-setup {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 16px;
+  max-width: 560px;
+}
+
+.fin-setup > button {
+  align-self: flex-start;
+}
