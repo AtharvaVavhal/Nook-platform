@@ -2,6 +2,7 @@
 // The organization is never sent from the browser: the server derives it from the session.
 import { API_BASE, csrf, notifyPasswordChangeRequired, notifyUnauthorized } from '../apiConfig';
 import type { PhotoStatus } from './photoStatus';
+import type { OnboardingStatus } from './onboardingTracker';
 import {
   accessFailureMessage,
   isPasswordChangeRequired,
@@ -352,6 +353,19 @@ export interface Resident {
   /** Returned by the API as part of the resident record. */
   documentUrl?: string | null;
   status: 'ACTIVE' | 'INACTIVE' | 'ARCHIVED';
+  /** Onboarding tracker fields, returned by the residents list. */
+  onboardingStatus?: OnboardingStatus;
+  onboardingStep?: number | null;
+  onboardingCompletedAt?: string | null;
+  propertyName?: string | null;
+  floorLabel?: string | null;
+}
+export interface OnboardingSummary {
+  eligible: number;
+  notStarted: number;
+  inProgress: number;
+  completed: number;
+  completionPercent: number;
 }
 export type SectionStatus = 'NOT_PROVIDED' | 'SUBMITTED' | 'VERIFIED';
 export interface OnboardingContact {
@@ -773,8 +787,19 @@ export const opsApi = {
       request<{ id: string }>('POST', '/transfers', body, { 'Idempotency-Key': key }),
   },
   residents: {
-    list: (p: { search?: string; status?: string; page?: number; limit?: number }) =>
-      request<Paged<Resident>>('GET', `/residents${qs(p)}`),
+    list: (p: {
+      search?: string;
+      status?: string;
+      page?: number;
+      limit?: number;
+      eligible?: string;
+      onboardingStatus?: string;
+      propertyId?: string;
+      floorId?: string;
+      missingPhoto?: string;
+    }) => request<Paged<Resident>>('GET', `/residents${qs(p)}`),
+    onboardingSummary: (p: { propertyId?: string; floorId?: string }) =>
+      request<OnboardingSummary>('GET', `/residents/onboarding-summary${qs(p)}`),
     get: (id: string) => request<Resident>('GET', `/residents/${id}`),
     create: (body: ResidentInput) => request<Resident>('POST', '/residents', body),
     update: (id: string, body: ResidentInput) => request<Resident>('PUT', `/residents/${id}`, body),

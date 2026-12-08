@@ -546,3 +546,38 @@
   gap: 4px;
   font-size: 0.875rem;
 }
+
+/* Residents page: onboarding tracker */
+.res-progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 0 0 16px;
+  color: var(--color-text-secondary);
+  font-size: 13px;
+}
+.res-progress progress {
+  flex: 1;
+  min-width: 120px;
+  max-width: 320px;
+  height: 8px;
+}
+.res-check {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  font-size: 13px;
+}
+@media (max-width: 720px) {
+  .fin-stats.res-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .res-col-contact {
+    display: none;
+  }
+  .fin-toolbar > * {
+    flex: 1 1 140px;
+  }
+}

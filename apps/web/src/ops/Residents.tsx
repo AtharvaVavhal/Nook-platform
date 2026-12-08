@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react';
-import { EmptyState, ErrorState, LoadingState, Pager, useAsync } from '../finance/shared';
+import { EmptyState, ErrorState, LoadingState, Pager, Stat, useAsync } from '../finance/shared';
 import { Field, FormError, PageHead, Tag, useGuardedAction } from './ui';
 import { opsApi, type Resident, type ResidentInput } from './opsApi';
+import { ONBOARDING_FILTER, onboardingLabel, percentText, stepText } from './onboardingTracker';
 import { correctionsLinks, opsLinks } from './opsRoute';
 import { dateOnly, label, todayDate } from './opsFormat';
 import { ResidentAvatar } from '../components/ResidentAvatar';
@@ -14,10 +15,41 @@ export function ResidentList() {
   const [applied, setApplied] = useState('');
   const [status, setStatus] = useState('');
   const [page, setPage] = useState(1);
+  // Onboarding tracker filters. With none of them set this is the same list as before: every resident.
+  const [eligible, setEligible] = useState(false);
+  const [onboarding, setOnboarding] = useState('');
+  const [propertyId, setPropertyId] = useState('');
+  const [floorId, setFloorId] = useState('');
+  const [missingPhoto, setMissingPhoto] = useState(false);
   const { data, loading, error, reload } = useAsync(
-    () => opsApi.residents.list({ search: applied, status, page, limit: 20 }),
-    [applied, status, page],
+    () =>
+      opsApi.residents.list({
+        search: applied,
+        status,
+        page,
+        limit: 20,
+        ...(eligible ? { eligible: 'true' } : {}),
+        ...(onboarding ? { onboardingStatus: onboarding } : {}),
+        ...(propertyId ? { propertyId } : {}),
+        ...(floorId ? { floorId } : {}),
+        ...(missingPhoto ? { missingPhoto: 'true' } : {}),
+      }),
+    [applied, status, page, eligible, onboarding, propertyId, floorId, missingPhoto],
   );
+  // The cards count eligible residents only and follow property and floor, not the other filters.
+  const summary = useAsync(
+    () => opsApi.residents.onboardingSummary({ propertyId, floorId }),
+    [propertyId, floorId],
+  );
+  const properties = useAsync(() => opsApi.inventory.properties.list(), []);
+  const floors = useAsync(
+    () => (propertyId ? opsApi.inventory.floors.list(propertyId) : Promise.resolve([])),
+    [propertyId],
+  );
+  const filter = (apply: () => void) => {
+    setPage(1);
+    apply();
+  };
   return (
     <section aria-labelledby="res-title">
       <PageHead
@@ -29,6 +61,27 @@ export function ResidentList() {
           </a>
         }
       />
+      {summary.data ? (
+        <>
+          <div
+            className="fin-stats res-stats"
+            aria-label="Onboarding summary, eligible residents only"
+          >
+            <Stat label="Total eligible residents" value={String(summary.data.eligible)} />
+            <Stat label="Not started" value={String(summary.data.notStarted)} />
+            <Stat label="In progress" value={String(summary.data.inProgress)} />
+            <Stat label="Completed" value={String(summary.data.completed)} tone="success" />
+          </div>
+          <p className="res-progress">
+            <span>
+              Onboarding complete: <strong>{percentText(summary.data.completionPercent)}</strong>
+            </span>
+            <progress max={100} value={summary.data.completionPercent} aria-hidden="true" />
+          </p>
+        </>
+      ) : summary.error ? (
+        <ErrorState message={summary.error} onRetry={summary.reload} />
+      ) : null}
       <form
         className="fin-toolbar"
         onSubmit={(e: FormEvent) => {
@@ -60,6 +113,64 @@ export function ResidentList() {
             ))}
           </select>
         </Field>
+        <Field label="Property">
+          <select
+            value={propertyId}
+            onChange={(e) =>
+              filter(() => {
+                setPropertyId(e.target.value);
+                setFloorId('');
+              })
+            }
+          >
+            <option value="">All properties</option>
+            {(properties.data ?? []).map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Floor">
+          <select
+            value={floorId}
+            disabled={!propertyId}
+            onChange={(e) => filter(() => setFloorId(e.target.value))}
+          >
+            <option value="">{propertyId ? 'All floors' : 'Choose a property'}</option>
+            {(floors.data ?? []).map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.label}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <Field label="Onboarding">
+          <select value={onboarding} onChange={(e) => filter(() => setOnboarding(e.target.value))}>
+            <option value="">Any onboarding status</option>
+            {ONBOARDING_FILTER.map(([value, text]) => (
+              <option key={value} value={value}>
+                {text}
+              </option>
+            ))}
+          </select>
+        </Field>
+        <label className="res-check">
+          <input
+            type="checkbox"
+            checked={eligible}
+            onChange={(e) => filter(() => setEligible(e.target.checked))}
+          />
+          Eligible residents only
+        </label>
+        <label className="res-check">
+          <input
+            type="checkbox"
+            checked={missingPhoto}
+            onChange={(e) => filter(() => setMissingPhoto(e.target.checked))}
+          />
+          Missing photograph
+        </label>
         <button type="submit" className="outline-button">
           Search
         </button>
@@ -70,7 +181,7 @@ export function ResidentList() {
         <EmptyState
           title="No residents found"
           hint={
-            applied || status
+            applied || status || eligible || onboarding || propertyId || floorId || missingPhoto
               ? 'Try a different search or filter.'
               : 'Register the first resident to get started.'
           }
@@ -82,10 +193,15 @@ export function ResidentList() {
             <thead>
               <tr>
                 <th>Name</th>
-                <th>Phone</th>
-                <th>E-mail</th>
+                <th className="res-col-contact">Phone</th>
+                <th className="res-col-contact">E-mail</th>
+                <th>Place</th>
+                <th>Onboarding</th>
+                <th>Step</th>
                 <th>Photo</th>
+                <th>Completed</th>
                 <th>Status</th>
+                <th aria-label="Actions" />
               </tr>
             </thead>
             <tbody>
@@ -104,11 +220,20 @@ export function ResidentList() {
                       </a>
                     </span>
                   </td>
-                  <td>{r.phone ?? '—'}</td>
-                  <td>{r.email ?? '—'}</td>
+                  <td className="res-col-contact">{r.phone ?? '—'}</td>
+                  <td className="res-col-contact">{r.email ?? '—'}</td>
+                  <td>{r.propertyName ? `${r.propertyName} · ${r.floorLabel ?? ''}` : '—'}</td>
+                  <td>
+                    <Tag>{onboardingLabel(r.onboardingStatus)}</Tag>
+                  </td>
+                  <td>{r.onboardingStatus === 'IN_PROGRESS' ? stepText(r.onboardingStep) : '—'}</td>
                   <td>{photoTag(r.photoStatus) ? <Tag>{photoTag(r.photoStatus)}</Tag> : '—'}</td>
+                  <td>{r.onboardingCompletedAt ? dateOnly(r.onboardingCompletedAt) : '—'}</td>
                   <td>
                     <Tag>{label(r.status)}</Tag>
+                  </td>
+                  <td>
+                    <a href={opsLinks.resident(r.id)}>View profile</a>
                   </td>
                 </tr>
               ))}

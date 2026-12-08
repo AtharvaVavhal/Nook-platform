@@ -2,7 +2,13 @@ import { ConflictException, Inject, Injectable, NotFoundException } from '@nestj
 import { PrismaService } from '../database/prisma.service.js';
 import { pickResidentFields } from './resident.fields.js';
 import { parsePagination } from '../common/ids.js';
-import { asQuery, queryEnum, queryText } from '../common/input.js';
+import { asQuery, queryEnum, queryText, queryUuid } from '../common/input.js';
+import { activeBedOccupancyWhere, physicalBedId } from '../common/stay-occupancy.js';
+import {
+  completionPercent,
+  onboardingStatus,
+  ONBOARDING_STATUSES,
+} from './onboarding-tracker.rules.js';
 import { CreateResidentDto, UpdateResidentDto } from './resident.dto.js';
 import type { Prisma } from '../generated/client.js';
 import { CorrectionError } from '../corrections/corrections.rules.js';
@@ -35,7 +41,13 @@ export class ResidentService {
     );
     const { page: rawPage, limit: rawLimit } = query;
     const { page, limit } = parsePagination(rawPage, rawLimit);
+    const tracked = queryEnum(query, 'onboardingStatus', ONBOARDING_STATUSES);
+    const eligibleOnly = queryEnum(query, 'eligible', ['true']) === 'true';
+    const missingPhoto = queryEnum(query, 'missingPhoto', ['true']) === 'true';
+    const place = await this.placeWhere(organizationId, query);
     const where: Prisma.ResidentWhereInput = { organizationId };
+    // Every optional filter goes into one AND list, so none can overwrite another (search already uses OR).
+    const and: Prisma.ResidentWhereInput[] = [];
 
     if (search) {
       where.OR = [
@@ -47,6 +59,18 @@ export class ResidentService {
     }
     if (status) where.status = status;
     if (documentVerificationStatus) where.documentVerificationStatus = documentVerificationStatus;
+    const eligible = eligibleWhere(organizationId);
+    if (tracked === 'NOT_APPLICABLE') and.push({ NOT: eligible });
+    // "Eligible only" together with "Not applicable" is a contradiction and matches nobody, as it should.
+    if ((tracked && tracked !== 'NOT_APPLICABLE') || eligibleOnly) and.push(eligible);
+    if (tracked === 'NOT_STARTED') and.push({ portalOnboarding: { is: null } });
+    if (tracked === 'IN_PROGRESS') and.push({ portalOnboarding: { is: { completedAt: null } } });
+    if (tracked === 'COMPLETED')
+      and.push({ portalOnboarding: { is: { completedAt: { not: null } } } });
+    if (missingPhoto)
+      and.push({ OR: [{ photo: { is: null } }, { photo: { is: { removedAt: { not: null } } } }] });
+    if (place) and.push(place);
+    if (and.length) where.AND = and;
 
     const [items, total] = await Promise.all([
       this.prisma.db.resident.findMany({
@@ -57,19 +81,142 @@ export class ResidentService {
         include: {
           photo: { select: { uploadedAt: true, removedAt: true } },
           profile: { select: { guardianConsentRecordedAt: true } },
+          portalOnboarding: { select: { step: true, completedAt: true } },
+          admissions: {
+            where: { organizationId, status: 'ADMITTED' },
+            take: 1,
+            select: { id: true },
+          },
+          portalAccounts: {
+            where: { organizationId, status: 'ACTIVE' },
+            take: 1,
+            select: { id: true },
+          },
         },
       }),
       this.prisma.db.resident.count({ where }),
     ]);
     const policy = await this.photoPolicy(organizationId);
+    const places = await this.currentPlaces(
+      organizationId,
+      items.map((r) => r.id),
+    );
 
     return {
-      items: items.map((row) => withPhotoStatus(withPhotoFlag(row), policy)),
+      items: items.map((row) => {
+        const { portalOnboarding, admissions, portalAccounts, ...rest } = row;
+        const isEligible =
+          rest.status === 'ACTIVE' && admissions.length > 0 && portalAccounts.length > 0;
+        const state = onboardingStatus(isEligible, portalOnboarding);
+        const placeOf = places.get(row.id);
+        return {
+          ...withPhotoStatus(withPhotoFlag(rest), policy),
+          onboardingStatus: state,
+          onboardingStep: state === 'IN_PROGRESS' ? (portalOnboarding?.step ?? null) : null,
+          onboardingCompletedAt: portalOnboarding?.completedAt?.toISOString() ?? null,
+          propertyName: placeOf?.propertyName ?? null,
+          floorLabel: placeOf?.floorLabel ?? null,
+        };
+      }),
       total,
       page,
       limit,
       totalPages: Math.ceil(total / limit),
     };
+  }
+
+  /** Counts for the tracker cards: eligible residents only, optionally within one property or floor. */
+  async onboardingSummary(organizationId: string, rawQuery: unknown) {
+    const query = asQuery(rawQuery);
+    const place = await this.placeWhere(organizationId, query);
+    const base: Prisma.ResidentWhereInput = {
+      AND: [eligibleWhere(organizationId), ...(place ? [place] : [])],
+    };
+    const db = this.prisma.db.resident;
+    const [eligible, completed, inProgress] = await Promise.all([
+      db.count({ where: base }),
+      db.count({
+        where: { AND: [base, { portalOnboarding: { is: { completedAt: { not: null } } } }] },
+      }),
+      db.count({ where: { AND: [base, { portalOnboarding: { is: { completedAt: null } } }] } }),
+    ]);
+    return {
+      eligible,
+      notStarted: eligible - completed - inProgress,
+      inProgress,
+      completed,
+      completionPercent: completionPercent(completed, eligible),
+    };
+  }
+
+  /**
+   * Residents whose current (physical, transfer-aware) bed is in the chosen property or floor, by the same rule the layout and
+   * dashboard use. Null when no place filter was given. A property or floor of another organization matches no bed.
+   */
+  private async placeWhere(
+    organizationId: string,
+    query: ReturnType<typeof asQuery>,
+  ): Promise<Prisma.ResidentWhereInput | null> {
+    const propertyId = queryUuid(query, 'propertyId');
+    const floorId = queryUuid(query, 'floorId');
+    if (!propertyId && !floorId) return null;
+    const beds = await this.prisma.db.bed.findMany({
+      where: {
+        organizationId,
+        ...(propertyId ? { propertyId } : {}),
+        ...(floorId ? { room: { floorId } } : {}),
+      },
+      select: { id: true },
+    });
+    return {
+      checkIns: {
+        some: activeBedOccupancyWhere(
+          organizationId,
+          beds.map((b) => b.id),
+        ),
+      },
+    };
+  }
+
+  /** Property and floor of each listed resident's current bed: two queries for the whole page, no per-row lookups. */
+  private async currentPlaces(organizationId: string, residentIds: string[]) {
+    const out = new Map<string, { propertyName: string; floorLabel: string }>();
+    if (!residentIds.length) return out;
+    const db = this.prisma.db;
+    const stays = await db.checkIn.findMany({
+      where: { organizationId, status: 'ACTIVE', checkOut: null, residentId: { in: residentIds } },
+      select: {
+        residentId: true,
+        bedId: true,
+        booking: {
+          select: { effectiveAssignments: { select: { bedId: true, status: true, endAt: true } } },
+        },
+      },
+    });
+    const bedOf = new Map<string, string>();
+    for (const stay of stays) {
+      try {
+        bedOf.set(stay.residentId, physicalBedId(stay));
+      } catch {
+        bedOf.set(stay.residentId, stay.bedId); // inconsistent history: show the recorded bed, never fail the page
+      }
+    }
+    const beds = await db.bed.findMany({
+      where: { organizationId, id: { in: [...new Set(bedOf.values())] } },
+      select: {
+        id: true,
+        room: {
+          select: { floor: { select: { label: true, property: { select: { name: true } } } } },
+        },
+      },
+    });
+    const byBed = new Map(beds.map((b) => [b.id, b.room.floor]));
+    for (const [residentId, bedId] of bedOf) {
+      const floor = byBed.get(bedId);
+      if (floor)
+        out.set(residentId, { propertyName: floor.property.name, floorLabel: floor.label });
+    }
+    return out;
   }
 
   /** The resident as the owner portal shows it: the record plus whether a photograph exists (never the image or its location). */
@@ -182,6 +329,15 @@ export class ResidentService {
       return archived;
     });
   }
+}
+
+/** Same three conditions as the resident onboarding flow (`eligible()` in onboarding.service.ts). */
+function eligibleWhere(organizationId: string): Prisma.ResidentWhereInput {
+  return {
+    status: 'ACTIVE',
+    admissions: { some: { organizationId, status: 'ADMITTED' } },
+    portalAccounts: { some: { organizationId, status: 'ACTIVE' } },
+  };
 }
 
 /**
