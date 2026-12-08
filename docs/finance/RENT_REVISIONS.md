@@ -21,11 +21,29 @@ activation or production rent revision is authorized by this approval; each need
 
 ## Production release (each step needs authorization)
 
-Preconditions, all passed: one scheduled backup restored; a fresh manual backup restored twice; the migration rehearsed
-on a restored copy.
+None of this has been done. Financial corrections stay disabled and billing stays off.
 
-Order: backup, migration, `grants.sql`, `verify_privileges.sql`, update `BACKUP_EXPECTED_MIGRATIONS_SHA256`, API, staff
-portal, resident portal. Grants and the backup guard must be done before the next nightly backup.
+Before the migration, all of these must pass:
+
+1. One backup made by the schedule is retrieved and restored.
+2. A fresh manual backup is restored twice, the second time compared with `scripts/ops/restore-verify.sql`.
+3. The migration is rehearsed on that restored copy: `grants.sql`, no rows from `verify_privileges.sql`, no violations
+   from `docs/release/restore-acl-verification.sql`, and no change to existing rows.
+4. The backup job's current schedule, restart policy, storage, recipients and other settings are recorded.
+
+Release order, started early enough to finish before the next scheduled backup:
+
+1. Fresh backup and a record of production row counts and totals.
+2. Migration, `grants.sql`, then `verify_privileges.sql` (no rows).
+3. Confirm existing rows and totals are unchanged.
+4. Deploy the backup job from the release commit. It carries its own copy of `verify_privileges.sql`; the old copy
+   rejects the new append-only table, so without this step every later backup fails.
+5. Update the migration guard, `BACKUP_EXPECTED_MIGRATIONS_SHA256`, to the new ledger. A failed backup run between
+   steps 4 and 5 is expected; the guard is never removed or bypassed.
+6. Confirm one backup succeeds, and that the schedule and the other recorded settings are unchanged.
+7. Retrieve and restore a backup that the job made after the migration. A manual backup does not replace this.
+8. API, staff portal, resident portal.
+9. Confirm that the next scheduled backup succeeds.
 
 ## Rollback limits
 

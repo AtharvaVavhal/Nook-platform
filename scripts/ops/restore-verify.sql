@@ -31,19 +31,30 @@ SELECT 'column', c.relname,
 
 SELECT 'index', indexname, md5(indexdef) FROM pg_indexes WHERE schemaname = 'public';
 
--- pg_dump/restore flattens the first nested AND group in this historical CHECK. Canonicalize only
--- that exact equivalent spelling (including its original bounds); preserve every other token so a
--- changed bound, arithmetic operator, OR, dropped clause or any other constraint still differs.
-SELECT 'constraint', conrelid::regclass::text || '.' || conname,
-       md5(CASE WHEN conrelid = to_regclass('public.resident_deposits') AND conname = 'resident_deposits_money_valid'
-         THEN replace(pg_get_constraintdef(oid),
-           'CHECK ((((required_amount >= (0)::numeric) AND (required_amount <= 9999999999.99)) AND ',
-           'CHECK (((required_amount >= (0)::numeric) AND (required_amount <= 9999999999.99) AND ')
-         ELSE pg_get_constraintdef(oid) END)
-  FROM pg_constraint
- WHERE connamespace = 'public'::regnamespace;
+-- pg_dump/restore flattens the first nested AND group of a CHECK written with BETWEEN. Canonicalize only these exact
+-- equivalent spellings (including their original bounds); preserve every other token so a changed bound, arithmetic
+-- operator, OR, dropped clause or any other constraint still differs. restore-acl-verification.validate.sh restores a
+-- copy of the migrated schema in CI and fails if a new constraint needs an entry here.
+WITH equivalent(relation, name, original, restored) AS (VALUES
+  ('public.resident_deposits', 'resident_deposits_money_valid',
+   'CHECK ((((required_amount >= (0)::numeric) AND (required_amount <= 9999999999.99)) AND ',
+   'CHECK (((required_amount >= (0)::numeric) AND (required_amount <= 9999999999.99) AND '),
+  ('public.resident_onboardings', 'resident_onboardings_progress_check',
+   'CHECK ((((step >= 0) AND (step <= 7)) AND ',
+   'CHECK (((step >= 0) AND (step <= 7) AND '),
+  ('public.resident_photos', 'resident_photos_size_check',
+   'CHECK ((((bytes >= 1) AND (bytes <= 512000)) AND ',
+   'CHECK (((bytes >= 1) AND (bytes <= 512000) AND ')
+)
+SELECT 'constraint', k.conrelid::regclass::text || '.' || k.conname,
+       md5(CASE WHEN e.name IS NULL THEN pg_get_constraintdef(k.oid)
+                ELSE replace(pg_get_constraintdef(k.oid), e.original, e.restored) END)
+  FROM pg_constraint k
+  LEFT JOIN equivalent e ON k.conrelid = to_regclass(e.relation) AND k.conname = e.name
+ WHERE k.connamespace = 'public'::regnamespace;
 
-SELECT 'trigger', tgrelid::regclass::text || '.' || tgname, md5(pg_get_triggerdef(oid))
+-- the definition text does not say whether a trigger is enabled, so the state is part of the fact
+SELECT 'trigger', tgrelid::regclass::text || '.' || tgname, md5(tgenabled::text || pg_get_triggerdef(oid))
   FROM pg_trigger
  WHERE NOT tgisinternal AND tgrelid IN (SELECT oid FROM pg_class WHERE relnamespace = 'public'::regnamespace);
 
