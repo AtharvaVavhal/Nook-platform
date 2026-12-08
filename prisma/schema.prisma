@@ -195,22 +195,24 @@ model User {
   invoiceAdjustments         InvoiceAdjustment[]
   invoiceVoids               InvoiceVoid[]
   residentAccountsCreated    ResidentAccount[]
+  priceRevisions             BookingPriceRevision[]      @relation("PriceRevisionCreator")
 
   @@map("users")
 }
 
 model Membership {
-  depositTransactions DepositTransaction[] @relation("DepositMembership")
-  id                  String               @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId      String               @map("organization_id") @db.Uuid
-  userId              String               @map("user_id") @db.Uuid
+  depositTransactions DepositTransaction[]   @relation("DepositMembership")
+  id                  String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId      String                 @map("organization_id") @db.Uuid
+  userId              String                 @map("user_id") @db.Uuid
   role                MembershipRole
-  status              MembershipStatus     @default(ACTIVE)
-  createdAt           DateTime             @default(now()) @map("created_at") @db.Timestamptz(6)
-  revokedAt           DateTime?            @map("revoked_at") @db.Timestamptz(6)
-  organization        Organization         @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  user                User                 @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  status              MembershipStatus       @default(ACTIVE)
+  createdAt           DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  revokedAt           DateTime?              @map("revoked_at") @db.Timestamptz(6)
+  organization        Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  user                User                   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   sessions            Session[]
+  priceRevisions      BookingPriceRevision[] @relation("PriceRevisionMembership")
 
   @@unique([organizationId, userId])
   @@index([userId])
@@ -418,11 +420,33 @@ model Booking {
   checkIns               CheckIn[]
   checkOuts              CheckOut[]
   invoices               Invoice[]
+  priceRevisions         BookingPriceRevision[]
 
   @@unique([id, organizationId])
   @@index([organizationId, status])
   @@index([bedId, startDate, endDate])
   @@map("bookings")
+}
+
+/// Append-only price changes; Booking.monthlyPrice stays the agreed price. Checks and triggers are SQL-owned.
+model BookingPriceRevision {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId  String     @map("organization_id") @db.Uuid
+  bookingId       String     @map("booking_id") @db.Uuid
+  revisionNo      Int        @map("revision_no")
+  effectiveMonth  DateTime   @map("effective_month") @db.Date
+  monthlyPrice    Decimal    @map("monthly_price") @db.Decimal(10, 2)
+  previousPrice   Decimal    @map("previous_price") @db.Decimal(10, 2)
+  reason          String
+  createdByUserId String     @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  booking         Booking    @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  createdBy       User       @relation("PriceRevisionCreator", fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  membership      Membership @relation("PriceRevisionMembership", fields: [organizationId, createdByUserId], references: [organizationId, userId], onDelete: Restrict, onUpdate: Restrict, map: "booking_price_revisions_member_fkey")
+
+  @@unique([bookingId, revisionNo])
+  @@index([organizationId, bookingId])
+  @@map("booking_price_revisions")
 }
 
 // Security deposit v1: separate from invoice/payment accounting. Bounds and append-only history are SQL-owned.

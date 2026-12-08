@@ -36,6 +36,7 @@ FILES = [
     "docs/resident-portal/FIRST_LOGIN_ONBOARDING.md",
     "docs/resident-portal/ONBOARDING_V2.md",
     "docs/ops/OPERATIONAL_ONBOARDING.md",
+    "docs/finance/RENT_REVISIONS.md",
     "docs/designer/HOSTEL_DESIGNER.md",
     "docs/platform/SUPERADMIN_PHASE1.md",
     "docs/platform/SUPERADMIN_PHASE2.md",

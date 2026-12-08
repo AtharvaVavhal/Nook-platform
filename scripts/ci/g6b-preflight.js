@@ -356,6 +356,7 @@ export const APPEND_ONLY_RUNTIME_TABLES = Object.freeze([
   'correction_command_receipts',
   'correction_finance_links',
   'deposit_transactions',
+  'booking_price_revisions',
 ]);
 
 export function verifyPrivileges(f, role, phase = 'after') {

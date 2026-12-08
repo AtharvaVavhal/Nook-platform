@@ -21,7 +21,7 @@ docker exec -i $N psql -U $MIG -d $DB -X -q -v ON_ERROR_STOP=1 -c "REVOKE ALL ON
 n=0; for f in $(ls -d $ROOT/prisma/migrations/*/ | sort); do n=$((n+1)); docker exec -i $N psql -U $MIG -d $DB -X -q -v ON_ERROR_STOP=1 -f - < $f/migration.sql >/dev/null 2>$SP/mig-err.txt || { echo "migration failed: $f"; head -3 $SP/mig-err.txt; exit 1; }; done
 echo "migrations applied: $n"
 # --- runtime grants exactly as the CI harness does
-APPEND="audit_events invoice_voids correction_command_receipts transfers transfer_command_receipts stay_assignment_replacements transfer_finance_reviews transfer_finance_resolutions correction_finance_links deposit_transactions"
+APPEND="audit_events invoice_voids correction_command_receipts transfers transfer_command_receipts stay_assignment_replacements transfer_finance_reviews transfer_finance_resolutions correction_finance_links deposit_transactions booking_price_revisions"
 for t in $(docker exec -i $N psql -U $MIG -d $DB -At -c "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'"); do
   if echo " $APPEND " | grep -q " $t "; then P="SELECT, INSERT"; else P="SELECT, INSERT, UPDATE"; fi
   docker exec -i $N psql -U $MIG -d $DB -X -q -v ON_ERROR_STOP=1 -c "GRANT $P ON public.\"$t\" TO $RT" || exit 1

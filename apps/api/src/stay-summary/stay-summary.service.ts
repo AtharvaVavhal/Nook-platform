@@ -3,6 +3,30 @@ import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/client.js';
 import { istDateOf, todayIst } from '../common/time.js';
 import { FinanceService } from '../finance/finance.service.js';
+import {
+  currentMonth,
+  monthOf,
+  rentForMonth,
+  upcomingRent,
+  RENT_CHANGE_SELECT,
+  type RentChange,
+} from '../finance/price.rules.js';
+
+/** The rent that applies now (or when the stay starts) and the changes scheduled after it. */
+function rentTerms(booking: {
+  startDate: Date;
+  monthlyPrice: Prisma.Decimal | null;
+  priceRevisions?: RentChange[];
+}) {
+  const now = currentMonth();
+  const start = monthOf(istDateOf(booking.startDate));
+  const month = start > now ? start : now;
+  const changes = booking.priceRevisions ?? [];
+  return {
+    monthlyPrice: rentForMonth(booking.monthlyPrice, changes, month)?.toString() ?? null,
+    upcomingRent: upcomingRent(booking.monthlyPrice, changes, month),
+  };
+}
 
 interface CheckInWithRelations {
   id: string;
@@ -23,6 +47,7 @@ interface CheckInWithRelations {
     startDate: Date;
     endDate: Date | null;
     monthlyPrice: Prisma.Decimal | null;
+    priceRevisions?: RentChange[];
     status: string;
     paymentStatus: string;
     bed: {
@@ -63,6 +88,7 @@ interface BookingWithRelations {
   startDate: Date;
   endDate: Date | null;
   monthlyPrice: Prisma.Decimal | null;
+  priceRevisions?: RentChange[];
   status: string;
   paymentStatus: string;
   bedId: string;
@@ -103,6 +129,7 @@ export interface StaySummaryCurrentStay {
     startDate: string;
     endDate: string | null;
     monthlyPrice: string | null;
+    upcomingRent: Array<{ effectiveMonth: string; amount: string }>;
     status: string;
     paymentStatus: string;
     extensions: StaySummaryExtension[];
@@ -194,6 +221,7 @@ export class StaySummaryService {
           include: {
             booking: {
               include: {
+                priceRevisions: { select: RENT_CHANGE_SELECT },
                 effectiveAssignments: {
                   where: { organizationId },
                   include: {
@@ -258,7 +286,7 @@ export class StaySummaryService {
                 '',
               startDate: booking.startDate.toISOString(),
               endDate: booking.endDate?.toISOString() ?? null,
-              monthlyPrice: booking.monthlyPrice?.toString() ?? null,
+              ...rentTerms(booking),
               status: booking.status,
               paymentStatus: booking.paymentStatus,
               extensions: await this.extensionsOf(tx, organizationId, booking.id),
@@ -299,6 +327,7 @@ export class StaySummaryService {
             ...(activeBookingId ? { id: { not: activeBookingId } } : {}),
           },
           include: {
+            priceRevisions: { select: RENT_CHANGE_SELECT },
             bed: {
               include: {
                 room: {
@@ -365,7 +394,7 @@ export class StaySummaryService {
                 propertyName: booking.bed?.room?.floor?.property?.name ?? '',
                 startDate: booking.startDate.toISOString(),
                 endDate: booking.endDate?.toISOString() ?? null,
-                monthlyPrice: booking.monthlyPrice?.toString() ?? null,
+                ...rentTerms(booking),
                 status: booking.status,
                 paymentStatus: booking.paymentStatus,
                 extensions: await this.extensionsOf(tx, organizationId, booking.id),

@@ -249,6 +249,7 @@ export type UserWhereInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentListRelationFilter
   invoiceVoids?: Prisma.InvoiceVoidListRelationFilter
   residentAccountsCreated?: Prisma.ResidentAccountListRelationFilter
+  priceRevisions?: Prisma.BookingPriceRevisionListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -282,6 +283,7 @@ export type UserOrderByWithRelationInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentOrderByRelationAggregateInput
   invoiceVoids?: Prisma.InvoiceVoidOrderByRelationAggregateInput
   residentAccountsCreated?: Prisma.ResidentAccountOrderByRelationAggregateInput
+  priceRevisions?: Prisma.BookingPriceRevisionOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -318,6 +320,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   invoiceAdjustments?: Prisma.InvoiceAdjustmentListRelationFilter
   invoiceVoids?: Prisma.InvoiceVoidListRelationFilter
   residentAccountsCreated?: Prisma.ResidentAccountListRelationFilter
+  priceRevisions?: Prisma.BookingPriceRevisionListRelationFilter
 }, "id" | "loginIdentifier">
 
 export type UserOrderByWithAggregationInput = {
@@ -385,6 +388,7 @@ export type UserCreateInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -418,6 +422,7 @@ export type UserUncheckedCreateInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUpdateInput = {
@@ -451,6 +456,7 @@ export type UserUpdateInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -484,6 +490,7 @@ export type UserUncheckedUpdateInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -626,6 +633,20 @@ export type UserUpdateOneWithoutAuditEventsNestedInput = {
   delete?: Prisma.UserWhereInput | boolean
   connect?: Prisma.UserWhereUniqueInput
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditEventsInput, Prisma.UserUpdateWithoutAuditEventsInput>, Prisma.UserUncheckedUpdateWithoutAuditEventsInput>
+}
+
+export type UserCreateNestedOneWithoutPriceRevisionsInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPriceRevisionsInput, Prisma.UserUncheckedCreateWithoutPriceRevisionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPriceRevisionsInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneRequiredWithoutPriceRevisionsNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutPriceRevisionsInput, Prisma.UserUncheckedCreateWithoutPriceRevisionsInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutPriceRevisionsInput
+  upsert?: Prisma.UserUpsertWithoutPriceRevisionsInput
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutPriceRevisionsInput, Prisma.UserUpdateWithoutPriceRevisionsInput>, Prisma.UserUncheckedUpdateWithoutPriceRevisionsInput>
 }
 
 export type UserCreateNestedOneWithoutVacatingNoticesWaivedInput = {
@@ -892,6 +913,7 @@ export type UserCreateWithoutMembershipsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutMembershipsInput = {
@@ -924,6 +946,7 @@ export type UserUncheckedCreateWithoutMembershipsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutMembershipsInput = {
@@ -972,6 +995,7 @@ export type UserUpdateWithoutMembershipsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutMembershipsInput = {
@@ -1004,6 +1028,7 @@ export type UserUncheckedUpdateWithoutMembershipsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutSessionsInput = {
@@ -1036,6 +1061,7 @@ export type UserCreateWithoutSessionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutSessionsInput = {
@@ -1068,6 +1094,7 @@ export type UserUncheckedCreateWithoutSessionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutSessionsInput = {
@@ -1116,6 +1143,7 @@ export type UserUpdateWithoutSessionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutSessionsInput = {
@@ -1148,6 +1176,7 @@ export type UserUncheckedUpdateWithoutSessionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAuditEventsInput = {
@@ -1180,6 +1209,7 @@ export type UserCreateWithoutAuditEventsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAuditEventsInput = {
@@ -1212,6 +1242,7 @@ export type UserUncheckedCreateWithoutAuditEventsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAuditEventsInput = {
@@ -1260,6 +1291,7 @@ export type UserUpdateWithoutAuditEventsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditEventsInput = {
@@ -1287,6 +1319,155 @@ export type UserUncheckedUpdateWithoutAuditEventsInput = {
   transfers?: Prisma.TransferUncheckedUpdateManyWithoutActorNestedInput
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedUpdateManyWithoutUserNestedInput
+  paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserCreateWithoutPriceRevisionsInput = {
+  id?: string
+  loginIdentifier: string
+  passwordHash: string
+  displayName: string
+  status?: $Enums.UserStatus
+  passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutPerformerInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutActorInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewCreateNestedManyWithoutRequesterInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionCreateNestedManyWithoutActorInput
+  correctionsRequested?: Prisma.CorrectionProposalCreateNestedManyWithoutRequesterInput
+  correctionsDecided?: Prisma.CorrectionProposalCreateNestedManyWithoutDeciderInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptCreateNestedManyWithoutActorInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutResolverInput
+  vacatingNoticesWaived?: Prisma.VacatingNoticeCreateNestedManyWithoutWaiverActorInput
+  vacatingNoticesEntered?: Prisma.VacatingNoticeCreateNestedManyWithoutEnteredByUserInput
+  transfers?: Prisma.TransferCreateNestedManyWithoutActorInput
+  memberships?: Prisma.MembershipCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutActorInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpCreateNestedManyWithoutUserInput
+  paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
+  invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserUncheckedCreateWithoutPriceRevisionsInput = {
+  id?: string
+  loginIdentifier: string
+  passwordHash: string
+  displayName: string
+  status?: $Enums.UserStatus
+  passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutPerformerInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutActorInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutRequesterInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedCreateNestedManyWithoutActorInput
+  correctionsRequested?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutRequesterInput
+  correctionsDecided?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutDeciderInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedCreateNestedManyWithoutActorInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutResolverInput
+  vacatingNoticesWaived?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutWaiverActorInput
+  vacatingNoticesEntered?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutEnteredByUserInput
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutActorInput
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutUserInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutUserInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutActorInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedCreateNestedManyWithoutUserInput
+  paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+}
+
+export type UserCreateOrConnectWithoutPriceRevisionsInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutPriceRevisionsInput, Prisma.UserUncheckedCreateWithoutPriceRevisionsInput>
+}
+
+export type UserUpsertWithoutPriceRevisionsInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutPriceRevisionsInput, Prisma.UserUncheckedUpdateWithoutPriceRevisionsInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutPriceRevisionsInput, Prisma.UserUncheckedCreateWithoutPriceRevisionsInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutPriceRevisionsInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutPriceRevisionsInput, Prisma.UserUncheckedUpdateWithoutPriceRevisionsInput>
+}
+
+export type UserUpdateWithoutPriceRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  loginIdentifier?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutPerformerNestedInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutActorNestedInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewUpdateManyWithoutRequesterNestedInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionUpdateManyWithoutActorNestedInput
+  correctionsRequested?: Prisma.CorrectionProposalUpdateManyWithoutRequesterNestedInput
+  correctionsDecided?: Prisma.CorrectionProposalUpdateManyWithoutDeciderNestedInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUpdateManyWithoutActorNestedInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkUpdateManyWithoutResolverNestedInput
+  vacatingNoticesWaived?: Prisma.VacatingNoticeUpdateManyWithoutWaiverActorNestedInput
+  vacatingNoticesEntered?: Prisma.VacatingNoticeUpdateManyWithoutEnteredByUserNestedInput
+  transfers?: Prisma.TransferUpdateManyWithoutActorNestedInput
+  memberships?: Prisma.MembershipUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutActorNestedInput
+  enquiryFollowUps?: Prisma.EnquiryFollowUpUpdateManyWithoutUserNestedInput
+  paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
+  invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+}
+
+export type UserUncheckedUpdateWithoutPriceRevisionsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  loginIdentifier?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumUserStatusFieldUpdateOperationsInput | $Enums.UserStatus
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutPerformerNestedInput
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutActorNestedInput
+  transferReviewRequests?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutRequesterNestedInput
+  transferReviewResolutions?: Prisma.TransferFinanceResolutionUncheckedUpdateManyWithoutActorNestedInput
+  correctionsRequested?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutRequesterNestedInput
+  correctionsDecided?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutDeciderNestedInput
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedUpdateManyWithoutActorNestedInput
+  correctionLinksResolved?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutResolverNestedInput
+  vacatingNoticesWaived?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutWaiverActorNestedInput
+  vacatingNoticesEntered?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutEnteredByUserNestedInput
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutActorNestedInput
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutUserNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutUserNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutActorNestedInput
   enquiryFollowUps?: Prisma.EnquiryFollowUpUncheckedUpdateManyWithoutUserNestedInput
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
@@ -1324,6 +1505,7 @@ export type UserCreateWithoutVacatingNoticesWaivedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutVacatingNoticesWaivedInput = {
@@ -1356,6 +1538,7 @@ export type UserUncheckedCreateWithoutVacatingNoticesWaivedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutVacatingNoticesWaivedInput = {
@@ -1393,6 +1576,7 @@ export type UserCreateWithoutVacatingNoticesEnteredInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutVacatingNoticesEnteredInput = {
@@ -1425,6 +1609,7 @@ export type UserUncheckedCreateWithoutVacatingNoticesEnteredInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutVacatingNoticesEnteredInput = {
@@ -1473,6 +1658,7 @@ export type UserUpdateWithoutVacatingNoticesWaivedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVacatingNoticesWaivedInput = {
@@ -1505,6 +1691,7 @@ export type UserUncheckedUpdateWithoutVacatingNoticesWaivedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutVacatingNoticesEnteredInput = {
@@ -1548,6 +1735,7 @@ export type UserUpdateWithoutVacatingNoticesEnteredInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutVacatingNoticesEnteredInput = {
@@ -1580,6 +1768,7 @@ export type UserUncheckedUpdateWithoutVacatingNoticesEnteredInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutDepositTransactionsInput = {
@@ -1612,6 +1801,7 @@ export type UserCreateWithoutDepositTransactionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutDepositTransactionsInput = {
@@ -1644,6 +1834,7 @@ export type UserUncheckedCreateWithoutDepositTransactionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutDepositTransactionsInput = {
@@ -1692,6 +1883,7 @@ export type UserUpdateWithoutDepositTransactionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDepositTransactionsInput = {
@@ -1724,6 +1916,7 @@ export type UserUncheckedUpdateWithoutDepositTransactionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutEnquiryFollowUpsInput = {
@@ -1756,6 +1949,7 @@ export type UserCreateWithoutEnquiryFollowUpsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutEnquiryFollowUpsInput = {
@@ -1788,6 +1982,7 @@ export type UserUncheckedCreateWithoutEnquiryFollowUpsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutEnquiryFollowUpsInput = {
@@ -1836,6 +2031,7 @@ export type UserUpdateWithoutEnquiryFollowUpsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutEnquiryFollowUpsInput = {
@@ -1868,6 +2064,7 @@ export type UserUncheckedUpdateWithoutEnquiryFollowUpsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutPaymentReversalsInput = {
@@ -1900,6 +2097,7 @@ export type UserCreateWithoutPaymentReversalsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutPaymentReversalsInput = {
@@ -1932,6 +2130,7 @@ export type UserUncheckedCreateWithoutPaymentReversalsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutPaymentReversalsInput = {
@@ -1980,6 +2179,7 @@ export type UserUpdateWithoutPaymentReversalsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPaymentReversalsInput = {
@@ -2012,6 +2212,7 @@ export type UserUncheckedUpdateWithoutPaymentReversalsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutInvoiceAdjustmentsInput = {
@@ -2044,6 +2245,7 @@ export type UserCreateWithoutInvoiceAdjustmentsInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutInvoiceAdjustmentsInput = {
@@ -2076,6 +2278,7 @@ export type UserUncheckedCreateWithoutInvoiceAdjustmentsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutInvoiceAdjustmentsInput = {
@@ -2124,6 +2327,7 @@ export type UserUpdateWithoutInvoiceAdjustmentsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
@@ -2156,6 +2360,7 @@ export type UserUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutInvoiceVoidsInput = {
@@ -2188,6 +2393,7 @@ export type UserCreateWithoutInvoiceVoidsInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutInvoiceVoidsInput = {
@@ -2220,6 +2426,7 @@ export type UserUncheckedCreateWithoutInvoiceVoidsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutInvoiceVoidsInput = {
@@ -2268,6 +2475,7 @@ export type UserUpdateWithoutInvoiceVoidsInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutInvoiceVoidsInput = {
@@ -2300,6 +2508,7 @@ export type UserUncheckedUpdateWithoutInvoiceVoidsInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCorrectionsRequestedInput = {
@@ -2332,6 +2541,7 @@ export type UserCreateWithoutCorrectionsRequestedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCorrectionsRequestedInput = {
@@ -2364,6 +2574,7 @@ export type UserUncheckedCreateWithoutCorrectionsRequestedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCorrectionsRequestedInput = {
@@ -2401,6 +2612,7 @@ export type UserCreateWithoutCorrectionsDecidedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCorrectionsDecidedInput = {
@@ -2433,6 +2645,7 @@ export type UserUncheckedCreateWithoutCorrectionsDecidedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCorrectionsDecidedInput = {
@@ -2481,6 +2694,7 @@ export type UserUpdateWithoutCorrectionsRequestedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCorrectionsRequestedInput = {
@@ -2513,6 +2727,7 @@ export type UserUncheckedUpdateWithoutCorrectionsRequestedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUpsertWithoutCorrectionsDecidedInput = {
@@ -2556,6 +2771,7 @@ export type UserUpdateWithoutCorrectionsDecidedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCorrectionsDecidedInput = {
@@ -2588,6 +2804,7 @@ export type UserUncheckedUpdateWithoutCorrectionsDecidedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCorrectionReceiptsInput = {
@@ -2620,6 +2837,7 @@ export type UserCreateWithoutCorrectionReceiptsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCorrectionReceiptsInput = {
@@ -2652,6 +2870,7 @@ export type UserUncheckedCreateWithoutCorrectionReceiptsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCorrectionReceiptsInput = {
@@ -2700,6 +2919,7 @@ export type UserUpdateWithoutCorrectionReceiptsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCorrectionReceiptsInput = {
@@ -2732,6 +2952,7 @@ export type UserUncheckedUpdateWithoutCorrectionReceiptsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutCorrectionLinksResolvedInput = {
@@ -2764,6 +2985,7 @@ export type UserCreateWithoutCorrectionLinksResolvedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutCorrectionLinksResolvedInput = {
@@ -2796,6 +3018,7 @@ export type UserUncheckedCreateWithoutCorrectionLinksResolvedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutCorrectionLinksResolvedInput = {
@@ -2844,6 +3067,7 @@ export type UserUpdateWithoutCorrectionLinksResolvedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCorrectionLinksResolvedInput = {
@@ -2876,6 +3100,7 @@ export type UserUncheckedUpdateWithoutCorrectionLinksResolvedInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutTransfersInput = {
@@ -2908,6 +3133,7 @@ export type UserCreateWithoutTransfersInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTransfersInput = {
@@ -2940,6 +3166,7 @@ export type UserUncheckedCreateWithoutTransfersInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTransfersInput = {
@@ -2988,6 +3215,7 @@ export type UserUpdateWithoutTransfersInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransfersInput = {
@@ -3020,6 +3248,7 @@ export type UserUncheckedUpdateWithoutTransfersInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutAssignmentReplacementsInput = {
@@ -3052,6 +3281,7 @@ export type UserCreateWithoutAssignmentReplacementsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutAssignmentReplacementsInput = {
@@ -3084,6 +3314,7 @@ export type UserUncheckedCreateWithoutAssignmentReplacementsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutAssignmentReplacementsInput = {
@@ -3132,6 +3363,7 @@ export type UserUpdateWithoutAssignmentReplacementsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAssignmentReplacementsInput = {
@@ -3164,6 +3396,7 @@ export type UserUncheckedUpdateWithoutAssignmentReplacementsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutTransferReviewRequestsInput = {
@@ -3196,6 +3429,7 @@ export type UserCreateWithoutTransferReviewRequestsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTransferReviewRequestsInput = {
@@ -3228,6 +3462,7 @@ export type UserUncheckedCreateWithoutTransferReviewRequestsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTransferReviewRequestsInput = {
@@ -3276,6 +3511,7 @@ export type UserUpdateWithoutTransferReviewRequestsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransferReviewRequestsInput = {
@@ -3308,6 +3544,7 @@ export type UserUncheckedUpdateWithoutTransferReviewRequestsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutTransferReviewResolutionsInput = {
@@ -3340,6 +3577,7 @@ export type UserCreateWithoutTransferReviewResolutionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutTransferReviewResolutionsInput = {
@@ -3372,6 +3610,7 @@ export type UserUncheckedCreateWithoutTransferReviewResolutionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutCreatedByInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutTransferReviewResolutionsInput = {
@@ -3420,6 +3659,7 @@ export type UserUpdateWithoutTransferReviewResolutionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutTransferReviewResolutionsInput = {
@@ -3452,6 +3692,7 @@ export type UserUncheckedUpdateWithoutTransferReviewResolutionsInput = {
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
   residentAccountsCreated?: Prisma.ResidentAccountUncheckedUpdateManyWithoutCreatedByNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserCreateWithoutResidentAccountsCreatedInput = {
@@ -3484,6 +3725,7 @@ export type UserCreateWithoutResidentAccountsCreatedInput = {
   paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutActorInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserUncheckedCreateWithoutResidentAccountsCreatedInput = {
@@ -3516,6 +3758,7 @@ export type UserUncheckedCreateWithoutResidentAccountsCreatedInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutActorInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutActorInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutActorInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutCreatedByInput
 }
 
 export type UserCreateOrConnectWithoutResidentAccountsCreatedInput = {
@@ -3564,6 +3807,7 @@ export type UserUpdateWithoutResidentAccountsCreatedInput = {
   paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutActorNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutCreatedByNestedInput
 }
 
 export type UserUncheckedUpdateWithoutResidentAccountsCreatedInput = {
@@ -3596,6 +3840,7 @@ export type UserUncheckedUpdateWithoutResidentAccountsCreatedInput = {
   paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutActorNestedInput
   invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutActorNestedInput
   invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutActorNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutCreatedByNestedInput
 }
 
 
@@ -3623,6 +3868,7 @@ export type UserCountOutputType = {
   invoiceAdjustments: number
   invoiceVoids: number
   residentAccountsCreated: number
+  priceRevisions: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -3645,6 +3891,7 @@ export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.I
   invoiceAdjustments?: boolean | UserCountOutputTypeCountInvoiceAdjustmentsArgs
   invoiceVoids?: boolean | UserCountOutputTypeCountInvoiceVoidsArgs
   residentAccountsCreated?: boolean | UserCountOutputTypeCountResidentAccountsCreatedArgs
+  priceRevisions?: boolean | UserCountOutputTypeCountPriceRevisionsArgs
 }
 
 /**
@@ -3790,6 +4037,13 @@ export type UserCountOutputTypeCountResidentAccountsCreatedArgs<ExtArgs extends 
   where?: Prisma.ResidentAccountWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountPriceRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.BookingPriceRevisionWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -3822,6 +4076,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   invoiceAdjustments?: boolean | Prisma.User$invoiceAdjustmentsArgs<ExtArgs>
   invoiceVoids?: boolean | Prisma.User$invoiceVoidsArgs<ExtArgs>
   residentAccountsCreated?: boolean | Prisma.User$residentAccountsCreatedArgs<ExtArgs>
+  priceRevisions?: boolean | Prisma.User$priceRevisionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -3888,6 +4143,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   invoiceAdjustments?: boolean | Prisma.User$invoiceAdjustmentsArgs<ExtArgs>
   invoiceVoids?: boolean | Prisma.User$invoiceVoidsArgs<ExtArgs>
   residentAccountsCreated?: boolean | Prisma.User$residentAccountsCreatedArgs<ExtArgs>
+  priceRevisions?: boolean | Prisma.User$priceRevisionsArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -3915,6 +4171,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     invoiceAdjustments: Prisma.$InvoiceAdjustmentPayload<ExtArgs>[]
     invoiceVoids: Prisma.$InvoiceVoidPayload<ExtArgs>[]
     residentAccountsCreated: Prisma.$ResidentAccountPayload<ExtArgs>[]
+    priceRevisions: Prisma.$BookingPriceRevisionPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -4347,6 +4604,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   invoiceAdjustments<T extends Prisma.User$invoiceAdjustmentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoiceAdjustmentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceAdjustmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   invoiceVoids<T extends Prisma.User$invoiceVoidsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$invoiceVoidsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InvoiceVoidPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   residentAccountsCreated<T extends Prisma.User$residentAccountsCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$residentAccountsCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentAccountPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  priceRevisions<T extends Prisma.User$priceRevisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$priceRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPriceRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -5233,6 +5491,30 @@ export type User$residentAccountsCreatedArgs<ExtArgs extends runtime.Types.Exten
   take?: number
   skip?: number
   distinct?: Prisma.ResidentAccountScalarFieldEnum | Prisma.ResidentAccountScalarFieldEnum[]
+}
+
+/**
+ * User.priceRevisions
+ */
+export type User$priceRevisionsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the BookingPriceRevision
+   */
+  select?: Prisma.BookingPriceRevisionSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the BookingPriceRevision
+   */
+  omit?: Prisma.BookingPriceRevisionOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.BookingPriceRevisionInclude<ExtArgs> | null
+  where?: Prisma.BookingPriceRevisionWhereInput
+  orderBy?: Prisma.BookingPriceRevisionOrderByWithRelationInput | Prisma.BookingPriceRevisionOrderByWithRelationInput[]
+  cursor?: Prisma.BookingPriceRevisionWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.BookingPriceRevisionScalarFieldEnum | Prisma.BookingPriceRevisionScalarFieldEnum[]
 }
 
 /**

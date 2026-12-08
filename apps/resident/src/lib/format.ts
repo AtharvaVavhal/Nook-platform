@@ -126,3 +126,16 @@ export function methodLabel(method: string | null | undefined): string {
   if (!method) return DASH;
   return METHODS[method] ?? method.charAt(0) + method.slice(1).toLowerCase().replace(/_/g, ' ');
 }
+
+/** One row per scheduled rent change: "Rent from March 2027" and the amount. */
+export function upcomingRentRows(
+  changes: ReadonlyArray<{ effectiveMonth: string; amount: string }> | undefined,
+): Array<{ label: string; value: string }> {
+  return (changes ?? []).map((change) => ({
+    label: `Rent from ${new Date(`${change.effectiveMonth}-01T00:00:00Z`).toLocaleDateString(
+      'en-IN',
+      { month: 'long', year: 'numeric', timeZone: 'UTC' },
+    )}`,
+    value: formatInr(change.amount),
+  }));
+}

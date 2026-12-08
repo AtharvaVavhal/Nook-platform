@@ -14,6 +14,8 @@ import { parsePagination, requireUuid } from '../common/ids.js';
 import { istStartOfDay, IST_OFFSET_MS } from '../common/time.js';
 import { TransferExecutionService } from './transfer.execution.js';
 import { transferFinancePreview } from './transfer.finance.js';
+import { monthOf, rentForMonth, RENT_CHANGE_SELECT } from '../finance/price.rules.js';
+import { istDateOf } from '../common/time.js';
 
 type Tx = Prisma.TransactionClient;
 
@@ -147,6 +149,7 @@ export class TransferService {
         admission: true,
         booking: {
           include: {
+            priceRevisions: { select: RENT_CHANGE_SELECT },
             bed: {
               include: {
                 room: {
@@ -371,9 +374,16 @@ export class TransferService {
       operationalStatus: destinationBed.operationalStatus,
     };
 
+    // The rent in the month the transfer would take effect; a transfer never changes it.
+    const effectiveRent = rentForMonth(
+      activeCheckIn.booking.monthlyPrice,
+      activeCheckIn.booking.priceRevisions,
+      monthOf(istDateOf(effectiveTime)),
+    )!;
+
     const booking: BookingInfo = {
       id: activeCheckIn.booking.id,
-      monthlyPrice: activeCheckIn.booking.monthlyPrice,
+      monthlyPrice: effectiveRent,
       startDate: activeCheckIn.booking.startDate,
       endDate: activeCheckIn.booking.endDate,
     };
@@ -391,7 +401,7 @@ export class TransferService {
       effectiveAt: effectiveTime,
       finance: transferFinancePreview({
         effectiveAt: effectiveTime,
-        monthlyPrice: activeCheckIn.booking.monthlyPrice,
+        monthlyPrice: effectiveRent,
         sourcePrice: sourceBedPrice,
         destinationPrice: destBedPrice,
       }),

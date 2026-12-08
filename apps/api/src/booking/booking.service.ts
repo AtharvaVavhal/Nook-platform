@@ -1,4 +1,5 @@
 import type { AuthenticatedContext } from '../auth/auth.types.js';
+import { RENT_CHANGE_SELECT } from '../finance/price.rules.js';
 import { DEFAULT_DUE_DAY } from '../finance/finance.util.js';
 import { depositMoney, totalsMatch, ledgerTotals } from '../finance/deposit.rules.js';
 import { parseMonthlyPrice } from './booking.input.js';
@@ -286,7 +287,11 @@ export class BookingService {
         skip: (page - 1) * limit,
         take: limit,
         orderBy: { createdAt: 'desc' },
-        include: { resident: true, bed: { include: { room: true } } },
+        include: {
+          priceRevisions: { select: RENT_CHANGE_SELECT },
+          resident: true,
+          bed: { include: { room: true } },
+        },
       }),
       this.prisma.db.booking.count({ where }),
     ]);
@@ -297,7 +302,11 @@ export class BookingService {
   async findOne(organizationId: string, id: string) {
     const booking = await this.prisma.db.booking.findFirst({
       where: { id, organizationId },
-      include: { resident: true, bed: { include: { room: true } } },
+      include: {
+        resident: true,
+        bed: { include: { room: true } },
+        priceRevisions: { select: RENT_CHANGE_SELECT },
+      },
     });
     if (!booking) throw new NotFoundException('Booking not found');
     return { ...booking, extensions: await this.extensionHistory(organizationId, id) };

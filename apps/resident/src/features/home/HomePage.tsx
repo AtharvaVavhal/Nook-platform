@@ -1,7 +1,13 @@
 import { api } from '../../api/index.js';
 import type { RentSummary, Stay } from '../../api/types.js';
 import { useProfile } from '../../auth/AuthContext.js';
-import { formatDate, formatInr, greeting, isZeroAmount } from '../../lib/format.js';
+import {
+  formatDate,
+  formatInr,
+  greeting,
+  isZeroAmount,
+  upcomingRentRows,
+} from '../../lib/format.js';
 import { hrefs } from '../../lib/route.js';
 import { rentStatus, stayStatus } from '../../lib/status.js';
 import { useResource, type Resource } from '../../lib/useResource.js';
@@ -218,6 +224,7 @@ function StaySummary({ stay }: { stay: Stay }) {
             { label: 'Room', value: stay.current.roomNumber },
             { label: 'Bed', value: stay.current.bedNumber },
             { label: 'Monthly rent', value: formatInr(stay.current.monthlyRent) },
+            ...upcomingRentRows(stay.current.upcomingRent),
           ]}
         />
         <a className="rp-link" href={hrefs.stay}>

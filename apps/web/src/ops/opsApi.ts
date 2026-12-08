@@ -118,6 +118,7 @@ export interface StaySummaryBooking {
   startDate: string;
   endDate: string | null;
   monthlyPrice: string | null;
+  upcomingRent?: Array<{ effectiveMonth: string; amount: string }>;
   financialSetupPending?: boolean;
   status: string;
   paymentStatus: string;
@@ -567,7 +568,27 @@ export interface InventorySummary {
   bedsArchived: number;
 }
 
+export interface RentOverview {
+  agreedRent: string | null;
+  currentMonth: string;
+  currentRent: string | null;
+  upcoming: Array<{ effectiveMonth: string; amount: string }>;
+  revisionNo: number;
+  earliestMonth: string | null;
+  history: Array<{
+    revisionNo: number;
+    effectiveMonth: string;
+    previousRent: string;
+    monthlyRent: string;
+    reason: string;
+    createdAt: string;
+    createdBy: string;
+    replaced: boolean;
+  }>;
+}
+
 export interface Booking {
+  priceRevisions?: Array<{ revisionNo: number; effectiveMonth: string; monthlyPrice: string }>;
   financialSetup?: {
     monthlyRent?: string;
     billingFromMonth?: string;
@@ -937,6 +958,9 @@ export const opsApi = {
     availableBeds: (p: { startDate: string; endDate: string; propertyId?: string }) =>
       request<Bed[]>('GET', `/bookings/beds/available${qs(p)}`),
     create: (body: BookingInput) => request<Booking>('POST', '/bookings', body),
+    rent: (id: string) => request<RentOverview>('GET', `/bookings/${id}/price`),
+    reviseRent: (id: string, body: Record<string, unknown>) =>
+      request<RentOverview>('POST', `/bookings/${id}/price-revisions`, body),
     financialSetup: (id: string, body: Record<string, unknown>) =>
       request<Booking>('PUT', `/bookings/${id}/financial-setup`, body),
     update: (id: string, body: BookingUpdateInput) =>

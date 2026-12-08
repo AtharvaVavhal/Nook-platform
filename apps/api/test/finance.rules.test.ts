@@ -9,6 +9,8 @@ import {
   parseBillingMonth,
   stayOverlapsMonth,
 } from '../src/finance/finance.util.js';
+import { rentForMonth, upcomingRent } from '../src/finance/price.rules.js';
+import { Prisma } from '../src/generated/client.js';
 
 const m = (month: string) => parseBillingMonth(month);
 const d = (iso: string) => new Date(iso);
@@ -286,4 +288,27 @@ test('results are identical under different process time zones', () => {
     if (original === undefined) delete process.env.TZ;
     else process.env.TZ = original;
   }
+});
+
+test('rent for a month: the newest change starting on or before it wins; a cancelled change disappears', () => {
+  const base = new Prisma.Decimal('8000');
+  const change = (revisionNo: number, from: string, amount: string) => ({
+    revisionNo,
+    effectiveMonth: day(`${from}-01`),
+    monthlyPrice: new Prisma.Decimal(amount),
+  });
+  const changes = [change(1, '2027-03', '9000'), change(2, '2027-05', '8500')];
+  const at = (month: string) => rentForMonth(base, changes, day(`${month}-01`)).toFixed(2);
+  assert.deepEqual(['2027-02', '2027-03', '2027-04', '2027-05'].map(at), [
+    '8000.00',
+    '9000.00',
+    '9000.00',
+    '8500.00',
+  ]);
+  assert.deepEqual(upcomingRent(base, changes, day('2027-03-01')), [
+    { effectiveMonth: '2027-05', amount: '8500.00' },
+  ]);
+  const cancelled = [...changes, change(3, '2027-05', '9000')];
+  assert.deepEqual(upcomingRent(base, cancelled, day('2027-03-01')), []);
+  assert.equal(rentForMonth(null, [], day('2027-03-01')), null);
 });

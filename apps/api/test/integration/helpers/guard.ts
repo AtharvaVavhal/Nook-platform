@@ -207,6 +207,7 @@ export const FULL_APPLICATION_TABLES: readonly string[] = [
   'admissions',
   'audit_events',
   'beds',
+  'booking_price_revisions',
   'bookings',
   'check_ins',
   'check_outs',

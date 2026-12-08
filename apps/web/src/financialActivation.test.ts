@@ -21,6 +21,7 @@ const good: SetupForm = {
   billingFromMonth: '2027-01',
   rentNotCollected: true,
 };
+import { rentIn, scheduledRentIn, validateRentChange } from './ops/rentRules';
 
 test('an untouched form is refused: no amount defaults to zero', () => {
   const errors = validateSetup(emptySetup, today);
@@ -80,4 +81,29 @@ test('the live summary shows a dash, not zero, until a figure is known', () => {
   assert.equal(setupSummary(good).depositToCollect, '6000.00');
   assert.equal(setupSummary({ ...good, depositHeld: '' }).depositToCollect, null);
   assert.equal(setupSummary({ ...good, depositHeld: '20000' }).depositToCollect, null);
+});
+
+test('rent for a month: the newest revision starting on or before it wins, else the agreed rent', () => {
+  const revisions = [
+    { revisionNo: 1, effectiveMonth: '2027-03-01T00:00:00.000Z', monthlyPrice: '9000.00' },
+    { revisionNo: 2, effectiveMonth: '2027-03-01T00:00:00.000Z', monthlyPrice: '8500.00' },
+  ];
+  assert.equal(rentIn('8000', revisions, '2027-02'), '8000');
+  assert.equal(rentIn('8000', revisions, '2027-03'), '8500.00');
+  assert.equal(rentIn('8000', undefined, '2027-03'), '8000');
+});
+
+test('a rent change needs a new amount, an allowed month and a reason', () => {
+  const context = {
+    earliestMonth: '2027-01',
+    currentRent: '8000.00',
+    upcoming: [{ effectiveMonth: '2027-03', amount: '9000.00' }],
+  };
+  const good = { monthlyRent: '9500', effectiveMonth: '2027-04', reason: 'Annual revision' };
+  assert.deepEqual(validateRentChange(good, context), {});
+  assert.equal(scheduledRentIn('8000.00', context.upcoming, '2027-04'), '9000.00');
+  assert.ok(validateRentChange({ ...good, monthlyRent: '9000' }, context).monthlyRent);
+  assert.ok(validateRentChange({ ...good, monthlyRent: '0' }, context).monthlyRent);
+  assert.ok(validateRentChange({ ...good, effectiveMonth: '2026-12' }, context).effectiveMonth);
+  assert.ok(validateRentChange({ ...good, reason: ' x ' }, context).reason);
 });

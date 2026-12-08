@@ -7,6 +7,9 @@ import { opsLinks } from './opsRoute';
 import { DepositSection, PendingRefundDialog } from './Deposit';
 import { FinancialSetup } from './FinancialSetup';
 import { FinancialSetupDone } from './FinancialSetupDone';
+import { RentSection } from './RentSection';
+import { rentIn } from './rentRules';
+import { istDate } from '../finance/financeFormat';
 import { depositApi } from './depositApi';
 import { isZero } from './depositView';
 import { useAuth } from '../auth/AuthContext';
@@ -113,7 +116,9 @@ export function BookingList() {
                   <td className="num">
                     {b.financialSetupPending
                       ? 'Financial setup pending'
-                      : `₹${Number(b.monthlyPrice).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
+                      : `₹${Number(
+                          rentIn(b.monthlyPrice, b.priceRevisions, istDate().slice(0, 7)),
+                        ).toLocaleString('en-IN', { minimumFractionDigits: 2 })}`}
                   </td>
                   <td>
                     <Tag>{label(b.status)}</Tag>
@@ -188,9 +193,12 @@ export function BookingDetail({ id }: { id: string }) {
         <dd>
           {data.financialSetupPending
             ? 'Financial setup pending'
-            : `₹${Number(data.monthlyPrice).toLocaleString('en-IN')}`}
+            : `₹${Number(
+                rentIn(data.monthlyPrice, data.priceRevisions, istDate().slice(0, 7)),
+              ).toLocaleString('en-IN')}`}
         </dd>
       </dl>
+      {!data.financialSetupPending ? <RentSection bookingId={id} onChanged={reload} /> : null}
       {data.financialSetupPending && data.status === 'CONFIRMED' ? (
         <FinancialSetup bookingId={id} onDone={reload} />
       ) : null}

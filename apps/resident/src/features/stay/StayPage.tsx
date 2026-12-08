@@ -1,6 +1,6 @@
 import { api } from '../../api/index.js';
 import type { Stay } from '../../api/types.js';
-import { formatDate, formatDateTime, formatInr } from '../../lib/format.js';
+import { formatDate, formatDateTime, formatInr, upcomingRentRows } from '../../lib/format.js';
 import { stayStatus, upcomingStageLabel } from '../../lib/status.js';
 import { useResource } from '../../lib/useResource.js';
 import { StatusBadge } from '../../ui/Badge.js';
@@ -48,6 +48,7 @@ function StayDetails({ stay }: { stay: Stay }) {
               { label: 'Stay started', value: formatDate(stay.current.checkInDate) },
               { label: 'Expected end', value: formatDate(stay.current.expectedCheckOutDate) },
               { label: 'Monthly rent', value: formatInr(stay.current.monthlyRent) },
+              ...upcomingRentRows(stay.current.upcomingRent),
               {
                 label: 'Status',
                 value: stay.current.stayStatus === 'ACTIVE' ? 'Active' : stay.current.stayStatus,

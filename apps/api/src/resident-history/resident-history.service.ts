@@ -18,6 +18,7 @@ const METADATA_ALLOWLIST: Record<string, string[]> = {
   'booking.created': ['residentId', 'bedId', 'startDate', 'endDate', 'monthlyPrice'],
   'booking.updated': ['changedFields', 'previousValues', 'newValues'],
   'booking.cancelled': ['reason'],
+  'booking.price_revised': ['effectiveMonth', 'previousRent', 'monthlyRent', 'reason'],
   'booking.extended': [
     'previousEndDate',
     'newEndDate',

@@ -147,6 +147,10 @@
     {
       "name": "20261212090000_onboarding_v2_guardian_consent",
       "checksum": "5ed2007a5b2343e108341cf26bd19ab27d2537c78aa489b6637241725301ca6f"
+    },
+    {
+      "name": "20261213090000_booking_price_revisions",
+      "checksum": "48bbab6e38474f1494ef543560d2b3a8cacf94cd92107f8fcd8364f743b6176c"
     }
   ],
   "catalog": {
@@ -169,6 +173,14 @@
       },
       {
         "name": "beds",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "booking_price_revisions",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -908,6 +920,106 @@
         "identity": "",
         "generated": "",
         "default": "0"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_id",
+        "position": 3,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "revision_no",
+        "position": 4,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "effective_month",
+        "position": 5,
+        "type": "date",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "monthly_price",
+        "position": 6,
+        "type": "numeric(10,2)",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "previous_price",
+        "position": 7,
+        "type": "numeric(10,2)",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "reason",
+        "position": 8,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "created_by_user_id",
+        "position": 9,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "created_at",
+        "position": 10,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
       },
       {
         "relation": "bookings",
@@ -6829,6 +6941,78 @@
         "definition": "FOREIGN KEY (room_id, property_id, organization_id) REFERENCES rooms(id, property_id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
       },
       {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_amount_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((monthly_price > (0)::numeric) AND (previous_price >= (0)::numeric)))"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_booking_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (booking_id, organization_id) REFERENCES bookings(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_created_by_user_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (created_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_member_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id, created_by_user_id) REFERENCES memberships(organization_id, user_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_month_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((EXTRACT(day FROM effective_month) = (1)::numeric))"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_number_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((revision_no > 0))"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_reason_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((char_length(btrim(reason)) >= 3) AND (char_length(btrim(reason)) <= 500)))"
+      },
+      {
         "relation": "bookings",
         "name": "bookings_bed_id_organization_id_fkey",
         "type": "f",
@@ -9585,6 +9769,33 @@
         "definition": "CREATE INDEX beds_room_id_property_id_organization_id_idx ON public.beds USING btree (room_id, property_id, organization_id)"
       },
       {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_booking_id_revision_no_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX booking_price_revisions_booking_id_revision_no_key ON public.booking_price_revisions USING btree (booking_id, revision_no)"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_organization_id_booking_id_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX booking_price_revisions_organization_id_booking_id_idx ON public.booking_price_revisions USING btree (organization_id, booking_id)"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX booking_price_revisions_pkey ON public.booking_price_revisions USING btree (id)"
+      },
+      {
         "relation": "bookings",
         "name": "bookings_bed_id_start_date_end_date_idx",
         "unique": false,
@@ -11562,6 +11773,21 @@
         "leakproof": false,
         "strict": true,
         "extension": "btree_gist"
+      },
+      {
+        "signature": "forbid_price_revision_change()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nBEGIN\n RAISE EXCEPTION 'Price revision history cannot be changed or deleted' USING ERRCODE='23514';\nEND ",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
       },
       {
         "signature": "gbt_bit_compress(internal)",
@@ -14219,6 +14445,21 @@
         "extension": null
       },
       {
+        "signature": "guard_price_revision_invoice()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nDECLARE due numeric(10,2);\nBEGIN\n IF TG_OP = 'UPDATE' THEN\n   IF NEW.status = 'CANCELLED' OR (OLD.status <> 'DRAFT' AND NEW.status <> 'DRAFT'\n     AND NEW.booking_id IS NOT DISTINCT FROM OLD.booking_id AND NEW.period_start=OLD.period_start AND NEW.amount=OLD.amount)\n   THEN RETURN NEW; END IF;\n END IF;\n IF NEW.booking_id IS NULL THEN RETURN NEW; END IF;\n SELECT r.monthly_price INTO due FROM booking_price_revisions r\n  WHERE r.organization_id=NEW.organization_id AND r.booking_id=NEW.booking_id AND r.effective_month <= NEW.period_start\n  ORDER BY r.revision_no DESC LIMIT 1;\n IF FOUND AND NEW.amount <> due THEN\n   RAISE EXCEPTION 'Invoice amount does not match the revised price for this billing month' USING ERRCODE='23514';\n END IF;\n RETURN NEW;\nEND ",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
+      },
+      {
         "signature": "int2_dist(smallint, smallint)",
         "owner": "postgres",
         "language": "c",
@@ -14981,6 +15222,14 @@
         "extension": null
       },
       {
+        "name": "_booking_price_revisions",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_bookings",
         "type": "b",
         "category": "A",
@@ -15445,6 +15694,14 @@
         "extension": null
       },
       {
+        "name": "booking_price_revisions",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "bookings",
         "type": "c",
         "category": "C",
@@ -15899,6 +16156,18 @@
         "definition": "CREATE TRIGGER admissions_match_booking BEFORE INSERT OR UPDATE OF booking_id, resident_id, bed_id ON public.admissions FOR EACH ROW EXECUTE FUNCTION check_admission_matches_booking()"
       },
       {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_immutable",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER booking_price_revisions_immutable BEFORE DELETE OR UPDATE ON public.booking_price_revisions FOR EACH ROW EXECUTE FUNCTION forbid_price_revision_change()"
+      },
+      {
+        "relation": "booking_price_revisions",
+        "name": "booking_price_revisions_no_truncate",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER booking_price_revisions_no_truncate BEFORE TRUNCATE ON public.booking_price_revisions FOR EACH STATEMENT EXECUTE FUNCTION forbid_price_revision_change()"
+      },
+      {
         "relation": "check_ins",
         "name": "check_ins_match_admission",
         "enabled": "O",
@@ -16005,6 +16274,12 @@
         "name": "invoices_guard",
         "enabled": "O",
         "definition": "CREATE TRIGGER invoices_guard BEFORE DELETE OR UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION finance_guard_invoice()"
+      },
+      {
+        "relation": "invoices",
+        "name": "invoices_price_revision_guard",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER invoices_price_revision_guard BEFORE INSERT OR UPDATE ON public.invoices FOR EACH ROW EXECUTE FUNCTION guard_price_revision_invoice()"
       },
       {
         "relation": "organizations",

@@ -42,6 +42,7 @@ import {
 } from './finance.util.js';
 import { auditRequestId } from '../observability/request-context.js';
 import { acquireOrgGate } from '../common/org-gate.js';
+import { RENT_CHANGE_SELECT, rentForMonth } from './price.rules.js';
 
 export const OPEN_STATUSES = ['ISSUED', 'PARTIALLY_PAID', 'OVERDUE'] as const;
 export const BILLABLE_STATUSES = ['ISSUED', 'PARTIALLY_PAID', 'OVERDUE', 'PAID'] as const;
@@ -342,6 +343,7 @@ export class FinanceService {
           select: {
             id: true,
             monthlyPrice: true,
+            priceRevisions: { select: RENT_CHANGE_SELECT },
             financialSetup: true,
             startDate: true,
             endDate: true,
@@ -486,6 +488,7 @@ export class FinanceService {
             financialSetupPending: true,
             billingFromMonth: true,
             monthlyPrice: true,
+            priceRevisions: { select: RENT_CHANGE_SELECT },
             financialSetup: true,
             startDate: true,
             endDate: true,
@@ -508,8 +511,12 @@ export class FinanceService {
             'There is no recorded stay for this booking in this billing month',
           );
         }
-        // Price snapshot: the booking's monthly price, charged in full (no proration).
-        const invoiceAmount = booking.monthlyPrice;
+        // Price snapshot: the rent that applies in this billing month, charged in full (no proration).
+        const invoiceAmount = rentForMonth(
+          booking.monthlyPrice,
+          booking.priceRevisions,
+          period.periodStart,
+        );
         if (!invoiceAmount?.gt(0)) {
           throw new BadRequestException('The booking has no positive monthly price to invoice');
         }
@@ -677,12 +684,16 @@ export class FinanceService {
         financialSetupPending: true,
         billingFromMonth: true,
         monthlyPrice: true,
+        priceRevisions: { select: RENT_CHANGE_SELECT },
         startDate: true,
         endDate: true,
         residentId: true,
       },
     });
     if (booking) assertFinanciallyReady(booking, period.periodStart);
+    const rent = booking
+      ? rentForMonth(booking.monthlyPrice, booking.priceRevisions, period.periodStart)
+      : null;
     const stays = booking
       ? await this.billableStays(tx, organizationId, period, { bookingId: draft.bookingId })
       : [];
@@ -690,8 +701,8 @@ export class FinanceService {
       !booking ||
       !bookingCoversMonth(booking, period) ||
       stays.length === 0 ||
-      !booking.monthlyPrice ||
-      !draft.amount.equals(booking.monthlyPrice)
+      !rent ||
+      !draft.amount.equals(rent)
     ) {
       throw new ConflictException(
         'This draft no longer matches the booking and stay records (FINANCE_CONFLICT); void it or recreate it before issuing',
@@ -763,7 +774,11 @@ export class FinanceService {
       if (!byBooking.has(row.booking.id)) {
         byBooking.set(row.booking.id, {
           residentId: row.residentId,
-          amount: row.booking.monthlyPrice!,
+          amount: rentForMonth(
+            row.booking.monthlyPrice,
+            row.booking.priceRevisions,
+            period.periodStart,
+          )!,
           dueDay: rentDueDay(row.booking.financialSetup),
         });
       }
@@ -1556,7 +1571,7 @@ export class FinanceService {
     const after = await this.billableMonthKeys(tx, organizationId, bookingId, input.months);
     const booking = await tx.booking.findFirstOrThrow({
       where: { id: bookingId, organizationId },
-      select: { monthlyPrice: true },
+      select: { monthlyPrice: true, priceRevisions: { select: RENT_CHANGE_SELECT } },
     });
     const invoices = await tx.invoice.findMany({
       where: { organizationId, bookingId, status: { not: 'CANCELLED' } },
@@ -1586,6 +1601,7 @@ export class FinanceService {
       const isBillable = after.has(month);
       const existing = byMonth.get(month) ?? [];
       const period = parseBillingMonth(month);
+      const rent = rentForMonth(booking.monthlyPrice, booking.priceRevisions, period.periodStart);
 
       if (isBillable && !wasBillable && existing.length === 0) {
         const open = await this.openGapBookingIds(tx, organizationId, period.periodStart, false);
@@ -1654,14 +1670,11 @@ export class FinanceService {
             });
             reviews += 1;
           }
-        } else if (
-          isBillable &&
-          (!booking.monthlyPrice || !invoice.amount.equals(booking.monthlyPrice))
-        ) {
+        } else if (isBillable && (!rent || !invoice.amount.equals(rent))) {
           if (genuineDraft) {
             await tx.invoice.update({
               where: { id: invoice.id },
-              data: { amount: booking.monthlyPrice! },
+              data: { amount: rent! },
             });
             await this.audit(
               tx,
@@ -1673,7 +1686,7 @@ export class FinanceService {
               {
                 proposalId,
                 month,
-                amount: formatMoney(booking.monthlyPrice!),
+                amount: formatMoney(rent!),
               },
             );
             draftsRecalculated += 1;

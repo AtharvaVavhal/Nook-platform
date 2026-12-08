@@ -15,6 +15,7 @@ import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
 import { CsrfGuard, OriginGuard, SessionGuard } from '../auth/auth.guards.js';
 import type { AuthenticatedRequest } from '../auth/auth.types.js';
 import { BookingService } from './booking.service.js';
+import { PriceRevisionService } from './price-revision.service.js';
 import { parseAvailabilityQuery } from './booking.input.js';
 import { RequirePermission } from '../auth/permissions.js';
 
@@ -23,7 +24,10 @@ import { RequirePermission } from '../auth/permissions.js';
 @UseGuards(SessionGuard)
 @Controller('bookings')
 export class BookingController {
-  constructor(@Inject(BookingService) private readonly bookingService: BookingService) {}
+  constructor(
+    @Inject(BookingService) private readonly bookingService: BookingService,
+    @Inject(PriceRevisionService) private readonly revisions: PriceRevisionService,
+  ) {}
 
   @RequirePermission('booking.write')
   @Post()
@@ -62,6 +66,23 @@ export class BookingController {
     const organizationId = req.auth!.organizationId;
     const reason = (dto as { depositPendingReason?: unknown } | null)?.depositPendingReason;
     return this.bookingService.update(organizationId, id, dto, req.auth!.userId, reason);
+  }
+
+  @RequirePermission('booking.read')
+  @Get(':id/price')
+  async rent(@Req() req: AuthenticatedRequest, @Param('id', ParseUUIDPipe) id: string) {
+    return this.revisions.overview(req.auth!.organizationId, id);
+  }
+
+  @RequirePermission('booking.write')
+  @Post(':id/price-revisions')
+  @UseGuards(OriginGuard, CsrfGuard)
+  async reviseRent(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() body: unknown,
+  ) {
+    return this.revisions.create(req.auth!, id, body);
   }
 
   @RequirePermission('booking.write')

@@ -22,6 +22,7 @@ import { PortalAccessCard } from './PortalAccess';
 import { OnboardingProfileCard, useOnboardingProfile } from './OnboardingProfile';
 import { ResidentAvatar } from '../components/ResidentAvatar';
 import { financeApi } from '../finance/financeApi';
+import { monthLabel } from '../finance/financeFormat';
 import {
   formatDateTime as formatPaymentTime,
   formatMoney as formatPaymentMoney,
@@ -570,6 +571,12 @@ function CurrentStayCard({ stay }: { stay: StaySummaryCurrentStay }) {
           {booking.monthlyPrice === null
             ? 'Financial setup pending'
             : formatCurrency(booking.monthlyPrice)}
+          {(booking.upcomingRent ?? []).map((change) => (
+            <span key={change.effectiveMonth}>
+              {' '}
+              · {formatCurrency(change.amount)} from {monthLabel(change.effectiveMonth)}
+            </span>
+          ))}
         </dd>
         <dt>Booking Status</dt>
         <dd>

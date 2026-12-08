@@ -11,6 +11,7 @@ import {
   initials,
   isZeroAmount,
   methodLabel,
+  upcomingRentRows,
 } from './format.js';
 
 test('money uses Indian grouping and exact two-decimal strings, with no float arithmetic', () => {
@@ -84,4 +85,11 @@ test('invalid calendar dates are never normalised into invented invoice dates', 
   assert.equal(formatDate('2028-02-29'), '29 Feb 2028');
   assert.equal(formatBillingPeriod('2026-02-30', '2026-03-15'), DASH);
   assert.equal(formatBillingPeriod('2026-11-30', '2026-11-01'), DASH);
+});
+
+test('scheduled rent changes become labelled rows; none or an older API gives no rows', () => {
+  assert.deepEqual(upcomingRentRows(undefined), []);
+  assert.deepEqual(upcomingRentRows([{ effectiveMonth: '2027-03', amount: '9000.00' }]), [
+    { label: 'Rent from March 2027', value: formatInr('9000.00') },
+  ]);
 });
