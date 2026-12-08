@@ -1,4 +1,14 @@
-import { ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Inject,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import type { AuthenticatedContext } from '../auth/auth.types.js';
+import { auditRequestId } from '../observability/request-context.js';
+import { rentDueDay } from '../finance/finance.util.js';
+import { setupSheet } from './financial-setup.rules.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { pickResidentFields } from './resident.fields.js';
 import { parsePagination } from '../common/ids.js';
@@ -153,6 +163,198 @@ export class ResidentService {
    * Residents whose current (physical, transfer-aware) bed is in the chosen property or floor, by the same rule the layout and
    * dashboard use. Null when no place filter was given. A property or floor of another organization matches no bed.
    */
+  /**
+   * Billing eligibility is a current stay (an active check-in on a confirmed booking). Portal access and resident status
+   * play no part, matching how invoices are generated.
+   */
+  private async currentStays(organizationId: string, resident: Prisma.ResidentWhereInput[]) {
+    const stays = await this.prisma.db.checkIn.findMany({
+      where: {
+        organizationId,
+        status: 'ACTIVE',
+        checkOut: null,
+        booking: { status: 'CONFIRMED' },
+        ...(resident.length ? { resident: { AND: resident } } : {}),
+      },
+      orderBy: [
+        { resident: { firstName: 'asc' } },
+        { resident: { lastName: 'asc' } },
+        { id: 'asc' },
+      ],
+      select: {
+        residentId: true,
+        bedId: true,
+        resident: { select: { firstName: true, lastName: true } },
+        booking: {
+          select: {
+            id: true,
+            monthlyPrice: true,
+            financialSetupPending: true,
+            financialSetup: true,
+            billingFromMonth: true,
+            effectiveAssignments: { select: { bedId: true, status: true, endAt: true } },
+          },
+        },
+      },
+    });
+    return stays.map((stay) => {
+      let currentBedId = stay.bedId;
+      try {
+        currentBedId = physicalBedId(stay);
+      } catch {
+        // Inconsistent history: show the recorded bed, never fail the page.
+      }
+      return { ...stay, currentBedId };
+    });
+  }
+
+  private async bedLabels(organizationId: string, bedIds: string[]) {
+    const beds = await this.prisma.db.bed.findMany({
+      where: { organizationId, id: { in: [...new Set(bedIds)] } },
+      select: {
+        id: true,
+        label: true,
+        room: {
+          select: {
+            label: true,
+            floor: {
+              select: { label: true, ordinal: true, property: { select: { name: true } } },
+            },
+          },
+        },
+      },
+    });
+    return new Map(
+      beds.map((bed) => [
+        bed.id,
+        {
+          propertyName: bed.room.floor.property.name,
+          floorLabel: bed.room.floor.label,
+          floorOrdinal: bed.room.floor.ordinal,
+          roomLabel: bed.room.label,
+          bedLabel: bed.label,
+        },
+      ]),
+    );
+  }
+
+  private ownerOnly(auth: AuthenticatedContext): void {
+    if (auth.role !== 'OWNER')
+      throw new ForbiddenException('Only the owner may manage financial setup');
+  }
+
+  /** Counts follow property and floor only; the list also follows status and search. */
+  async financialSetupTracker(auth: AuthenticatedContext, rawQuery: unknown) {
+    this.ownerOnly(auth);
+    const organizationId = auth.organizationId;
+    const query = asQuery(rawQuery);
+    const search = queryText(query, 'search')?.trim();
+    const status = queryEnum(query, 'setupStatus', ['PENDING', 'COMPLETED']);
+    const { page, limit } = parsePagination(query.page, query.limit);
+    const place = await this.placeWhere(organizationId, query);
+    const placed = place ? [place] : [];
+    const all = await this.currentStays(organizationId, placed);
+    const matching = search
+      ? await this.currentStays(organizationId, [
+          ...placed,
+          // Every word must match somewhere, so "first last" finds the person.
+          ...search.split(/\s+/).map((word) => ({
+            OR: [
+              { firstName: { contains: word, mode: 'insensitive' as const } },
+              { lastName: { contains: word, mode: 'insensitive' as const } },
+              { phone: { contains: word } },
+            ],
+          })),
+        ])
+      : all;
+    const filtered = status
+      ? matching.filter((stay) => stay.booking.financialSetupPending === (status === 'PENDING'))
+      : matching;
+    const shown = filtered.slice((page - 1) * limit, page * limit);
+    const labels = await this.bedLabels(
+      organizationId,
+      shown.map((stay) => stay.currentBedId),
+    );
+    const pending = all.filter((stay) => stay.booking.financialSetupPending).length;
+    return {
+      summary: {
+        eligible: all.length,
+        pending,
+        completed: all.length - pending,
+        readinessPercent: completionPercent(all.length - pending, all.length),
+      },
+      items: shown.map((stay) => {
+        const bed = labels.get(stay.currentBedId);
+        const done = !stay.booking.financialSetupPending;
+        return {
+          residentId: stay.residentId,
+          bookingId: stay.booking.id,
+          residentName: `${stay.resident.firstName} ${stay.resident.lastName}`.trim(),
+          propertyName: bed?.propertyName ?? null,
+          floorLabel: bed?.floorLabel ?? null,
+          roomLabel: bed?.roomLabel ?? null,
+          bedLabel: bed?.bedLabel ?? null,
+          setupStatus: done ? 'COMPLETED' : 'PENDING',
+          monthlyRent: done ? (stay.booking.monthlyPrice?.toFixed(2) ?? null) : null,
+          billingFromMonth: stay.booking.billingFromMonth?.toISOString().slice(0, 7) ?? null,
+          rentDueDay: done ? rentDueDay(stay.booking.financialSetup) : null,
+        };
+      }),
+      total: filtered.length,
+      page,
+      limit,
+      totalPages: Math.ceil(filtered.length / limit),
+    };
+  }
+
+  /** The importer's sheet for everyone still pending. It carries names, so each download is recorded. */
+  async financialSetupSheet(auth: AuthenticatedContext) {
+    this.ownerOnly(auth);
+    const organizationId = auth.organizationId;
+    const pending = (await this.currentStays(organizationId, [])).filter(
+      (stay) => stay.booking.financialSetupPending,
+    );
+    const labels = await this.bedLabels(
+      organizationId,
+      pending.map((stay) => stay.currentBedId),
+    );
+    const rows = pending.map((stay) => {
+      const bed = labels.get(stay.currentBedId);
+      return {
+        bookingId: stay.booking.id,
+        residentId: stay.residentId,
+        residentName: `${stay.resident.firstName} ${stay.resident.lastName}`.trim(),
+        floorLabel: bed?.floorLabel ?? '',
+        floorOrdinal: bed?.floorOrdinal ?? 0,
+        roomLabel: bed?.roomLabel ?? '',
+        bedLabel: bed?.bedLabel ?? '',
+      };
+    });
+    const natural = new Intl.Collator('en', { numeric: true });
+    rows.sort(
+      (a, b) =>
+        a.floorOrdinal - b.floorOrdinal ||
+        natural.compare(a.roomLabel, b.roomLabel) ||
+        natural.compare(a.bedLabel, b.bedLabel),
+    );
+    await this.prisma.db.auditEvent.create({
+      data: {
+        organizationId,
+        actorUserId: auth.userId,
+        action: 'finance.setup_sheet.downloaded',
+        targetType: 'organization',
+        targetId: organizationId,
+        requestId: auditRequestId(),
+        metadata: { rows: rows.length },
+      },
+    });
+    return {
+      filename: 'financial-setup.csv',
+      rows: rows.length,
+      content: setupSheet(rows),
+    };
+  }
+
   private async placeWhere(
     organizationId: string,
     query: ReturnType<typeof asQuery>,

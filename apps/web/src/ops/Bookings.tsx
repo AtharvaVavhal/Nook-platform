@@ -6,6 +6,7 @@ import { opsApi, type Bed, type Resident } from './opsApi';
 import { opsLinks } from './opsRoute';
 import { DepositSection, PendingRefundDialog } from './Deposit';
 import { FinancialSetup } from './FinancialSetup';
+import { FinancialSetupDone } from './FinancialSetupDone';
 import { depositApi } from './depositApi';
 import { isZero } from './depositView';
 import { useAuth } from '../auth/AuthContext';
@@ -190,15 +191,11 @@ export function BookingDetail({ id }: { id: string }) {
             : `₹${Number(data.monthlyPrice).toLocaleString('en-IN')}`}
         </dd>
       </dl>
-      {data.financialSetup?.outstandingRent && data.financialSetup.outstandingRent !== '0.00' ? (
-        <p className="fin-warning">
-          Historical arrears: ₹{data.financialSetup.outstandingRent} as of{' '}
-          {data.financialSetup.rentBalanceAsOf}. Tracked in the reconciled external ledger (
-          {data.financialSetup.arrearsReference}); excluded from Nook invoice totals.
-        </p>
-      ) : null}
       {data.financialSetupPending && data.status === 'CONFIRMED' ? (
         <FinancialSetup bookingId={id} onDone={reload} />
+      ) : null}
+      {!data.financialSetupPending && data.financialSetup ? (
+        <FinancialSetupDone setup={data.financialSetup} />
       ) : null}
       {/* Remounted after setup so it shows the deposit that was just recorded. */}
       <DepositSection key={data.financialSetupPending ? 'pending' : 'ready'} bookingId={id} />

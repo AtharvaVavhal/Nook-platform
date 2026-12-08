@@ -57,6 +57,8 @@ const CHILD_PROCESS_USERS = [
   'pg-tls-proxy.test.ts',
   'photo-backup.test.ts',
   'integration/photo-backup.integration.test.ts',
+  // Runs only `git rev-parse` and the packaging dry run (git archive, tar); no database or network.
+  'release-packaging.test.ts',
   'restore-drill.test.ts',
 ];
 

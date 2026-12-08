@@ -569,6 +569,11 @@ export interface InventorySummary {
 
 export interface Booking {
   financialSetup?: {
+    monthlyRent?: string;
+    billingFromMonth?: string;
+    rentDueDay?: number;
+    depositRequired?: string;
+    openingHeld?: string;
     outstandingRent?: string;
     rentBalanceAsOf?: string;
     arrearsReference?: string;

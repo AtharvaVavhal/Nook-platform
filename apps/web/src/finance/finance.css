@@ -545,9 +545,48 @@
   flex-direction: column;
   align-items: stretch;
   gap: 16px;
-  max-width: 560px;
 }
 
 .fin-setup > button {
   align-self: flex-start;
+}
+
+/* Rent, deposit and opening balance: side by side when there is room, stacked on a phone. */
+.fin-sections {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.fin-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+}
+
+.fin-section legend,
+.fin-section h4 {
+  margin: 0;
+  font-weight: 700;
+}
+
+.fin-section dl {
+  margin: 0;
+}
+
+.fin-section dt {
+  color: var(--color-text-secondary, #625e78);
+  font-size: 0.8rem;
+}
+
+.fin-section dd {
+  margin: 0 0 8px;
+  overflow-wrap: anywhere;
 }

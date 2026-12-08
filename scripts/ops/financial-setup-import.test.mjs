@@ -137,3 +137,15 @@ test('any mismatch or conflict blocks the whole apply', async () => {
     assert.equal(api.writes.length, 0);
   }
 });
+
+test('after a transfer the sheet is checked against the current bed, not the booked one', async () => {
+  const api = fakeApi();
+  const get = api.get.bind(api);
+  api.get = async (path) =>
+    path.startsWith('/residents/financial-setup')
+      ? { totalPages: 1, items: [{ bookingId: BOOKING, roomLabel: '302', bedLabel: 'B' }] }
+      : get(path);
+  const moved = { ...filled, room: '302', bed: 'B' };
+  assert.equal((await makePlan(api, context, [moved], today)).items[0].state, 'READY');
+  assert.equal((await makePlan(api, context, [filled], today)).items[0].state, 'MISMATCH');
+});

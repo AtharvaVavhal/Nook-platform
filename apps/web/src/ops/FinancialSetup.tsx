@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import '../finance/finance.css';
+import './deposit.css';
 import { useAuth } from '../auth/AuthContext';
 import { formatDate, formatMoney, istDate, monthLabel } from '../finance/financeFormat';
 import { depositApi } from './depositApi';
@@ -8,11 +9,12 @@ import {
   emptySetup,
   fixed,
   setupRequest,
+  setupSummary,
   validateSetup,
   type SetupForm,
 } from './financialSetupRules';
 import { opsApi } from './opsApi';
-import { Field, FormError, useGuardedAction } from './ui';
+import { Field, FormError, Tag, useGuardedAction } from './ui';
 
 /** One-time financial setup for a resident admitted without it. It never creates an invoice. */
 export function FinancialSetup({ bookingId, onDone }: { bookingId: string; onDone: () => void }) {
@@ -80,7 +82,9 @@ export function FinancialSetup({ bookingId, onDone }: { bookingId: string; onDon
   const dues = reviewing ? fixed(form.openingDues) : '0.00';
   return (
     <section className="ops-section" aria-labelledby="financial-setup-title">
-      <h3 id="financial-setup-title">Financial setup</h3>
+      <h3 id="financial-setup-title">
+        Financial setup <Tag>Pending</Tag>
+      </h3>
       {reviewing ? (
         <>
           <p className="fin-lede">Check every figure. Saved setup cannot be edited here.</p>
@@ -137,46 +141,58 @@ export function FinancialSetup({ bookingId, onDone }: { bookingId: string; onDon
         </>
       ) : (
         <form className="fin-form fin-setup" onSubmit={review} noValidate>
-          <Field label="Monthly rent (₹)" error={errors.monthlyRent}>
-            {amount('monthlyRent')}
-          </Field>
-          <Field label="Required security deposit (₹)" error={errors.depositRequired}>
-            {amount('depositRequired')}
-          </Field>
-          <Field label="Deposit already held (₹)" error={errors.depositHeld}>
-            {amount('depositHeld')}
-          </Field>
-          <Field label="Unpaid rent from before billing starts (₹)" error={errors.openingDues}>
-            {amount('openingDues')}
-          </Field>
-          <Field label="Dues reference (if any dues)" error={errors.duesReference}>
-            <input
-              value={form.duesReference}
-              onChange={(e) => set('duesReference', e.target.value)}
-            />
-          </Field>
-          <Field label="Balances as of" error={errors.balanceDate}>
-            <input
-              type="date"
-              max={istDate()}
-              value={form.balanceDate}
-              onChange={(e) => set('balanceDate', e.target.value)}
-            />
-          </Field>
-          <Field label="First billing month" error={errors.billingFromMonth}>
-            <input
-              type="month"
-              value={form.billingFromMonth}
-              onChange={(e) => set('billingFromMonth', e.target.value)}
-            />
-          </Field>
-          <Field label="Rent due day (1–28)" error={errors.rentDueDay}>
-            <input
-              inputMode="numeric"
-              value={form.rentDueDay}
-              onChange={(e) => set('rentDueDay', e.target.value)}
-            />
-          </Field>
+          <div className="fin-sections">
+            <fieldset className="fin-section">
+              <legend>Rent</legend>
+              <Field label="Monthly rent (₹)" error={errors.monthlyRent}>
+                {amount('monthlyRent')}
+              </Field>
+              <Field label="First billing month" error={errors.billingFromMonth}>
+                <input
+                  type="month"
+                  value={form.billingFromMonth}
+                  onChange={(e) => set('billingFromMonth', e.target.value)}
+                />
+              </Field>
+              <Field label="Rent due day (1–28)" error={errors.rentDueDay}>
+                <input
+                  inputMode="numeric"
+                  value={form.rentDueDay}
+                  onChange={(e) => set('rentDueDay', e.target.value)}
+                />
+              </Field>
+            </fieldset>
+            <fieldset className="fin-section">
+              <legend>Security deposit</legend>
+              <Field label="Required security deposit (₹)" error={errors.depositRequired}>
+                {amount('depositRequired')}
+              </Field>
+              <Field label="Deposit already held (₹)" error={errors.depositHeld}>
+                {amount('depositHeld')}
+              </Field>
+            </fieldset>
+            <fieldset className="fin-section">
+              <legend>Opening balance</legend>
+              <Field label="Unpaid rent from before billing starts (₹)" error={errors.openingDues}>
+                {amount('openingDues')}
+              </Field>
+              <Field label="Dues reference (if any dues)" error={errors.duesReference}>
+                <input
+                  value={form.duesReference}
+                  onChange={(e) => set('duesReference', e.target.value)}
+                />
+              </Field>
+              <Field label="Balances as of" error={errors.balanceDate}>
+                <input
+                  type="date"
+                  max={istDate()}
+                  value={form.balanceDate}
+                  onChange={(e) => set('balanceDate', e.target.value)}
+                />
+              </Field>
+            </fieldset>
+          </div>
+          <Summary form={form} />
           <label className="fin-check">
             <input
               type="checkbox"
@@ -193,5 +209,27 @@ export function FinancialSetup({ bookingId, onDone }: { bookingId: string; onDon
         </form>
       )}
     </section>
+  );
+}
+
+/** Updates as the owner types. A value that is blank or not yet valid shows as a dash, never as zero. */
+function Summary({ form }: { form: SetupForm }) {
+  const values = setupSummary(form);
+  const money = (value: string | null) => (value === null ? '—' : formatMoney(value));
+  const cards: Array<[string, string]> = [
+    ['Monthly rent', money(values.monthlyRent)],
+    ['Deposit still to collect', money(values.depositToCollect)],
+    ['Opening dues', money(values.openingDues)],
+    ['First billing month', values.month ? monthLabel(values.month) : '—'],
+  ];
+  return (
+    <div className="dep-cards" aria-live="polite" aria-label="Financial summary">
+      {cards.map(([name, value]) => (
+        <div className="dep-card" key={name}>
+          <small>{name}</small>
+          <strong>{value}</strong>
+        </div>
+      ))}
+    </div>
   );
 }

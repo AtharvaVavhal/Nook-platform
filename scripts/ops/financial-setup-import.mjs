@@ -160,7 +160,7 @@ const plain = (value) =>
 const same = (a, b) => cents(a) === cents(b);
 
 /** Read-only: decides what, if anything, may be written for one row. */
-export async function inspectRow(api, row, checked) {
+export async function inspectRow(api, row, checked, current) {
   if (checked.state !== 'FILLED') return checked;
   const stop = (state, reason) => ({ state, reason });
   let booking;
@@ -176,9 +176,11 @@ export async function inspectRow(api, row, checked) {
       plain(row.resident_name)
   )
     return stop('MISMATCH', 'resident does not match this booking');
+  // The sheet shows where the resident is now, which differs from the booked bed after a transfer.
+  const where = current?.get(row.booking_id);
   if (
-    plain(booking.bed?.room?.label) !== plain(row.room) ||
-    plain(booking.bed?.label) !== plain(row.bed)
+    plain(where ? where.roomLabel : booking.bed?.room?.label) !== plain(row.room) ||
+    plain(where ? where.bedLabel : booking.bed?.label) !== plain(row.bed)
   )
     return stop('MISMATCH', 'room or bed has changed since the sheet was made');
   if (booking.status !== 'CONFIRMED') return stop('MISMATCH', 'booking is not confirmed');
@@ -235,10 +237,26 @@ export async function inspectRow(api, row, checked) {
   };
 }
 
+/** Current beds by booking. An API without the tracker answers 404; the booked bed is then used. */
+async function currentBeds(api) {
+  try {
+    const beds = new Map();
+    for (let page = 1; ; page += 1) {
+      const data = await api.get(`/residents/financial-setup?page=${page}&limit=100`);
+      for (const item of data?.items ?? []) beds.set(item.bookingId, item);
+      if (!data?.totalPages || page >= data.totalPages) return beds;
+    }
+  } catch (error) {
+    if ([400, 404].includes(error.status)) return new Map();
+    throw error;
+  }
+}
+
 export async function makePlan(api, context, rows, today = todayIst()) {
   const items = [];
+  const current = await currentBeds(api);
   for (const row of rows)
-    items.push({ row, ...(await inspectRow(api, row, checkRow(row, today))) });
+    items.push({ row, ...(await inspectRow(api, row, checkRow(row, today), current)) });
   const ready = items.filter((item) => item.state === 'READY');
   return {
     items,
