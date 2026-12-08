@@ -204,7 +204,32 @@ const qs = (params: Record<string, string | number | undefined>) => {
   return text ? `?${text}` : '';
 };
 
+export interface SetupItem {
+  residentId: string;
+  bookingId: string;
+  residentName: string;
+  propertyName: string | null;
+  floorLabel: string | null;
+  roomLabel: string | null;
+  bedLabel: string | null;
+  setupStatus: 'PENDING' | 'COMPLETED';
+  monthlyRent: string | null;
+  billingFromMonth: string | null;
+  rentDueDay: number | null;
+}
+
+export interface SetupTrackerData extends Paged<SetupItem> {
+  summary: { eligible: number; pending: number; completed: number; readinessPercent: number };
+}
+
 export const financeApi = {
+  setupTracker: (params: Record<string, string | number | undefined>) =>
+    request<SetupTrackerData>('GET', `/residents/financial-setup${qs(params)}`),
+  setupSheet: () =>
+    request<{ filename: string; rows: number; content: string }>(
+      'GET',
+      '/residents/financial-setup-sheet',
+    ),
   listInvoices: (params: {
     page?: number;
     limit?: number;

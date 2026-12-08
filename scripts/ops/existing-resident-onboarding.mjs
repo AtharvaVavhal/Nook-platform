@@ -134,7 +134,7 @@ export function csv(records) {
         r
           .map((v) => {
             const s = String(v ?? '');
-            const safe = /^[=+\-@\t\r]/.test(s) ? `'${s}` : s;
+            const safe = /^[\t\r\n]|^\s*[=+\-@＝＋－＠]/.test(s) ? `'${s}` : s;
             return `"${safe.replaceAll('"', '""')}"`;
           })
           .join(','),

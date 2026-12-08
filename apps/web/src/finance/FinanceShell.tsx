@@ -9,10 +9,13 @@ import { InvoiceList } from './InvoiceList';
 import { MonthlyReports } from './MonthlyReports';
 import { OutstandingPayments } from './OutstandingPayments';
 import { ReceiptView } from './ReceiptView';
+import { SetupTracker } from './SetupTracker';
+import { useAuth } from '../auth/AuthContext';
 import { financeLinks, parseFinanceRoute, type FinanceRoute } from './financeRoute';
 
 const TABS: Array<{ href: string; label: string; match: FinanceRoute['name'][] }> = [
   { href: financeLinks.dashboard, label: 'Overview', match: ['dashboard'] },
+  { href: financeLinks.setup, label: 'Setup', match: ['setup'] },
   {
     href: financeLinks.invoices,
     label: 'Invoices',
@@ -26,6 +29,8 @@ const TABS: Array<{ href: string; label: string; match: FinanceRoute['name'][] }
 
 export function FinanceShell() {
   const [route, setRoute] = useState<FinanceRoute>(() => parseFinanceRoute(window.location.hash));
+  const { state } = useAuth();
+  const owner = state.status === 'authenticated' && state.user.role === 'OWNER';
   useEffect(() => {
     const onHash = () => setRoute(parseFinanceRoute(window.location.hash));
     window.addEventListener('hashchange', onHash);
@@ -45,7 +50,7 @@ export function FinanceShell() {
         </a>
       </div>
       <nav className="fin-tabs fin-noprint" aria-label="Finance sections">
-        {TABS.map((tab) => (
+        {TABS.filter((tab) => owner || tab.href !== financeLinks.setup).map((tab) => (
           <a
             key={tab.href}
             href={tab.href}
@@ -57,6 +62,7 @@ export function FinanceShell() {
       </nav>
       <div key={window.location.hash}>
         {route.name === 'dashboard' ? <FinanceDashboard /> : null}
+        {route.name === 'setup' ? <SetupTracker /> : null}
         {route.name === 'deposits' ? <DepositDashboard /> : null}
         {route.name === 'invoices' ? <InvoiceList /> : null}
         {route.name === 'new-invoice' ? <CreateInvoice /> : null}

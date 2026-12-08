@@ -5,6 +5,7 @@ import {
   depositPlan,
   emptySetup,
   setupRequest,
+  setupSummary,
   validateSetup,
   type SetupForm,
 } from './ops/financialSetupRules';
@@ -67,4 +68,16 @@ test('the reminder link exists only for overdue invoices with a usable number', 
   assert.equal(reminderLink({ ...invoice, isOverdue: false }, 'H'), null);
   assert.equal(reminderLink({ ...invoice, residentPhone: '12345' }, 'H'), null);
   assert.equal(reminderLink({ ...invoice, residentPhone: null }, 'H'), null);
+});
+
+test('the live summary shows a dash, not zero, until a figure is known', () => {
+  assert.deepEqual(setupSummary(emptySetup), {
+    monthlyRent: null,
+    depositToCollect: null,
+    openingDues: null,
+    month: null,
+  });
+  assert.equal(setupSummary(good).depositToCollect, '6000.00');
+  assert.equal(setupSummary({ ...good, depositHeld: '' }).depositToCollect, null);
+  assert.equal(setupSummary({ ...good, depositHeld: '20000' }).depositToCollect, null);
 });

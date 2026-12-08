@@ -1,0 +1,4 @@
+{
+  "build": { "builder": "DOCKERFILE" },
+  "deploy": { "cronSchedule": "0 21 * * *", "restartPolicyType": "NEVER" }
+}

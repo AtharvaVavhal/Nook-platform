@@ -1,5 +1,6 @@
 export type FinanceRoute =
   | { name: 'dashboard' }
+  | { name: 'setup' }
   | { name: 'deposits' }
   | { name: 'invoices' }
   | { name: 'new-invoice' }
@@ -28,6 +29,7 @@ export function parseFinanceRoute(hash: string): FinanceRoute {
     if (UUID.test(second)) return { name: 'invoice', id: second };
     return { name: 'invoices' };
   }
+  if (first === 'setup') return { name: 'setup' };
   if (first === 'deposits') return { name: 'deposits' };
   if (first === 'outstanding') return { name: 'outstanding' };
   if (first === 'reports') return { name: 'reports' };
@@ -42,6 +44,7 @@ export function parseFinanceRoute(hash: string): FinanceRoute {
 
 export const financeLinks = {
   dashboard: '#finance',
+  setup: '#finance/setup',
   invoices: '#finance/invoices',
   deposits: '#finance/deposits',
   newInvoice: '#finance/invoices/new',

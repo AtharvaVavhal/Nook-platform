@@ -121,6 +121,8 @@
         "DELETE /api/v1/residents/:id",
         "GET /api/v1/residents",
         "GET /api/v1/residents/onboarding-summary",
+        "GET /api/v1/residents/financial-setup",
+        "GET /api/v1/residents/financial-setup-sheet",
         "GET /api/v1/residents/:id",
         "POST /api/v1/residents",
         "PUT /api/v1/residents/:id"

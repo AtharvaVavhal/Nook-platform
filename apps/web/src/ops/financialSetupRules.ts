@@ -122,3 +122,18 @@ export function setupRequest(form: SetupForm, totals: DepositTotals | null) {
     authorizeBilling: true,
   };
 }
+
+/** Figures for the live summary; null until the inputs behind a figure are valid. */
+export function setupSummary(form: SetupForm) {
+  const amount = (value: string) => (AMOUNT.test(value.trim()) ? fixed(value) : null);
+  const required = amount(form.depositRequired);
+  const held = amount(form.depositHeld);
+  const left = required && held ? toMinorUnits(required) - toMinorUnits(held) : null;
+  return {
+    monthlyRent: amount(form.monthlyRent),
+    depositToCollect:
+      left === null || left < 0n ? null : `${left / 100n}.${String(left % 100n).padStart(2, '0')}`,
+    openingDues: amount(form.openingDues),
+    month: /^\d{4}-(0[1-9]|1[0-2])$/.test(form.billingFromMonth) ? form.billingFromMonth : null,
+  };
+}

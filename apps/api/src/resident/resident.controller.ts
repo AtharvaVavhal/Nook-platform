@@ -10,6 +10,7 @@ import {
   Query,
   Req,
   UseGuards,
+  Header,
 } from '@nestjs/common';
 import { Inject } from '@nestjs/common';
 import { ApiTags, ApiBearerAuth, ApiOperation } from '@nestjs/swagger';
@@ -51,6 +52,21 @@ export class ResidentController {
   })
   async onboardingSummary(@Req() req: AuthenticatedRequest, @Query() query: unknown) {
     return this.residentService.onboardingSummary(req.auth!.organizationId, query);
+  }
+
+  @RequirePermission('finance.read')
+  @Get('financial-setup')
+  @ApiOperation({ summary: 'Financial setup tracker for current stays (owner only)' })
+  async financialSetupTracker(@Req() req: AuthenticatedRequest, @Query() query: unknown) {
+    return this.residentService.financialSetupTracker(req.auth!, query);
+  }
+
+  @RequirePermission('finance.read')
+  @Get('financial-setup-sheet')
+  @Header('Cache-Control', 'no-store')
+  @ApiOperation({ summary: 'Blank setup spreadsheet for pending residents (owner only)' })
+  async financialSetupSheet(@Req() req: AuthenticatedRequest) {
+    return this.residentService.financialSetupSheet(req.auth!);
   }
 
   @RequirePermission('resident.read')

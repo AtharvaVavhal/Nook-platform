@@ -543,6 +543,63 @@ test('financial activation: sheet dry run and apply, no invoices, per-resident d
     const outstanding = await api.get('/finance/outstanding');
     assert.equal(outstanding.items[0].residentPhone, '9993000000');
     assert.equal((await foreign.api.get('/finance/outstanding')).items.length, 0);
+
+    // Tracker: current stays, no portal account needed; counts, filters and search.
+    const track = (query = '') => api.get(`/residents/financial-setup?${query}`);
+    const all = await track();
+    assert.deepEqual(all.summary, {
+      eligible: 3,
+      pending: 1,
+      completed: 2,
+      readinessPercent: 66.7,
+    });
+    assert.equal(await count('resident_accounts'), 0);
+    const pendingOnly = await track('setupStatus=PENDING');
+    assert.deepEqual(
+      pendingOnly.items.map((item: any) => [item.bookingId, item.bedLabel, item.monthlyRent]),
+      [[rows[2]!.booking_id, 'C', null]],
+    );
+    assert.equal(pendingOnly.summary.eligible, 3, 'cards ignore the status filter');
+    const found = await track('search=synthetic%20b');
+    assert.deepEqual(
+      found.items.map((item: any) => [item.residentName, item.rentDueDay, item.monthlyRent]),
+      [['Synthetic B', 5, '7000.00']],
+    );
+    assert.equal((await track(`propertyId=${org.propertyId}`)).total, 3);
+    assert.equal((await track(`propertyId=${other.propertyId}`)).summary.eligible, 0);
+    assert.equal((await foreign.api.get('/residents/financial-setup')).summary.eligible, 0);
+
+    // The downloaded sheet is exactly what the importer reads, for pending residents only.
+    const download = await api.get('/residents/financial-setup-sheet');
+    const downloaded = sheet.readSheet(download.content);
+    assert.deepEqual(
+      downloaded.map((row: any) => [row.booking_id, row.monthly_rent, row.rent_due_day]),
+      [[rows[2]!.booking_id, '', '5']],
+    );
+    Object.assign(downloaded[0], filled, { deposit_held: '0' });
+    assert.equal((await sheet.makePlan(api, context, downloaded)).items[0].state, 'READY');
+    assert.equal(
+      (await foreign.api.get('/residents/financial-setup-sheet')).rows,
+      0,
+      'another organization gets nothing',
+    );
+    assert.equal(
+      Number(
+        (
+          await sql(
+            "SELECT count(*) n FROM audit_events WHERE organization_id=$1 AND action='finance.setup_sheet.downloaded'",
+            [org.orgId],
+          )
+        )[0]!.n,
+      ),
+      1,
+    );
+
+    // Owner only, enforced by the API.
+    await sql("UPDATE memberships SET role='PROPERTY_MANAGER' WHERE user_id=$1", [org.userId]);
+    for (const path of ['financial-setup', 'financial-setup-sheet'])
+      await http.get(`/api/v1/residents/${path}`).set(headers).expect(403);
+    await http.get('/api/v1/residents/financial-setup').expect(401);
   } finally {
     await app.close();
   }
