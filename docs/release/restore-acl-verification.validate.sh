@@ -1,6 +1,6 @@
 #!/bin/bash
 # Disposable local validation of docs/release/restore-acl-verification.sql. NO NETWORK in the container.
-set -u
+set -u -o pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 SP=$(mktemp -d)
 N=nook-acl-validation
@@ -11,26 +11,23 @@ VER(){ docker exec -i "$N" psql -U postgres -d $DB -X -q -At -F'|' -v ON_ERROR_S
 cleanup(){ docker rm -f "$N" >/dev/null 2>&1; echo "container removed: $(docker ps -a --filter name=$N --format '{{.Names}}' | wc -l) remaining"; }
 trap cleanup EXIT
 docker rm -f $N >/dev/null 2>&1
-docker run -d --rm --name $N --network none -e POSTGRES_HOST_AUTH_METHOD=trust --mount type=tmpfs,destination=/var/lib/postgresql/data postgres:17.11-alpine >/dev/null || exit 1
+docker run -d --rm --name $N --network none -e POSTGRES_HOST_AUTH_METHOD=trust --mount type=tmpfs,destination=/var/lib/postgresql/data "${NOOK_DISPOSABLE_PG_IMAGE:-postgres:17.11-alpine}" >/dev/null || exit 1
 echo "network mode: $(docker inspect -f '{{.HostConfig.NetworkMode}}' $N); server: $(docker exec $N postgres --version)"
-for i in $(seq 1 40); do docker exec $N pg_isready -U postgres >/dev/null 2>&1 && break; sleep 1; done
+for i in $(seq 1 40); do docker exec $N pg_isready -h 127.0.0.1 -U postgres >/dev/null 2>&1 && break; sleep 1; done
 sleep 2
 # --- provision like CI (scripts/qa/phase4-disposable.mjs)
 PSQL -c "CREATE ROLE $MIG LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS" -c "CREATE ROLE $RT LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS" -c "REVOKE ALL ON DATABASE postgres FROM PUBLIC" -c "CREATE DATABASE $DB OWNER $MIG" -c "REVOKE ALL ON DATABASE $DB FROM PUBLIC" -c "GRANT CONNECT ON DATABASE $DB TO $RT" >/dev/null || exit 1
 docker exec -i $N psql -U $MIG -d $DB -X -q -v ON_ERROR_STOP=1 -c "REVOKE ALL ON SCHEMA public FROM PUBLIC; GRANT USAGE ON SCHEMA public TO $RT;" || exit 1
 n=0; for f in $(ls -d $ROOT/prisma/migrations/*/ | sort); do n=$((n+1)); docker exec -i $N psql -U $MIG -d $DB -X -q -v ON_ERROR_STOP=1 -f - < $f/migration.sql >/dev/null 2>$SP/mig-err.txt || { echo "migration failed: $f"; head -3 $SP/mig-err.txt; exit 1; }; done
 echo "migrations applied: $n"
-# --- runtime grants exactly as the CI harness does
-APPEND="audit_events invoice_voids correction_command_receipts transfers transfer_command_receipts stay_assignment_replacements transfer_finance_reviews transfer_finance_resolutions correction_finance_links deposit_transactions"
-for t in $(docker exec -i $N psql -U $MIG -d $DB -At -c "SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename <> '_prisma_migrations'"); do
-  if echo " $APPEND " | grep -q " $t "; then P="SELECT, INSERT"; else P="SELECT, INSERT, UPDATE"; fi
-  docker exec -i $N psql -U $MIG -d $DB -X -q -v ON_ERROR_STOP=1 -c "GRANT $P ON public.\"$t\" TO $RT" || exit 1
-done
-docker exec -i $N psql -U $MIG -d $DB -X -q -v ON_ERROR_STOP=1 -c "GRANT SELECT ON effective_stay_assignments TO $RT; GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO $RT;" || exit 1
-# --- read-only dump role per checklist section 12.7 (this also tests that procedure's statements)
-docker exec -i $N psql -U postgres -d $DB -X -q -v ON_ERROR_STOP=1 -c "CREATE ROLE $RO LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS; GRANT CONNECT ON DATABASE $DB TO $RO; GRANT USAGE ON SCHEMA public TO $RO; GRANT SELECT ON ALL TABLES IN SCHEMA public TO $RO; ALTER ROLE $RO SET default_transaction_read_only = on;" || { echo "12.7 statements FAILED"; exit 1; }
+# --- the real production grant script, with this run's role names
+docker exec -i $N psql -U postgres -d $DB -X -q -v ON_ERROR_STOP=1 -c "CREATE ROLE $RO LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS; GRANT CONNECT ON DATABASE $DB TO $RO; GRANT USAGE ON SCHEMA public TO $RO; ALTER ROLE $RO SET default_transaction_read_only = on;" || exit 1
+# migrations applied with psql create no ledger; grants.sql and the dump role expect it
+docker exec -i $N psql -U $MIG -d $DB -X -q -v ON_ERROR_STOP=1 -c "CREATE TABLE _prisma_migrations(id varchar(36) PRIMARY KEY, checksum varchar(64) NOT NULL, finished_at timestamptz, migration_name varchar(255) NOT NULL, logs text, rolled_back_at timestamptz, started_at timestamptz NOT NULL DEFAULT now(), applied_steps_count integer NOT NULL DEFAULT 0)" || exit 1
+sed -e "s/nook_app/$RT/g" -e "s/nook_backup/$RO/g" -e "s/nook_migrator/$MIG/g" $ROOT/docs/production/deploy-kit/grants.sql \
+  | docker exec -i $N psql -U $MIG -d $DB -X -q -v ON_ERROR_STOP=1 -f - >/dev/null || { echo "grants.sql FAILED"; exit 1; }
 echo "tables: $(PSQL -d $DB -c "SELECT count(*) FROM pg_class WHERE relnamespace='public'::regnamespace AND relkind='r'")"
-echo "=== BASELINE (expect SUMMARY|violations|0)"; VER; echo "baseline exit=$?"
+echo "=== BASELINE (expect SUMMARY|violations|0)"; base=$(VER); echo "$base"
 pass=0; fail=0
 mut(){ # name | inject | revert | expected-substring
   local name="$1" inj="$2" rev="$3" exp="$4"
@@ -73,5 +70,38 @@ mut "enum type owned by someone else" "ALTER TYPE public.\"$ENUM\" OWNER TO post
 mut "runtime role cannot connect" "REVOKE CONNECT ON DATABASE $DB FROM $RT" "GRANT CONNECT ON DATABASE $DB TO $RT" "FAIL|database_level|$DB|runtime role lacks CONNECT"
 mut "read-only role has TEMP on the database" "GRANT TEMP ON DATABASE $DB TO $RO" "REVOKE TEMP ON DATABASE $DB FROM $RO" "FAIL|database_level|$DB|read-only role CREATE=false TEMP=true"
 mut "runtime SELECT on a table the CI matrix does not know (extra relation)" "CREATE TABLE public.zz_extra_rel(id int); GRANT SELECT ON public.zz_extra_rel TO $RT" "DROP TABLE public.zz_extra_rel" "FAIL|unexpected_relation|zz_extra_rel"
+mut "runtime INSERT on platform_admins" "GRANT INSERT ON platform_admins TO $RT" "REVOKE INSERT ON platform_admins FROM $RT" "FAIL|runtime_privilege|platform_admins|INSERT actual=true expected=false"
+mut "runtime UPDATE on payments (append-only in production)" "GRANT UPDATE ON payments TO $RT" "REVOKE UPDATE ON payments FROM $RT" "FAIL|runtime_privilege|payments|UPDATE actual=true expected=false"
+mut "runtime DELETE on resident_photos" "GRANT DELETE ON resident_photos TO $RT" "REVOKE DELETE ON resident_photos FROM $RT" "FAIL|runtime_privilege|resident_photos|DELETE actual=true expected=false"
+mut "dump role cannot read a table" "REVOKE SELECT ON resident_onboardings FROM $RO" "GRANT SELECT ON resident_onboardings TO $RO" "FAIL|readonly_cannot_read|resident_onboardings"
+mut "dump role cannot read the ledger" "REVOKE SELECT ON _prisma_migrations FROM $RO" "GRANT SELECT ON _prisma_migrations TO $RO" "FAIL|readonly_cannot_read|_prisma_migrations"
 echo "=== detected: $pass  missed/errors: $fail"
-echo "=== BASELINE AGAIN after all reverts (expect 0 violations)"; VER
+echo "=== BASELINE AGAIN after all reverts (expect 0 violations)"; again=$(VER); echo "$again"
+[ "$base" = "SUMMARY|violations|0|" ] && [ "$again" = "SUMMARY|violations|0|" ] || { echo "RESULT: baseline is not clean"; fail=$((fail+1)); }
+
+# --- restore comparison: a real dump and restore must match; a deliberately wrong copy must not
+fingerprint(){ docker exec -i -e PGOPTIONS='-c default_transaction_read_only=on -c TimeZone=UTC' $N psql -U postgres -d $1 -X -q -At -F'|' -v ON_ERROR_STOP=1 -v runtime_role=$RT -f - < $ROOT/scripts/ops/restore-verify.sql | sort; }
+restore_copy(){ PSQL -c "DROP DATABASE IF EXISTS $COPY" -c "CREATE DATABASE $COPY OWNER $MIG" >/dev/null && docker exec $N pg_dump -U postgres -Fc -f /tmp/acl.dump $DB && docker exec $N pg_restore -U postgres --exit-on-error -d $COPY /tmp/acl.dump; }
+COPY=${DB}_copy
+restore_copy || { echo "restore FAILED"; exit 1; }
+fingerprint $DB > $SP/source.txt && fingerprint $COPY > $SP/copy.txt || { echo "fingerprint FAILED"; exit 1; }
+echo "=== RESTORE (valid copy): $(wc -l < $SP/source.txt | tr -d ' ') facts"
+if diff $SP/source.txt $SP/copy.txt; then echo "MATCH     restored copy equals its source"; pass=$((pass+1)); else echo "MISMATCH  a valid restore was reported as different"; fail=$((fail+1)); fi
+wrong(){ # name | statement run on a fresh restored copy
+  restore_copy && PSQL -d $COPY -c "$2" >/dev/null 2>$SP/mut-err.txt || { echo "INJECT-ERROR $1: $(head -1 $SP/mut-err.txt)"; fail=$((fail+1)); return; }
+  fingerprint $COPY > $SP/copy.txt || { echo "FINGERPRINT-ERROR $1"; fail=$((fail+1)); return; }
+  if diff -q $SP/source.txt $SP/copy.txt >/dev/null; then echo "MISSED    $1"; fail=$((fail+1)); else echo "DETECTED  $1"; pass=$((pass+1)); fi
+}
+CHECK(){ echo "ALTER TABLE $1 DROP CONSTRAINT $2, ADD CONSTRAINT $2 CHECK ($3)"; }
+wrong "changed bound in an equivalence-listed check" "$(CHECK resident_onboardings resident_onboardings_progress_check 'step BETWEEN 0 AND 8 AND version >= 1')"
+wrong "AND turned into OR in an equivalence-listed check" "$(CHECK resident_onboardings resident_onboardings_progress_check 'step BETWEEN 0 AND 7 OR version >= 1')"
+wrong "dropped clause in an equivalence-listed check" "$(CHECK resident_photos resident_photos_size_check 'bytes BETWEEN 1 AND 512000')"
+wrong "changed bound in the deposit money check" 'DO $x$ DECLARE d text; BEGIN SELECT replace(pg_get_constraintdef(oid), $o$9999999999.99$o$, $n$999999999.99$n$) INTO d FROM pg_constraint WHERE conname = $c$resident_deposits_money_valid$c$; EXECUTE $a$ALTER TABLE resident_deposits DROP CONSTRAINT resident_deposits_money_valid, ADD CONSTRAINT resident_deposits_money_valid $a$ || d; END $x$'
+wrong "missing constraint" "ALTER TABLE resident_photos DROP CONSTRAINT resident_photos_size_check"
+wrong "missing trigger" "DROP TRIGGER invoices_guard ON invoices"
+wrong "disabled trigger" "ALTER TABLE invoices DISABLE TRIGGER invoices_guard"
+wrong "extra privilege after restore" "GRANT DELETE ON payments TO $RT"
+wrong "extra row" "INSERT INTO organizations(id, name, updated_at) VALUES (gen_random_uuid(), 'zz', now())"
+
+echo "=== TOTAL passed: $pass  failed: $fail"
+[ $fail -eq 0 ]

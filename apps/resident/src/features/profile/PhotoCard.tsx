@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { api } from '../../api/index.js';
+import type { PhotoStatus } from '../../api/types.js';
 import '../onboarding/onboarding.css';
 import { useResource } from '../../lib/useResource.js';
 import { Banner, ErrorState, SkeletonCard } from '../../ui/Feedback.js';
@@ -14,7 +16,10 @@ import { PhotoPicker } from '../onboarding/PhotoPicker.js';
  */
 export function PhotoCard() {
   const status = useResource((s) => api.photoStatus(s), []);
-  if (status.state.status === 'loading')
+  // After a save the status is read again. Keep the last one on screen meanwhile, so the picker is not torn down.
+  const last = useRef<PhotoStatus | null>(null);
+  if (status.state.status === 'ready') last.current = status.state.data;
+  if (status.state.status === 'loading' && !last.current)
     return <SkeletonCard lines={3} label="Loading your photo" />;
   if (status.state.status === 'error')
     return (
@@ -22,7 +27,7 @@ export function PhotoCard() {
         <ErrorState error={status.state.error} onRetry={status.reload} />
       </Card>
     );
-  const s = status.state.data;
+  const s = last.current!;
   // The hostel does not use photographs (or has not switched them on): nothing to show.
   if (s.policy === 'OFF') return null;
   const awaiting = s.status === 'AWAITING_GUARDIAN_CONSENT';

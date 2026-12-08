@@ -724,6 +724,35 @@ const waitFor = (page: Page, selector: string, pattern: RegExp) =>
     selector,
     pattern.source,
   );
+/** Replaces the saved photograph and waits for the preview of the new one. */
+const replacePhoto = async (page: Page, file: string) => {
+  const before = await page.$eval('.rp-ob-photo__avatar img', (e) => e.getAttribute('src'));
+  await choosePhoto(page, file);
+  // Record what the resident sees after the editor: the saved photo and its buttons must not drop out and come back.
+  await page.evaluate(() => {
+    const seen: boolean[] = ((window as unknown as { seen: boolean[] }).seen = []);
+    new MutationObserver(() => {
+      if (!document.querySelector('.rp-ob-photo__crop'))
+        seen.push(!!document.querySelector('.rp-ob-photo__actions .rp-btn--ghost'));
+    }).observe(document.body, { childList: true, subtree: true });
+  });
+  await page.click('.rp-ob-photo__row .rp-btn--primary');
+  await page.waitForFunction(
+    (old) => {
+      const src = document.querySelector('.rp-ob-photo__avatar img')?.getAttribute('src');
+      return !!src && src !== old;
+    },
+    {},
+    before,
+  );
+  await page.waitForNetworkIdle({ idleTime: 250 });
+  assert.equal(
+    await page.evaluate(() => (window as unknown as { seen: boolean[] }).seen.includes(false)),
+    false,
+    'the remove button never disappears during a replace',
+  );
+};
+
 const upload = async (page: Page, file: string) => {
   await choosePhoto(page, file);
   await page.click('.rp-ob-photo__row .rp-btn--primary');
@@ -781,11 +810,7 @@ test(
       assert.match(await text(page, '.rp-ob-photo legend'), /optional/);
       await upload(page, png);
       await page.waitForSelector('.rp-ob-photo__avatar img');
-      await choosePhoto(page, png);
-      await page.click('.rp-ob-photo__row .rp-btn--primary');
-      await page.waitForFunction(
-        () => document.querySelectorAll('.rp-ob-photo__avatar img').length === 1,
-      );
+      await replacePhoto(page, png);
       assert.equal(server.photoRequests.length, 2, 'replaced, not duplicated');
       await page.click('.rp-ob-photo__actions .rp-btn--ghost');
       await page.waitForFunction(() => !document.querySelector('.rp-ob-photo__avatar img'));
@@ -902,3 +927,17 @@ test(
     }
   },
 );
+
+test('photo: replacing it during onboarding shows the new one', { skip }, async () => {
+  const png = await photoFile();
+  const { page, ctx } = await openAt(2);
+  try {
+    await page.goto(server.url);
+    await at(page, 'Complete your information.');
+    await upload(page, png);
+    await page.waitForSelector('.rp-ob-photo__avatar img');
+    await replacePhoto(page, png);
+  } finally {
+    await ctx.close();
+  }
+});

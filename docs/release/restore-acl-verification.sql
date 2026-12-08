@@ -1,25 +1,14 @@
--- restore-acl-verification.sql — OWNER/ACL verification against the CI-TESTED matrix (read-only).
+-- restore-acl-verification.sql — OWNER/ACL verification against the PRODUCTION grant matrix (read-only).
 --
--- STATUS: VALIDATED 2026-11-13 on a disposable local PostgreSQL 17.11 (container with NO network, no credentials), provisioned like CI
--- (24 migrations, 32 tables, migrator-owned database, PUBLIC revoked, runtime role granted per the CI matrix, read-only role per
--- checklist 12.7): baseline = SUMMARY|violations|0; 31 of 31 injected deviations detected; baseline again 0 after every revert.
--- Evidence: restore-acl-verification.validation-2026-11-13.txt; runner: restore-acl-verification.validate.sh.
--- UPDATED 2026-11-20 for migration 20261119100000_resident_otp_auth (four resident_* tables added to expected_table, same grants as other
--- application tables): re-run of restore-acl-verification.validate.sh on a disposable PostgreSQL 17.11 with 25 migrations and 36 tables:
--- baseline = SUMMARY|violations|0; 31 of 31 injected deviations detected. That run's output is not committed.
--- UPDATED 2026-11-30 for migration 20261128100000_security_deposit_v1: resident_deposits (SELECT, INSERT, UPDATE) and deposit_transactions
--- (SELECT, INSERT: append-only by privilege as well as by trigger) added to expected_table. Re-validate with restore-acl-verification.validate.sh.
--- NOT covered by that validation: execution on a hosted platform; execution as a non-superuser; a database provisioned by a platform
--- (its owner/PUBLIC settings may legitimately differ from CI's and would be REPORTED as violations, not repaired).
--- Validation found and fixed one false positive (a function ACL equal to the default after a GRANT/REVOKE round trip) and added checks
--- for role membership, extra schemas, enum type owners, and database CONNECT / read-only-role CREATE/TEMP.
---
--- The expected values below are NOT read from the database being checked. They come from the repository's CI definitions:
---   tables/view/append-only list : apps/api/test/integration/helpers/guard.ts FULL_APPLICATION_TABLES,
---                                  scripts/ci/g6b-preflight.js APPEND_ONLY_RUNTIME_TABLES and verifyPrivileges
---   role setup                   : scripts/ci/integration.js (database owner = migrator; REVOKE ALL ON DATABASE and ON SCHEMA
---                                  public FROM PUBLIC; runtime gets CONNECT and schema USAGE only; sequences: none exist;
---                                  no function grants, no default privileges)
+-- The expected values below are NOT read from the database being checked. They come from the repository:
+--   tables and privileges : docs/production/deploy-kit/grants.sql (the append-only list; platform_admins is SELECT, UPDATE)
+--   role setup            : database owner = migrator; REVOKE ALL ON DATABASE and ON SCHEMA public FROM PUBLIC; runtime gets
+--                           CONNECT and schema USAGE; the read-only dump role gets SELECT only (including the migration ledger);
+--                           no sequences exist; no function grants; no default privileges
+-- Every migration that adds a table must add it here: restore-acl-verification.validate.sh runs in CI, applies every migration
+-- and grants.sql to a disposable database and fails on any difference.
+-- NOT covered: execution on a hosted platform or as a non-superuser. A platform-provisioned database whose owner or PUBLIC
+-- settings differ is REPORTED, not repaired.
 --
 -- Run on BOTH the restored copy (Path A source) and the drill database, through the same runner as the drill, e.g.
 --   psql -X -q -At -F'|' -v ON_ERROR_STOP=1 -v runtime_role=<runtime> -v migrator_role=<migrator> -v readonly_role=<readonly> -f - < restore-acl-verification.sql
@@ -45,31 +34,44 @@ expected_table(name, privs) AS (VALUES
   ('enquiries', ARRAY['SELECT','INSERT','UPDATE']),
   ('enquiry_follow_ups', ARRAY['SELECT','INSERT','UPDATE']),
   ('floors', ARRAY['SELECT','INSERT','UPDATE']),
-  ('invoice_adjustments', ARRAY['SELECT','INSERT','UPDATE']),
+  ('hostel_layouts', ARRAY['SELECT','INSERT','UPDATE']),
+  ('invoice_adjustments', ARRAY['SELECT','INSERT']),
   ('invoice_voids', ARRAY['SELECT','INSERT']),
   ('invoices', ARRAY['SELECT','INSERT','UPDATE']),
   ('login_throttles', ARRAY['SELECT','INSERT','UPDATE']),
   ('memberships', ARRAY['SELECT','INSERT','UPDATE']),
   ('organizations', ARRAY['SELECT','INSERT','UPDATE']),
-  ('payment_idempotency_keys', ARRAY['SELECT','INSERT','UPDATE']),
-  ('payment_reversals', ARRAY['SELECT','INSERT','UPDATE']),
-  ('payments', ARRAY['SELECT','INSERT','UPDATE']),
+  ('payment_idempotency_keys', ARRAY['SELECT','INSERT']),
+  ('payment_reversals', ARRAY['SELECT','INSERT']),
+  ('payments', ARRAY['SELECT','INSERT']),
+  ('platform_admins', ARRAY['SELECT','UPDATE']),
+  ('platform_recovery_codes', ARRAY['SELECT','INSERT','UPDATE']),
+  ('platform_sessions', ARRAY['SELECT','INSERT','UPDATE']),
   ('properties', ARRAY['SELECT','INSERT','UPDATE']),
-  ('residents', ARRAY['SELECT','INSERT','UPDATE']),
+  ('registration_applications', ARRAY['SELECT','INSERT','UPDATE']),
+  ('registration_codes', ARRAY['SELECT','INSERT','UPDATE']),
+  ('registration_sessions', ARRAY['SELECT','INSERT','UPDATE']),
+  ('registration_settings', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_accounts', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_auth_throttles', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_deposits', ARRAY['SELECT','INSERT','UPDATE']),
+  ('resident_onboardings', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_otp_challenges', ARRAY['SELECT','INSERT','UPDATE']),
+  ('resident_photos', ARRAY['SELECT','INSERT','UPDATE']),
+  ('resident_profile_corrections', ARRAY['SELECT','INSERT','UPDATE']),
+  ('resident_profiles', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_sessions', ARRAY['SELECT','INSERT','UPDATE']),
+  ('residents', ARRAY['SELECT','INSERT','UPDATE']),
   ('rooms', ARRAY['SELECT','INSERT','UPDATE']),
   ('sessions', ARRAY['SELECT','INSERT','UPDATE']),
-  ('stay_assignments', ARRAY['SELECT','INSERT','UPDATE']),
   ('stay_assignment_replacements', ARRAY['SELECT','INSERT']),
+  ('stay_assignments', ARRAY['SELECT','INSERT','UPDATE']),
   ('transfer_command_receipts', ARRAY['SELECT','INSERT']),
-  ('transfer_finance_reviews', ARRAY['SELECT','INSERT']),
   ('transfer_finance_resolutions', ARRAY['SELECT','INSERT']),
+  ('transfer_finance_reviews', ARRAY['SELECT','INSERT']),
   ('transfers', ARRAY['SELECT','INSERT']),
   ('users', ARRAY['SELECT','INSERT','UPDATE']),
+  ('vacating_notices', ARRAY['SELECT','INSERT','UPDATE']),
   ('effective_stay_assignments', ARRAY['SELECT'])
 ),
 privs(priv) AS (VALUES ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),('TRUNCATE'),('REFERENCES'),('TRIGGER'),('MAINTAIN')),
@@ -78,7 +80,7 @@ rel AS (
    WHERE c.relnamespace = 'public'::regnamespace AND c.relkind IN ('r','p','v','m','f','S')
 ),
 v AS (
-  -- 1. runtime role privileges on every table/view equal the CI matrix (includes column-level grants)
+  -- 1. runtime role privileges on every table/view equal the matrix (includes column-level grants)
   SELECT 'runtime_privilege' AS chk, r.relname AS obj,
          p.priv || ' actual=' || a.has::text || ' expected=' || (e.privs IS NOT NULL AND p.priv = ANY(e.privs))::text AS detail
     FROM rel r CROSS JOIN privs p
@@ -98,7 +100,7 @@ v AS (
     FROM rel r WHERE r.relname NOT IN (SELECT name FROM expected_table) AND r.relname <> '_prisma_migrations' AND r.relkind <> 'S'
   UNION ALL
   -- 4. sequences: none exist in the schema
-  SELECT 'sequence_exists', r.relname, 'the CI-tested schema has no sequences' FROM rel r WHERE r.relkind = 'S'
+  SELECT 'sequence_exists', r.relname, 'the migrations create no sequences' FROM rel r WHERE r.relkind = 'S'
   UNION ALL
   -- 5. ownership of tables, views and the ledger
   SELECT 'relation_owner', r.relname, 'owner=' || pg_get_userbyid(r.relowner) || ' expected=' || :'migrator_role'
@@ -162,6 +164,10 @@ v AS (
    WHERE r.relkind <> 'S' AND p.priv <> 'SELECT'
      AND (has_table_privilege(:'readonly_role', r.oid, p.priv)
           OR CASE WHEN p.priv IN ('INSERT','UPDATE','REFERENCES') THEN has_any_column_privilege(:'readonly_role', r.oid, p.priv) ELSE false END)
+  UNION ALL
+  -- a dump needs every table: a missing grant would break the next backup
+  SELECT 'readonly_cannot_read', r.relname, 'SELECT missing'
+    FROM rel r WHERE r.relkind <> 'S' AND NOT has_table_privilege(:'readonly_role', r.oid, 'SELECT')
   UNION ALL
   SELECT 'readonly_schema_create', 'public', 'role can CREATE in schema public' WHERE has_schema_privilege(:'readonly_role', 'public', 'CREATE')
   UNION ALL
