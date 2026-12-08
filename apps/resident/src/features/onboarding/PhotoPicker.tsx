@@ -45,6 +45,8 @@ export function PhotoPicker({
   onDefer?: () => void;
 }) {
   const [current, setCurrent] = useState<string | null>(null);
+  // A replacement leaves `present` true, so count uploads to fetch the new photograph.
+  const [uploads, setUploads] = useState(0);
   const [bitmap, setBitmap] = useState<ImageBitmap | null>(null);
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
@@ -74,7 +76,7 @@ export function PhotoPicker({
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [present]);
+  }, [present, uploads]);
 
   const scale = bitmap ? (FRAME / Math.min(bitmap.width, bitmap.height)) * zoom : 1;
   const clamp = (o: { x: number; y: number }) => {
@@ -141,6 +143,7 @@ export function PhotoPicker({
       await api.uploadPhoto(blob);
       setStorageDown(false);
       setBitmap(null);
+      setUploads((n) => n + 1);
       await onChanged();
     } catch (failure) {
       const e = asApiError(failure);

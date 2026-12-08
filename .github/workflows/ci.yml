@@ -144,6 +144,11 @@ jobs:
           cache: npm
       - name: Install locked dependencies
         run: npm ci
+      - name: Restore and permission checks against valid and deliberately wrong databases
+        env:
+          # The same digest-pinned PostgreSQL build as the full-integration service.
+          NOOK_DISPOSABLE_PG_IMAGE: postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f
+        run: bash docs/release/restore-acl-verification.validate.sh
       - name: Migration failure and forward-repair rehearsal (disposable PostgreSQL in Docker)
         env:
           NOOK_ALLOW_DISPOSABLE_INTEGRATION_DB: '1'
