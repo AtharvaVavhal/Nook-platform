@@ -1,9 +1,10 @@
 /**
  * Encrypted snapshots of the resident photograph bucket (see docs/resident-portal/ONBOARDING_V2.md, "Photograph backups").
  *
- *   backup   read every photograph from PHOTO_STORAGE_*, write ONE complete encrypted snapshot, then delete snapshots older
+ *   backup   read every photograph and agreement document (agreements/) from PHOTO_STORAGE_*, write ONE complete encrypted snapshot, then delete snapshots older
  *            than 6 days (--days, at most 7).                         needs: AGE_RECIPIENTS (public), a destination
- *   verify   decrypt a snapshot and compare it with resident_photos: every live photograph present and matching its SHA-256.
+ *   verify   decrypt a snapshot and compare it with resident_photos and resident_agreements: every live photograph and every agreement
+ *            document present and matching its recorded SHA-256.
  *            Read-only.                           needs: --identity FILE (private; operator's machine), DATABASE_URL, a destination
  *   prune    delete snapshots older than 7 days.  needs: a destination
  *   restore  write a snapshot's objects back into PHOTO_STORAGE_*. Refuses any bucket not named test/nonprod/staging/sandbox/
@@ -22,14 +23,18 @@ import {
   SNAPSHOT_PREFIX,
   ageDecrypt,
   ageEncrypt,
+  agreementsAreClean,
+  compareAgreements,
   compareSnapshot,
   comparisonIsClean,
   createSnapshot,
   expiredSnapshots,
   unpackSnapshot,
+  type AgreementRow,
   type PhotoRow,
 } from '../../apps/api/src/resident-self/photo.backup.ts';
 import {
+  contentTypeForKey,
   photoStorageFromEnv,
   type PhotoStorage,
   type StoredObject,
@@ -142,6 +147,10 @@ if (command === 'backup') {
       await client.query('SELECT object_key, thumb_key, sha256, removed_at FROM resident_photos')
     ).rows as PhotoRow[];
     const c = compareSnapshot(entries, rows);
+    const documents = (
+      await client.query('SELECT document_key, document_sha256 FROM resident_agreements')
+    ).rows as AgreementRow[];
+    const a = compareAgreements(entries, documents);
     console.log(
       JSON.stringify({
         command,
@@ -153,10 +162,14 @@ if (command === 'backup') {
         missingThumbnails: c.missingThumbnails.length,
         unreferenced: c.unreferenced.length,
         removedButPresent: c.removedButPresent.length,
-        clean: comparisonIsClean(c),
+        agreementDocuments: documents.length,
+        agreementsMatching: a.matching,
+        agreementsMissing: a.missing.length,
+        agreementsMismatched: a.mismatched.length,
+        clean: comparisonIsClean(c) && agreementsAreClean(a),
       }),
     );
-    process.exitCode = comparisonIsClean(c) ? 0 : 1;
+    process.exitCode = comparisonIsClean(c) && agreementsAreClean(a) ? 0 : 1;
   } finally {
     await client.end();
   }
@@ -172,7 +185,7 @@ if (command === 'backup') {
       'refusing to restore into a bucket not named test/nonprod/staging/sandbox/restore without --confirm-production-bucket <exact name>',
     );
   const { key, entries } = await openSnapshot(destination());
-  for (const e of entries) await target!.put(e.key, e.bytes);
+  for (const e of entries) await target!.put(e.key, e.bytes, contentTypeForKey(e.key));
   console.log(JSON.stringify({ command, snapshot: key, restored: entries.length }));
 } else {
   fail('usage: photo-backup.ts backup|verify|prune|restore (see the header of this file)');

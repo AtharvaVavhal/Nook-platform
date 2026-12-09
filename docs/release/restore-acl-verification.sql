@@ -22,6 +22,7 @@ BEGIN READ ONLY;
 WITH
 expected_table(name, privs) AS (VALUES
   ('admissions', ARRAY['SELECT','INSERT','UPDATE']),
+  ('agreement_templates', ARRAY['SELECT','INSERT','UPDATE']),
   ('audit_events', ARRAY['SELECT','INSERT']),
   ('beds', ARRAY['SELECT','INSERT','UPDATE']),
   ('booking_price_revisions', ARRAY['SELECT','INSERT']),
@@ -62,6 +63,7 @@ expected_table(name, privs) AS (VALUES
   ('resident_profile_corrections', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_profiles', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_sessions', ARRAY['SELECT','INSERT','UPDATE']),
+  ('resident_agreements', ARRAY['SELECT','INSERT','UPDATE']),
   ('residents', ARRAY['SELECT','INSERT','UPDATE']),
   ('rooms', ARRAY['SELECT','INSERT','UPDATE']),
   ('sessions', ARRAY['SELECT','INSERT','UPDATE']),

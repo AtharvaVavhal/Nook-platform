@@ -236,6 +236,7 @@ export type ResidentAccountWhereInput = {
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   challenges?: Prisma.ResidentOtpChallengeListRelationFilter
   sessions?: Prisma.ResidentSessionListRelationFilter
+  acceptedAgreements?: Prisma.ResidentAgreementListRelationFilter
 }
 
 export type ResidentAccountOrderByWithRelationInput = {
@@ -255,6 +256,7 @@ export type ResidentAccountOrderByWithRelationInput = {
   createdBy?: Prisma.UserOrderByWithRelationInput
   challenges?: Prisma.ResidentOtpChallengeOrderByRelationAggregateInput
   sessions?: Prisma.ResidentSessionOrderByRelationAggregateInput
+  acceptedAgreements?: Prisma.ResidentAgreementOrderByRelationAggregateInput
 }
 
 export type ResidentAccountWhereUniqueInput = Prisma.AtLeast<{
@@ -278,6 +280,7 @@ export type ResidentAccountWhereUniqueInput = Prisma.AtLeast<{
   createdBy?: Prisma.XOR<Prisma.UserNullableScalarRelationFilter, Prisma.UserWhereInput> | null
   challenges?: Prisma.ResidentOtpChallengeListRelationFilter
   sessions?: Prisma.ResidentSessionListRelationFilter
+  acceptedAgreements?: Prisma.ResidentAgreementListRelationFilter
 }, "id" | "id_organizationId">
 
 export type ResidentAccountOrderByWithAggregationInput = {
@@ -328,6 +331,7 @@ export type ResidentAccountCreateInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutResidentAccountsCreatedInput
   challenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutAccountInput
   sessions?: Prisma.ResidentSessionCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountUncheckedCreateInput = {
@@ -344,6 +348,7 @@ export type ResidentAccountUncheckedCreateInput = {
   lastLoginAt?: Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutAccountInput
   sessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountUpdateInput = {
@@ -360,6 +365,7 @@ export type ResidentAccountUpdateInput = {
   createdBy?: Prisma.UserUpdateOneWithoutResidentAccountsCreatedNestedInput
   challenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutAccountNestedInput
   sessions?: Prisma.ResidentSessionUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountUncheckedUpdateInput = {
@@ -376,6 +382,7 @@ export type ResidentAccountUncheckedUpdateInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutAccountNestedInput
   sessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountCreateManyInput = {
@@ -477,6 +484,11 @@ export type ResidentAccountMinOrderByAggregateInput = {
 export type ResidentAccountScalarRelationFilter = {
   is?: Prisma.ResidentAccountWhereInput
   isNot?: Prisma.ResidentAccountWhereInput
+}
+
+export type ResidentAccountNullableScalarRelationFilter = {
+  is?: Prisma.ResidentAccountWhereInput | null
+  isNot?: Prisma.ResidentAccountWhereInput | null
 }
 
 export type ResidentAccountCreateNestedManyWithoutOrganizationInput = {
@@ -637,6 +649,22 @@ export type ResidentAccountUpdateOneRequiredWithoutSessionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.ResidentAccountUpdateToOneWithWhereWithoutSessionsInput, Prisma.ResidentAccountUpdateWithoutSessionsInput>, Prisma.ResidentAccountUncheckedUpdateWithoutSessionsInput>
 }
 
+export type ResidentAccountCreateNestedOneWithoutAcceptedAgreementsInput = {
+  create?: Prisma.XOR<Prisma.ResidentAccountCreateWithoutAcceptedAgreementsInput, Prisma.ResidentAccountUncheckedCreateWithoutAcceptedAgreementsInput>
+  connectOrCreate?: Prisma.ResidentAccountCreateOrConnectWithoutAcceptedAgreementsInput
+  connect?: Prisma.ResidentAccountWhereUniqueInput
+}
+
+export type ResidentAccountUpdateOneWithoutAcceptedAgreementsNestedInput = {
+  create?: Prisma.XOR<Prisma.ResidentAccountCreateWithoutAcceptedAgreementsInput, Prisma.ResidentAccountUncheckedCreateWithoutAcceptedAgreementsInput>
+  connectOrCreate?: Prisma.ResidentAccountCreateOrConnectWithoutAcceptedAgreementsInput
+  upsert?: Prisma.ResidentAccountUpsertWithoutAcceptedAgreementsInput
+  disconnect?: Prisma.ResidentAccountWhereInput | boolean
+  delete?: Prisma.ResidentAccountWhereInput | boolean
+  connect?: Prisma.ResidentAccountWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ResidentAccountUpdateToOneWithWhereWithoutAcceptedAgreementsInput, Prisma.ResidentAccountUpdateWithoutAcceptedAgreementsInput>, Prisma.ResidentAccountUncheckedUpdateWithoutAcceptedAgreementsInput>
+}
+
 export type ResidentAccountCreateWithoutOrganizationInput = {
   id?: string
   phoneE164: string
@@ -650,6 +678,7 @@ export type ResidentAccountCreateWithoutOrganizationInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutResidentAccountsCreatedInput
   challenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutAccountInput
   sessions?: Prisma.ResidentSessionCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountUncheckedCreateWithoutOrganizationInput = {
@@ -665,6 +694,7 @@ export type ResidentAccountUncheckedCreateWithoutOrganizationInput = {
   lastLoginAt?: Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutAccountInput
   sessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountCreateOrConnectWithoutOrganizationInput = {
@@ -723,6 +753,7 @@ export type ResidentAccountCreateWithoutCreatedByInput = {
   resident: Prisma.ResidentCreateNestedOneWithoutPortalAccountsInput
   challenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutAccountInput
   sessions?: Prisma.ResidentSessionCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountUncheckedCreateWithoutCreatedByInput = {
@@ -738,6 +769,7 @@ export type ResidentAccountUncheckedCreateWithoutCreatedByInput = {
   lastLoginAt?: Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutAccountInput
   sessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountCreateOrConnectWithoutCreatedByInput = {
@@ -779,6 +811,7 @@ export type ResidentAccountCreateWithoutResidentInput = {
   createdBy?: Prisma.UserCreateNestedOneWithoutResidentAccountsCreatedInput
   challenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutAccountInput
   sessions?: Prisma.ResidentSessionCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountUncheckedCreateWithoutResidentInput = {
@@ -793,6 +826,7 @@ export type ResidentAccountUncheckedCreateWithoutResidentInput = {
   lastLoginAt?: Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutAccountInput
   sessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountCreateOrConnectWithoutResidentInput = {
@@ -834,6 +868,7 @@ export type ResidentAccountCreateWithoutChallengesInput = {
   resident: Prisma.ResidentCreateNestedOneWithoutPortalAccountsInput
   createdBy?: Prisma.UserCreateNestedOneWithoutResidentAccountsCreatedInput
   sessions?: Prisma.ResidentSessionCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountUncheckedCreateWithoutChallengesInput = {
@@ -849,6 +884,7 @@ export type ResidentAccountUncheckedCreateWithoutChallengesInput = {
   revokedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   sessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountCreateOrConnectWithoutChallengesInput = {
@@ -880,6 +916,7 @@ export type ResidentAccountUpdateWithoutChallengesInput = {
   resident?: Prisma.ResidentUpdateOneRequiredWithoutPortalAccountsNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutResidentAccountsCreatedNestedInput
   sessions?: Prisma.ResidentSessionUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountUncheckedUpdateWithoutChallengesInput = {
@@ -895,6 +932,7 @@ export type ResidentAccountUncheckedUpdateWithoutChallengesInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountCreateWithoutSessionsInput = {
@@ -910,6 +948,7 @@ export type ResidentAccountCreateWithoutSessionsInput = {
   resident: Prisma.ResidentCreateNestedOneWithoutPortalAccountsInput
   createdBy?: Prisma.UserCreateNestedOneWithoutResidentAccountsCreatedInput
   challenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountUncheckedCreateWithoutSessionsInput = {
@@ -925,6 +964,7 @@ export type ResidentAccountUncheckedCreateWithoutSessionsInput = {
   revokedAt?: Date | string | null
   lastLoginAt?: Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutAccountInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutAcceptedByInput
 }
 
 export type ResidentAccountCreateOrConnectWithoutSessionsInput = {
@@ -956,6 +996,7 @@ export type ResidentAccountUpdateWithoutSessionsInput = {
   resident?: Prisma.ResidentUpdateOneRequiredWithoutPortalAccountsNestedInput
   createdBy?: Prisma.UserUpdateOneWithoutResidentAccountsCreatedNestedInput
   challenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountUncheckedUpdateWithoutSessionsInput = {
@@ -971,6 +1012,87 @@ export type ResidentAccountUncheckedUpdateWithoutSessionsInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutAcceptedByNestedInput
+}
+
+export type ResidentAccountCreateWithoutAcceptedAgreementsInput = {
+  id?: string
+  phoneE164: string
+  status?: $Enums.ResidentAccountStatus
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  suspendedAt?: Date | string | null
+  revokedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  organization: Prisma.OrganizationCreateNestedOneWithoutResidentAccountsInput
+  resident: Prisma.ResidentCreateNestedOneWithoutPortalAccountsInput
+  createdBy?: Prisma.UserCreateNestedOneWithoutResidentAccountsCreatedInput
+  challenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutAccountInput
+  sessions?: Prisma.ResidentSessionCreateNestedManyWithoutAccountInput
+}
+
+export type ResidentAccountUncheckedCreateWithoutAcceptedAgreementsInput = {
+  id?: string
+  organizationId: string
+  residentId: string
+  phoneE164: string
+  status?: $Enums.ResidentAccountStatus
+  createdByUserId?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  suspendedAt?: Date | string | null
+  revokedAt?: Date | string | null
+  lastLoginAt?: Date | string | null
+  challenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutAccountInput
+  sessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutAccountInput
+}
+
+export type ResidentAccountCreateOrConnectWithoutAcceptedAgreementsInput = {
+  where: Prisma.ResidentAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.ResidentAccountCreateWithoutAcceptedAgreementsInput, Prisma.ResidentAccountUncheckedCreateWithoutAcceptedAgreementsInput>
+}
+
+export type ResidentAccountUpsertWithoutAcceptedAgreementsInput = {
+  update: Prisma.XOR<Prisma.ResidentAccountUpdateWithoutAcceptedAgreementsInput, Prisma.ResidentAccountUncheckedUpdateWithoutAcceptedAgreementsInput>
+  create: Prisma.XOR<Prisma.ResidentAccountCreateWithoutAcceptedAgreementsInput, Prisma.ResidentAccountUncheckedCreateWithoutAcceptedAgreementsInput>
+  where?: Prisma.ResidentAccountWhereInput
+}
+
+export type ResidentAccountUpdateToOneWithWhereWithoutAcceptedAgreementsInput = {
+  where?: Prisma.ResidentAccountWhereInput
+  data: Prisma.XOR<Prisma.ResidentAccountUpdateWithoutAcceptedAgreementsInput, Prisma.ResidentAccountUncheckedUpdateWithoutAcceptedAgreementsInput>
+}
+
+export type ResidentAccountUpdateWithoutAcceptedAgreementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneE164?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResidentAccountStatusFieldUpdateOperationsInput | $Enums.ResidentAccountStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutResidentAccountsNestedInput
+  resident?: Prisma.ResidentUpdateOneRequiredWithoutPortalAccountsNestedInput
+  createdBy?: Prisma.UserUpdateOneWithoutResidentAccountsCreatedNestedInput
+  challenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutAccountNestedInput
+  sessions?: Prisma.ResidentSessionUpdateManyWithoutAccountNestedInput
+}
+
+export type ResidentAccountUncheckedUpdateWithoutAcceptedAgreementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  residentId?: Prisma.StringFieldUpdateOperationsInput | string
+  phoneE164?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumResidentAccountStatusFieldUpdateOperationsInput | $Enums.ResidentAccountStatus
+  createdByUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  challenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutAccountNestedInput
+  sessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutAccountNestedInput
 }
 
 export type ResidentAccountCreateManyOrganizationInput = {
@@ -999,6 +1121,7 @@ export type ResidentAccountUpdateWithoutOrganizationInput = {
   createdBy?: Prisma.UserUpdateOneWithoutResidentAccountsCreatedNestedInput
   challenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutAccountNestedInput
   sessions?: Prisma.ResidentSessionUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountUncheckedUpdateWithoutOrganizationInput = {
@@ -1014,6 +1137,7 @@ export type ResidentAccountUncheckedUpdateWithoutOrganizationInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutAccountNestedInput
   sessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountUncheckedUpdateManyWithoutOrganizationInput = {
@@ -1055,6 +1179,7 @@ export type ResidentAccountUpdateWithoutCreatedByInput = {
   resident?: Prisma.ResidentUpdateOneRequiredWithoutPortalAccountsNestedInput
   challenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutAccountNestedInput
   sessions?: Prisma.ResidentSessionUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountUncheckedUpdateWithoutCreatedByInput = {
@@ -1070,6 +1195,7 @@ export type ResidentAccountUncheckedUpdateWithoutCreatedByInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutAccountNestedInput
   sessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountUncheckedUpdateManyWithoutCreatedByInput = {
@@ -1110,6 +1236,7 @@ export type ResidentAccountUpdateWithoutResidentInput = {
   createdBy?: Prisma.UserUpdateOneWithoutResidentAccountsCreatedNestedInput
   challenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutAccountNestedInput
   sessions?: Prisma.ResidentSessionUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountUncheckedUpdateWithoutResidentInput = {
@@ -1124,6 +1251,7 @@ export type ResidentAccountUncheckedUpdateWithoutResidentInput = {
   lastLoginAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   challenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutAccountNestedInput
   sessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutAccountNestedInput
+  acceptedAgreements?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutAcceptedByNestedInput
 }
 
 export type ResidentAccountUncheckedUpdateManyWithoutResidentInput = {
@@ -1146,11 +1274,13 @@ export type ResidentAccountUncheckedUpdateManyWithoutResidentInput = {
 export type ResidentAccountCountOutputType = {
   challenges: number
   sessions: number
+  acceptedAgreements: number
 }
 
 export type ResidentAccountCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   challenges?: boolean | ResidentAccountCountOutputTypeCountChallengesArgs
   sessions?: boolean | ResidentAccountCountOutputTypeCountSessionsArgs
+  acceptedAgreements?: boolean | ResidentAccountCountOutputTypeCountAcceptedAgreementsArgs
 }
 
 /**
@@ -1177,6 +1307,13 @@ export type ResidentAccountCountOutputTypeCountSessionsArgs<ExtArgs extends runt
   where?: Prisma.ResidentSessionWhereInput
 }
 
+/**
+ * ResidentAccountCountOutputType without action
+ */
+export type ResidentAccountCountOutputTypeCountAcceptedAgreementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResidentAgreementWhereInput
+}
+
 
 export type ResidentAccountSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1195,6 +1332,7 @@ export type ResidentAccountSelect<ExtArgs extends runtime.Types.Extensions.Inter
   createdBy?: boolean | Prisma.ResidentAccount$createdByArgs<ExtArgs>
   challenges?: boolean | Prisma.ResidentAccount$challengesArgs<ExtArgs>
   sessions?: boolean | Prisma.ResidentAccount$sessionsArgs<ExtArgs>
+  acceptedAgreements?: boolean | Prisma.ResidentAccount$acceptedAgreementsArgs<ExtArgs>
   _count?: boolean | Prisma.ResidentAccountCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["residentAccount"]>
 
@@ -1253,6 +1391,7 @@ export type ResidentAccountInclude<ExtArgs extends runtime.Types.Extensions.Inte
   createdBy?: boolean | Prisma.ResidentAccount$createdByArgs<ExtArgs>
   challenges?: boolean | Prisma.ResidentAccount$challengesArgs<ExtArgs>
   sessions?: boolean | Prisma.ResidentAccount$sessionsArgs<ExtArgs>
+  acceptedAgreements?: boolean | Prisma.ResidentAccount$acceptedAgreementsArgs<ExtArgs>
   _count?: boolean | Prisma.ResidentAccountCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ResidentAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1274,6 +1413,7 @@ export type $ResidentAccountPayload<ExtArgs extends runtime.Types.Extensions.Int
     createdBy: Prisma.$UserPayload<ExtArgs> | null
     challenges: Prisma.$ResidentOtpChallengePayload<ExtArgs>[]
     sessions: Prisma.$ResidentSessionPayload<ExtArgs>[]
+    acceptedAgreements: Prisma.$ResidentAgreementPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1686,6 +1826,7 @@ export interface Prisma__ResidentAccountClient<T, Null = never, ExtArgs extends 
   createdBy<T extends Prisma.ResidentAccount$createdByArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ResidentAccount$createdByArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   challenges<T extends Prisma.ResidentAccount$challengesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ResidentAccount$challengesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentOtpChallengePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   sessions<T extends Prisma.ResidentAccount$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ResidentAccount$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  acceptedAgreements<T extends Prisma.ResidentAccount$acceptedAgreementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ResidentAccount$acceptedAgreementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2191,6 +2332,30 @@ export type ResidentAccount$sessionsArgs<ExtArgs extends runtime.Types.Extension
   take?: number
   skip?: number
   distinct?: Prisma.ResidentSessionScalarFieldEnum | Prisma.ResidentSessionScalarFieldEnum[]
+}
+
+/**
+ * ResidentAccount.acceptedAgreements
+ */
+export type ResidentAccount$acceptedAgreementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResidentAgreement
+   */
+  select?: Prisma.ResidentAgreementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResidentAgreement
+   */
+  omit?: Prisma.ResidentAgreementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResidentAgreementInclude<ExtArgs> | null
+  where?: Prisma.ResidentAgreementWhereInput
+  orderBy?: Prisma.ResidentAgreementOrderByWithRelationInput | Prisma.ResidentAgreementOrderByWithRelationInput[]
+  cursor?: Prisma.ResidentAgreementWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResidentAgreementScalarFieldEnum | Prisma.ResidentAgreementScalarFieldEnum[]
 }
 
 /**

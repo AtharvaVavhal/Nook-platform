@@ -388,3 +388,23 @@ a.rp-row:hover {
 .rp-stack--lg {
   gap: var(--space-6);
 }
+
+/* Agreement */
+.rp-agreement-clauses {
+  margin: 8px 0 16px;
+  padding-left: 22px;
+  display: grid;
+  gap: 10px;
+  line-height: 1.5;
+}
+.rp-check {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 44px;
+}
+.rp-check input {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}

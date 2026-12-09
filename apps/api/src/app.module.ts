@@ -5,6 +5,7 @@ import { AuthModule } from './auth/auth.module.js';
 import { InventoryModule } from './inventory/inventory.module.js';
 import { ResidentModule } from './resident/resident.module.js';
 import { EnquiryModule } from './enquiry/enquiry.module.js';
+import { AgreementModule } from './agreement/agreement.module.js';
 import { BookingModule } from './booking/booking.module.js';
 import { AdmissionModule } from './admission/admission.module.js';
 import { CheckInModule } from './checkin/checkin.module.js';
@@ -41,6 +42,7 @@ import { ResidentSelfModule } from './resident-self/resident-self.module.js';
     RegistrationModule,
     LayoutModule,
     ResidentSelfModule,
+    AgreementModule,
     PlatformModule,
   ],
   controllers: [HealthController],

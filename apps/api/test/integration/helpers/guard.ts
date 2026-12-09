@@ -205,6 +205,7 @@ export type IntegrationProfile = 'full' | 'initial-migration';
 /** Every application table the full migration history creates. */
 export const FULL_APPLICATION_TABLES: readonly string[] = [
   'admissions',
+  'agreement_templates',
   'audit_events',
   'beds',
   'booking_price_revisions',
@@ -237,6 +238,7 @@ export const FULL_APPLICATION_TABLES: readonly string[] = [
   'registration_sessions',
   'registration_settings',
   'resident_accounts',
+  'resident_agreements',
   'resident_auth_throttles',
   'resident_deposits',
   'resident_otp_challenges',

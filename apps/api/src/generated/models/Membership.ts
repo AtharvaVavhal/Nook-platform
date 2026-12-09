@@ -203,6 +203,10 @@ export type MembershipWhereInput = {
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   sessions?: Prisma.SessionListRelationFilter
   priceRevisions?: Prisma.BookingPriceRevisionListRelationFilter
+  templatesCreated?: Prisma.AgreementTemplateListRelationFilter
+  templatesApproved?: Prisma.AgreementTemplateListRelationFilter
+  agreementsIssued?: Prisma.ResidentAgreementListRelationFilter
+  agreementsWithdrawn?: Prisma.ResidentAgreementListRelationFilter
 }
 
 export type MembershipOrderByWithRelationInput = {
@@ -218,6 +222,10 @@ export type MembershipOrderByWithRelationInput = {
   user?: Prisma.UserOrderByWithRelationInput
   sessions?: Prisma.SessionOrderByRelationAggregateInput
   priceRevisions?: Prisma.BookingPriceRevisionOrderByRelationAggregateInput
+  templatesCreated?: Prisma.AgreementTemplateOrderByRelationAggregateInput
+  templatesApproved?: Prisma.AgreementTemplateOrderByRelationAggregateInput
+  agreementsIssued?: Prisma.ResidentAgreementOrderByRelationAggregateInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementOrderByRelationAggregateInput
 }
 
 export type MembershipWhereUniqueInput = Prisma.AtLeast<{
@@ -237,6 +245,10 @@ export type MembershipWhereUniqueInput = Prisma.AtLeast<{
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
   sessions?: Prisma.SessionListRelationFilter
   priceRevisions?: Prisma.BookingPriceRevisionListRelationFilter
+  templatesCreated?: Prisma.AgreementTemplateListRelationFilter
+  templatesApproved?: Prisma.AgreementTemplateListRelationFilter
+  agreementsIssued?: Prisma.ResidentAgreementListRelationFilter
+  agreementsWithdrawn?: Prisma.ResidentAgreementListRelationFilter
 }, "id" | "organizationId_userId">
 
 export type MembershipOrderByWithAggregationInput = {
@@ -276,6 +288,10 @@ export type MembershipCreateInput = {
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
   priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipUncheckedCreateInput = {
@@ -289,6 +305,10 @@ export type MembershipUncheckedCreateInput = {
   depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipUpdateInput = {
@@ -302,6 +322,10 @@ export type MembershipUpdateInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipUncheckedUpdateInput = {
@@ -315,6 +339,10 @@ export type MembershipUncheckedUpdateInput = {
   depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipCreateManyInput = {
@@ -536,6 +564,66 @@ export type MembershipUpdateOneRequiredWithoutDepositTransactionsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutDepositTransactionsInput, Prisma.MembershipUpdateWithoutDepositTransactionsInput>, Prisma.MembershipUncheckedUpdateWithoutDepositTransactionsInput>
 }
 
+export type MembershipCreateNestedOneWithoutTemplatesCreatedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutTemplatesCreatedInput, Prisma.MembershipUncheckedCreateWithoutTemplatesCreatedInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutTemplatesCreatedInput
+  connect?: Prisma.MembershipWhereUniqueInput
+}
+
+export type MembershipCreateNestedOneWithoutTemplatesApprovedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutTemplatesApprovedInput, Prisma.MembershipUncheckedCreateWithoutTemplatesApprovedInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutTemplatesApprovedInput
+  connect?: Prisma.MembershipWhereUniqueInput
+}
+
+export type MembershipUpdateOneRequiredWithoutTemplatesCreatedNestedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutTemplatesCreatedInput, Prisma.MembershipUncheckedCreateWithoutTemplatesCreatedInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutTemplatesCreatedInput
+  upsert?: Prisma.MembershipUpsertWithoutTemplatesCreatedInput
+  connect?: Prisma.MembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutTemplatesCreatedInput, Prisma.MembershipUpdateWithoutTemplatesCreatedInput>, Prisma.MembershipUncheckedUpdateWithoutTemplatesCreatedInput>
+}
+
+export type MembershipUpdateOneWithoutTemplatesApprovedNestedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutTemplatesApprovedInput, Prisma.MembershipUncheckedCreateWithoutTemplatesApprovedInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutTemplatesApprovedInput
+  upsert?: Prisma.MembershipUpsertWithoutTemplatesApprovedInput
+  disconnect?: Prisma.MembershipWhereInput | boolean
+  delete?: Prisma.MembershipWhereInput | boolean
+  connect?: Prisma.MembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutTemplatesApprovedInput, Prisma.MembershipUpdateWithoutTemplatesApprovedInput>, Prisma.MembershipUncheckedUpdateWithoutTemplatesApprovedInput>
+}
+
+export type MembershipCreateNestedOneWithoutAgreementsIssuedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutAgreementsIssuedInput, Prisma.MembershipUncheckedCreateWithoutAgreementsIssuedInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutAgreementsIssuedInput
+  connect?: Prisma.MembershipWhereUniqueInput
+}
+
+export type MembershipCreateNestedOneWithoutAgreementsWithdrawnInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutAgreementsWithdrawnInput, Prisma.MembershipUncheckedCreateWithoutAgreementsWithdrawnInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutAgreementsWithdrawnInput
+  connect?: Prisma.MembershipWhereUniqueInput
+}
+
+export type MembershipUpdateOneRequiredWithoutAgreementsIssuedNestedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutAgreementsIssuedInput, Prisma.MembershipUncheckedCreateWithoutAgreementsIssuedInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutAgreementsIssuedInput
+  upsert?: Prisma.MembershipUpsertWithoutAgreementsIssuedInput
+  connect?: Prisma.MembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutAgreementsIssuedInput, Prisma.MembershipUpdateWithoutAgreementsIssuedInput>, Prisma.MembershipUncheckedUpdateWithoutAgreementsIssuedInput>
+}
+
+export type MembershipUpdateOneWithoutAgreementsWithdrawnNestedInput = {
+  create?: Prisma.XOR<Prisma.MembershipCreateWithoutAgreementsWithdrawnInput, Prisma.MembershipUncheckedCreateWithoutAgreementsWithdrawnInput>
+  connectOrCreate?: Prisma.MembershipCreateOrConnectWithoutAgreementsWithdrawnInput
+  upsert?: Prisma.MembershipUpsertWithoutAgreementsWithdrawnInput
+  disconnect?: Prisma.MembershipWhereInput | boolean
+  delete?: Prisma.MembershipWhereInput | boolean
+  connect?: Prisma.MembershipWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MembershipUpdateToOneWithWhereWithoutAgreementsWithdrawnInput, Prisma.MembershipUpdateWithoutAgreementsWithdrawnInput>, Prisma.MembershipUncheckedUpdateWithoutAgreementsWithdrawnInput>
+}
+
 export type MembershipCreateWithoutOrganizationInput = {
   id?: string
   role: $Enums.MembershipRole
@@ -546,6 +634,10 @@ export type MembershipCreateWithoutOrganizationInput = {
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
   priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipUncheckedCreateWithoutOrganizationInput = {
@@ -558,6 +650,10 @@ export type MembershipUncheckedCreateWithoutOrganizationInput = {
   depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipCreateOrConnectWithoutOrganizationInput = {
@@ -609,6 +705,10 @@ export type MembershipCreateWithoutUserInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
   sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
   priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipUncheckedCreateWithoutUserInput = {
@@ -621,6 +721,10 @@ export type MembershipUncheckedCreateWithoutUserInput = {
   depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipCreateOrConnectWithoutUserInput = {
@@ -659,6 +763,10 @@ export type MembershipCreateWithoutSessionsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipUncheckedCreateWithoutSessionsInput = {
@@ -671,6 +779,10 @@ export type MembershipUncheckedCreateWithoutSessionsInput = {
   revokedAt?: Date | string | null
   depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipCreateOrConnectWithoutSessionsInput = {
@@ -699,6 +811,10 @@ export type MembershipUpdateWithoutSessionsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutSessionsInput = {
@@ -711,6 +827,10 @@ export type MembershipUncheckedUpdateWithoutSessionsInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipCreateWithoutPriceRevisionsInput = {
@@ -723,6 +843,10 @@ export type MembershipCreateWithoutPriceRevisionsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipUncheckedCreateWithoutPriceRevisionsInput = {
@@ -735,6 +859,10 @@ export type MembershipUncheckedCreateWithoutPriceRevisionsInput = {
   revokedAt?: Date | string | null
   depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipCreateOrConnectWithoutPriceRevisionsInput = {
@@ -763,6 +891,10 @@ export type MembershipUpdateWithoutPriceRevisionsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutPriceRevisionsInput = {
@@ -775,6 +907,10 @@ export type MembershipUncheckedUpdateWithoutPriceRevisionsInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipCreateWithoutDepositTransactionsInput = {
@@ -787,6 +923,10 @@ export type MembershipCreateWithoutDepositTransactionsInput = {
   user: Prisma.UserCreateNestedOneWithoutMembershipsInput
   sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
   priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipUncheckedCreateWithoutDepositTransactionsInput = {
@@ -799,6 +939,10 @@ export type MembershipUncheckedCreateWithoutDepositTransactionsInput = {
   revokedAt?: Date | string | null
   sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutWithdrawnByInput
 }
 
 export type MembershipCreateOrConnectWithoutDepositTransactionsInput = {
@@ -827,6 +971,10 @@ export type MembershipUpdateWithoutDepositTransactionsInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutDepositTransactionsInput = {
@@ -839,6 +987,330 @@ export type MembershipUncheckedUpdateWithoutDepositTransactionsInput = {
   revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutWithdrawnByNestedInput
+}
+
+export type MembershipCreateWithoutTemplatesCreatedInput = {
+  id?: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutMembershipInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
+  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutMembershipInput
+  templatesApproved?: Prisma.AgreementTemplateCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementCreateNestedManyWithoutWithdrawnByInput
+}
+
+export type MembershipUncheckedCreateWithoutTemplatesCreatedInput = {
+  id?: string
+  organizationId: string
+  userId: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutWithdrawnByInput
+}
+
+export type MembershipCreateOrConnectWithoutTemplatesCreatedInput = {
+  where: Prisma.MembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutTemplatesCreatedInput, Prisma.MembershipUncheckedCreateWithoutTemplatesCreatedInput>
+}
+
+export type MembershipCreateWithoutTemplatesApprovedInput = {
+  id?: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutMembershipInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
+  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateCreateNestedManyWithoutCreatedByInput
+  agreementsIssued?: Prisma.ResidentAgreementCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementCreateNestedManyWithoutWithdrawnByInput
+}
+
+export type MembershipUncheckedCreateWithoutTemplatesApprovedInput = {
+  id?: string
+  organizationId: string
+  userId: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutIssuedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutWithdrawnByInput
+}
+
+export type MembershipCreateOrConnectWithoutTemplatesApprovedInput = {
+  where: Prisma.MembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutTemplatesApprovedInput, Prisma.MembershipUncheckedCreateWithoutTemplatesApprovedInput>
+}
+
+export type MembershipUpsertWithoutTemplatesCreatedInput = {
+  update: Prisma.XOR<Prisma.MembershipUpdateWithoutTemplatesCreatedInput, Prisma.MembershipUncheckedUpdateWithoutTemplatesCreatedInput>
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutTemplatesCreatedInput, Prisma.MembershipUncheckedCreateWithoutTemplatesCreatedInput>
+  where?: Prisma.MembershipWhereInput
+}
+
+export type MembershipUpdateToOneWithWhereWithoutTemplatesCreatedInput = {
+  where?: Prisma.MembershipWhereInput
+  data: Prisma.XOR<Prisma.MembershipUpdateWithoutTemplatesCreatedInput, Prisma.MembershipUncheckedUpdateWithoutTemplatesCreatedInput>
+}
+
+export type MembershipUpdateWithoutTemplatesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutMembershipNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutMembershipNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUpdateManyWithoutWithdrawnByNestedInput
+}
+
+export type MembershipUncheckedUpdateWithoutTemplatesCreatedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutWithdrawnByNestedInput
+}
+
+export type MembershipUpsertWithoutTemplatesApprovedInput = {
+  update: Prisma.XOR<Prisma.MembershipUpdateWithoutTemplatesApprovedInput, Prisma.MembershipUncheckedUpdateWithoutTemplatesApprovedInput>
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutTemplatesApprovedInput, Prisma.MembershipUncheckedCreateWithoutTemplatesApprovedInput>
+  where?: Prisma.MembershipWhereInput
+}
+
+export type MembershipUpdateToOneWithWhereWithoutTemplatesApprovedInput = {
+  where?: Prisma.MembershipWhereInput
+  data: Prisma.XOR<Prisma.MembershipUpdateWithoutTemplatesApprovedInput, Prisma.MembershipUncheckedUpdateWithoutTemplatesApprovedInput>
+}
+
+export type MembershipUpdateWithoutTemplatesApprovedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutMembershipNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUpdateManyWithoutCreatedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUpdateManyWithoutWithdrawnByNestedInput
+}
+
+export type MembershipUncheckedUpdateWithoutTemplatesApprovedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutWithdrawnByNestedInput
+}
+
+export type MembershipCreateWithoutAgreementsIssuedInput = {
+  id?: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutMembershipInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
+  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateCreateNestedManyWithoutApprovedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementCreateNestedManyWithoutWithdrawnByInput
+}
+
+export type MembershipUncheckedCreateWithoutAgreementsIssuedInput = {
+  id?: string
+  organizationId: string
+  userId: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutApprovedByInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutWithdrawnByInput
+}
+
+export type MembershipCreateOrConnectWithoutAgreementsIssuedInput = {
+  where: Prisma.MembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutAgreementsIssuedInput, Prisma.MembershipUncheckedCreateWithoutAgreementsIssuedInput>
+}
+
+export type MembershipCreateWithoutAgreementsWithdrawnInput = {
+  id?: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionCreateNestedManyWithoutMembershipInput
+  organization: Prisma.OrganizationCreateNestedOneWithoutMembershipsInput
+  user: Prisma.UserCreateNestedOneWithoutMembershipsInput
+  sessions?: Prisma.SessionCreateNestedManyWithoutMembershipInput
+  priceRevisions?: Prisma.BookingPriceRevisionCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementCreateNestedManyWithoutIssuedByInput
+}
+
+export type MembershipUncheckedCreateWithoutAgreementsWithdrawnInput = {
+  id?: string
+  organizationId: string
+  userId: string
+  role: $Enums.MembershipRole
+  status?: $Enums.MembershipStatus
+  createdAt?: Date | string
+  revokedAt?: Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedCreateNestedManyWithoutMembershipInput
+  sessions?: Prisma.SessionUncheckedCreateNestedManyWithoutMembershipInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedCreateNestedManyWithoutMembershipInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutCreatedByInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutApprovedByInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutIssuedByInput
+}
+
+export type MembershipCreateOrConnectWithoutAgreementsWithdrawnInput = {
+  where: Prisma.MembershipWhereUniqueInput
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutAgreementsWithdrawnInput, Prisma.MembershipUncheckedCreateWithoutAgreementsWithdrawnInput>
+}
+
+export type MembershipUpsertWithoutAgreementsIssuedInput = {
+  update: Prisma.XOR<Prisma.MembershipUpdateWithoutAgreementsIssuedInput, Prisma.MembershipUncheckedUpdateWithoutAgreementsIssuedInput>
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutAgreementsIssuedInput, Prisma.MembershipUncheckedCreateWithoutAgreementsIssuedInput>
+  where?: Prisma.MembershipWhereInput
+}
+
+export type MembershipUpdateToOneWithWhereWithoutAgreementsIssuedInput = {
+  where?: Prisma.MembershipWhereInput
+  data: Prisma.XOR<Prisma.MembershipUpdateWithoutAgreementsIssuedInput, Prisma.MembershipUncheckedUpdateWithoutAgreementsIssuedInput>
+}
+
+export type MembershipUpdateWithoutAgreementsIssuedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutMembershipNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUpdateManyWithoutApprovedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUpdateManyWithoutWithdrawnByNestedInput
+}
+
+export type MembershipUncheckedUpdateWithoutAgreementsIssuedInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutApprovedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutWithdrawnByNestedInput
+}
+
+export type MembershipUpsertWithoutAgreementsWithdrawnInput = {
+  update: Prisma.XOR<Prisma.MembershipUpdateWithoutAgreementsWithdrawnInput, Prisma.MembershipUncheckedUpdateWithoutAgreementsWithdrawnInput>
+  create: Prisma.XOR<Prisma.MembershipCreateWithoutAgreementsWithdrawnInput, Prisma.MembershipUncheckedCreateWithoutAgreementsWithdrawnInput>
+  where?: Prisma.MembershipWhereInput
+}
+
+export type MembershipUpdateToOneWithWhereWithoutAgreementsWithdrawnInput = {
+  where?: Prisma.MembershipWhereInput
+  data: Prisma.XOR<Prisma.MembershipUpdateWithoutAgreementsWithdrawnInput, Prisma.MembershipUncheckedUpdateWithoutAgreementsWithdrawnInput>
+}
+
+export type MembershipUpdateWithoutAgreementsWithdrawnInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUpdateManyWithoutMembershipNestedInput
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
+  user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
+  sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUpdateManyWithoutIssuedByNestedInput
+}
+
+export type MembershipUncheckedUpdateWithoutAgreementsWithdrawnInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  role?: Prisma.EnumMembershipRoleFieldUpdateOperationsInput | $Enums.MembershipRole
+  status?: Prisma.EnumMembershipStatusFieldUpdateOperationsInput | $Enums.MembershipStatus
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  revokedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
+  sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
+  priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutIssuedByNestedInput
 }
 
 export type MembershipCreateManyOrganizationInput = {
@@ -860,6 +1332,10 @@ export type MembershipUpdateWithoutOrganizationInput = {
   user?: Prisma.UserUpdateOneRequiredWithoutMembershipsNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutOrganizationInput = {
@@ -872,6 +1348,10 @@ export type MembershipUncheckedUpdateWithoutOrganizationInput = {
   depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipUncheckedUpdateManyWithoutOrganizationInput = {
@@ -902,6 +1382,10 @@ export type MembershipUpdateWithoutUserInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutMembershipsNestedInput
   sessions?: Prisma.SessionUpdateManyWithoutMembershipNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipUncheckedUpdateWithoutUserInput = {
@@ -914,6 +1398,10 @@ export type MembershipUncheckedUpdateWithoutUserInput = {
   depositTransactions?: Prisma.DepositTransactionUncheckedUpdateManyWithoutMembershipNestedInput
   sessions?: Prisma.SessionUncheckedUpdateManyWithoutMembershipNestedInput
   priceRevisions?: Prisma.BookingPriceRevisionUncheckedUpdateManyWithoutMembershipNestedInput
+  templatesCreated?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutCreatedByNestedInput
+  templatesApproved?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutApprovedByNestedInput
+  agreementsIssued?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutIssuedByNestedInput
+  agreementsWithdrawn?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutWithdrawnByNestedInput
 }
 
 export type MembershipUncheckedUpdateManyWithoutUserInput = {
@@ -934,12 +1422,20 @@ export type MembershipCountOutputType = {
   depositTransactions: number
   sessions: number
   priceRevisions: number
+  templatesCreated: number
+  templatesApproved: number
+  agreementsIssued: number
+  agreementsWithdrawn: number
 }
 
 export type MembershipCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   depositTransactions?: boolean | MembershipCountOutputTypeCountDepositTransactionsArgs
   sessions?: boolean | MembershipCountOutputTypeCountSessionsArgs
   priceRevisions?: boolean | MembershipCountOutputTypeCountPriceRevisionsArgs
+  templatesCreated?: boolean | MembershipCountOutputTypeCountTemplatesCreatedArgs
+  templatesApproved?: boolean | MembershipCountOutputTypeCountTemplatesApprovedArgs
+  agreementsIssued?: boolean | MembershipCountOutputTypeCountAgreementsIssuedArgs
+  agreementsWithdrawn?: boolean | MembershipCountOutputTypeCountAgreementsWithdrawnArgs
 }
 
 /**
@@ -973,6 +1469,34 @@ export type MembershipCountOutputTypeCountPriceRevisionsArgs<ExtArgs extends run
   where?: Prisma.BookingPriceRevisionWhereInput
 }
 
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeCountTemplatesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AgreementTemplateWhereInput
+}
+
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeCountTemplatesApprovedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.AgreementTemplateWhereInput
+}
+
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeCountAgreementsIssuedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResidentAgreementWhereInput
+}
+
+/**
+ * MembershipCountOutputType without action
+ */
+export type MembershipCountOutputTypeCountAgreementsWithdrawnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.ResidentAgreementWhereInput
+}
+
 
 export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -987,6 +1511,10 @@ export type MembershipSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.Membership$sessionsArgs<ExtArgs>
   priceRevisions?: boolean | Prisma.Membership$priceRevisionsArgs<ExtArgs>
+  templatesCreated?: boolean | Prisma.Membership$templatesCreatedArgs<ExtArgs>
+  templatesApproved?: boolean | Prisma.Membership$templatesApprovedArgs<ExtArgs>
+  agreementsIssued?: boolean | Prisma.Membership$agreementsIssuedArgs<ExtArgs>
+  agreementsWithdrawn?: boolean | Prisma.Membership$agreementsWithdrawnArgs<ExtArgs>
   _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["membership"]>
 
@@ -1031,6 +1559,10 @@ export type MembershipInclude<ExtArgs extends runtime.Types.Extensions.InternalA
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   sessions?: boolean | Prisma.Membership$sessionsArgs<ExtArgs>
   priceRevisions?: boolean | Prisma.Membership$priceRevisionsArgs<ExtArgs>
+  templatesCreated?: boolean | Prisma.Membership$templatesCreatedArgs<ExtArgs>
+  templatesApproved?: boolean | Prisma.Membership$templatesApprovedArgs<ExtArgs>
+  agreementsIssued?: boolean | Prisma.Membership$agreementsIssuedArgs<ExtArgs>
+  agreementsWithdrawn?: boolean | Prisma.Membership$agreementsWithdrawnArgs<ExtArgs>
   _count?: boolean | Prisma.MembershipCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MembershipIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1050,6 +1582,10 @@ export type $MembershipPayload<ExtArgs extends runtime.Types.Extensions.Internal
     user: Prisma.$UserPayload<ExtArgs>
     sessions: Prisma.$SessionPayload<ExtArgs>[]
     priceRevisions: Prisma.$BookingPriceRevisionPayload<ExtArgs>[]
+    templatesCreated: Prisma.$AgreementTemplatePayload<ExtArgs>[]
+    templatesApproved: Prisma.$AgreementTemplatePayload<ExtArgs>[]
+    agreementsIssued: Prisma.$ResidentAgreementPayload<ExtArgs>[]
+    agreementsWithdrawn: Prisma.$ResidentAgreementPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1458,6 +1994,10 @@ export interface Prisma__MembershipClient<T, Null = never, ExtArgs extends runti
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   sessions<T extends Prisma.Membership$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$SessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   priceRevisions<T extends Prisma.Membership$priceRevisionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$priceRevisionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BookingPriceRevisionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  templatesCreated<T extends Prisma.Membership$templatesCreatedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$templatesCreatedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgreementTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  templatesApproved<T extends Prisma.Membership$templatesApprovedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$templatesApprovedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AgreementTemplatePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  agreementsIssued<T extends Prisma.Membership$agreementsIssuedArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$agreementsIssuedArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  agreementsWithdrawn<T extends Prisma.Membership$agreementsWithdrawnArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Membership$agreementsWithdrawnArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ResidentAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1964,6 +2504,102 @@ export type Membership$priceRevisionsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.BookingPriceRevisionScalarFieldEnum | Prisma.BookingPriceRevisionScalarFieldEnum[]
+}
+
+/**
+ * Membership.templatesCreated
+ */
+export type Membership$templatesCreatedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgreementTemplate
+   */
+  select?: Prisma.AgreementTemplateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgreementTemplate
+   */
+  omit?: Prisma.AgreementTemplateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgreementTemplateInclude<ExtArgs> | null
+  where?: Prisma.AgreementTemplateWhereInput
+  orderBy?: Prisma.AgreementTemplateOrderByWithRelationInput | Prisma.AgreementTemplateOrderByWithRelationInput[]
+  cursor?: Prisma.AgreementTemplateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AgreementTemplateScalarFieldEnum | Prisma.AgreementTemplateScalarFieldEnum[]
+}
+
+/**
+ * Membership.templatesApproved
+ */
+export type Membership$templatesApprovedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the AgreementTemplate
+   */
+  select?: Prisma.AgreementTemplateSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the AgreementTemplate
+   */
+  omit?: Prisma.AgreementTemplateOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.AgreementTemplateInclude<ExtArgs> | null
+  where?: Prisma.AgreementTemplateWhereInput
+  orderBy?: Prisma.AgreementTemplateOrderByWithRelationInput | Prisma.AgreementTemplateOrderByWithRelationInput[]
+  cursor?: Prisma.AgreementTemplateWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.AgreementTemplateScalarFieldEnum | Prisma.AgreementTemplateScalarFieldEnum[]
+}
+
+/**
+ * Membership.agreementsIssued
+ */
+export type Membership$agreementsIssuedArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResidentAgreement
+   */
+  select?: Prisma.ResidentAgreementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResidentAgreement
+   */
+  omit?: Prisma.ResidentAgreementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResidentAgreementInclude<ExtArgs> | null
+  where?: Prisma.ResidentAgreementWhereInput
+  orderBy?: Prisma.ResidentAgreementOrderByWithRelationInput | Prisma.ResidentAgreementOrderByWithRelationInput[]
+  cursor?: Prisma.ResidentAgreementWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResidentAgreementScalarFieldEnum | Prisma.ResidentAgreementScalarFieldEnum[]
+}
+
+/**
+ * Membership.agreementsWithdrawn
+ */
+export type Membership$agreementsWithdrawnArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ResidentAgreement
+   */
+  select?: Prisma.ResidentAgreementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the ResidentAgreement
+   */
+  omit?: Prisma.ResidentAgreementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.ResidentAgreementInclude<ExtArgs> | null
+  where?: Prisma.ResidentAgreementWhereInput
+  orderBy?: Prisma.ResidentAgreementOrderByWithRelationInput | Prisma.ResidentAgreementOrderByWithRelationInput[]
+  cursor?: Prisma.ResidentAgreementWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.ResidentAgreementScalarFieldEnum | Prisma.ResidentAgreementScalarFieldEnum[]
 }
 
 /**

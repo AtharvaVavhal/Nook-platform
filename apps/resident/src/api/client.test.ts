@@ -201,6 +201,8 @@ test('this app calls only the documented endpoints: no payment, resident edit, o
     [...paths].sort(),
     [
       '/me',
+      '/me/agreements',
+      '/me/agreements/',
       '/me/deposits',
       '/me/onboarding',
       '/me/onboarding/contacts',
@@ -234,9 +236,10 @@ test('this app calls only the documented endpoints: no payment, resident edit, o
   );
   // Sign in and out (3), and joining a hostel: code, verify, submit, end, plus saving the draft. Onboarding V2 adds
   // details and contacts (put), guardian acknowledgement and correction requests (post), and the photograph (upload, remove).
+  // Agreements add one write: accepting an agreement (post).
   assert.deepEqual(methods.sort(), [
     'del',
-    ...Array<string>(10).fill('post'),
+    ...Array<string>(11).fill('post'),
     ...Array<string>(6).fill('put'),
     'putBytes',
   ]);

@@ -1,6 +1,7 @@
 export type OpsRoute =
   | { name: 'residents' }
   | { name: 'vacating-notices' }
+  | { name: 'agreements' }
   | { name: 'corrections' }
   | { name: 'correction-new' }
   | { name: 'correction'; id: string }
@@ -41,6 +42,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SECTIONS = [
   'residents',
   'vacating-notices',
+  'agreements',
   'corrections',
   'enquiries',
   'bookings',
@@ -70,6 +72,7 @@ export function parseOpsRoute(hash: string): OpsRoute {
     return { name: 'residents' };
   }
   if (first === 'vacating-notices') return { name: 'vacating-notices' };
+  if (first === 'agreements') return { name: 'agreements' };
   if (first === 'corrections') {
     if (second === 'new') return { name: 'correction-new' };
     if (second === 'finance-reviews') return { name: 'finance-reviews' };
@@ -131,6 +134,7 @@ export const opsLinks = {
   resident: (id: string) => `#residents/${id}`,
   residentProfile: (id: string) => `#residents/${id}/profile`,
   vacatingNotices: '#vacating-notices',
+  agreements: '#agreements',
   enquiries: '#enquiries',
   enquiryNew: '#enquiries/new',
   enquiry: (id: string) => `#enquiries/${id}`,

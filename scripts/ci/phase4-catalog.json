@@ -151,12 +151,24 @@
     {
       "name": "20261213090000_booking_price_revisions",
       "checksum": "48bbab6e38474f1494ef543560d2b3a8cacf94cd92107f8fcd8364f743b6176c"
+    },
+    {
+      "name": "20261214090000_digital_agreements",
+      "checksum": "528fdaa2d072c3027e4d3a2cc3109819a3f1652a8a6526af296255eeccab0b87"
     }
   ],
   "catalog": {
     "relations": [
       {
         "name": "admissions",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "agreement_templates",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -421,6 +433,14 @@
       },
       {
         "name": "resident_accounts",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "resident_agreements",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -697,6 +717,146 @@
         "position": 12,
         "type": "timestamp(6) with time zone",
         "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "version_no",
+        "position": 3,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "title",
+        "position": 4,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "clauses",
+        "position": 5,
+        "type": "jsonb",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "retention_months",
+        "position": 6,
+        "type": "integer",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "status",
+        "position": 7,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "content_sha256",
+        "position": 8,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "created_by_user_id",
+        "position": 9,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "approved_by_user_id",
+        "position": 10,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "created_at",
+        "position": 11,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "updated_at",
+        "position": 12,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "approved_at",
+        "position": 13,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "retired_at",
+        "position": 14,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
         "identity": "",
         "generated": "",
         "default": null
@@ -4372,6 +4532,216 @@
         "default": null
       },
       {
+        "relation": "resident_agreements",
+        "name": "id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "gen_random_uuid()"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_id",
+        "position": 3,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "booking_id",
+        "position": 4,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "template_id",
+        "position": 5,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "agreement_no",
+        "position": 6,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "status",
+        "position": 7,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "terms",
+        "position": 8,
+        "type": "jsonb",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "document_key",
+        "position": 9,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "document_sha256",
+        "position": 10,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "document_bytes",
+        "position": 11,
+        "type": "integer",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "issued_by_user_id",
+        "position": 12,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "issued_at",
+        "position": 13,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "supersedes_id",
+        "position": 14,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "superseded_at",
+        "position": 15,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "accepted_at",
+        "position": 16,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "accepted_by_account_id",
+        "position": 17,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "accepted_name",
+        "position": 18,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "withdrawn_at",
+        "position": 19,
+        "type": "timestamp(6) with time zone",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "withdrawn_by_user_id",
+        "position": 20,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "withdraw_reason",
+        "position": 21,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
         "relation": "resident_auth_throttles",
         "name": "scope",
         "position": 1,
@@ -6887,6 +7257,87 @@
         "definition": "FOREIGN KEY (room_id) REFERENCES rooms(id) ON UPDATE RESTRICT ON DELETE SET NULL"
       },
       {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_approved_by_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id, approved_by_user_id) REFERENCES memberships(organization_id, user_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_clauses_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((jsonb_typeof(clauses) = 'array'::text) AND ((jsonb_array_length(clauses) >= 1) AND (jsonb_array_length(clauses) <= 40))))"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_created_by_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id, created_by_user_id) REFERENCES memberships(organization_id, user_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_retention_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((retention_months IS NULL) OR ((retention_months >= 1) AND (retention_months <= 1200))))"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_state_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((status = 'DRAFT'::text) AND (approved_at IS NULL) AND (approved_by_user_id IS NULL) AND (content_sha256 IS NULL) AND (retired_at IS NULL)) OR ((status = 'APPROVED'::text) AND (approved_at IS NOT NULL) AND (approved_by_user_id IS NOT NULL) AND (content_sha256 ~ '^[0-9a-f]{64}$'::text) AND (retired_at IS NULL)) OR ((status = 'RETIRED'::text) AND (approved_at IS NOT NULL) AND (approved_by_user_id IS NOT NULL) AND (content_sha256 ~ '^[0-9a-f]{64}$'::text) AND (retired_at IS NOT NULL))))"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_title_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((char_length(btrim(title)) >= 3) AND (char_length(btrim(title)) <= 120)))"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_version_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((version_no > 0))"
+      },
+      {
         "relation": "audit_events",
         "name": "audit_events_actor_user_id_fkey",
         "type": "f",
@@ -8552,6 +9003,141 @@
         "definition": "CHECK ((((status = 'REVOKED'::\"ResidentAccountStatus\") = (revoked_at IS NOT NULL)) AND ((status = 'SUSPENDED'::\"ResidentAccountStatus\") = (suspended_at IS NOT NULL))))"
       },
       {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_accepted_by_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (accepted_by_account_id, organization_id) REFERENCES resident_accounts(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_booking_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (booking_id, organization_id) REFERENCES bookings(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_document_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((document_key ~~ 'agreements/%'::text) AND (document_sha256 ~ '^[0-9a-f]{64}$'::text) AND (document_bytes > 0)))"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_issued_by_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id, issued_by_user_id) REFERENCES memberships(organization_id, user_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_name_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((accepted_name IS NULL) OR ((char_length(btrim(accepted_name)) >= 3) AND (char_length(btrim(accepted_name)) <= 120))))"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_number_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((agreement_no > 0))"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (id)"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_reason_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((withdraw_reason IS NULL) OR ((char_length(btrim(withdraw_reason)) >= 3) AND (char_length(btrim(withdraw_reason)) <= 500))))"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_resident_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (resident_id, organization_id) REFERENCES residents(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_state_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((((status = 'ISSUED'::text) AND (accepted_at IS NULL) AND (accepted_by_account_id IS NULL) AND (accepted_name IS NULL) AND (withdrawn_at IS NULL) AND (superseded_at IS NULL)) OR ((status = 'ACCEPTED'::text) AND (accepted_at IS NOT NULL) AND (accepted_by_account_id IS NOT NULL) AND (accepted_name IS NOT NULL) AND (withdrawn_at IS NULL) AND (superseded_at IS NULL)) OR ((status = 'SUPERSEDED'::text) AND (superseded_at IS NOT NULL) AND (withdrawn_at IS NULL) AND (((accepted_at IS NULL) AND (accepted_by_account_id IS NULL) AND (accepted_name IS NULL)) OR ((accepted_at IS NOT NULL) AND (accepted_by_account_id IS NOT NULL) AND (accepted_name IS NOT NULL)))) OR ((status = 'WITHDRAWN'::text) AND (withdrawn_at IS NOT NULL) AND (withdrawn_by_user_id IS NOT NULL) AND (withdraw_reason IS NOT NULL) AND (accepted_at IS NULL) AND (accepted_by_account_id IS NULL) AND (accepted_name IS NULL) AND (superseded_at IS NULL))))"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_supersedes_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (supersedes_id, organization_id) REFERENCES resident_agreements(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_template_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (template_id, organization_id) REFERENCES agreement_templates(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_terms_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((jsonb_typeof(terms) = 'object'::text) AND (terms ? 'monthlyRent'::text) AND (terms ? 'securityDeposit'::text) AND (terms ? 'noticePeriodDays'::text)))"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_withdrawn_by_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id, withdrawn_by_user_id) REFERENCES memberships(organization_id, user_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
         "relation": "resident_auth_throttles",
         "name": "resident_auth_throttles_pkey",
         "type": "p",
@@ -9706,6 +10292,51 @@
         "definition": "CREATE UNIQUE INDEX admissions_pkey ON public.admissions USING btree (id)"
       },
       {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_id_organization_id_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX agreement_templates_id_organization_id_key ON public.agreement_templates USING btree (id, organization_id)"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_one_approved",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX agreement_templates_one_approved ON public.agreement_templates USING btree (organization_id) WHERE (status = 'APPROVED'::text)"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_one_draft",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX agreement_templates_one_draft ON public.agreement_templates USING btree (organization_id) WHERE (status = 'DRAFT'::text)"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_organization_id_version_no_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX agreement_templates_organization_id_version_no_key ON public.agreement_templates USING btree (organization_id, version_no)"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX agreement_templates_pkey ON public.agreement_templates USING btree (id)"
+      },
+      {
         "relation": "audit_events",
         "name": "audit_events_organization_id_occurred_at_idx",
         "unique": false,
@@ -10786,6 +11417,60 @@
         "definition": "CREATE UNIQUE INDEX resident_accounts_pkey ON public.resident_accounts USING btree (id)"
       },
       {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_booking_id_agreement_no_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX resident_agreements_booking_id_agreement_no_key ON public.resident_agreements USING btree (booking_id, agreement_no)"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_id_organization_id_key",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX resident_agreements_id_organization_id_key ON public.resident_agreements USING btree (id, organization_id)"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_one_current",
+        "unique": true,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX resident_agreements_one_current ON public.resident_agreements USING btree (booking_id) WHERE (status = ANY (ARRAY['ISSUED'::text, 'ACCEPTED'::text]))"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_organization_id_resident_id_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX resident_agreements_organization_id_resident_id_idx ON public.resident_agreements USING btree (organization_id, resident_id)"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_organization_id_status_idx",
+        "unique": false,
+        "primary": false,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE INDEX resident_agreements_organization_id_status_idx ON public.resident_agreements USING btree (organization_id, status)"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX resident_agreements_pkey ON public.resident_agreements USING btree (id)"
+      },
+      {
         "relation": "resident_auth_throttles",
         "name": "resident_auth_throttles_locked_until_idx",
         "unique": false,
@@ -11773,6 +12458,21 @@
         "leakproof": false,
         "strict": true,
         "extension": "btree_gist"
+      },
+      {
+        "signature": "forbid_agreement_truncate()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nBEGIN\n RAISE EXCEPTION 'Agreement records cannot be truncated' USING ERRCODE='23514';\nEND ",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
       },
       {
         "signature": "forbid_price_revision_change()",
@@ -14430,6 +15130,21 @@
         "extension": "btree_gist"
       },
       {
+        "signature": "guard_agreement_template_change()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nBEGIN\n IF TG_OP = 'DELETE' THEN RAISE EXCEPTION 'Agreement templates cannot be deleted' USING ERRCODE='23514'; END IF;\n IF NEW.id IS DISTINCT FROM OLD.id OR NEW.organization_id IS DISTINCT FROM OLD.organization_id\n    OR NEW.version_no IS DISTINCT FROM OLD.version_no OR NEW.created_by_user_id IS DISTINCT FROM OLD.created_by_user_id\n    OR NEW.created_at IS DISTINCT FROM OLD.created_at THEN\n   RAISE EXCEPTION 'Agreement template identity cannot be changed' USING ERRCODE='23514';\n END IF;\n IF OLD.status = 'DRAFT' THEN RETURN NEW; END IF;\n IF OLD.status = 'APPROVED' AND NEW.status = 'RETIRED'\n    AND NEW.title IS NOT DISTINCT FROM OLD.title AND NEW.clauses IS NOT DISTINCT FROM OLD.clauses\n    AND NEW.retention_months IS NOT DISTINCT FROM OLD.retention_months\n    AND NEW.content_sha256 IS NOT DISTINCT FROM OLD.content_sha256\n    AND NEW.approved_by_user_id IS NOT DISTINCT FROM OLD.approved_by_user_id\n    AND NEW.approved_at IS NOT DISTINCT FROM OLD.approved_at THEN\n   RETURN NEW;\n END IF;\n RAISE EXCEPTION 'An approved agreement template cannot be changed' USING ERRCODE='23514';\nEND ",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
+      },
+      {
         "signature": "guard_pending_finance_invoice()",
         "owner": "nook_ci_full_migrator",
         "language": "plpgsql",
@@ -14449,6 +15164,36 @@
         "owner": "nook_ci_full_migrator",
         "language": "plpgsql",
         "body": "\nDECLARE due numeric(10,2);\nBEGIN\n IF TG_OP = 'UPDATE' THEN\n   IF NEW.status = 'CANCELLED' OR (OLD.status <> 'DRAFT' AND NEW.status <> 'DRAFT'\n     AND NEW.booking_id IS NOT DISTINCT FROM OLD.booking_id AND NEW.period_start=OLD.period_start AND NEW.amount=OLD.amount)\n   THEN RETURN NEW; END IF;\n END IF;\n IF NEW.booking_id IS NULL THEN RETURN NEW; END IF;\n SELECT r.monthly_price INTO due FROM booking_price_revisions r\n  WHERE r.organization_id=NEW.organization_id AND r.booking_id=NEW.booking_id AND r.effective_month <= NEW.period_start\n  ORDER BY r.revision_no DESC LIMIT 1;\n IF FOUND AND NEW.amount <> due THEN\n   RAISE EXCEPTION 'Invoice amount does not match the revised price for this billing month' USING ERRCODE='23514';\n END IF;\n RETURN NEW;\nEND ",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
+      },
+      {
+        "signature": "guard_resident_agreement_change()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nBEGIN\n IF TG_OP = 'DELETE' THEN RAISE EXCEPTION 'Agreements cannot be deleted' USING ERRCODE='23514'; END IF;\n IF NEW.id IS DISTINCT FROM OLD.id OR NEW.organization_id IS DISTINCT FROM OLD.organization_id\n    OR NEW.resident_id IS DISTINCT FROM OLD.resident_id OR NEW.booking_id IS DISTINCT FROM OLD.booking_id\n    OR NEW.template_id IS DISTINCT FROM OLD.template_id OR NEW.agreement_no IS DISTINCT FROM OLD.agreement_no\n    OR NEW.terms IS DISTINCT FROM OLD.terms OR NEW.document_key IS DISTINCT FROM OLD.document_key\n    OR NEW.document_sha256 IS DISTINCT FROM OLD.document_sha256 OR NEW.document_bytes IS DISTINCT FROM OLD.document_bytes\n    OR NEW.issued_by_user_id IS DISTINCT FROM OLD.issued_by_user_id OR NEW.issued_at IS DISTINCT FROM OLD.issued_at\n    OR NEW.supersedes_id IS DISTINCT FROM OLD.supersedes_id THEN\n   RAISE EXCEPTION 'An issued agreement cannot be changed' USING ERRCODE='23514';\n END IF;\n IF OLD.accepted_at IS NOT NULL AND (NEW.accepted_at IS DISTINCT FROM OLD.accepted_at\n    OR NEW.accepted_by_account_id IS DISTINCT FROM OLD.accepted_by_account_id\n    OR NEW.accepted_name IS DISTINCT FROM OLD.accepted_name) THEN\n   RAISE EXCEPTION 'Acceptance evidence cannot be changed' USING ERRCODE='23514';\n END IF;\n IF (OLD.status = 'ISSUED' AND NEW.status IN ('ACCEPTED', 'WITHDRAWN', 'SUPERSEDED'))\n    OR (OLD.status = 'ACCEPTED' AND NEW.status = 'SUPERSEDED') THEN\n   RETURN NEW;\n END IF;\n RAISE EXCEPTION 'That agreement change is not allowed' USING ERRCODE='23514';\nEND ",
+        "library": null,
+        "result": "trigger",
+        "securityDefiner": false,
+        "config": null,
+        "volatility": "v",
+        "parallel": "u",
+        "leakproof": false,
+        "strict": false,
+        "extension": null
+      },
+      {
+        "signature": "guard_resident_agreement_insert()",
+        "owner": "nook_ci_full_migrator",
+        "language": "plpgsql",
+        "body": "\nBEGIN\n IF NEW.status <> 'ISSUED' THEN\n   RAISE EXCEPTION 'A new agreement starts as issued' USING ERRCODE='23514';\n END IF;\n IF NOT EXISTS (SELECT 1 FROM agreement_templates t\n     WHERE t.id = NEW.template_id AND t.organization_id = NEW.organization_id AND t.status = 'APPROVED') THEN\n   RAISE EXCEPTION 'Only an approved template version can be issued' USING ERRCODE='23514';\n END IF;\n IF NOT EXISTS (SELECT 1 FROM bookings b\n     WHERE b.id = NEW.booking_id AND b.organization_id = NEW.organization_id AND b.resident_id = NEW.resident_id\n       AND b.financial_setup_pending = false AND b.monthly_price IS NOT NULL) THEN\n   RAISE EXCEPTION 'The booking and its financial setup must be complete before an agreement is issued' USING ERRCODE='23514';\n END IF;\n IF NOT EXISTS (SELECT 1 FROM resident_deposits d WHERE d.booking_id = NEW.booking_id AND d.organization_id = NEW.organization_id) THEN\n   RAISE EXCEPTION 'The security deposit amount must be recorded before an agreement is issued' USING ERRCODE='23514';\n END IF;\n IF NEW.supersedes_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM resident_agreements p\n     WHERE p.id = NEW.supersedes_id AND p.organization_id = NEW.organization_id AND p.booking_id = NEW.booking_id) THEN\n   RAISE EXCEPTION 'A new version must replace an agreement of the same booking' USING ERRCODE='23514';\n END IF;\n RETURN NEW;\nEND ",
         "library": null,
         "result": "trigger",
         "securityDefiner": false,
@@ -15206,6 +15951,14 @@
         "extension": null
       },
       {
+        "name": "_agreement_templates",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_audit_events",
         "type": "b",
         "category": "A",
@@ -15518,6 +16271,14 @@
         "extension": null
       },
       {
+        "name": "_resident_agreements",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_resident_auth_throttles",
         "type": "b",
         "category": "A",
@@ -15671,6 +16432,14 @@
       },
       {
         "name": "admissions",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "agreement_templates",
         "type": "c",
         "category": "C",
         "owner": "nook_ci_full_migrator",
@@ -15990,6 +16759,14 @@
         "extension": null
       },
       {
+        "name": "resident_agreements",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "resident_auth_throttles",
         "type": "c",
         "category": "C",
@@ -16154,6 +16931,18 @@
         "name": "admissions_match_booking",
         "enabled": "O",
         "definition": "CREATE TRIGGER admissions_match_booking BEFORE INSERT OR UPDATE OF booking_id, resident_id, bed_id ON public.admissions FOR EACH ROW EXECUTE FUNCTION check_admission_matches_booking()"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_guard",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER agreement_templates_guard BEFORE DELETE OR UPDATE ON public.agreement_templates FOR EACH ROW EXECUTE FUNCTION guard_agreement_template_change()"
+      },
+      {
+        "relation": "agreement_templates",
+        "name": "agreement_templates_no_truncate",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER agreement_templates_no_truncate BEFORE TRUNCATE ON public.agreement_templates FOR EACH STATEMENT EXECUTE FUNCTION forbid_agreement_truncate()"
       },
       {
         "relation": "booking_price_revisions",
@@ -16324,6 +17113,24 @@
         "definition": "CREATE TRIGGER resident_accounts_identity_immutable BEFORE UPDATE ON public.resident_accounts FOR EACH ROW EXECUTE FUNCTION resident_accounts_identity_immutable()"
       },
       {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_change_guard",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER resident_agreements_change_guard BEFORE DELETE OR UPDATE ON public.resident_agreements FOR EACH ROW EXECUTE FUNCTION guard_resident_agreement_change()"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_insert_guard",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER resident_agreements_insert_guard BEFORE INSERT ON public.resident_agreements FOR EACH ROW EXECUTE FUNCTION guard_resident_agreement_insert()"
+      },
+      {
+        "relation": "resident_agreements",
+        "name": "resident_agreements_no_truncate",
+        "enabled": "O",
+        "definition": "CREATE TRIGGER resident_agreements_no_truncate BEFORE TRUNCATE ON public.resident_agreements FOR EACH STATEMENT EXECUTE FUNCTION forbid_agreement_truncate()"
+      },
+      {
         "relation": "resident_deposits",
         "name": "resident_deposits_balance",
         "enabled": "O",
@@ -16410,11 +17217,6 @@
         "owner": "nook_ci_full_migrator"
       }
     ],
-    "schemas": [
-      {
-        "name": "public",
-        "owner": "pg_database_owner"
-      }
-    ]
+    "schemas": [{ "name": "public", "owner": "pg_database_owner" }]
   }
 }

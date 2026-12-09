@@ -16,6 +16,7 @@ import { Banner, EmptyState, ErrorState, SkeletonCard, SkeletonRows } from '../.
 import { Icon } from '../../ui/Icon.js';
 import { Card, DefList, PageHeader } from '../../ui/Layout.js';
 import { PhotoAction } from './PhotoAction.js';
+import { AgreementNotice } from '../agreement/AgreementPages.js';
 import { InvoiceRow, PaymentRow } from '../rows.js';
 
 export function HomePage() {
@@ -36,6 +37,7 @@ export function HomePage() {
         subtitle={hostel}
       />
       <PhotoAction />
+      <AgreementNotice />
       <RentHero resource={rent.state} onRetry={rent.reload} />
       <div className="rp-grid rp-grid--2">
         <div className="rp-stack">
@@ -53,6 +55,10 @@ export function HomePage() {
               <a className="rp-quick__item" href={hrefs.stay}>
                 <Icon name="bed" />
                 My Stay
+              </a>
+              <a className="rp-quick__item" href={hrefs.agreement}>
+                <Icon name="shield" />
+                Agreement
               </a>
             </div>
           </Card>

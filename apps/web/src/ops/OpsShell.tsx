@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import '../finance/finance.css';
 import { AdmissionDetail, AdmissionPanel } from './Admissions';
+import { AgreementsPage } from './Agreements';
 import { BulkRooms } from './BulkRooms';
 import { CorrectionDetail, CorrectionList, CorrectionNew, FinanceReviews } from './Corrections';
 import { BookingDetail, BookingList, BookingNew } from './Bookings';
@@ -38,6 +39,7 @@ const TABS: Array<{ href: string; label: string; match: OpsRoute['name'][] }> = 
     label: 'Vacating Notices',
     match: ['vacating-notices'],
   },
+  { href: opsLinks.agreements, label: 'Agreements', match: ['agreements'] },
   {
     href: opsLinks.enquiries,
     label: 'Enquiries',
@@ -106,6 +108,7 @@ export function OpsShell() {
         {route.name === 'resident-new' ? <ResidentNew /> : null}
         {route.name === 'resident' ? <ResidentDetail key={route.id} id={route.id} /> : null}
         {route.name === 'vacating-notices' ? <OwnerVacatingNotices /> : null}
+        {route.name === 'agreements' ? <AgreementsPage /> : null}
         {route.name === 'enquiries' ? <EnquiryList /> : null}
         {route.name === 'enquiry-new' ? <EnquiryNew /> : null}
         {route.name === 'enquiry' ? <EnquiryDetail id={route.id} /> : null}

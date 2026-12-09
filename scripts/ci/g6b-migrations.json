@@ -153,6 +153,10 @@
     {
       "name": "20261213090000_booking_price_revisions",
       "checksum": "48bbab6e38474f1494ef543560d2b3a8cacf94cd92107f8fcd8364f743b6176c"
+    },
+    {
+      "name": "20261214090000_digital_agreements",
+      "checksum": "528fdaa2d072c3027e4d3a2cc3109819a3f1652a8a6526af296255eeccab0b87"
     }
   ]
 }

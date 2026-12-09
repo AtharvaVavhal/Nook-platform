@@ -10,12 +10,17 @@ import { log } from '../observability/json-logger.js';
 
 /** Private object storage for resident photographs. Bytes never go in PostgreSQL and nothing is served from a public URL. */
 export interface PhotoStorage {
-  put(key: string, body: Buffer): Promise<void>;
+  /** `contentType` defaults to a JPEG photograph. Agreement documents pass application/pdf. */
+  put(key: string, body: Buffer, contentType?: string): Promise<void>;
   get(key: string): Promise<Buffer | null>;
   delete(key: string): Promise<void>;
   /** Every object under a prefix, for the orphan sweep. Never used on a request path. */
   list(prefix: string): Promise<StoredObject[]>;
 }
+
+/** What a stored object is, from its key: agreement documents are PDFs, everything else in the bucket is a JPEG photograph. */
+export const contentTypeForKey = (key: string) =>
+  key.startsWith('agreements/') ? 'application/pdf' : 'image/jpeg';
 
 export interface StoredObject {
   key: string;
@@ -44,13 +49,13 @@ export class S3PhotoStorage implements PhotoStorage {
     private readonly bucket: string,
   ) {}
 
-  async put(key: string, body: Buffer) {
+  async put(key: string, body: Buffer, contentType: string = 'image/jpeg') {
     await this.client.send(
       new PutObjectCommand({
         Bucket: this.bucket,
         Key: key,
         Body: body,
-        ContentType: 'image/jpeg',
+        ContentType: contentType,
         CacheControl: 'private, no-store',
       }),
     );
@@ -88,8 +93,10 @@ export class S3PhotoStorage implements PhotoStorage {
 export class MemoryPhotoStorage implements PhotoStorage {
   readonly objects = new Map<string, Buffer>();
   readonly modified = new Map<string, Date>();
-  async put(key: string, body: Buffer) {
+  readonly types = new Map<string, string>();
+  async put(key: string, body: Buffer, contentType: string = 'image/jpeg') {
     this.objects.set(key, body);
+    this.types.set(key, contentType);
     this.modified.set(key, new Date());
   }
   async list(prefix: string) {

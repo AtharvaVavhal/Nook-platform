@@ -58,6 +58,9 @@ export const PERMISSIONS = [
   // self-registration applications and the hostel's registration switch
   'registration.read',
   'registration.review',
+  // resident agreements: reading and the tracker; wording approval is OWNER-only in the service
+  'agreement.read',
+  'agreement.write',
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -86,7 +89,11 @@ export const ROUTE_ACCESS_KEY = 'nook:route-access';
  * cookie, its own session table and its own permission table, and it holds NO staff permission. The table below is the
  * only place that decides what a resident may do, and it starts with the single capability the sign-in flow itself needs.
  */
-export const RESIDENT_PERMISSIONS = ['resident.self.read', 'resident.onboarding.write'] as const;
+export const RESIDENT_PERMISSIONS = [
+  'resident.self.read',
+  'resident.onboarding.write',
+  'resident.agreement.accept',
+] as const;
 export type ResidentPermission = (typeof RESIDENT_PERMISSIONS)[number];
 const RESIDENT_GRANTS: ReadonlySet<string> = new Set<string>(RESIDENT_PERMISSIONS);
 
