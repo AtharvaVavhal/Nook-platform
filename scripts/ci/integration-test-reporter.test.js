@@ -137,7 +137,7 @@ test('real Node reporter: nested tests, two files, secrets and nonzero exit', as
   const dir = await prepareReporterFixture('safe');
   try {
     const first = cliPathFor('account-security.integration.test.ts');
-    const second = cliPathFor('auth.integration.test.ts');
+    const second = cliPathFor('agreement.integration.test.ts');
     writeFileSync(
       join(dir, first),
       `import { test, describe } from 'node:test'; describe('secret-name',()=>{test('pass',()=>{});test.skip('skip',()=>{});test.todo('todo');});`,
@@ -897,7 +897,7 @@ test('real file launch interrupted during module import is incomplete, never not
   const dir = await prepareReporterFixture('interruption');
   try {
     const first = cliPathFor('account-security.integration.test.ts');
-    const second = cliPathFor('auth.integration.test.ts');
+    const second = cliPathFor('agreement.integration.test.ts');
     writeFileSync(
       join(dir, first),
       `setInterval(()=>{},1000);console.log('NOOK_IMPORT_PHASE_PROBE');await new Promise(()=>{});`,
