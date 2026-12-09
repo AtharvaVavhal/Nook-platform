@@ -18,6 +18,8 @@ import type {
   VacatingNoticeList,
   ContactsValue,
   ProfileDetails,
+  AgreementSummary,
+  AgreementDetail,
 } from './types.js';
 
 /**
@@ -134,6 +136,17 @@ export function createResidentApi(client: ApiClient) {
     photo: (signal?: AbortSignal) => client.getBlob('/me/onboarding/photo', signal),
     photoStatus: (signal?: AbortSignal) =>
       client.get<PhotoStatus>('/me/onboarding/photo-status', signal),
+    agreements: (signal?: AbortSignal) => client.get<AgreementSummary[]>('/me/agreements', signal),
+    agreement: (id: string, signal?: AbortSignal) =>
+      client.get<AgreementDetail>(`/me/agreements/${encodeURIComponent(id)}`, signal),
+    agreementPdf: (id: string, signal?: AbortSignal) =>
+      client.getBlob(`/me/agreements/${encodeURIComponent(id)}/document`, signal),
+    acceptAgreement: (id: string, typedName: string) =>
+      client.post<{ id: string; status: string; acceptedAt: string | null }>(
+        `/me/agreements/${encodeURIComponent(id)}/accept`,
+        { typedName, confirm: true },
+        { csrf: true },
+      ),
     stay: (signal?: AbortSignal) => client.get<Stay>('/me/stay', signal),
     rentSummary: (signal?: AbortSignal) => client.get<RentSummary>('/me/rent-summary', signal),
     invoices: (page: number, limit: number, signal?: AbortSignal) =>

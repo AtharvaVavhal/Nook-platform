@@ -581,3 +581,31 @@
     flex: 1 1 140px;
   }
 }
+
+/* Resident agreements */
+.agr-panel {
+  margin-top: 16px;
+  padding: 16px;
+  border: 1px solid var(--line, #d9dde3);
+  border-radius: 12px;
+  background: var(--surface, #fff);
+}
+.agr-clauses {
+  margin: 8px 0 16px;
+  padding-left: 22px;
+  display: grid;
+  gap: 8px;
+}
+.agr-preview,
+.agr-editor {
+  margin-top: 16px;
+}
+.agr-editor textarea {
+  width: 100%;
+  font: inherit;
+}
+.agr-section,
+.agr-section > * {
+  min-width: 0;
+  max-width: 100%;
+}

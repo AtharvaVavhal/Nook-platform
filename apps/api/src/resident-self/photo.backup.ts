@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
+import { AGREEMENT_PREFIX } from '../agreement/agreement.rules.js';
 import { PHOTO_PREFIX } from './photo.sweep.js';
 import type { PhotoStorage } from './photo.storage.js';
 
@@ -122,7 +123,11 @@ export async function createSnapshot(
   now: Date = new Date(),
   retentionDays: number = BACKUP_RETENTION_DAYS,
 ): Promise<BackupResult> {
-  const listed = (await source.list(PHOTO_PREFIX)).map((o) => o.key).sort();
+  // Photographs and agreement documents. Every snapshot is complete, so an agreement is in each one for as long as it exists.
+  const listed = (await Promise.all([source.list(PHOTO_PREFIX), source.list(AGREEMENT_PREFIX)]))
+    .flat()
+    .map((o) => o.key)
+    .sort();
   const entries: SnapshotEntry[] = [];
   let total = 0;
   for (const key of listed) {
@@ -204,10 +209,47 @@ export function compareSnapshot(
     if (!byKey.has(row.thumb_key)) result.missingThumbnails.push(row.thumb_key);
   }
   for (const e of entries)
-    if (!live.has(e.key) && !result.removedButPresent.includes(e.key))
+    if (
+      !e.key.startsWith(AGREEMENT_PREFIX) &&
+      !live.has(e.key) &&
+      !result.removedButPresent.includes(e.key)
+    )
       result.unreferenced.push(e.key);
   return result;
 }
+
+export interface AgreementRow {
+  document_key: string;
+  document_sha256: string;
+}
+
+export interface AgreementComparison {
+  matching: number;
+  /** A recorded agreement document that is not in the snapshot. Never expected: agreements are not deleted. */
+  missing: string[];
+  /** A document whose bytes no longer hash to the SHA-256 recorded when it was issued. */
+  mismatched: string[];
+}
+
+/** Restore verification for agreements: every document, whatever the agreement's status, must be present and hash to its recorded SHA-256. */
+export function compareAgreements(
+  entries: readonly SnapshotEntry[],
+  rows: readonly AgreementRow[],
+): AgreementComparison {
+  const byKey = new Map(entries.map((e) => [e.key, e.bytes]));
+  const result: AgreementComparison = { matching: 0, missing: [], mismatched: [] };
+  for (const row of rows) {
+    const bytes = byKey.get(row.document_key);
+    if (!bytes) result.missing.push(row.document_key);
+    else if (createHash('sha256').update(bytes).digest('hex') !== row.document_sha256)
+      result.mismatched.push(row.document_key);
+    else result.matching += 1;
+  }
+  return result;
+}
+
+export const agreementsAreClean = (c: AgreementComparison) =>
+  c.missing.length === 0 && c.mismatched.length === 0;
 
 export const comparisonIsClean = (c: SnapshotComparison) =>
   c.missing.length === 0 && c.mismatched.length === 0 && c.missingThumbnails.length === 0;

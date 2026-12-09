@@ -158,6 +158,8 @@ model Organization {
   registrationApplications   RegistrationApplication[]
   registrationCodes          RegistrationCode[]
   registrationSessions       RegistrationSession[]
+  agreementTemplates         AgreementTemplate[]
+  residentAgreements         ResidentAgreement[]
 
   @@map("organizations")
 }
@@ -213,6 +215,10 @@ model Membership {
   user                User                   @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Restrict)
   sessions            Session[]
   priceRevisions      BookingPriceRevision[] @relation("PriceRevisionMembership")
+  templatesCreated    AgreementTemplate[]    @relation("TemplateCreator")
+  templatesApproved   AgreementTemplate[]    @relation("TemplateApprover")
+  agreementsIssued    ResidentAgreement[]    @relation("AgreementIssuer")
+  agreementsWithdrawn ResidentAgreement[]    @relation("AgreementWithdrawer")
 
   @@unique([organizationId, userId])
   @@index([userId])
@@ -383,6 +389,7 @@ model Resident {
   photo                      ResidentPhoto?
   registrations              RegistrationApplication[]   @relation("RegistrationResident")
   registrationMatches        RegistrationApplication[]   @relation("RegistrationExistingResident")
+  agreements                 ResidentAgreement[]
 
   @@unique([id, organizationId])
   @@map("residents")
@@ -421,6 +428,7 @@ model Booking {
   checkOuts              CheckOut[]
   invoices               Invoice[]
   priceRevisions         BookingPriceRevision[]
+  agreements             ResidentAgreement[]
 
   @@unique([id, organizationId])
   @@index([organizationId, status])
@@ -1234,22 +1242,23 @@ enum ResidentAccountStatus {
 /// Portal access for exactly one Resident, provisioned by an owner. The phone number is the sign-in identifier (E.164, +91 only).
 /// Partial unique indexes (migration 20261119100000): one non-revoked account per resident and per phone number.
 model ResidentAccount {
-  id              String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
-  organizationId  String                 @map("organization_id") @db.Uuid
-  residentId      String                 @map("resident_id") @db.Uuid
-  phoneE164       String                 @map("phone_e164")
-  status          ResidentAccountStatus  @default(ACTIVE)
-  createdByUserId String?                @map("created_by_user_id") @db.Uuid
-  createdAt       DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt       DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
-  suspendedAt     DateTime?              @map("suspended_at") @db.Timestamptz(6)
-  revokedAt       DateTime?              @map("revoked_at") @db.Timestamptz(6)
-  lastLoginAt     DateTime?              @map("last_login_at") @db.Timestamptz(6)
-  organization    Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  resident        Resident               @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
-  createdBy       User?                  @relation(fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
-  challenges      ResidentOtpChallenge[]
-  sessions        ResidentSession[]
+  id                 String                 @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId     String                 @map("organization_id") @db.Uuid
+  residentId         String                 @map("resident_id") @db.Uuid
+  phoneE164          String                 @map("phone_e164")
+  status             ResidentAccountStatus  @default(ACTIVE)
+  createdByUserId    String?                @map("created_by_user_id") @db.Uuid
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(6)
+  suspendedAt        DateTime?              @map("suspended_at") @db.Timestamptz(6)
+  revokedAt          DateTime?              @map("revoked_at") @db.Timestamptz(6)
+  lastLoginAt        DateTime?              @map("last_login_at") @db.Timestamptz(6)
+  organization       Organization           @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident           Resident               @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  createdBy          User?                  @relation(fields: [createdByUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  challenges         ResidentOtpChallenge[]
+  sessions           ResidentSession[]
+  acceptedAgreements ResidentAgreement[]    @relation("AgreementAcceptor")
 
   @@unique([id, organizationId])
   @@index([organizationId, residentId])
@@ -1554,4 +1563,68 @@ model PlatformRecoveryCode {
 
   @@unique([platformAdminId, codeHash])
   @@map("platform_recovery_codes")
+}
+
+model AgreementTemplate {
+  id               String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId   String              @map("organization_id") @db.Uuid
+  versionNo        Int                 @map("version_no")
+  title            String
+  clauses          Json
+  retentionMonths  Int?                @map("retention_months")
+  status           String
+  contentSha256    String?             @map("content_sha256")
+  createdByUserId  String              @map("created_by_user_id") @db.Uuid
+  approvedByUserId String?             @map("approved_by_user_id") @db.Uuid
+  createdAt        DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime            @default(now()) @map("updated_at") @db.Timestamptz(6)
+  approvedAt       DateTime?           @map("approved_at") @db.Timestamptz(6)
+  retiredAt        DateTime?           @map("retired_at") @db.Timestamptz(6)
+  organization     Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  createdBy        Membership          @relation("TemplateCreator", fields: [organizationId, createdByUserId], references: [organizationId, userId], onDelete: Restrict, onUpdate: Restrict, map: "agreement_templates_created_by_fkey")
+  approvedBy       Membership?         @relation("TemplateApprover", fields: [organizationId, approvedByUserId], references: [organizationId, userId], onDelete: Restrict, onUpdate: Restrict, map: "agreement_templates_approved_by_fkey")
+  agreements       ResidentAgreement[]
+
+  @@unique([organizationId, versionNo])
+  @@unique([id, organizationId])
+  @@map("agreement_templates")
+}
+
+model ResidentAgreement {
+  id                  String              @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  organizationId      String              @map("organization_id") @db.Uuid
+  residentId          String              @map("resident_id") @db.Uuid
+  bookingId           String              @map("booking_id") @db.Uuid
+  templateId          String              @map("template_id") @db.Uuid
+  agreementNo         Int                 @map("agreement_no")
+  status              String
+  terms               Json
+  documentKey         String              @map("document_key")
+  documentSha256      String              @map("document_sha256")
+  documentBytes       Int                 @map("document_bytes")
+  issuedByUserId      String              @map("issued_by_user_id") @db.Uuid
+  issuedAt            DateTime            @default(now()) @map("issued_at") @db.Timestamptz(6)
+  supersedesId        String?             @map("supersedes_id") @db.Uuid
+  supersededAt        DateTime?           @map("superseded_at") @db.Timestamptz(6)
+  acceptedAt          DateTime?           @map("accepted_at") @db.Timestamptz(6)
+  acceptedByAccountId String?             @map("accepted_by_account_id") @db.Uuid
+  acceptedName        String?             @map("accepted_name")
+  withdrawnAt         DateTime?           @map("withdrawn_at") @db.Timestamptz(6)
+  withdrawnByUserId   String?             @map("withdrawn_by_user_id") @db.Uuid
+  withdrawReason      String?             @map("withdraw_reason")
+  organization        Organization        @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  resident            Resident            @relation(fields: [residentId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  booking             Booking             @relation(fields: [bookingId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  template            AgreementTemplate   @relation(fields: [templateId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  issuedBy            Membership          @relation("AgreementIssuer", fields: [organizationId, issuedByUserId], references: [organizationId, userId], onDelete: Restrict, onUpdate: Restrict, map: "resident_agreements_issued_by_fkey")
+  withdrawnBy         Membership?         @relation("AgreementWithdrawer", fields: [organizationId, withdrawnByUserId], references: [organizationId, userId], onDelete: Restrict, onUpdate: Restrict, map: "resident_agreements_withdrawn_by_fkey")
+  acceptedBy          ResidentAccount?    @relation("AgreementAcceptor", fields: [acceptedByAccountId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict, map: "resident_agreements_accepted_by_fkey")
+  supersedes          ResidentAgreement?  @relation("AgreementChain", fields: [supersedesId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict, map: "resident_agreements_supersedes_fkey")
+  replacedBy          ResidentAgreement[] @relation("AgreementChain")
+
+  @@unique([bookingId, agreementNo])
+  @@unique([id, organizationId])
+  @@index([organizationId, residentId])
+  @@index([organizationId, status])
+  @@map("resident_agreements")
 }

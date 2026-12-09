@@ -103,7 +103,9 @@ export const ModelName = {
   HostelLayout: 'HostelLayout',
   PlatformAdmin: 'PlatformAdmin',
   PlatformSession: 'PlatformSession',
-  PlatformRecoveryCode: 'PlatformRecoveryCode'
+  PlatformRecoveryCode: 'PlatformRecoveryCode',
+  AgreementTemplate: 'AgreementTemplate',
+  ResidentAgreement: 'ResidentAgreement'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -1062,6 +1064,53 @@ export const PlatformRecoveryCodeScalarFieldEnum = {
 } as const
 
 export type PlatformRecoveryCodeScalarFieldEnum = (typeof PlatformRecoveryCodeScalarFieldEnum)[keyof typeof PlatformRecoveryCodeScalarFieldEnum]
+
+
+export const AgreementTemplateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  versionNo: 'versionNo',
+  title: 'title',
+  clauses: 'clauses',
+  retentionMonths: 'retentionMonths',
+  status: 'status',
+  contentSha256: 'contentSha256',
+  createdByUserId: 'createdByUserId',
+  approvedByUserId: 'approvedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  approvedAt: 'approvedAt',
+  retiredAt: 'retiredAt'
+} as const
+
+export type AgreementTemplateScalarFieldEnum = (typeof AgreementTemplateScalarFieldEnum)[keyof typeof AgreementTemplateScalarFieldEnum]
+
+
+export const ResidentAgreementScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  residentId: 'residentId',
+  bookingId: 'bookingId',
+  templateId: 'templateId',
+  agreementNo: 'agreementNo',
+  status: 'status',
+  terms: 'terms',
+  documentKey: 'documentKey',
+  documentSha256: 'documentSha256',
+  documentBytes: 'documentBytes',
+  issuedByUserId: 'issuedByUserId',
+  issuedAt: 'issuedAt',
+  supersedesId: 'supersedesId',
+  supersededAt: 'supersededAt',
+  acceptedAt: 'acceptedAt',
+  acceptedByAccountId: 'acceptedByAccountId',
+  acceptedName: 'acceptedName',
+  withdrawnAt: 'withdrawnAt',
+  withdrawnByUserId: 'withdrawnByUserId',
+  withdrawReason: 'withdrawReason'
+} as const
+
+export type ResidentAgreementScalarFieldEnum = (typeof ResidentAgreementScalarFieldEnum)[keyof typeof ResidentAgreementScalarFieldEnum]
 
 
 export const SortOrder = {

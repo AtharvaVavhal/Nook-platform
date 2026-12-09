@@ -4,6 +4,8 @@ export type Route =
   | { name: 'deposits' }
   | { name: 'vacating-notice' }
   | { name: 'stay' }
+  | { name: 'agreement' }
+  | { name: 'agreement-detail'; id: string }
   | { name: 'rent' }
   | { name: 'invoice'; id: string }
   | { name: 'payments' }
@@ -23,10 +25,13 @@ export function parseRoute(hash: string): Route {
     if (a === 'deposits') return { name: 'deposits' };
     if (a === 'vacating-notice') return { name: 'vacating-notice' };
     if (a === 'stay') return { name: 'stay' };
+    if (a === 'agreement') return { name: 'agreement' };
     if (a === 'rent') return { name: 'rent' };
     if (a === 'payments') return { name: 'payments' };
     if (a === 'profile') return { name: 'profile' };
   }
+  if (parts.length === 2 && a === 'agreement' && b && UUID.test(b))
+    return { name: 'agreement-detail', id: b };
   if (parts.length === 3 && a === 'rent' && b === 'invoice' && c && UUID.test(c))
     return { name: 'invoice', id: c };
   if (parts.length === 3 && a === 'payments' && b === 'receipt' && c && UUID.test(c))
@@ -39,6 +44,8 @@ export const hrefs = {
   deposits: '#/deposits',
   vacatingNotice: '#/vacating-notice',
   stay: '#/stay',
+  agreement: '#/agreement',
+  agreementDetail: (id: string) => `#/agreement/${id}`,
   rent: '#/rent',
   payments: '#/payments',
   profile: '#/profile',
@@ -49,6 +56,8 @@ export const hrefs = {
 export function sectionOf(route: Route): NavSection {
   switch (route.name) {
     case 'stay':
+    case 'agreement':
+    case 'agreement-detail':
       return 'stay';
     case 'rent':
     case 'invoice':
@@ -84,6 +93,9 @@ export function titleOf(route: Route): string {
       return 'Payments';
     case 'receipt':
       return 'Receipt';
+    case 'agreement':
+    case 'agreement-detail':
+      return 'Agreement';
     case 'profile':
       return 'Profile';
     default:

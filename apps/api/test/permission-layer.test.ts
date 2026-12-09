@@ -165,6 +165,9 @@ test('every route declares its access, and the declarations are exactly the expe
   assert.deepEqual(residentRoutes.sort(), [
     'DELETE /me/onboarding/photo',
     'GET /me',
+    'GET /me/agreements',
+    'GET /me/agreements/:id',
+    'GET /me/agreements/:id/document',
     'GET /me/deposits',
     'GET /me/invoices',
     'GET /me/invoices/:id',
@@ -177,6 +180,7 @@ test('every route declares its access, and the declarations are exactly the expe
     'GET /me/stay',
     'GET /me/vacating-notices',
     'GET /resident-auth/me',
+    'POST /me/agreements/:id/accept',
     'POST /me/onboarding/corrections',
     'POST /me/onboarding/guardian-acknowledgement',
     'POST /me/vacating-notices/:bookingId',
@@ -437,7 +441,10 @@ test('resident permission table: a resident holds no staff permission, and only 
     assert.equal(residentHasPermission(permission), false, `resident must not hold ${permission}`);
   for (const bogus of ['', 'constructor', '__proto__', 'OWNER', 'resident.read', 'finance.read'])
     assert.equal(residentHasPermission(bogus), false, bogus);
-  assert.deepEqual([...RESIDENT_PERMISSIONS], ['resident.self.read', 'resident.onboarding.write']);
+  assert.deepEqual(
+    [...RESIDENT_PERMISSIONS],
+    ['resident.self.read', 'resident.onboarding.write', 'resident.agreement.accept'],
+  );
   assert.equal(residentHasPermission('resident.self.read'), true);
   const overlap = (PERMISSIONS as readonly string[]).filter((p) =>
     (RESIDENT_PERMISSIONS as readonly string[]).includes(p),

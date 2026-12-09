@@ -285,3 +285,44 @@ export interface ResidentDepositList {
   items: ResidentDeposit[];
   financialSetupPending?: boolean;
 }
+
+/** An agreement as the signed-in resident sees it. Withdrawn agreements are never shown. */
+export interface AgreementSummary {
+  id: string;
+  agreementNo: number;
+  status: 'ISSUED' | 'ACCEPTED' | 'SUPERSEDED';
+  title: string;
+  issuedAt: string;
+  acceptedAt: string | null;
+  supersededAt: string | null;
+  current: boolean;
+}
+export interface AgreementTerms {
+  hostelName: string;
+  residentName: string;
+  propertyName: string;
+  roomLabel: string;
+  bedLabel: string;
+  startDate: string;
+  endDate: string | null;
+  monthlyRent: string;
+  rentFromMonth: string;
+  upcomingRent: Array<{ effectiveMonth: string; amount: string }>;
+  securityDeposit: string;
+  noticePeriodDays: number;
+}
+export interface AgreementDetail {
+  id: string;
+  agreementNo: number;
+  status: 'ISSUED' | 'ACCEPTED' | 'SUPERSEDED';
+  title: string;
+  clauses: string[];
+  terms: AgreementTerms;
+  issuedAt: string;
+  acceptedAt: string | null;
+  acceptedName: string | null;
+  supersededAt: string | null;
+  documentSha256: string;
+  canAccept: boolean;
+  cannotAcceptReason: 'GUARDIAN_WORKFLOW_REQUIRED' | 'HOSTEL_SERVICE_RESTRICTED' | null;
+}

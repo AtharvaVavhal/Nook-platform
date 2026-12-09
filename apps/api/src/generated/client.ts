@@ -313,3 +313,13 @@ export type PlatformSession = Prisma.PlatformSessionModel
  *
  */
 export type PlatformRecoveryCode = Prisma.PlatformRecoveryCodeModel
+/**
+ * Model AgreementTemplate
+ *
+ */
+export type AgreementTemplate = Prisma.AgreementTemplateModel
+/**
+ * Model ResidentAgreement
+ *
+ */
+export type ResidentAgreement = Prisma.ResidentAgreementModel

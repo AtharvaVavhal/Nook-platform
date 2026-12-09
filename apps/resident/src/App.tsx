@@ -7,6 +7,7 @@ import { ErrorState } from './ui/Feedback.js';
 import { Logo } from './ui/Logo.js';
 import { HomePage } from './features/home/HomePage.js';
 import { StayPage } from './features/stay/StayPage.js';
+import { AgreementDetailPage, AgreementListPage } from './features/agreement/AgreementPages.js';
 import { RentPage } from './features/rent/RentPage.js';
 import { InvoicePage } from './features/rent/InvoicePage.js';
 import { PaymentsPage } from './features/payments/PaymentsPage.js';
@@ -29,6 +30,10 @@ function Screen({ route }: { route: Route }) {
       return <VacatingNoticePage />;
     case 'stay':
       return <StayPage />;
+    case 'agreement':
+      return <AgreementListPage />;
+    case 'agreement-detail':
+      return <AgreementDetailPage id={route.id} />;
     case 'rent':
       return <RentPage />;
     case 'invoice':

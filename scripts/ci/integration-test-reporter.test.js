@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs';
 import reporter, { createTestProtocol } from './integration-test-reporter.js';
 const names = [
   'account-security',
+  'agreement',
   'auth',
   'booking',
   'bulk-inventory',
@@ -36,14 +37,14 @@ const names = [
   'uuid-params',
 ];
 const FILE_COUNT = names.length;
-assert.equal(FILE_COUNT, 31, 'the full integration list is pinned at thirty-one files');
+assert.equal(FILE_COUNT, 32, 'the full integration list is pinned at thirty-two files');
 test('independent file fixture matches the full manifest in canonical order', () => {
   const manifest = JSON.parse(readFileSync(new URL('./test-files.json', import.meta.url), 'utf8'));
   assert.deepEqual(names, manifest.full);
 });
 const line = (event, data) => `NOOK_TEST_${event} ${JSON.stringify(data)}\n`;
 const result = { tests: 2, passed: 1, failed: 0, skipped: 1, todo: 0, cancelled: 0 };
-test('thirty-one independent files retain order and counts', () => {
+test('thirty-two independent files retain order and counts', () => {
   const output = [];
   const p = createTestProtocol((s) => output.push(s));
   for (const name of names) {
@@ -136,7 +137,7 @@ test('real Node reporter: nested tests, two files, secrets and nonzero exit', as
   const dir = await prepareReporterFixture('safe');
   try {
     const first = cliPathFor('account-security.integration.test.ts');
-    const second = cliPathFor('auth.integration.test.ts');
+    const second = cliPathFor('agreement.integration.test.ts');
     writeFileSync(
       join(dir, first),
       `import { test, describe } from 'node:test'; describe('secret-name',()=>{test('pass',()=>{});test.skip('skip',()=>{});test.todo('todo');});`,
@@ -896,7 +897,7 @@ test('real file launch interrupted during module import is incomplete, never not
   const dir = await prepareReporterFixture('interruption');
   try {
     const first = cliPathFor('account-security.integration.test.ts');
-    const second = cliPathFor('auth.integration.test.ts');
+    const second = cliPathFor('agreement.integration.test.ts');
     writeFileSync(
       join(dir, first),
       `setInterval(()=>{},1000);console.log('NOOK_IMPORT_PHASE_PROBE');await new Promise(()=>{});`,

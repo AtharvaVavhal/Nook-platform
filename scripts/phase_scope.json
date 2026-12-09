@@ -774,6 +774,51 @@
       "routes": ["GET /api/v1/bookings/:id/price", "POST /api/v1/bookings/:id/price-revisions"],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.16": {
+      "status": "approved",
+      "approver": "Repository owner (explicit local development approval in conversation)",
+      "date": "2026-12-09",
+      "ref": "docs/agreements/DIGITAL_AGREEMENTS.md#scope-approval",
+      "description": "Owner-managed agreement wording, issuing from booking data, PDF storage, resident digital acknowledgement and an agreement tracker. Local development only; no production migration, deployment, merge or production agreement is authorized.",
+      "models": ["AgreementTemplate", "ResidentAgreement"],
+      "enums": [],
+      "tables": [
+        "agreement_templates",
+        "resident_agreements",
+        "bookings",
+        "residents",
+        "resident_accounts",
+        "memberships",
+        "organizations",
+        "resident_deposits"
+      ],
+      "functions": [
+        "guard_agreement_template_change",
+        "forbid_agreement_truncate",
+        "guard_resident_agreement_insert",
+        "guard_resident_agreement_change"
+      ],
+      "extensions": [],
+      "routes": [
+        "GET /api/v1/agreements/templates",
+        "POST /api/v1/agreements/templates/draft",
+        "PUT /api/v1/agreements/templates/:id",
+        "POST /api/v1/agreements/templates/:id/approve",
+        "GET /api/v1/agreements/tracker",
+        "GET /api/v1/agreements/preview",
+        "GET /api/v1/agreements/booking/:bookingId",
+        "POST /api/v1/agreements/issue",
+        "GET /api/v1/agreements/:id",
+        "GET /api/v1/agreements/:id/document",
+        "POST /api/v1/agreements/:id/withdraw",
+        "GET /api/v1/me/agreements",
+        "GET /api/v1/me/agreements/:id",
+        "GET /api/v1/me/agreements/:id/document",
+        "POST /api/v1/me/agreements/:id/accept"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],
@@ -815,6 +860,12 @@
     }
   },
   "approvedDependencyAdditions": [
+    {
+      "file": "apps/api/package.json",
+      "name": "pdf-lib",
+      "version": "1.17.1",
+      "ref": "docs/agreements/DIGITAL_AGREEMENTS.md#scope-approval"
+    },
     {
       "file": "apps/web/package.json",
       "name": "lucide-react",
@@ -972,7 +1023,9 @@
     "apps/api/src/finance/deposit-reporting.ts",
     "apps/api/src/finance/notice-period.service.ts",
     "apps/api/src/resident-self/onboarding.service.ts",
-    "apps/api/src/resident-self/profile.service.ts"
+    "apps/api/src/resident-self/profile.service.ts",
+    "apps/api/src/agreement/agreement.service.ts",
+    "apps/api/src/agreement/agreement-template.service.ts"
   ],
   "migrationSlices": {
     "20261101093228_add_resident_model": "3.1",
@@ -1002,6 +1055,7 @@
     "20261209090000_resident_first_login": "5.12",
     "20261211090000_resident_onboarding_v2": "5.14",
     "20261212090000_onboarding_v2_guardian_consent": "5.14",
-    "20261213090000_booking_price_revisions": "5.15"
+    "20261213090000_booking_price_revisions": "5.15",
+    "20261214090000_digital_agreements": "5.16"
   }
 }

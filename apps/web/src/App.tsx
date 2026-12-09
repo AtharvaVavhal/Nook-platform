@@ -40,9 +40,11 @@ export function App() {
                 ? 'admissions'
                 : opsRoute.startsWith('check-in')
                   ? 'check-ins'
-                  : opsRoute
-                    ? 'corrections'
-                    : parseOverviewHash(hash).section;
+                  : opsRoute === 'agreements'
+                    ? 'agreements'
+                    : opsRoute
+                      ? 'corrections'
+                      : parseOverviewHash(hash).section;
   const sectionLabel =
     section === 'overview'
       ? 'Dashboard'
@@ -174,6 +176,14 @@ export function App() {
             >
               <Icon name="layers" />
               Check-ins
+            </a>
+            <a
+              className="nav-item"
+              href={opsLinks.agreements}
+              aria-current={section === 'agreements' ? 'page' : undefined}
+            >
+              <Icon name="layers" />
+              Agreements
             </a>
             <a
               className="nav-item"

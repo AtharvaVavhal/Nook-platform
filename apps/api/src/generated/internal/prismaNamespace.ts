@@ -449,7 +449,9 @@ export const ModelName = {
   HostelLayout: 'HostelLayout',
   PlatformAdmin: 'PlatformAdmin',
   PlatformSession: 'PlatformSession',
-  PlatformRecoveryCode: 'PlatformRecoveryCode'
+  PlatformRecoveryCode: 'PlatformRecoveryCode',
+  AgreementTemplate: 'AgreementTemplate',
+  ResidentAgreement: 'ResidentAgreement'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -465,7 +467,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "bookingPriceRevision" | "residentDeposit" | "vacatingNotice" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOnboarding" | "residentProfile" | "residentProfileCorrection" | "residentPhoto" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession" | "hostelLayout" | "platformAdmin" | "platformSession" | "platformRecoveryCode"
+    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "bookingPriceRevision" | "residentDeposit" | "vacatingNotice" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOnboarding" | "residentProfile" | "residentProfileCorrection" | "residentPhoto" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession" | "hostelLayout" | "platformAdmin" | "platformSession" | "platformRecoveryCode" | "agreementTemplate" | "residentAgreement"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4391,6 +4393,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    AgreementTemplate: {
+      payload: Prisma.$AgreementTemplatePayload<ExtArgs>
+      fields: Prisma.AgreementTemplateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.AgreementTemplateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.AgreementTemplateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload>
+        }
+        findFirst: {
+          args: Prisma.AgreementTemplateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.AgreementTemplateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload>
+        }
+        findMany: {
+          args: Prisma.AgreementTemplateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload>[]
+        }
+        create: {
+          args: Prisma.AgreementTemplateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload>
+        }
+        createMany: {
+          args: Prisma.AgreementTemplateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.AgreementTemplateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload>[]
+        }
+        delete: {
+          args: Prisma.AgreementTemplateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload>
+        }
+        update: {
+          args: Prisma.AgreementTemplateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload>
+        }
+        deleteMany: {
+          args: Prisma.AgreementTemplateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.AgreementTemplateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.AgreementTemplateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload>[]
+        }
+        upsert: {
+          args: Prisma.AgreementTemplateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$AgreementTemplatePayload>
+        }
+        aggregate: {
+          args: Prisma.AgreementTemplateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateAgreementTemplate>
+        }
+        groupBy: {
+          args: Prisma.AgreementTemplateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgreementTemplateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.AgreementTemplateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AgreementTemplateCountAggregateOutputType> | number
+        }
+      }
+    }
+    ResidentAgreement: {
+      payload: Prisma.$ResidentAgreementPayload<ExtArgs>
+      fields: Prisma.ResidentAgreementFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ResidentAgreementFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ResidentAgreementFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload>
+        }
+        findFirst: {
+          args: Prisma.ResidentAgreementFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ResidentAgreementFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload>
+        }
+        findMany: {
+          args: Prisma.ResidentAgreementFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload>[]
+        }
+        create: {
+          args: Prisma.ResidentAgreementCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload>
+        }
+        createMany: {
+          args: Prisma.ResidentAgreementCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ResidentAgreementCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload>[]
+        }
+        delete: {
+          args: Prisma.ResidentAgreementDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload>
+        }
+        update: {
+          args: Prisma.ResidentAgreementUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload>
+        }
+        deleteMany: {
+          args: Prisma.ResidentAgreementDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ResidentAgreementUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ResidentAgreementUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload>[]
+        }
+        upsert: {
+          args: Prisma.ResidentAgreementUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResidentAgreementPayload>
+        }
+        aggregate: {
+          args: Prisma.ResidentAgreementAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateResidentAgreement>
+        }
+        groupBy: {
+          args: Prisma.ResidentAgreementGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResidentAgreementGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ResidentAgreementCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResidentAgreementCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -5372,6 +5522,53 @@ export const PlatformRecoveryCodeScalarFieldEnum = {
 export type PlatformRecoveryCodeScalarFieldEnum = (typeof PlatformRecoveryCodeScalarFieldEnum)[keyof typeof PlatformRecoveryCodeScalarFieldEnum]
 
 
+export const AgreementTemplateScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  versionNo: 'versionNo',
+  title: 'title',
+  clauses: 'clauses',
+  retentionMonths: 'retentionMonths',
+  status: 'status',
+  contentSha256: 'contentSha256',
+  createdByUserId: 'createdByUserId',
+  approvedByUserId: 'approvedByUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  approvedAt: 'approvedAt',
+  retiredAt: 'retiredAt'
+} as const
+
+export type AgreementTemplateScalarFieldEnum = (typeof AgreementTemplateScalarFieldEnum)[keyof typeof AgreementTemplateScalarFieldEnum]
+
+
+export const ResidentAgreementScalarFieldEnum = {
+  id: 'id',
+  organizationId: 'organizationId',
+  residentId: 'residentId',
+  bookingId: 'bookingId',
+  templateId: 'templateId',
+  agreementNo: 'agreementNo',
+  status: 'status',
+  terms: 'terms',
+  documentKey: 'documentKey',
+  documentSha256: 'documentSha256',
+  documentBytes: 'documentBytes',
+  issuedByUserId: 'issuedByUserId',
+  issuedAt: 'issuedAt',
+  supersedesId: 'supersedesId',
+  supersededAt: 'supersededAt',
+  acceptedAt: 'acceptedAt',
+  acceptedByAccountId: 'acceptedByAccountId',
+  acceptedName: 'acceptedName',
+  withdrawnAt: 'withdrawnAt',
+  withdrawnByUserId: 'withdrawnByUserId',
+  withdrawReason: 'withdrawReason'
+} as const
+
+export type ResidentAgreementScalarFieldEnum = (typeof ResidentAgreementScalarFieldEnum)[keyof typeof ResidentAgreementScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -6140,6 +6337,8 @@ export type GlobalOmitConfig = {
   platformAdmin?: Prisma.PlatformAdminOmit
   platformSession?: Prisma.PlatformSessionOmit
   platformRecoveryCode?: Prisma.PlatformRecoveryCodeOmit
+  agreementTemplate?: Prisma.AgreementTemplateOmit
+  residentAgreement?: Prisma.ResidentAgreementOmit
 }
 
 /* Types for Logging */

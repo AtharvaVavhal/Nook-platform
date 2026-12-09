@@ -173,6 +173,14 @@ export async function startFakeApi(distDir: string) {
     'base64',
   );
   const session = { csrf: null as string | null };
+  // One synthetic agreement; acceptance is recorded here so the screen can be driven end to end.
+  const AGREEMENT_ID = '33333333-3333-4333-8333-333333333333';
+  const agreement = {
+    status: 'ISSUED' as 'ISSUED' | 'ACCEPTED',
+    acceptedAt: null as string | null,
+    acceptedName: null as string | null,
+    accepts: [] as unknown[],
+  };
   const cookiesOf = (req: http.IncomingMessage) =>
     Object.fromEntries(
       (req.headers.cookie ?? '')
@@ -488,6 +496,68 @@ export async function startFakeApi(distDir: string) {
         onboarding.version++;
         return send(200, { data: onboarding });
       }
+      if (p === '/me/agreements' && req.method === 'GET')
+        return send(200, {
+          data: [
+            {
+              id: AGREEMENT_ID,
+              agreementNo: 1,
+              status: agreement.status,
+              title: 'Hostel stay agreement',
+              issuedAt: '2026-12-09T05:00:00.000Z',
+              acceptedAt: agreement.acceptedAt,
+              supersededAt: null,
+              current: true,
+            },
+          ],
+        });
+      if (p === `/me/agreements/${AGREEMENT_ID}` && req.method === 'GET')
+        return send(200, {
+          data: {
+            id: AGREEMENT_ID,
+            agreementNo: 1,
+            status: agreement.status,
+            title: 'Hostel stay agreement',
+            clauses: ['You must be 18 or older.', 'Tell the hostel in advance before you leave.'],
+            terms: {
+              hostelName: 'Nalanda Girls PG',
+              residentName: 'Asha Patil',
+              propertyName: 'Nalanda Girls PG',
+              roomLabel: '204',
+              bedLabel: 'B2',
+              startDate: '2026-12-01',
+              endDate: null,
+              monthlyRent: '8500.00',
+              rentFromMonth: '2026-12',
+              upcomingRent: [{ effectiveMonth: '2027-03', amount: '9000.00' }],
+              securityDeposit: '17000.00',
+              noticePeriodDays: 30,
+            },
+            issuedAt: '2026-12-09T05:00:00.000Z',
+            acceptedAt: agreement.acceptedAt,
+            acceptedName: agreement.acceptedName,
+            supersededAt: null,
+            documentSha256: 'a'.repeat(64),
+            canAccept: agreement.status === 'ISSUED',
+            cannotAcceptReason: null,
+          },
+        });
+      if (p === `/me/agreements/${AGREEMENT_ID}/accept` && req.method === 'POST') {
+        if (!entry.csrfMatchesCookie) return send(403, { code: 'INVALID_CSRF_TOKEN' });
+        const parsed = JSON.parse(body || '{}') as { typedName?: string; confirm?: boolean };
+        agreement.accepts.push(parsed);
+        if (
+          parsed.confirm !== true ||
+          parsed.typedName?.replace(/\s+/g, ' ').trim().toLowerCase() !== 'asha patil'
+        )
+          return send(400, { code: 'AGREEMENT_NAME_MISMATCH' });
+        agreement.status = 'ACCEPTED';
+        agreement.acceptedAt = '2026-12-09T06:00:00.000Z';
+        agreement.acceptedName = parsed.typedName;
+        return send(201, {
+          data: { id: AGREEMENT_ID, status: 'ACCEPTED', acceptedAt: agreement.acceptedAt },
+        });
+      }
       if (p === '/me/stay') return send(200, { data: d.stay });
       if (p === '/me/rent-summary')
         return send(200, {
@@ -532,6 +602,7 @@ export async function startFakeApi(distDir: string) {
     url: `http://127.0.0.1:${port}`,
     log,
     behavior,
+    agreement,
     onboarding,
     information,
     resetInformation,
