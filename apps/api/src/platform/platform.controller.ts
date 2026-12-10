@@ -25,6 +25,7 @@ import {
   type PlatformRequest,
 } from './platform-access.js';
 import { PlatformService } from './platform.service.js';
+import { clientAddress } from '../auth/client-address.js';
 
 type Input = Record<string, unknown> | undefined;
 type Client = PlatformRequest & { ip?: string };
@@ -80,7 +81,7 @@ export class PlatformController {
     const result = await this.platform.login(
       body?.email,
       body?.password,
-      request.ip ?? 'unknown',
+      clientAddress(request.ip),
       parseCookies(request.headers.cookie).get(PLATFORM_DEVICE_COOKIE),
     );
     this.setSession(response, result.token, result.absoluteExpiresAt);

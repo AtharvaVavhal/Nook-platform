@@ -28,6 +28,7 @@ import {
   ResidentPortalEnabledGuard,
 } from '../resident-auth/resident-auth.guards.js';
 import { ApplicantService, REGISTRATION_SESSION_MS } from './applicant.service.js';
+import { clientAddress } from '../auth/client-address.js';
 
 export const REGISTRATION_COOKIE = 'nook_registration_session';
 
@@ -66,7 +67,7 @@ export class ApplicantController {
   async requestCode(@Req() request: HttpRequest) {
     const body = requireObject(request.body);
     return {
-      data: await this.applicants.requestCode(body.hostel, body.phone, request.ip ?? 'unknown'),
+      data: await this.applicants.requestCode(body.hostel, body.phone, clientAddress(request.ip)),
     };
   }
 
@@ -80,7 +81,7 @@ export class ApplicantController {
       body.hostel,
       body.phone,
       body.code,
-      request.ip ?? 'unknown',
+      clientAddress(request.ip),
     );
     if (result.state === 'SIGNED_IN') {
       response.cookie(RESIDENT_SESSION_COOKIE, result.residentSecret, {
