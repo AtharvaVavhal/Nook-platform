@@ -646,3 +646,34 @@ test('R6: revoking one person leaves everyone else in the organization untouched
   assert.equal((await server.get('/api/v1/auth/me').set(keepSession)).status, 200);
   await login(keep).expect(200);
 });
+
+// ------------------------------------------------------------------ G6-4: what counts as one source address
+
+const unknownLogin = (ip: string) =>
+  server
+    .post('/api/v1/auth/login')
+    .set('Origin', ORIGIN)
+    .set('X-Forwarded-For', ip)
+    .send({ email: `g64-${randomUUID()}@nook.test.invalid`, password: 'wrong-password-123' });
+
+test('G6-4: a new address from the same IPv6 /64 does not escape the account or address limit', async () => {
+  const net = () => `2001:db8:${Math.floor(Math.random() * 0xffff).toString(16)}:1`;
+  const mine = net();
+  const a = await newAccount();
+  for (let i = 1; i <= 5; i += 1)
+    await login({ ...a, ip: `${mine}::${i}` }, 'wrong-password').expect(401);
+  await login({ ...a, ip: `${mine}::99` }).expect(429);
+
+  const shared = net();
+  for (let i = 1; i <= 20; i += 1) await unknownLogin(`${shared}::${i}`).expect(401);
+  await unknownLogin(`${shared}::abcd`).expect(429);
+  await unknownLogin(`${net()}::1`).expect(401);
+});
+
+test('G6-4: an IPv4-mapped address is counted with its IPv4 form; another IPv4 address is not', async () => {
+  const a = await newAccount();
+  for (let i = 0; i < 5; i += 1)
+    await login({ ...a, ip: `::ffff:${a.ip}` }, 'wrong-password').expect(401);
+  await login(a).expect(429);
+  await login({ ...a, ip: nextIp() }).expect(200);
+});
