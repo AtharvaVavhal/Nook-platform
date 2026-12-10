@@ -26,6 +26,12 @@ export interface RuntimeConfig {
   readonly platformWebOrigin?: string;
   /** 32-byte key (PLATFORM_MFA_KEY, base64) that encrypts TOTP secrets. A secret: never log it. */
   readonly platformMfaKey?: Buffer;
+  /**
+   * PLATFORM_MANAGEMENT_ENABLED. Off unless it is exactly `true`. While off, every route that creates or changes an organization,
+   * owner or staff account (and every route that reads staff accounts) answers 404, even to a signed-in platform administrator.
+   * Sign-in, MFA, password, recovery codes, sessions and sign-out are not management and always work.
+   */
+  readonly platformManagementEnabled?: boolean;
   /** Key for the one-way OTP and rate-limit hashes (RESIDENT_OTP_SECRET, at least 32 characters). A secret: never log it. */
   readonly residentOtpSecret?: string;
   /**
@@ -302,6 +308,13 @@ export function parseResidentConfig(
   };
 }
 
+export function parsePlatformManagement(value: string | undefined): boolean {
+  const text = value?.trim();
+  if (text === undefined || text === '' || text === 'false') return false;
+  if (text === 'true') return true;
+  throw new Error('PLATFORM_MANAGEMENT_ENABLED must be true or false.');
+}
+
 export function parsePlatformConfig(
   env: NodeJS.ProcessEnv,
   appEnv: string,
@@ -368,6 +381,7 @@ export function loadRuntimeConfig(env: NodeJS.ProcessEnv = process.env): Runtime
     sentryEnvironment: parseSentryEnvironment(env.SENTRY_ENVIRONMENT, rawEnv),
     ...(databaseUrl === undefined ? {} : { databaseUrl }),
     ...parseResidentConfig(env, rawEnv, origin.origin),
+    platformManagementEnabled: parsePlatformManagement(env.PLATFORM_MANAGEMENT_ENABLED),
     ...parsePlatformConfig(env, rawEnv, [
       origin.origin,
       env.RESIDENT_WEB_ORIGIN?.trim().replace(/\/$/, ''),

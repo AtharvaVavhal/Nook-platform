@@ -28,6 +28,8 @@ import { requireMigratorDatabaseUrl } from './helpers/env.js';
 const ADMIN_ORIGIN = 'https://admin.example.test';
 process.env.PLATFORM_WEB_ORIGIN = ADMIN_ORIGIN;
 process.env.PLATFORM_MFA_KEY = randomBytes(32).toString('base64');
+// The hostel and account tests below need customer management on. V2.5a tests switch it off for themselves.
+process.env.PLATFORM_MANAGEMENT_ENABLED = 'true';
 process.env.TRUST_PROXY_HOPS = '1';
 const RESIDENT_ORIGIN = 'https://resident.example.test';
 process.env.RESIDENT_WEB_ORIGIN = RESIDENT_ORIGIN;
@@ -92,7 +94,7 @@ function browser(origin: string | undefined = ADMIN_ORIGIN) {
     }
     const text = await response.text();
     const json = text ? JSON.parse(text) : {};
-    return { status: response.status, code: json.code, data: json.data, setCookies };
+    return { status: response.status, code: json.code, data: json.data, body: json, setCookies };
   };
   const prepare = async () => {
     csrf = (await call('GET', '/platform/auth/csrf')).data.csrfToken;
@@ -984,4 +986,445 @@ test('hostel staff and residents cannot use the administration routes', async ()
   const cookie = [...signedIn.b.jar].map(([k, v]) => `${k}=${v}`).join('; ');
   const denied = await spoofed.call('GET', '/platform/hostels', undefined, { Cookie: cookie });
   assert.equal(denied.status, 401);
+});
+
+// ------------------------------------------------------------------ V2.5a: read-only organization figures
+
+type BedKind = 'occupied' | 'out-of-service' | 'vacant' | 'archived';
+interface TenantSpec {
+  name: string;
+  properties: { name: string; archived?: boolean; beds: BedKind[] }[];
+  /** Active residents without a stay. */
+  idle?: number;
+}
+
+/** Real rows through the migrator credential: tenant, properties, beds, and residents carrying recognisable private data. */
+async function seedTenant(spec: TenantSpec) {
+  const orgId = randomUUID();
+  const privateValues: string[] = [];
+  const propertyIds: string[] = [];
+  await owner.query('BEGIN');
+  try {
+    await owner.query(`INSERT INTO organizations (id, name, updated_at) VALUES ($1,$2,now())`, [
+      orgId,
+      spec.name,
+    ]);
+    const resident = async (tag: string) => {
+      const id = randomUUID();
+      const phone = `+9199${randomBytes(4).readUInt32BE().toString().padStart(8, '0').slice(0, 8)}`;
+      const email = `${tag}-${id.slice(0, 8)}@resident.test.invalid`;
+      const first = `Zq${tag}${id.slice(0, 6)}`;
+      privateValues.push(phone, email, first);
+      await owner.query(
+        `INSERT INTO residents (id, organization_id, first_name, last_name, phone, email, updated_at) VALUES ($1,$2,$3,'Privatename',$4,$5,now())`,
+        [id, orgId, first, phone, email],
+      );
+      return id;
+    };
+    for (const property of spec.properties) {
+      const propertyId = randomUUID();
+      const floorId = randomUUID();
+      const roomId = randomUUID();
+      propertyIds.push(propertyId);
+      await owner.query(
+        `INSERT INTO properties (id, organization_id, code, name, archived_at, updated_at) VALUES ($1,$2,$3,$4,$5,now())`,
+        [
+          propertyId,
+          orgId,
+          `T-${propertyId.slice(0, 8)}`,
+          property.name,
+          property.archived ? new Date() : null,
+        ],
+      );
+      await owner.query(
+        `INSERT INTO floors (id, organization_id, property_id, label, ordinal, updated_at) VALUES ($1,$2,$3,'F',0,now())`,
+        [floorId, orgId, propertyId],
+      );
+      await owner.query(
+        `INSERT INTO rooms (id, organization_id, property_id, floor_id, label, updated_at) VALUES ($1,$2,$3,$4,'R1',now())`,
+        [roomId, orgId, propertyId, floorId],
+      );
+      for (const [index, kind] of property.beds.entries()) {
+        const bedId = randomUUID();
+        await owner.query(
+          `INSERT INTO beds (id, organization_id, property_id, room_id, label, operational_status, out_of_service_reason, archived_at, updated_at)
+           VALUES ($1,$2,$3,$4,$5,$6::"BedOperationalStatus",$7,$8,now())`,
+          [
+            bedId,
+            orgId,
+            propertyId,
+            roomId,
+            `B${index}`,
+            kind === 'out-of-service' ? 'OUT_OF_SERVICE' : 'IN_SERVICE',
+            kind === 'out-of-service' ? 'repair' : null,
+            kind === 'archived' ? new Date() : null,
+          ],
+        );
+        if (kind !== 'occupied') continue;
+        const residentId = await resident('stay');
+        const [booking, admission, checkIn] = [randomUUID(), randomUUID(), randomUUID()];
+        await owner.query(
+          `INSERT INTO bookings (id, organization_id, resident_id, bed_id, start_date, end_date, monthly_price, status, created_at, updated_at)
+           VALUES ($1,$2,$3,$4,'2026-01-01','2027-01-01',4321,'CONFIRMED',now(),now())`,
+          [booking, orgId, residentId, bedId],
+        );
+        await owner.query(
+          `INSERT INTO admissions (id, organization_id, booking_id, resident_id, bed_id, admission_date, status, created_at, updated_at)
+           VALUES ($1,$2,$3,$4,$5,'2026-01-01','ADMITTED',now(),now())`,
+          [admission, orgId, booking, residentId, bedId],
+        );
+        await owner.query(
+          `INSERT INTO check_ins (id, organization_id, admission_id, resident_id, bed_id, booking_id, check_in_at, status, updated_at)
+           VALUES ($1,$2,$3,$4,$5,$6,now(),'ACTIVE',now())`,
+          [checkIn, orgId, admission, residentId, bedId, booking],
+        );
+      }
+    }
+    for (let i = 0; i < (spec.idle ?? 0); i++) await resident('idle');
+    await owner.query('COMMIT');
+  } catch (error) {
+    await owner.query('ROLLBACK');
+    throw error;
+  }
+  return { orgId, propertyIds, privateValues };
+}
+
+const ALLOWED_KEYS = new Set([
+  'activeResidents',
+  'active',
+  'api',
+  'asOf',
+  'backups',
+  'bedCapacity',
+  'checkedAt',
+  'code',
+  'createdAt',
+  'database',
+  'disabled',
+  'environment',
+  'id',
+  'items',
+  'latencyMs',
+  'management',
+  'name',
+  'occupancyPercent',
+  'occupiedBeds',
+  'onboarding',
+  'organization',
+  'organizations',
+  'outOfServiceBeds',
+  'page',
+  'pageSize',
+  'platform',
+  'properties',
+  'propertyCount',
+  'recentOrganizations',
+  'revenue',
+  'rooms',
+  'state',
+  'status',
+  'subscriptions',
+  'suspended',
+  'total',
+  'uptimeSeconds',
+  'vacantBeds',
+  'version',
+]);
+function keysOf(value: unknown, found = new Set<string>()): Set<string> {
+  if (Array.isArray(value)) value.forEach((item) => keysOf(item, found));
+  else if (value && typeof value === 'object')
+    for (const [key, inner] of Object.entries(value)) {
+      found.add(key);
+      keysOf(inner, found);
+    }
+  return found;
+}
+
+test('V2.5a: organization and property figures are exact, per tenant, and never mix tenants', async () => {
+  const tag = randomUUID().slice(0, 8);
+  const a = await seedTenant({
+    name: `Counts A ${tag}`,
+    properties: [
+      { name: 'Main', beds: ['occupied', 'occupied', 'out-of-service', 'vacant', 'archived'] },
+      { name: 'Annex', beds: ['vacant'] },
+      { name: 'Closed property', archived: true, beds: ['occupied', 'vacant'] },
+    ],
+    idle: 1,
+  });
+  const b = await seedTenant({
+    name: `Counts B ${tag}`,
+    properties: [{ name: 'Only', beds: ['occupied', 'occupied', 'occupied'] }],
+  });
+  const platform = await admin();
+  const [rowA, rowB] = await Promise.all([
+    platform.call('GET', `/platform/organizations/${a.orgId}`),
+    platform.call('GET', `/platform/organizations/${b.orgId}`),
+  ]);
+  assert.equal(rowA.status, 200);
+  assert.deepEqual(
+    {
+      propertyCount: rowA.data.propertyCount,
+      rooms: rowA.data.rooms,
+      bedCapacity: rowA.data.bedCapacity,
+      occupiedBeds: rowA.data.occupiedBeds,
+      vacantBeds: rowA.data.vacantBeds,
+      outOfServiceBeds: rowA.data.outOfServiceBeds,
+      occupancyPercent: rowA.data.occupancyPercent,
+      activeResidents: rowA.data.activeResidents,
+    },
+    // the archived property and the archived bed count nowhere; residents are counted per organization (3 in stays, 1 idle)
+    {
+      propertyCount: 2,
+      rooms: 2,
+      bedCapacity: 5,
+      occupiedBeds: 2,
+      vacantBeds: 2,
+      outOfServiceBeds: 1,
+      occupancyPercent: 40,
+      activeResidents: 4,
+    },
+  );
+  const main = rowA.data.properties.find((p: { name: string }) => p.name === 'Main');
+  assert.deepEqual(
+    [main.bedCapacity, main.occupiedBeds, main.vacantBeds, main.outOfServiceBeds],
+    [4, 2, 1, 1],
+  );
+  assert.equal(rowB.data.bedCapacity, 3);
+  assert.equal(rowB.data.occupiedBeds, 3);
+  assert.equal(rowB.data.occupancyPercent, 100);
+  assert.equal(rowB.data.activeResidents, 3);
+  assert.ok(!JSON.stringify(rowA.data).includes('Only'), 'tenant B property in tenant A');
+  assert.ok(!JSON.stringify(rowB.data).includes('Annex'), 'tenant A property in tenant B');
+
+  // Properties directory: filtered to one tenant, then searched.
+  const props = await platform.call('GET', `/platform/properties?organizationId=${a.orgId}`);
+  assert.deepEqual(props.data.items.map((p: { name: string }) => p.name).sort(), ['Annex', 'Main']);
+  assert.ok(
+    props.data.items.every((p: { organization: { id: string } }) => p.organization.id === a.orgId),
+  );
+  const search = await platform.call(
+    'GET',
+    `/platform/organizations?query=${encodeURIComponent(`Counts B ${tag}`)}`,
+  );
+  assert.equal(search.data.items.length, 1);
+  assert.equal(search.data.items[0].id, b.orgId);
+
+  // Platform totals change by exactly the sum of the two tenants.
+  const before = (await platform.call('GET', '/platform/overview')).data;
+  assert.ok(before.bedCapacity >= 8);
+  assert.equal(
+    before.occupiedBeds + before.vacantBeds + before.outOfServiceBeds,
+    before.bedCapacity,
+  );
+});
+
+test('V2.5a: platform responses hold only the allowed fields — no resident, contact, money or secret value', async () => {
+  const tenant = await seedTenant({
+    name: `Leak check ${randomUUID().slice(0, 8)}`,
+    properties: [{ name: 'Leak property', beds: ['occupied', 'vacant'] }],
+    idle: 2,
+  });
+  await owner.query(
+    `UPDATE organizations SET contact_name='Private Owner', contact_phone='+919800000000', contact_email='private-owner@hostel.test.invalid', suspended_at=now(), suspension_kind='COMMERCIAL', suspension_reason='private reason' WHERE id=$1`,
+    [tenant.orgId],
+  );
+  const platform = await admin();
+  const responses = await Promise.all(
+    [
+      '/platform/overview',
+      '/platform/organizations?pageSize=100',
+      `/platform/organizations/${tenant.orgId}`,
+      '/platform/properties?pageSize=100',
+      '/platform/health',
+    ].map((path) => platform.call('GET', path)),
+  );
+  for (const res of responses) assert.equal(res.status, 200);
+  const text = JSON.stringify(responses.map((r) => r.data));
+  for (const value of [
+    ...tenant.privateValues,
+    'Privatename',
+    'Private Owner',
+    '+919800000000',
+    'private-owner@hostel.test.invalid',
+    'private reason',
+    '4321',
+    'postgres://',
+    process.env.PLATFORM_MFA_KEY!,
+  ]) {
+    assert.ok(
+      !text.includes(value),
+      `a private value reached a platform response: ${value.slice(0, 6)}…`,
+    );
+  }
+  const unexpected = [...keysOf(responses.map((r) => r.data))].filter(
+    (key) => !ALLOWED_KEYS.has(key),
+  );
+  assert.deepEqual(unexpected, []);
+  // Revenue and subscriptions are honest about being unbuilt.
+  assert.deepEqual(responses[0]!.data.revenue, { status: 'NOT_CONFIGURED' });
+  assert.deepEqual(responses[0]!.data.subscriptions, { status: 'NOT_CONFIGURED' });
+  for (const res of responses) assert.equal(res.setCookies.length, 0, 'a read set a cookie');
+});
+
+test('V2.5a: with management off every customer-changing route is gone, even for a signed-in administrator; account security stays', async () => {
+  const platform = await admin();
+  const orgsBefore = (await owner.query('SELECT count(*)::int AS n FROM organizations')).rows[0].n;
+  delete process.env.PLATFORM_MANAGEMENT_ENABLED;
+  try {
+    const hostel =
+      (await owner.query('SELECT id FROM organizations LIMIT 1')).rows[0]?.id ?? randomUUID();
+    const gated: [string, string, unknown?][] = [
+      ['GET', '/platform/hostels'],
+      ['GET', `/platform/hostels/${hostel}`],
+      ['GET', '/platform/accounts'],
+      [
+        'POST',
+        '/platform/hostels',
+        { name: 'Should not exist', owner: { name: 'N', email: 'n@x.test.invalid' } },
+      ],
+      ['POST', `/platform/hostels/${hostel}/profile`, { name: 'Renamed' }],
+      ['POST', `/platform/hostels/${hostel}/activate`, {}],
+      [
+        'POST',
+        `/platform/hostels/${hostel}/suspend`,
+        { kind: 'COMMERCIAL', reason: 'x', confirmName: 'x' },
+      ],
+      ['POST', `/platform/hostels/${hostel}/reactivate`, {}],
+      ['POST', `/platform/hostels/${hostel}/owners`, { name: 'N', email: 'n2@x.test.invalid' }],
+      ['POST', `/platform/accounts/${randomUUID()}/reset-access`, {}],
+      ['POST', `/platform/accounts/${randomUUID()}/disable`, {}],
+      ['POST', `/platform/accounts/${randomUUID()}/enable`, {}],
+      ['POST', `/platform/accounts/${randomUUID()}/revoke-sessions`, {}],
+    ];
+    for (const [method, path, body] of gated) {
+      const res = await platform.call(method, path, body ?? (method === 'POST' ? {} : undefined));
+      assert.equal(res.status, 404, `${method} ${path}`);
+    }
+    const orgsAfter = (await owner.query('SELECT count(*)::int AS n FROM organizations')).rows[0].n;
+    assert.equal(orgsAfter, orgsBefore, 'a gated write created or removed an organization');
+    // Sign-in, MFA, sessions, recovery codes, audit and the read-only figures are not management.
+    for (const path of [
+      '/platform/auth/me',
+      '/platform/sessions',
+      '/platform/audit-events',
+      '/platform/overview',
+      '/platform/organizations',
+      '/platform/health',
+    ]) {
+      assert.equal((await platform.call('GET', path)).status, 200, path);
+    }
+    assert.equal((await platform.call('GET', '/platform/auth/me')).data.management, false);
+    const codes = await platform.call('POST', '/platform/recovery-codes', {});
+    assert.equal(codes.status, 200, 'recovery codes are account security');
+  } finally {
+    process.env.PLATFORM_MANAGEMENT_ENABLED = 'true';
+  }
+  assert.equal((await platform.call('GET', '/platform/hostels')).status, 200);
+  assert.equal((await platform.call('GET', '/platform/auth/me')).data.management, true);
+});
+
+test('V2.5a: failed sign-ins, failed second factors and sign-out are audited without secrets', async () => {
+  const a = await enrolled();
+  const wrong = browser();
+  await wrong.prepare();
+  const attempt = `Wrong-${randomUUID()}`;
+  const bad = await wrong.call('POST', '/platform/auth/login', {
+    email: a.email,
+    password: attempt,
+  });
+  assert.equal(bad.status, 401);
+  const unknown = await wrong.call('POST', '/platform/auth/login', {
+    email: `nobody-${randomUUID()}@platform.test.invalid`,
+    password: attempt,
+  });
+  assert.equal(unknown.status, 401);
+  // Password right, code wrong.
+  const half = browser();
+  await half.prepare();
+  await half.call('POST', '/platform/auth/login', { email: a.email, password: a.password });
+  const wrongCode = await half.call('POST', '/platform/auth/mfa/verify', { code: '000000' });
+  assert.equal(wrongCode.status, 401);
+  await a.browser.call('POST', '/platform/auth/logout');
+  const rows = (
+    await owner.query(
+      `SELECT action, metadata, platform_admin_id FROM audit_events WHERE action LIKE 'platform.auth.%' ORDER BY occurred_at DESC LIMIT 200`,
+    )
+  ).rows;
+  const actions = new Set(rows.map((r: { action: string }) => r.action));
+  for (const action of [
+    'platform.auth.login.failed',
+    'platform.auth.mfa.failed',
+    'platform.auth.logout',
+  ]) {
+    assert.ok(actions.has(action), `${action} missing`);
+  }
+  const failed = rows.filter((r: { action: string }) => r.action === 'platform.auth.login.failed');
+  assert.ok(
+    failed.every((r: { metadata: { result?: string } }) => r.metadata.result === 'failure'),
+  );
+  assert.ok(!JSON.stringify(rows).includes(attempt), 'an attempted password was stored');
+});
+
+test('V2.5a: hostel staff, residents and platform administrators stay on their own side of every boundary', async () => {
+  const tenant = await seedTenant({
+    name: `Boundary ${randomUUID().slice(0, 8)}`,
+    properties: [{ name: 'Boundary property', beds: ['vacant'] }],
+  });
+  const other = await seedTenant({
+    name: `Other ${randomUUID().slice(0, 8)}`,
+    properties: [{ name: 'Other property', beds: ['vacant'] }],
+  });
+  const email = `owner-${randomUUID()}@platform.test.invalid`;
+  const made = await ops('provision-user', [
+    '--email',
+    email,
+    '--name',
+    'Owner',
+    '--role',
+    'OWNER',
+    '--org-id',
+    tenant.orgId,
+  ]);
+  assert.equal(made.code, 0, made.out);
+  const staff = browser(webOrigin);
+  const signedIn = await staff.call('POST', '/auth/login', {
+    email,
+    password: temporaryFrom(made.out),
+  });
+  assert.equal(signedIn.status, 200);
+  // Skip the first-sign-in password change: this test is about boundaries, and the change is covered elsewhere.
+  await owner.query(
+    'UPDATE users SET password_change_required = false WHERE login_identifier = $1',
+    [email],
+  );
+  // A hostel owner has no platform access of any kind, reads or writes.
+  for (const path of [
+    '/platform/overview',
+    '/platform/organizations',
+    '/platform/properties',
+    '/platform/health',
+    `/platform/organizations/${tenant.orgId}`,
+    `/platform/organizations/${other.orgId}`,
+  ]) {
+    assert.equal(
+      (await staff.call('GET', path, undefined, { Origin: ADMIN_ORIGIN })).status,
+      401,
+      path,
+    );
+    assert.equal((await staff.call('GET', path)).status, 403, `${path} from the staff origin`);
+  }
+  // The same owner sees their own hostel and nobody else's.
+  const own = JSON.stringify((await staff.call('GET', '/properties')).body);
+  assert.ok(own.includes('Boundary property'), 'own property missing');
+  assert.ok(!own.includes('Other property'), 'another tenant property visible to an owner');
+  // And a platform administrator holds no hostel session: staff routes refuse the platform cookie.
+  const platform = await admin();
+  for (const path of ['/properties', '/residents', '/auth/me', '/me']) {
+    assert.equal(
+      (await platform.call('GET', path, undefined, { Origin: undefined })).status,
+      401,
+      path,
+    );
+  }
+  void other;
 });

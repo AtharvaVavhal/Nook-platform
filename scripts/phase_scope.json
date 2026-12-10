@@ -819,6 +819,27 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.17": {
+      "status": "approved",
+      "approver": "Repository owner (explicit approval in conversation)",
+      "date": "2026-12-10",
+      "ref": "docs/platform/SUPERADMIN_V2_5A.md#scope-approval",
+      "description": "Super Admin V2.5a: read-only platform overview, organization and property directory and system health, with customer management switched off by default. No migration, table or grant change; local implementation only, nothing deployed or activated.",
+      "models": [],
+      "enums": [],
+      "tables": [],
+      "functions": [],
+      "extensions": [],
+      "routes": [
+        "GET /api/v1/platform/overview",
+        "GET /api/v1/platform/organizations",
+        "GET /api/v1/platform/organizations/:id",
+        "GET /api/v1/platform/properties",
+        "GET /api/v1/platform/health"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],

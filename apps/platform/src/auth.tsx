@@ -7,6 +7,8 @@ export interface Me {
   email: string;
   displayName: string;
   passwordChangeRequired: boolean;
+  /** Whether the API has customer management switched on (V2.5b). */
+  management: boolean;
 }
 
 export const messageOf = (error: unknown) =>

@@ -15,31 +15,6 @@ export function Heading({ title, text }: { title: string; text: string }) {
   );
 }
 
-export function NotBuilt({
-  title,
-  phase,
-  items,
-}: {
-  title: string;
-  phase: number;
-  items: string[];
-}) {
-  return (
-    <>
-      <Heading title={title} text="This section has no data or actions yet." />
-      <div className="empty-state">
-        <p className="environment-badge">NOT BUILT YET · PHASE {phase}</p>
-        <h2>Planned for this page</h2>
-        <ul className="admin-planned">
-          {items.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
-    </>
-  );
-}
-
 interface AuditEvent {
   id: string;
   occurredAt: string;

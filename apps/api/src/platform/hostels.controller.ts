@@ -11,14 +11,18 @@ import {
   Res,
 } from '@nestjs/common';
 import type { HttpResponse } from '../auth/auth.types.js';
-import { Platform } from '../auth/permissions.js';
+import { Platform, PlatformManagement } from '../auth/permissions.js';
 import type { Body as Input } from './hostel.input.js';
 import { HostelsService } from './hostels.service.js';
 import type { PlatformRequest } from './platform-access.js';
 
 const noStore = (response: HttpResponse) => response.setHeader('Cache-Control', 'no-store');
 
-/** Reads need a full session; every change needs a second factor confirmed in the last few minutes. */
+/**
+ * Customer management (V2.5b). Switched off by default: every route here answers 404 until PLATFORM_MANAGEMENT_ENABLED=true.
+ * Reads need a full session; every change needs a second factor confirmed in the last few minutes.
+ */
+@PlatformManagement()
 @Controller('platform')
 export class HostelsController {
   constructor(@Inject(HostelsService) private readonly hostels: HostelsService) {}

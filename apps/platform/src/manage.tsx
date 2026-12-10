@@ -187,7 +187,7 @@ function Table({ head, children }: { head: string[]; children: ReactNode }) {
 }
 
 /** Search box state that only reloads when submitted. */
-function SearchBar({
+export function SearchBar({
   label,
   onSearch,
   children,

@@ -41,6 +41,7 @@ FILES = [
     "docs/designer/HOSTEL_DESIGNER.md",
     "docs/platform/SUPERADMIN_PHASE1.md",
     "docs/platform/SUPERADMIN_PHASE2.md",
+    "docs/platform/SUPERADMIN_V2_5A.md",
     "docs/security-deposit/P1_5_FINAL_CLOSURE_REPORT.md",
     "docs/security-deposit/V1_1_FOUNDATION.md",
     "docs/security-deposit/CONSOLIDATION.md",
