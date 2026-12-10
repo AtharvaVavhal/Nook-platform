@@ -1,7 +1,16 @@
 // Hostels and Accounts. Hostel records, staff accounts and counts only: the API sends no resident details.
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { api, post } from './api';
-import { accessNote, ownerInput, profileInput, STATE_LABELS, type HostelState } from './logic';
+import {
+  accessNote,
+  actionLabel,
+  ownerInput,
+  profileInput,
+  propertyInput,
+  ROLE_LABELS,
+  STATE_LABELS,
+  type HostelState,
+} from './logic';
 import { Heading } from './pages';
 import { Loaded, useLoad, useSensitive, when } from './shared';
 
@@ -26,11 +35,20 @@ export interface Account {
   lastLoginAt: string | null;
   passwordChangeRequired: boolean;
   temporaryPasswordExpired: boolean;
+  invitation: 'PENDING' | 'EXPIRED' | 'ACCEPTED' | 'DISABLED';
+  invitationExpiresAt: string | null;
   activeSessions: number;
   hostel: { id: string; name: string; state: HostelState };
 }
 
-interface Hostel extends HostelRow {
+export interface PropertyRow {
+  id: string;
+  code: string;
+  name: string;
+  createdAt: string;
+}
+
+export interface Hostel extends HostelRow {
   publicId: string;
   suspension: { at: string; kind: string; reason: string } | null;
   contactName: string | null;
@@ -38,10 +56,18 @@ interface Hostel extends HostelRow {
   contactEmail: string | null;
   createdAt: string;
   accounts: Account[];
-  onboarding: Record<string, boolean>;
+  properties: PropertyRow[];
+  onboarding: {
+    ownerAssigned: boolean;
+    ownerSignedIn: boolean;
+    propertyAdded: boolean;
+    roomsAdded: boolean;
+    bedsAdded: boolean;
+    activated: boolean;
+  };
 }
 
-interface Issued {
+export interface Issued {
   temporaryPassword: string | null;
   expiresAt: string | null;
 }
@@ -51,7 +77,7 @@ export function StatePill({ state }: { state: HostelState }) {
 }
 
 type Values = Record<string, string>;
-interface FieldSpec {
+export interface FieldSpec {
   name: string;
   label: string;
   type?: string;
@@ -141,7 +167,7 @@ export function TemporaryPassword({ issued, onDone }: { issued: Issued; onDone: 
     <div className="admin-panel" role="status">
       <h2>Temporary password</h2>
       <p className="page-description">
-        Shown once. Give it to the owner privately. It works for one sign-in
+        Shown once and never stored. Give it to the person privately. It works for one sign-in
         {issued.expiresAt ? `, before ${when(issued.expiresAt)}` : ''}; they then choose their own.
       </p>
       <p className="admin-password">
@@ -154,7 +180,7 @@ export function TemporaryPassword({ issued, onDone }: { issued: Issued; onDone: 
   );
 }
 
-const PROFILE_FIELDS: FieldSpec[] = [
+export const PROFILE_FIELDS: FieldSpec[] = [
   { name: 'name', label: 'Hostel name', required: true },
   { name: 'city', label: 'City' },
   { name: 'contactName', label: 'Contact name' },
@@ -162,12 +188,20 @@ const PROFILE_FIELDS: FieldSpec[] = [
   { name: 'contactEmail', label: 'Contact e-mail', type: 'email' },
   { name: 'bedCapacity', label: 'Bed capacity', type: 'number' },
 ];
-const OWNER_FIELDS: FieldSpec[] = [
-  { name: 'ownerName', label: 'Owner name', required: true },
-  { name: 'ownerEmail', label: 'Owner e-mail', type: 'email', required: true },
+export const OWNER_FIELDS: FieldSpec[] = [
+  { name: 'ownerName', label: 'Name', required: true },
+  { name: 'ownerEmail', label: 'E-mail', type: 'email', required: true },
 ];
+export const PROPERTY_FIELDS: FieldSpec[] = [
+  { name: 'code', label: 'Property code (short, unique in this hostel)', required: true },
+  { name: 'propertyName', label: 'Property name', required: true },
+];
+export const OWNER_SCOPE =
+  'An owner has full control of this hostel: every property, resident and payment in it, including the owner-only approvals.';
+export const MANAGER_SCOPE =
+  'A manager works across the whole hostel and all its properties day to day, but cannot do owner-only actions: authorising billing, changing rent, approving agreement wording, managing resident portal accounts, waiving notice periods or approving financial corrections. Access to a single property is not available yet.';
 
-function Table({ head, children }: { head: string[]; children: ReactNode }) {
+export function Table({ head, children }: { head: string[]; children: ReactNode }) {
   return (
     <div className="inventory-table-wrap" tabIndex={0}>
       <table className="inventory-table">
@@ -225,37 +259,10 @@ export function HostelsPage() {
   const [query, setQuery] = useState('');
   const [state, setState] = useState('');
   const list = useLoad<HostelRow[]>(`/hostels?${new URLSearchParams({ query, state })}`);
-  const action = useSensitive();
-  const [creating, setCreating] = useState(false);
-  const [issued, setIssued] = useState<(Issued & { id: string }) | null>(null);
-  const open = (id: string) => (window.location.hash = `#/hostels/${id}`);
 
   return (
     <>
       <Heading title="Hostels" text="Every hostel on Nook. Counts only, no resident details." />
-      {action.panels}
-      {issued ? <TemporaryPassword issued={issued} onDone={() => open(issued.id)} /> : null}
-      {creating ? (
-        <PanelForm
-          title="New hostel"
-          text="The hostel starts in onboarding. Registration and automatic rent invoices begin when you activate it."
-          fields={[...PROFILE_FIELDS, ...OWNER_FIELDS]}
-          submitLabel="Create hostel"
-          busy={action.busy}
-          onCancel={() => setCreating(false)}
-          onSubmit={(values) =>
-            void action.run(async () => {
-              const created = await post<Issued & { id: string }>('/hostels', {
-                ...profileInput(values),
-                owner: ownerInput(values),
-              });
-              setCreating(false);
-              setIssued(created);
-              list.load();
-            })
-          }
-        />
-      ) : null}
       <SearchBar label="Search by name or city" onSearch={setQuery}>
         <select
           aria-label="Status"
@@ -269,9 +276,9 @@ export function HostelsPage() {
             </option>
           ))}
         </select>
-        <button type="button" className="primary-button" onClick={() => setCreating(true)}>
-          New hostel
-        </button>
+        <a className="primary-button" href="#/hostels/new">
+          New customer
+        </a>
       </SearchBar>
       <Loaded state={list}>
         {(rows) =>
@@ -302,25 +309,33 @@ export function HostelsPage() {
   );
 }
 
-const STEPS: [string, string][] = [
-  ['ownerAssigned', 'Owner assigned'],
+export const STEPS: [string, string][] = [
+  ['ownerAssigned', 'Owner account created'],
   ['ownerSignedIn', 'Owner signed in and chose a password'],
-  ['roomsAdded', 'Rooms added'],
-  ['bedsAdded', 'Beds added'],
+  ['propertyAdded', 'Property added'],
+  ['roomsAdded', 'Rooms added by the owner'],
+  ['bedsAdded', 'Beds added by the owner'],
   ['activated', 'Activated'],
 ];
 
 export function HostelPage({ id }: { id: string }) {
   const hostel = useLoad<Hostel>(`/hostels/${encodeURIComponent(id)}`);
   const action = useSensitive();
-  const [panel, setPanel] = useState<'edit' | 'owner' | 'suspend' | 'reactivate' | null>(null);
+  const [revision, setRevision] = useState(0);
+  const reload = () => {
+    hostel.load();
+    setRevision((n) => n + 1);
+  };
+  const [panel, setPanel] = useState<
+    'edit' | 'owner' | 'manager' | 'property' | 'activate' | 'suspend' | 'reactivate' | null
+  >(null);
   const [issued, setIssued] = useState<Issued | null>(null);
   const send = (path: string, body: unknown, done: string) =>
     void action.run(async () => {
       await post(`/hostels/${encodeURIComponent(id)}/${path}`, body);
       setPanel(null);
       action.setNotice(done);
-      hostel.load();
+      reload();
     });
 
   return (
@@ -343,15 +358,25 @@ export function HostelPage({ id }: { id: string }) {
             <button type="button" className="outline-button" onClick={() => setPanel('owner')}>
               Add owner
             </button>
+            <button type="button" className="outline-button" onClick={() => setPanel('manager')}>
+              Add manager
+            </button>
+            <button type="button" className="outline-button" onClick={() => setPanel('property')}>
+              Add property
+            </button>
             {data.state === 'ONBOARDING' ? (
-              <button
-                type="button"
-                className="primary-button"
-                disabled={action.busy}
-                onClick={() => send('activate', {}, 'Hostel activated.')}
-              >
-                Activate
-              </button>
+              <>
+                <a className="outline-button" href={`#/hostels/${data.id}/setup`}>
+                  Continue setup
+                </a>
+                <button
+                  type="button"
+                  className="primary-button"
+                  onClick={() => setPanel('activate')}
+                >
+                  Activate
+                </button>
+              </>
             ) : null}
             {data.state === 'SUSPENDED' ? (
               <button
@@ -368,9 +393,15 @@ export function HostelPage({ id }: { id: string }) {
             ) : null}
           </div>
           {data.suspension ? (
-            <p className="auth-form-error">
+            <div className="admin-banner-suspended" role="alert">
+              <strong>Suspended.</strong> Owners and managers cannot sign in.{' '}
               {data.suspension.kind === 'SECURITY' ? 'Security' : 'Commercial'} suspension since{' '}
               {when(data.suspension.at)}: {data.suspension.reason}
+            </div>
+          ) : data.state === 'ONBOARDING' ? (
+            <p className="admin-note">
+              Onboarding: not live yet. Registration and automatic rent invoices start when you
+              activate it.
             </p>
           ) : null}
           {panel === 'edit' ? (
@@ -389,7 +420,7 @@ export function HostelPage({ id }: { id: string }) {
           {panel === 'owner' ? (
             <PanelForm
               title="Add owner"
-              text="Creates a new owner account for this hostel. An owner has full control of it."
+              text={OWNER_SCOPE}
               fields={OWNER_FIELDS}
               submitLabel="Create account"
               busy={action.busy}
@@ -402,9 +433,54 @@ export function HostelPage({ id }: { id: string }) {
                   );
                   setPanel(null);
                   setIssued(created);
-                  hostel.load();
+                  reload();
                 })
               }
+            />
+          ) : null}
+          {panel === 'manager' ? (
+            <PanelForm
+              title="Add manager"
+              text={MANAGER_SCOPE}
+              fields={OWNER_FIELDS}
+              submitLabel="Create account"
+              busy={action.busy}
+              onCancel={() => setPanel(null)}
+              onSubmit={(values) =>
+                void action.run(async () => {
+                  const created = await post<Issued>(
+                    `/hostels/${encodeURIComponent(id)}/managers`,
+                    ownerInput(values),
+                  );
+                  setPanel(null);
+                  setIssued(created);
+                  reload();
+                })
+              }
+            />
+          ) : null}
+          {panel === 'property' ? (
+            <PanelForm
+              title="Add property"
+              text="A code and a name. The owner adds floors, rooms and beds in the Nook staff app."
+              fields={PROPERTY_FIELDS}
+              submitLabel="Add property"
+              busy={action.busy}
+              onCancel={() => setPanel(null)}
+              onSubmit={(values) => send('properties', propertyInput(values), 'Property added.')}
+            />
+          ) : null}
+          {panel === 'activate' ? (
+            <PanelForm
+              title={`Activate ${data.name}`}
+              text="The hostel goes live: registration opens and automatic rent invoices start from this month."
+              fields={[
+                { name: 'confirmName', label: `Type "${data.name}" to confirm`, required: true },
+              ]}
+              submitLabel="Activate hostel"
+              busy={action.busy}
+              onCancel={() => setPanel(null)}
+              onSubmit={(values) => send('activate', values, 'Hostel activated.')}
             />
           ) : null}
           {panel === 'suspend' ? (
@@ -466,13 +542,32 @@ export function HostelPage({ id }: { id: string }) {
               {STEPS.map(([key, label]) => (
                 <li key={key}>
                   <span>{label}</span>
-                  <strong>{data.onboarding[key] ? 'Done' : 'To do'}</strong>
+                  <strong>
+                    {data.onboarding[key as keyof Hostel['onboarding']] ? 'Done' : 'To do'}
+                  </strong>
                 </li>
               ))}
             </ul>
           </section>
+          <section className="admin-panel">
+            <h2>Properties</h2>
+            {data.properties.length === 0 ? (
+              <p className="page-description">No property yet.</p>
+            ) : (
+              <ul className="admin-sessions">
+                {data.properties.map((property) => (
+                  <li key={property.id}>
+                    <span>{property.name}</span>
+                    <strong>{property.code}</strong>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
           <h2>Accounts</h2>
-          <AccountTable accounts={data.accounts} reload={hostel.load} />
+          <AccountTable accounts={data.accounts} reload={reload} />
+          <h2>History</h2>
+          <HistoryTable key={revision} id={data.id} />
         </>
       )}
     </Loaded>
@@ -538,8 +633,16 @@ export function AccountTable({ accounts, reload }: { accounts: Account[]; reload
               <td>
                 <a href={`#/hostels/${account.hostel.id}`}>{account.hostel.name}</a>
               </td>
-              <td>{account.role === 'OWNER' ? 'Owner' : 'Property manager'}</td>
-              <td>{accessNote(account)}</td>
+              <td>{ROLE_LABELS[account.role] ?? account.role}</td>
+              <td>
+                {accessNote(account)}
+                {account.invitation === 'PENDING' && account.invitationExpiresAt ? (
+                  <>
+                    <br />
+                    <small>Invitation expires {when(account.invitationExpiresAt)}</small>
+                  </>
+                ) : null}
+              </td>
               <td>{account.lastLoginAt ? when(account.lastLoginAt) : 'Never'}</td>
               <td>
                 <div className="admin-row-actions">
@@ -566,6 +669,49 @@ export function AccountTable({ accounts, reload }: { accounts: Account[]; reload
         </Table>
       )}
     </>
+  );
+}
+
+interface HistoryEvent {
+  id: string;
+  occurredAt: string;
+  action: string;
+  actor: string | null;
+  details: { kind?: string; reason?: string; fields?: string[]; role?: string };
+}
+
+const detailText = (event: HistoryEvent) =>
+  [
+    event.details.role ? (ROLE_LABELS[event.details.role] ?? event.details.role) : null,
+    event.details.kind ? event.details.kind.toLowerCase() : null,
+    event.details.fields?.length ? `changed: ${event.details.fields.join(', ')}` : null,
+    event.details.reason ?? null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+
+/** What happened to this one hostel. Give it a new `key` to reload it. */
+export function HistoryTable({ id }: { id: string }) {
+  const events = useLoad<HistoryEvent[]>(`/hostels/${encodeURIComponent(id)}/history`);
+  return (
+    <Loaded state={events}>
+      {(rows) =>
+        rows.length === 0 ? (
+          <p>No history yet.</p>
+        ) : (
+          <Table head={['When', 'What', 'By', 'Details']}>
+            {rows.map((event) => (
+              <tr key={event.id}>
+                <td>{when(event.occurredAt)}</td>
+                <td>{actionLabel(event.action)}</td>
+                <td>{event.actor ?? '—'}</td>
+                <td>{detailText(event) || '—'}</td>
+              </tr>
+            ))}
+          </Table>
+        )
+      }
+    </Loaded>
   );
 }
 

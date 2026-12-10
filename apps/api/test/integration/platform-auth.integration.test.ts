@@ -801,17 +801,19 @@ test('a new hostel and its owner are created together, once', async () => {
 });
 
 test('activation needs an owner and happens once', async () => {
-  const bare = await (
+  const bareName = `Bare ${randomUUID().slice(0, 8)}`;
+  const bare = await (await admin()).call('POST', '/platform/hostels', { name: bareName });
+  const blocked = await (
     await admin()
-  ).call('POST', '/platform/hostels', {
-    name: `Bare ${randomUUID().slice(0, 8)}`,
-  });
-  const blocked = await (await admin()).call('POST', `/platform/hostels/${bare.data.id}/activate`);
+  ).call('POST', `/platform/hostels/${bare.data.id}/activate`, { confirmName: bareName });
   assert.deepEqual([blocked.status, blocked.code], [409, 'OWNER_REQUIRED']);
   const hostel = await newHostel();
   const path = `/platform/hostels/${hostel.id}/activate`;
-  assert.equal((await (await admin()).call('POST', path)).status, 204);
-  assert.equal((await (await admin()).call('POST', path)).code, 'INVALID_STATE');
+  const unconfirmed = await (await admin()).call('POST', path, { confirmName: 'something else' });
+  assert.deepEqual([unconfirmed.status, unconfirmed.code], [400, 'CONFIRMATION_MISMATCH']);
+  const confirmed = { confirmName: hostel.name };
+  assert.equal((await (await admin()).call('POST', path, confirmed)).status, 204);
+  assert.equal((await (await admin()).call('POST', path, confirmed)).code, 'INVALID_STATE');
 });
 
 test('every hostel and account change needs a recent second factor', async () => {
@@ -826,6 +828,8 @@ test('every hostel and account change needs a recent second factor', async () =>
     `/platform/hostels/${hostel.id}/suspend`,
     `/platform/hostels/${hostel.id}/reactivate`,
     `/platform/hostels/${hostel.id}/owners`,
+    `/platform/hostels/${hostel.id}/managers`,
+    `/platform/hostels/${hostel.id}/properties`,
     `/platform/accounts/${user}/reset-access`,
     `/platform/accounts/${user}/disable`,
     `/platform/accounts/${user}/enable`,
@@ -841,7 +845,11 @@ test('suspension shuts out the owner, pauses billing, and reactivation does not 
   const hostel = await newHostel();
   const neighbour = await newHostel();
   assert.equal(
-    (await (await admin()).call('POST', `/platform/hostels/${hostel.id}/activate`)).status,
+    (
+      await (
+        await admin()
+      ).call('POST', `/platform/hostels/${hostel.id}/activate`, { confirmName: hostel.name })
+    ).status,
     204,
   );
   const signedIn = await ownerSignIn(hostel.email, hostel.temporary);
@@ -1427,4 +1435,397 @@ test('V2.5a: hostel staff, residents and platform administrators stay on their o
     );
   }
   void other;
+});
+
+// ---------------------------------------------------------------- V2.5b: customer onboarding
+
+const clearPasswordChange = (email: string) =>
+  owner.query('UPDATE users SET password_change_required = false WHERE login_identifier = $1', [
+    email,
+  ]);
+
+test('a customer is set up step by step, and the owner can sign in and work before activation', async () => {
+  const a = await admin();
+  const tag = randomUUID().slice(0, 8);
+  const name = `Step Hostel ${tag}`;
+  const created = await a.call('POST', '/platform/hostels', { name, city: 'Pune' });
+  assert.equal(created.status, 201, created.code);
+  const id = created.data.id as string;
+  assert.equal(created.data.temporaryPassword, null, 'no owner yet, so no password');
+  // Resuming: a second create with the same name is refused, so a double click makes no second hostel.
+  const again = await a.call('POST', '/platform/hostels', { name: name.toUpperCase() });
+  assert.deepEqual([again.status, again.code], [409, 'DUPLICATE_HOSTEL']);
+
+  const empty = (await a.call('GET', `/platform/hostels/${id}`)).data;
+  assert.equal(empty.state, 'ONBOARDING');
+  assert.deepEqual(empty.onboarding, {
+    ownerAssigned: false,
+    ownerSignedIn: false,
+    propertyAdded: false,
+    roomsAdded: false,
+    bedsAdded: false,
+    activated: false,
+  });
+
+  // The role comes from the route, never from the request.
+  const ownerEmail = `owner-${tag}@hostel.test.invalid`;
+  const ownerRes = await a.call('POST', `/platform/hostels/${id}/owners`, {
+    name: 'Step Owner',
+    email: ownerEmail,
+    role: 'PROPERTY_MANAGER',
+  });
+  assert.equal(ownerRes.status, 201, ownerRes.code);
+  const managerEmail = `manager-${tag}@hostel.test.invalid`;
+  const managerRes = await a.call('POST', `/platform/hostels/${id}/managers`, {
+    name: 'Step Manager',
+    email: managerEmail,
+    role: 'OWNER',
+  });
+  assert.equal(managerRes.status, 201, managerRes.code);
+  const roleOf = async (email: string) =>
+    (
+      await owner.query(
+        `SELECT m.role FROM memberships m JOIN users u ON u.id = m.user_id WHERE u.login_identifier = $1`,
+        [email],
+      )
+    ).rows.map((r) => r.role);
+  assert.deepEqual(await roleOf(ownerEmail), ['OWNER']);
+  assert.deepEqual(await roleOf(managerEmail), ['PROPERTY_MANAGER']);
+  const dupe = await a.call('POST', `/platform/hostels/${id}/managers`, {
+    name: 'Again',
+    email: managerEmail.toUpperCase(),
+  });
+  assert.deepEqual([dupe.status, dupe.code], [409, 'DUPLICATE_ACCOUNT']);
+
+  const property = await a.call('POST', `/platform/hostels/${id}/properties`, {
+    code: 'MAIN',
+    name: 'Main building',
+  });
+  assert.equal(property.status, 201, property.code);
+  const dupeProperty = await a.call('POST', `/platform/hostels/${id}/properties`, {
+    code: 'MAIN',
+    name: 'Another',
+  });
+  assert.deepEqual([dupeProperty.status, dupeProperty.code], [409, 'DUPLICATE_PROPERTY']);
+  const invalid = await a.call('POST', `/platform/hostels/${id}/properties`, {
+    code: '',
+    name: 'x',
+  });
+  assert.equal(invalid.status, 400);
+
+  // Onboarding state: the owner and the manager can both sign in and see the property. No circular dependency.
+  for (const [email, temporary] of [
+    [ownerEmail, ownerRes.data.temporaryPassword],
+    [managerEmail, managerRes.data.temporaryPassword],
+  ] as const) {
+    const signedIn = await ownerSignIn(email, temporary);
+    assert.equal(signedIn.status, 200, `${email} signs in while the hostel is onboarding`);
+    await clearPasswordChange(email);
+    const seen = JSON.stringify((await signedIn.b.call('GET', '/properties')).body);
+    assert.ok(seen.includes('Main building'), 'the property made by the platform is visible');
+  }
+
+  const ready = (await a.call('GET', `/platform/hostels/${id}`)).data;
+  assert.equal(ready.state, 'ONBOARDING');
+  assert.equal(ready.onboarding.ownerAssigned, true);
+  assert.equal(ready.onboarding.ownerSignedIn, true);
+  assert.equal(ready.onboarding.propertyAdded, true);
+  assert.equal(ready.onboarding.activated, false);
+  assert.deepEqual(
+    ready.properties.map((p: { code: string }) => p.code),
+    ['MAIN'],
+  );
+
+  // Never silent: the name must be typed.
+  const silent = await a.call('POST', `/platform/hostels/${id}/activate`, {});
+  assert.deepEqual([silent.status, silent.code], [400, 'CONFIRMATION_MISMATCH']);
+  assert.equal((await a.call('GET', `/platform/hostels/${id}`)).data.state, 'ONBOARDING');
+  assert.equal(
+    (await a.call('POST', `/platform/hostels/${id}/activate`, { confirmName: name })).status,
+    204,
+  );
+  assert.equal((await a.call('GET', `/platform/hostels/${id}`)).data.state, 'ACTIVE');
+});
+
+test('an invitation shows its status, and a reset kills the earlier temporary password', async () => {
+  const hostel = await newHostel();
+  const a = await admin();
+  const status = async () =>
+    (await a.call('GET', `/platform/hostels/${hostel.id}`)).data.accounts.find(
+      (x: { email: string }) => x.email === hostel.email,
+    );
+  const pending = await status();
+  assert.equal(pending.invitation, 'PENDING');
+  assert.ok(new Date(pending.invitationExpiresAt).getTime() > Date.now());
+
+  const user = await userIdOf(hostel.email);
+  const reset = await a.call('POST', `/platform/accounts/${user}/reset-access`);
+  assert.equal(reset.status, 200);
+  assert.notEqual(reset.data.temporaryPassword, hostel.temporary);
+  assert.equal(
+    (await ownerSignIn(hostel.email, hostel.temporary)).status,
+    401,
+    'the old one is dead',
+  );
+  assert.equal((await status()).invitation, 'PENDING');
+
+  await owner.query(
+    `UPDATE users SET temporary_password_expires_at = now() - interval '1 minute' WHERE id = $1`,
+    [user],
+  );
+  assert.equal((await status()).invitation, 'EXPIRED');
+  assert.equal((await status()).invitationExpiresAt, null);
+  const again = await a.call('POST', `/platform/accounts/${user}/reset-access`);
+  assert.equal(again.status, 200);
+  assert.equal((await status()).invitation, 'PENDING');
+  assert.equal((await ownerSignIn(hostel.email, again.data.temporaryPassword)).status, 200);
+
+  await clearPasswordChange(hostel.email);
+  assert.equal((await status()).invitation, 'ACCEPTED');
+  await a.call('POST', `/platform/accounts/${user}/disable`);
+  assert.equal((await status()).invitation, 'DISABLED');
+});
+
+test('a hostel history lists only its own events, with allowed fields and no secrets', async () => {
+  const mine = await newHostel();
+  const neighbour = await newHostel();
+  const a = await admin();
+  await a.call('POST', `/platform/hostels/${mine.id}/properties`, { code: 'H1', name: 'History' });
+  await a.call('POST', `/platform/hostels/${neighbour.id}/properties`, {
+    code: 'N1',
+    name: 'Next',
+  });
+  await a.call('POST', `/platform/hostels/${mine.id}/activate`, { confirmName: mine.name });
+  await a.call('POST', `/platform/hostels/${mine.id}/suspend`, {
+    kind: 'COMMERCIAL',
+    reason: 'Unpaid invoice',
+    confirmName: mine.name,
+  });
+  const reset = await a.call(
+    'POST',
+    `/platform/accounts/${await userIdOf(mine.email)}/reset-access`,
+  );
+
+  const history = await a.call('GET', `/platform/hostels/${mine.id}/history`);
+  assert.equal(history.status, 200);
+  const actions = history.data.map((e: { action: string }) => e.action);
+  for (const wanted of [
+    'platform.hostel.created',
+    'platform.account.provisioned',
+    'platform.property.created',
+    'platform.hostel.activated',
+    'platform.hostel.suspended',
+    'platform.account.reset',
+  ]) {
+    assert.ok(actions.includes(wanted), `${wanted} is in the history`);
+  }
+  const text = JSON.stringify(history.body);
+  assert.ok(!text.includes(neighbour.id) && !text.includes(neighbour.name), 'no other hostel');
+  assert.ok(!text.includes('Next'), 'no other hostel property');
+  for (const secret of [mine.temporary, reset.data.temporaryPassword, neighbour.temporary]) {
+    assert.ok(!text.includes(secret), 'no temporary password in the history');
+  }
+  const allowed = new Set(['kind', 'reason', 'fields', 'role', 'revokedSessions']);
+  for (const event of history.data) {
+    for (const key of Object.keys(event.details)) assert.ok(allowed.has(key), key);
+    assert.deepEqual(Object.keys(event).sort(), [
+      'action',
+      'actor',
+      'details',
+      'id',
+      'occurredAt',
+      'targetId',
+      'targetType',
+    ]);
+  }
+  // Nothing in any audit row, anywhere, holds a temporary password.
+  const rows = (await owner.query('SELECT metadata::text AS m FROM audit_events')).rows
+    .map((r) => r.m)
+    .join('\n');
+  for (const secret of [mine.temporary, reset.data.temporaryPassword, neighbour.temporary]) {
+    assert.ok(!rows.includes(secret), 'a temporary password reached the audit log');
+  }
+  assert.equal((await a.call('GET', `/platform/hostels/${randomUUID()}/history`)).status, 404);
+  assert.equal((await a.call('GET', '/platform/hostels/not-an-id/history')).status, 404);
+});
+
+test('suspending one hostel leaves every other hostel, owner and manager working', async () => {
+  const [one, two, three] = [await newHostel(), await newHostel(), await newHostel()];
+  const a = await admin();
+  const manager = await a.call('POST', `/platform/hostels/${two.id}/managers`, {
+    name: 'Neighbour Manager',
+    email: `mgr-${randomUUID().slice(0, 8)}@hostel.test.invalid`,
+  });
+  const signedIn = await Promise.all([
+    ownerSignIn(two.email, two.temporary),
+    ownerSignIn(three.email, three.temporary),
+  ]);
+  assert.deepEqual(
+    signedIn.map((x) => x.status),
+    [200, 200],
+  );
+  assert.equal(
+    (
+      await a.call('POST', `/platform/hostels/${one.id}/suspend`, {
+        kind: 'SECURITY',
+        reason: 'Emergency test',
+        confirmName: one.name,
+      })
+    ).status,
+    204,
+  );
+  const states = await Promise.all(
+    [one, two, three].map(
+      async (h) => (await a.call('GET', `/platform/hostels/${h.id}`)).data.state,
+    ),
+  );
+  assert.deepEqual(states, ['SUSPENDED', 'ONBOARDING', 'ONBOARDING']);
+  for (const other of signedIn) assert.equal((await other.b.call('GET', '/auth/me')).status, 200);
+  const email = (await a.call('GET', `/platform/hostels/${two.id}`)).data.accounts.find(
+    (x: { role: string }) => x.role === 'PROPERTY_MANAGER',
+  ).email;
+  const mgr = await ownerSignIn(email, manager.data.temporaryPassword);
+  assert.equal(mgr.status, 200, 'the neighbour manager still signs in');
+  assert.equal(
+    (await a.call('POST', `/platform/hostels/${one.id}/reactivate`, { reason: 'Test finished' }))
+      .status,
+    204,
+  );
+  assert.equal((await a.call('GET', `/platform/hostels/${one.id}`)).data.state, 'ONBOARDING');
+});
+
+test('a manager made through the platform route does not receive owner-only actions', async () => {
+  const a = await admin();
+  const hostel = await newHostel();
+  const manager = await a.call('POST', `/platform/hostels/${hostel.id}/managers`, {
+    name: 'Scope Manager',
+    email: `scope-${randomUUID().slice(0, 8)}@hostel.test.invalid`,
+  });
+  assert.equal(manager.status, 201, manager.code);
+  const email = (await a.call('GET', `/platform/hostels/${hostel.id}`)).data.accounts.find(
+    (x: { role: string }) => x.role === 'PROPERTY_MANAGER',
+  ).email;
+  const [asManager, asOwner] = [
+    await ownerSignIn(email, manager.data.temporaryPassword),
+    await ownerSignIn(hostel.email, hostel.temporary),
+  ];
+  for (const who of [asManager, asOwner]) {
+    assert.equal(who.status, 200);
+  }
+  await clearPasswordChange(email);
+  await clearPasswordChange(hostel.email);
+  const attempt = async (who: typeof asManager, method: string, path: string) => {
+    const token = (await who.b.call('GET', '/auth/csrf')).data.csrfToken as string;
+    return who.b.call(method, path, {}, { 'X-CSRF-Token': token });
+  };
+  // Owner-only in the services: agreement wording, resident portal accounts, billing authorisation.
+  for (const [method, path, code] of [
+    ['POST', '/agreements/templates/draft', 'OWNER_ONLY'],
+    ['POST', '/resident-accounts', 'INSUFFICIENT_ROLE'],
+  ] as const) {
+    const refused = await attempt(asManager, method, path);
+    assert.deepEqual([refused.status, refused.code], [403, code], `manager ${path}`);
+    const allowed = await attempt(asOwner, method, path);
+    assert.notEqual(allowed.code, code, `owner ${path}`);
+    assert.notEqual(allowed.status, 403, `owner ${path}`);
+  }
+  // A manager can still do ordinary hostel work.
+  assert.equal((await asManager.b.call('GET', '/properties')).status, 200);
+});
+
+test('concurrent requests cannot create a duplicate hostel, account or property', async () => {
+  const a = await admin();
+  const tag = randomUUID().slice(0, 8);
+  const name = `Race Hostel ${tag}`;
+  const ok = (rows: { status: number }[]) => rows.filter((r) => r.status < 300).length;
+  const hostels = await Promise.all(
+    Array.from({ length: 6 }, () => a.call('POST', '/platform/hostels', { name })),
+  );
+  assert.equal(ok(hostels), 1, 'one hostel, however many clicks');
+  const id = hostels.find((r) => r.status < 300)!.data.id as string;
+  assert.equal(
+    Number(
+      (await owner.query('SELECT count(*) FROM organizations WHERE name = $1', [name])).rows[0]
+        .count,
+    ),
+    1,
+  );
+  const email = `race-${tag}@hostel.test.invalid`;
+  const accounts = await Promise.all(
+    Array.from({ length: 6 }, () =>
+      a.call('POST', `/platform/hostels/${id}/owners`, { name: 'Racer', email }),
+    ),
+  );
+  assert.equal(ok(accounts), 1, 'one account for one e-mail');
+  assert.equal(
+    Number(
+      (await owner.query('SELECT count(*) FROM users WHERE login_identifier = $1', [email])).rows[0]
+        .count,
+    ),
+    1,
+  );
+  const properties = await Promise.all(
+    Array.from({ length: 6 }, () =>
+      a.call('POST', `/platform/hostels/${id}/properties`, { code: 'RACE', name: 'Race' }),
+    ),
+  );
+  assert.equal(ok(properties), 1, 'one property for one code');
+  assert.equal(
+    Number(
+      (await owner.query('SELECT count(*) FROM properties WHERE organization_id = $1', [id]))
+        .rows[0].count,
+    ),
+    1,
+  );
+  const activations = await Promise.all(
+    Array.from({ length: 4 }, () =>
+      a.call('POST', `/platform/hostels/${id}/activate`, { confirmName: name }),
+    ),
+  );
+  assert.equal(ok(activations), 1, 'activated once');
+});
+
+test('temporary passwords are never logged, and a reset touches only that account', async () => {
+  const written: string[] = [];
+  const [out, err] = [
+    process.stdout.write.bind(process.stdout),
+    process.stderr.write.bind(process.stderr),
+  ];
+  const capture = (write: typeof out) =>
+    ((chunk: unknown, ...rest: unknown[]) => {
+      written.push(String(chunk));
+      return (write as (...x: unknown[]) => boolean)(chunk, ...rest);
+    }) as typeof out;
+  process.stdout.write = capture(out);
+  process.stderr.write = capture(err);
+  let secrets: string[] = [];
+  const one = await newHostel();
+  const two = await newHostel();
+  try {
+    const a = await admin();
+    const reset = await a.call(
+      'POST',
+      `/platform/accounts/${await userIdOf(one.email)}/reset-access`,
+    );
+    const manager = await a.call('POST', `/platform/hostels/${two.id}/managers`, {
+      name: 'Logged',
+      email: `log-${randomUUID().slice(0, 8)}@hostel.test.invalid`,
+    });
+    await ownerSignIn(one.email, 'wrong-password-1234');
+    secrets = [
+      one.temporary,
+      two.temporary,
+      reset.data.temporaryPassword,
+      manager.data.temporaryPassword,
+    ];
+  } finally {
+    process.stdout.write = out;
+    process.stderr.write = err;
+  }
+  const log = written.join('');
+  for (const secret of secrets)
+    assert.ok(!log.includes(secret), 'a temporary password reached the logs');
+  // The reset changed hostel one's account only: hostel two's owner still signs in with the original password.
+  assert.equal((await ownerSignIn(two.email, two.temporary)).status, 200);
+  assert.equal((await ownerSignIn(one.email, one.temporary)).status, 401);
 });

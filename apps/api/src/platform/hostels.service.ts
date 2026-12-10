@@ -15,7 +15,9 @@ import type { Prisma } from '../generated/client.js';
 import { auditRequestId } from '../observability/request-context.js';
 import {
   isUuid,
+  parseConfirmName,
   parseOwner,
+  parseProperty,
   parseProfile,
   parseReason,
   parseSuspension,
@@ -27,6 +29,31 @@ import type { PlatformContext } from './platform-access.js';
 type Tx = Prisma.TransactionClient;
 /** The current month in Asia/Kolkata: automatic invoicing restarts here. */
 const currentMonth = () => schedulerMonths(new Date(), 0)[0]!;
+
+/** The only audit details a hostel's history shows. */
+const HISTORY_FIELDS = ['kind', 'reason', 'fields', 'role', 'revokedSessions'] as const;
+
+/**
+ * Where an invitation stands: PENDING (temporary password not yet used and not expired), EXPIRED (it ran out or was used
+ * without a new password being chosen), ACCEPTED (the person chose their own password) or DISABLED.
+ */
+const invitationOf = (
+  user: {
+    status: string;
+    passwordChangeRequired: boolean;
+    temporaryPasswordExpiresAt: Date | null;
+    temporaryPasswordUsedAt: Date | null;
+  },
+  now: Date,
+): 'PENDING' | 'EXPIRED' | 'ACCEPTED' | 'DISABLED' => {
+  if (user.status !== 'ACTIVE') return 'DISABLED';
+  if (!user.passwordChangeRequired) return 'ACCEPTED';
+  return user.temporaryPasswordExpiresAt &&
+    !user.temporaryPasswordUsedAt &&
+    user.temporaryPasswordExpiresAt > now
+    ? 'PENDING'
+    : 'EXPIRED';
+};
 
 const notFound = () => new NotFoundException({ code: 'NOT_FOUND' });
 const conflict = (code: string, message: string) => new ConflictException({ code, message });
@@ -49,7 +76,7 @@ export class HostelsService {
     context: PlatformContext,
     action: string,
     organizationId: string | null,
-    target: { type: 'hostel' | 'user'; id: string },
+    target: { type: 'hostel' | 'user' | 'property'; id: string },
     extra: Prisma.InputJsonObject = {},
   ) {
     return tx.auditEvent.create({
@@ -135,9 +162,14 @@ export class HostelsService {
 
   async detail(id: string) {
     const row = await this.find(id);
-    const [counts, accounts] = await Promise.all([
+    const [counts, accounts, properties] = await Promise.all([
       this.counts([row.id]),
       this.accounts(undefined, row.id),
+      this.prisma.db.property.findMany({
+        where: { organizationId: row.id, archivedAt: null },
+        select: { id: true, code: true, name: true, createdAt: true },
+        orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+      }),
     ]);
     const tally = counts(row.id);
     const owners = accounts.filter((a) => a.role === 'OWNER' && a.access === 'ACTIVE');
@@ -158,9 +190,11 @@ export class HostelsService {
       invoicingFromMonth: row.invoicingFromMonth,
       ...tally,
       accounts,
+      properties,
       onboarding: {
         ownerAssigned: owners.length > 0,
         ownerSignedIn: owners.some((a) => a.lastLoginAt && !a.passwordChangeRequired),
+        propertyAdded: properties.length > 0,
         roomsAdded: tally.rooms > 0,
         bedsAdded: tally.beds > 0,
         activated: !row.pendingActivation,
@@ -204,10 +238,11 @@ export class HostelsService {
     };
   }
 
-  private async addOwner(
+  private async addAccount(
     tx: Tx,
     context: PlatformContext,
     organizationId: string,
+    role: 'OWNER' | 'PROPERTY_MANAGER',
     owner: { email: string; displayName: string },
     temporary: { hash: string; expiresAt: Date },
   ) {
@@ -228,12 +263,16 @@ export class HostelsService {
         throw error.code === 'P2002' ? duplicate() : error;
       });
     await tx.membership.create({
-      data: { organizationId, userId: user.id, role: 'OWNER', status: 'ACTIVE' },
+      data: { organizationId, userId: user.id, role, status: 'ACTIVE' },
     });
-    await this.audit(tx, context, 'platform.account.provisioned', organizationId, {
-      type: 'user',
-      id: user.id,
-    });
+    await this.audit(
+      tx,
+      context,
+      'platform.account.provisioned',
+      organizationId,
+      { type: 'user', id: user.id },
+      { role },
+    );
     return user.id;
   }
 
@@ -250,7 +289,9 @@ export class HostelsService {
         type: 'hostel',
         id: organization.id,
       });
-      if (owner) await this.addOwner(tx, context, organization.id, owner, temporary!);
+      if (owner) {
+        await this.addAccount(tx, context, organization.id, 'OWNER', owner, temporary!);
+      }
       return organization.id;
     });
     return {
@@ -279,8 +320,14 @@ export class HostelsService {
     });
   }
 
-  async activate(context: PlatformContext, id: string) {
+  async activate(context: PlatformContext, id: string, body: Body) {
     const row = await this.find(id);
+    if (parseConfirmName(body) !== row.name.trim()) {
+      throw new BadRequestException({
+        code: 'CONFIRMATION_MISMATCH',
+        message: 'Type the hostel name exactly to confirm.',
+      });
+    }
     await this.prisma.db.$transaction(async (tx) => {
       const owners = await tx.membership.count({
         where: {
@@ -420,6 +467,9 @@ export class HostelsService {
           row.user.temporaryPasswordExpiresAt &&
           (row.user.temporaryPasswordUsedAt || row.user.temporaryPasswordExpiresAt <= now),
       ),
+      invitation: invitationOf(row.user, now),
+      invitationExpiresAt:
+        invitationOf(row.user, now) === 'PENDING' ? row.user.temporaryPasswordExpiresAt : null,
       activeSessions: sessions.find((s) => s.userId === row.userId)?._count._all ?? 0,
       hostel: {
         id: row.organizationId,
@@ -429,15 +479,75 @@ export class HostelsService {
     }));
   }
 
-  async provisionOwner(context: PlatformContext, hostelId: string, body: Body) {
+  /** An owner or a manager of the whole hostel. The role comes from the route, never from the request body. */
+  async provisionAccount(
+    context: PlatformContext,
+    hostelId: string,
+    role: 'OWNER' | 'PROPERTY_MANAGER',
+    body: Body,
+  ) {
     const hostel = await this.find(hostelId);
     if (hostel.status !== 'ACTIVE') throw conflict('INVALID_STATE', 'This hostel is disabled.');
-    const owner = parseOwner(body);
+    const person = parseOwner(body);
     const temporary = await this.temporary();
     const userId = await this.prisma.db.$transaction((tx) =>
-      this.addOwner(tx, context, hostel.id, owner, temporary),
+      this.addAccount(tx, context, hostel.id, role, person, temporary),
     );
     return { userId, temporaryPassword: temporary.password, expiresAt: temporary.expiresAt };
+  }
+
+  /** A property with a code and a name; the owner builds floors, rooms and beds in the staff app. */
+  async createProperty(context: PlatformContext, hostelId: string, body: Body) {
+    const hostel = await this.find(hostelId);
+    if (hostel.status !== 'ACTIVE') throw conflict('INVALID_STATE', 'This hostel is disabled.');
+    const input = parseProperty(body);
+    try {
+      return await this.prisma.db.$transaction(async (tx) => {
+        const property = await tx.property.create({
+          data: { organizationId: hostel.id, ...input },
+        });
+        await this.audit(tx, context, 'platform.property.created', hostel.id, {
+          type: 'property',
+          id: property.id,
+        });
+        return { id: property.id, code: property.code, name: property.name };
+      });
+    } catch (error) {
+      if ((error as { code?: string }).code === 'P2002') {
+        throw conflict('DUPLICATE_PROPERTY', 'This hostel already has a property with that code.');
+      }
+      throw error;
+    }
+  }
+
+  /** What happened to this one hostel, newest first. Named fields only; never a password or a resident. */
+  async history(id: string, before: unknown) {
+    const row = await this.find(id);
+    const cursor = typeof before === 'string' ? new Date(before) : undefined;
+    const events = await this.prisma.db.auditEvent.findMany({
+      where: {
+        organizationId: row.id,
+        action: { startsWith: 'platform.' },
+        ...(cursor && !Number.isNaN(cursor.getTime()) ? { occurredAt: { lt: cursor } } : {}),
+      },
+      orderBy: [{ occurredAt: 'desc' }, { id: 'desc' }],
+      take: 50,
+      include: { platformAdmin: { select: { email: true } } },
+    });
+    return events.map((event) => {
+      const meta = (event.metadata ?? {}) as Record<string, unknown>;
+      return {
+        id: event.id,
+        occurredAt: event.occurredAt,
+        action: event.action,
+        actor: event.platformAdmin?.email ?? null,
+        targetType: event.targetType,
+        targetId: event.targetId,
+        details: Object.fromEntries(
+          HISTORY_FIELDS.filter((key) => key in meta).map((key) => [key, meta[key]]),
+        ),
+      };
+    });
   }
 
   /** A hostel account: a user with a membership. Platform administrators live in another table and cannot match. */

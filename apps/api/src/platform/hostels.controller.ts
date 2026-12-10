@@ -60,8 +60,8 @@ export class HostelsController {
   @Platform('sensitive')
   @Post('hostels/:id/activate')
   @HttpCode(204)
-  async activate(@Param('id') id: string, @Req() request: PlatformRequest) {
-    await this.hostels.activate(request.platform!, id);
+  async activate(@Param('id') id: string, @Body() body: Input, @Req() request: PlatformRequest) {
+    await this.hostels.activate(request.platform!, id, body);
   }
 
   @Platform('sensitive')
@@ -87,7 +87,33 @@ export class HostelsController {
     @Res({ passthrough: true }) response: HttpResponse,
   ) {
     noStore(response);
-    return { data: await this.hostels.provisionOwner(request.platform!, id, body) };
+    return { data: await this.hostels.provisionAccount(request.platform!, id, 'OWNER', body) };
+  }
+
+  /** An organization-wide manager: works across this one hostel's properties, but the staff app's owner-only actions stay owner-only. */
+  @Platform('sensitive')
+  @Post('hostels/:id/managers')
+  async manager(
+    @Param('id') id: string,
+    @Body() body: Input,
+    @Req() request: PlatformRequest,
+    @Res({ passthrough: true }) response: HttpResponse,
+  ) {
+    noStore(response);
+    const role = 'PROPERTY_MANAGER';
+    return { data: await this.hostels.provisionAccount(request.platform!, id, role, body) };
+  }
+
+  @Platform('sensitive')
+  @Post('hostels/:id/properties')
+  async property(@Param('id') id: string, @Body() body: Input, @Req() request: PlatformRequest) {
+    return { data: await this.hostels.createProperty(request.platform!, id, body) };
+  }
+
+  @Platform('active')
+  @Get('hostels/:id/history')
+  async history(@Param('id') id: string, @Query('before') before: unknown) {
+    return { data: await this.hostels.history(id, before) };
   }
 
   @Platform('active')
