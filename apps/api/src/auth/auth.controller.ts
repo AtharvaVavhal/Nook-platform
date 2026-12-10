@@ -30,6 +30,7 @@ import { CsrfService } from './csrf.service.js';
 import { SessionService } from './session.service.js';
 import { loadRuntimeConfig } from '../config.js';
 import { Public, SelfService } from '../auth/permissions.js';
+import { clientAddress } from './client-address.js';
 
 const cookieOptions = (secure: boolean) => ({
   httpOnly: true,
@@ -61,7 +62,7 @@ export class AuthController {
     } catch {
       throw new UnauthorizedException({ code: 'INVALID_CREDENTIALS' });
     }
-    const result = await this.auth.login(input.email, input.password, request.ip ?? 'unknown');
+    const result = await this.auth.login(input.email, input.password, clientAddress(request.ip));
     response.cookie(SESSION_COOKIE, result.secret, {
       ...cookieOptions(this.secureCookies()),
       maxAge: 8 * 60 * 60 * 1000,

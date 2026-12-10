@@ -11,6 +11,7 @@
     "booking.extension",
     "booking.rules",
     "checkin.rules",
+    "client-address",
     "config",
     "correction-deadline",
     "corrections.bypass",

@@ -30,6 +30,7 @@ import {
 import { HostelLookupLimitGuard } from './hostel-lookup.guard.js';
 import { ResidentAuthService } from './resident-auth.service.js';
 import type { ResidentAuthenticatedRequest } from './resident-auth.types.js';
+import { clientAddress } from '../auth/client-address.js';
 
 /** Same protections as the owner cookies (HttpOnly, SameSite=Strict, Secure in production, no Domain), different names. */
 const cookieOptions = (secure: boolean) => ({
@@ -86,7 +87,7 @@ export class ResidentAuthController {
   ) {
     const body = requireObject(request.body);
     response.setHeader('Cache-Control', 'no-store');
-    return { data: await this.auth.requestOtp(body.phone, request.ip ?? 'unknown') };
+    return { data: await this.auth.requestOtp(body.phone, clientAddress(request.ip)) };
   }
 
   @Public()
@@ -95,7 +96,7 @@ export class ResidentAuthController {
   @HttpCode(HttpStatus.OK)
   async verifyOtp(@Req() request: HttpRequest, @Res({ passthrough: true }) response: HttpResponse) {
     const body = requireObject(request.body);
-    const result = await this.auth.verifyOtp(body.phone, body.code, request.ip ?? 'unknown');
+    const result = await this.auth.verifyOtp(body.phone, body.code, clientAddress(request.ip));
     response.cookie(RESIDENT_SESSION_COOKIE, result.secret, {
       ...cookieOptions(this.secure()),
       maxAge: RESIDENT_SESSION_ABSOLUTE_MS,
