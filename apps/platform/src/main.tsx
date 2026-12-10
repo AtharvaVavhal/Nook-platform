@@ -1,5 +1,7 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
+// Geist, served from this origin (the CSP allows no font host).
+import '@fontsource-variable/geist';
 // The owner app's design system: tokens, layout, buttons, tables, forms and the account menu.
 import '../../web/src/styles.css';
 import '../../web/src/auth/auth.css';

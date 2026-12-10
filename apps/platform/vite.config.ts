@@ -10,6 +10,8 @@ export default defineConfig(({ mode }) => {
   if (warning) console.warn(`\n[nook admin] WARNING: ${warning}\n`);
   return {
     plugins: [react()],
+    // The CSP allows fonts from this origin only, so no asset may be inlined as a data: URL.
+    build: { assetsInlineLimit: 0 },
     server: {
       port: 5175,
       strictPort: true,
