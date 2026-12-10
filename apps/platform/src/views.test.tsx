@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { RecoveryCodes, SignIn } from './auth';
+import { FormError, RecoveryCodes, SignIn } from './auth';
 import { readFileSync, readdirSync } from 'node:fs';
 import { MANAGER_SCOPE, OWNER_SCOPE, PanelForm, TemporaryPassword } from './manage';
 import { HealthView, OverviewView, PropertyTable, type Health, type Overview } from './insights';
@@ -84,6 +84,25 @@ test('sign-in asks password managers for the right things and masks the password
   const html = renderToStaticMarkup(<SignIn onPassword={() => {}} />);
   assert.match(html, /type="email"[^>]*autoComplete="username"/i);
   assert.match(html, /type="password"[^>]*autoComplete="current-password"/i);
+  assert.match(html, /<button type="button"[^>]*aria-label="Show password"/);
+  assert.match(text(html), /Sign in For Nook administrators only\./);
+  assert.match(html, />Continue<\/button>/);
+  assert.match(text(html), /A product of/);
+  assert.match(html, /forge-logo-white\.svg" alt="FORGE"/);
+  assert.doesNotMatch(html, /remember/i);
+  assert.doesNotMatch(text(html), /session ended/);
+});
+
+test('an expired session says so on the sign-in screen', () => {
+  const html = renderToStaticMarkup(<SignIn expired onPassword={() => {}} />);
+  assert.match(html, /role="status"[^>]*>Your session ended\. Sign in again\./);
+});
+
+test('a rate limit is announced as a pause, other failures as errors', () => {
+  const limited = renderToStaticMarkup(<FormError error="Too many attempts." limited />);
+  assert.match(text(limited), /Sign-in paused Too many attempts\./);
+  assert.match(limited, /role="alert"/);
+  assert.doesNotMatch(renderToStaticMarkup(<FormError error="Wrong." />), /paused/);
 });
 
 test('recovery codes cannot be dismissed before the administrator says they are saved', () => {

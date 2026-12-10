@@ -1098,6 +1098,12 @@
   },
   "approvedDependencyAdditions": [
     {
+      "file": "apps/platform/package.json",
+      "name": "@fontsource-variable/geist",
+      "version": "5.3.1",
+      "ref": "docs/platform/AUTH_REDESIGN.md#scope-approval"
+    },
+    {
       "file": "apps/api/package.json",
       "name": "pdf-lib",
       "version": "1.17.1",
