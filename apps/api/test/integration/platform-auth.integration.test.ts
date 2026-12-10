@@ -1247,7 +1247,11 @@ test('V2.5a: platform responses hold only the allowed fields — no resident, co
     ].map((path) => platform.call('GET', path)),
   );
   for (const res of responses) assert.equal(res.status, 200);
-  const text = JSON.stringify(responses.map((r) => r.data));
+  // Record ids are random hex and can contain the seeded rent ('4321') by chance, so they are blanked before searching.
+  const text = JSON.stringify(responses.map((r) => r.data)).replace(
+    /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/g,
+    '<id>',
+  );
   for (const value of [
     ...tenant.privateValues,
     'Privatename',
