@@ -42,7 +42,7 @@ API (Railway), all required before resident sign-in can work:
 - `RESIDENT_WEB_ORIGIN` = `https://resident.trynook.in` (exact origin, https, no path, no trailing slash; must differ from `WEB_ORIGIN`). Absent means the portal is OFF and every resident route answers 404.
 - `RESIDENT_OTP_SECRET` = at least 32 random characters (secret). Required whenever `RESIDENT_WEB_ORIGIN` is set; the API refuses to start otherwise.
 - `RESIDENT_SMS_PROVIDER` = `disabled` until a provider is verified and approved. `mock` is refused in production. `renflair-whatsapp` is implemented with its response contract from **observed evidence (2026-11-27)**, accepting only HTTP 200 + JSON with `status === "SUCCESS"`. It is not activated; do not select it in production without the owner's explicit authorization (`RENFLAIR_WHATSAPP_ADAPTER.md` section 9).
-- `TRUST_PROXY_HOPS` already mandatory in production; per-address rate limits depend on it being correct.
+- `TRUST_PROXY_HOPS` already mandatory in production; per-address rate limits depend on it being correct. On Railway it must be `2` (measured, see `docs/platform/TRUST_PROXY_HOPS.md`); `1` makes every client share a few proxy addresses.
 
 ## 4. DNS and HTTPS (instructions only; not executed)
 
