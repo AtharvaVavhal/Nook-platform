@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, post } from './api';
+import { AuthLayout } from './layout';
 import { Card, loadMe, messageOf, PasswordForm, SecondFactor, SignIn, type Me } from './auth';
 import {
   hostelFromHash,
@@ -24,7 +25,7 @@ import { AuditPage, SettingsPage } from './pages';
 type State =
   | { at: 'loading' }
   | { at: 'unreachable'; message: string }
-  | { at: 'password' }
+  | { at: 'password'; expired?: boolean }
   | { at: 'second'; step: 'enroll' | 'verify' }
   | { at: 'in'; me: Me };
 
@@ -43,9 +44,11 @@ export function App() {
 
   if (state.at === 'loading') {
     return (
-      <div className="auth-screen" role="status">
-        <p className="auth-loading">Checking your session…</p>
-      </div>
+      <AuthLayout>
+        <p className="auth-checking" role="status">
+          Checking your session…
+        </p>
+      </AuthLayout>
     );
   }
   if (state.at === 'unreachable') {
@@ -58,7 +61,12 @@ export function App() {
     );
   }
   if (state.at === 'password') {
-    return <SignIn onPassword={(step) => setState({ at: 'second', step })} />;
+    return (
+      <SignIn
+        expired={state.expired ?? false}
+        onPassword={(step) => setState({ at: 'second', step })}
+      />
+    );
   }
   if (state.at === 'second') {
     return (
@@ -66,6 +74,7 @@ export function App() {
         step={state.step}
         onDone={refresh}
         onRestart={() => setState({ at: 'password' })}
+        onExpired={() => setState({ at: 'password', expired: true })}
       />
     );
   }
@@ -76,10 +85,24 @@ export function App() {
       </Card>
     );
   }
-  return <Shell me={state.me} onSignedOut={() => setState({ at: 'password' })} />;
+  return (
+    <Shell
+      me={state.me}
+      onSignedOut={() => setState({ at: 'password' })}
+      onExpired={() => setState({ at: 'password', expired: true })}
+    />
+  );
 }
 
-function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
+function Shell({
+  me,
+  onSignedOut,
+  onExpired,
+}: {
+  me: Me;
+  onSignedOut: () => void;
+  onExpired: () => void;
+}) {
   const management = me.management === true;
   const [hash, setHash] = useState(() => window.location.hash);
   const [menuOpen, setMenuOpen] = useState(false);
@@ -90,12 +113,12 @@ function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
       setMenuOpen(false);
       // A session that ended elsewhere sends the administrator back to sign-in on the next navigation.
       loadMe().catch((failure: unknown) => {
-        if (failure instanceof ApiError && failure.status === 401) onSignedOut();
+        if (failure instanceof ApiError && failure.status === 401) onExpired();
       });
     };
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
-  }, [onSignedOut]);
+  }, [onExpired]);
   const section = sectionFromHash(hash, management);
 
   const base = import.meta.env?.BASE_URL ?? '/';
