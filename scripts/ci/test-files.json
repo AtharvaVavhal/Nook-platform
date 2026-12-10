@@ -42,6 +42,7 @@
     "pg-tls-proxy",
     "photo-backup",
     "photo.processor",
+    "platform-v25a",
     "profile.rules",
     "release-packaging",
     "resident-auth.rules",

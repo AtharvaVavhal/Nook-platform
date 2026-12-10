@@ -149,3 +149,12 @@ export const Platform = (stage: PlatformStage, duringPasswordChange = false) =>
     stage,
     duringPasswordChange,
   } satisfies RouteAccess);
+
+export const PLATFORM_MANAGEMENT_KEY = 'nook:platform-management';
+
+/**
+ * Marks a platform route (or a whole platform controller) as customer management: it creates or changes organizations, owners
+ * or staff accounts, or reads staff accounts. AccessGuard answers 404 for it unless PLATFORM_MANAGEMENT_ENABLED=true, before
+ * any session is looked at.
+ */
+export const PlatformManagement = () => SetMetadata(PLATFORM_MANAGEMENT_KEY, true);

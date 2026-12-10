@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- untyped script modules */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -79,4 +79,56 @@ test('release packaging adds the verified Dockerfile for the commit and uploads 
   assert.throws(() => release.readSettings(join(directory, 'absent.json')), /Missing release/);
   assert.throws(() => release.packageRelease('api', 'main', directory), /40-character/);
   assert.throws(() => release.packageRelease('database', sha, directory), /Unknown target/);
+});
+
+test('the Super Admin app is a release target: built static, its own Vercel project, headers kept, nothing uploaded', async () => {
+  const release: any = await import(releasePath);
+  assert.deepEqual(release.TARGETS.platform, {
+    vercel: 'nook-platform',
+    workspace: '@nook/platform',
+    app: 'apps/platform',
+  });
+  // It must never share a project with the staff or resident apps.
+  const projects = Object.values(release.TARGETS).map((t: any) => t.vercel ?? t.railway);
+  assert.equal(new Set(projects).size, projects.length);
+  assert.ok(!projects.includes('abc-superadmin'));
+  const sha = execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+  const settings = {
+    vercelOrgId: 'synthetic-org',
+    vercelScope: 'synthetic-scope',
+    vercelProjectIds: { platform: 'synthetic-platform-project' },
+  };
+  // Without a project id for it, nothing is packaged.
+  assert.throws(
+    () => release.packageRelease('platform', sha, tmpdir(), { ...settings, vercelProjectIds: {} }),
+    /vercelProjectIds\.platform/,
+  );
+  const directory = mkdtempSync(join(tmpdir(), 'nook-release-platform-'));
+  try {
+    const packaged = release.packageRelease('platform', sha, directory, settings);
+    assert.ok(existsSync(join(packaged.directory, 'index.html')));
+    const link = JSON.parse(readFileSync(join(packaged.directory, '.vercel/project.json'), 'utf8'));
+    assert.deepEqual(link, {
+      projectId: 'synthetic-platform-project',
+      orgId: 'synthetic-org',
+      projectName: 'nook-platform',
+    });
+    const config = JSON.parse(readFileSync(join(packaged.directory, 'vercel.json'), 'utf8'));
+    assert.equal(config.version, 2);
+    for (const build of ['build', 'buildCommand', 'installCommand', 'outputDirectory'])
+      assert.equal(config[build], undefined, build);
+    assert.deepEqual(packaged.command[1].slice(0, 3), ['deploy', '--prod', '--yes']);
+    // The security headers travel with the upload: losing them would silently drop the CSP.
+    const headers = Object.fromEntries(
+      config.headers[0].headers.map((h: { key: string; value: string }) => [h.key, h.value]),
+    );
+    assert.match(headers['Content-Security-Policy'], /frame-ancestors 'none'/);
+    assert.match(headers['Content-Security-Policy'], /connect-src https:\/\/api\.trynook\.in(;|$)/);
+    // The production API address is baked in.
+    const assets = join(packaged.directory, 'assets');
+    const script = readdirSync(assets).find((file) => file.endsWith('.js'))!;
+    assert.ok(readFileSync(join(assets, script), 'utf8').includes('https://api.trynook.in/api/v1'));
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

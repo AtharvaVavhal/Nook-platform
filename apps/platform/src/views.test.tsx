@@ -3,13 +3,80 @@ import test from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RecoveryCodes, SignIn } from './auth';
 import { PanelForm, TemporaryPassword } from './manage';
-import { NotBuilt } from './pages';
+import { HealthView, OverviewView, PropertyTable, type Health, type Overview } from './insights';
 
-test('unfinished sections say so and show no figures', () => {
-  const html = renderToStaticMarkup(<NotBuilt title="Hostels" phase={2} items={['Create']} />);
-  assert.match(html, /NOT BUILT YET · PHASE 2/);
-  assert.doesNotMatch(html.replace(/<[^>]+>/g, ' ').replace('PHASE 2', ''), /\d/);
-  assert.doesNotMatch(html, /<table|<button|<input/);
+const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+const overview: Overview = {
+  asOf: '2026-12-10T10:00:00.000Z',
+  organizations: { total: 3, active: 2, onboarding: 1, suspended: 0, disabled: 0 },
+  properties: 5,
+  rooms: 41,
+  bedCapacity: 131,
+  occupiedBeds: 49,
+  vacantBeds: 80,
+  outOfServiceBeds: 2,
+  occupancyPercent: 37.4,
+  activeResidents: 49,
+  recentOrganizations: [
+    {
+      id: 'a',
+      name: 'Sample Hostel',
+      state: 'ACTIVE',
+      createdAt: '2026-12-01T00:00:00Z',
+      propertyCount: 2,
+    },
+  ],
+  revenue: { status: 'NOT_CONFIGURED' },
+  subscriptions: { status: 'NOT_CONFIGURED' },
+};
+
+test('the overview shows real counts, and revenue as not configured — never a number or currency', () => {
+  const html = renderToStaticMarkup(<OverviewView o={overview} />);
+  const words = text(html);
+  assert.match(words, /Organizations 3/);
+  assert.match(words, /Bed capacity 131/);
+  assert.match(words, /Occupancy rate 37\.4%/);
+  assert.match(words, /Active residents 49/);
+  assert.match(words, /Revenue and subscriptions Not configured/);
+  assert.doesNotMatch(words, /₹|Rs\.?|INR|\$/);
+  assert.match(html, /href="#\/organizations\/a"/);
+});
+
+test('the pages never use inline styles, which the admin Content-Security-Policy refuses', () => {
+  const health: Health = {
+    checkedAt: '2026-12-10T10:00:00.000Z',
+    api: { status: 'ok', environment: 'production', version: 'ae3048c', uptimeSeconds: 7300 },
+    database: { status: 'ok', latencyMs: 4 },
+    platform: { management: false },
+    backups: { status: 'NOT_MONITORED' },
+  };
+  const rows = [
+    {
+      id: 'p',
+      name: 'Main',
+      code: 'M1',
+      createdAt: '2026-12-01T00:00:00Z',
+      rooms: 2,
+      bedCapacity: 8,
+      occupiedBeds: 4,
+      vacantBeds: 4,
+      outOfServiceBeds: 0,
+      occupancyPercent: 50,
+      organization: { id: 'o', name: 'Org' },
+    },
+  ];
+  for (const html of [
+    renderToStaticMarkup(<OverviewView o={overview} />),
+    renderToStaticMarkup(<HealthView h={health} onRefresh={() => {}} />),
+    renderToStaticMarkup(<PropertyTable rows={rows} />),
+  ]) {
+    assert.doesNotMatch(html, /\sstyle=/);
+  }
+  const words = text(renderToStaticMarkup(<HealthView h={health} onRefresh={() => {}} />));
+  assert.match(words, /Customer management Off/);
+  assert.match(words, /Backups Not monitored here/);
+  assert.match(words, /version ae3048c/);
 });
 
 test('sign-in asks password managers for the right things and masks the password', () => {

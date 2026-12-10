@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Packages one Nook service from a commit on main exactly as the verified releases did. Dry run unless --confirm.
-//   node scripts/ops/release.mjs <api|migrate|photo-backup|staff|resident> <sha> [--confirm]
+//   node scripts/ops/release.mjs <api|migrate|photo-backup|staff|resident|platform> <sha> [--confirm]
 import { execFileSync, spawnSync } from 'node:child_process';
 import {
   cpSync,
@@ -25,8 +25,10 @@ export const TARGETS = {
   api: { railway: 'nook-api' },
   migrate: { railway: 'nook-migrate' },
   'photo-backup': { railway: 'nook-photo-backup' },
-  staff: { vercel: 'nook-staff' },
+  staff: { vercel: 'nook-staff', workspace: '@nook/web', app: 'apps/web' },
   resident: { vercel: 'nook-resident' },
+  // The Super Admin console. Needs its own Vercel project (nook-platform) and vercelProjectIds.platform in the release settings.
+  platform: { vercel: 'nook-platform', workspace: '@nook/platform', app: 'apps/platform' },
 };
 
 /** Hosting account identifiers are kept outside this public repository. */
@@ -114,7 +116,7 @@ export function packageRelease(target, sha, directory, settings) {
     return { directory: source, command };
   }
 
-  // The staff portal is built here and uploaded as static files.
+  // The staff and Super Admin apps are built here and uploaded as static files.
   if (
     readFileSync(join(source, 'package-lock.json'), 'utf8') !==
     readFileSync(join(REPO, 'package-lock.json'), 'utf8')
@@ -123,14 +125,14 @@ export function packageRelease(target, sha, directory, settings) {
       'This checkout has different dependencies from the commit; check it out and run npm ci',
     );
   symlinkSync(join(REPO, 'node_modules'), join(source, 'node_modules'));
-  run('npm', ['run', 'build', '--workspace', '@nook/web'], {
+  run('npm', ['run', 'build', '--workspace', spec.workspace], {
     cwd: source,
     env: { ...process.env, VITE_API_BASE: API_BASE },
     stdio: 'pipe',
   });
   const output = join(directory, 'static');
-  cpSync(join(source, 'apps/web/dist'), output, { recursive: true });
-  const config = JSON.parse(readFileSync(join(source, 'apps/web/vercel.json'), 'utf8'));
+  cpSync(join(source, spec.app, 'dist'), output, { recursive: true });
+  const config = JSON.parse(readFileSync(join(source, spec.app, 'vercel.json'), 'utf8'));
   for (const key of [
     '$schema',
     'framework',

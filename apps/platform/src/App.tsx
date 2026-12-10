@@ -1,9 +1,23 @@
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, post } from './api';
 import { Card, loadMe, messageOf, PasswordForm, SecondFactor, SignIn, type Me } from './auth';
-import { hostelFromHash, needsSignIn, SECTIONS, sectionFromHash, type Section } from './logic';
+import {
+  hostelFromHash,
+  navGroups,
+  needsSignIn,
+  organizationFromHash,
+  sectionFromHash,
+  type Section,
+} from './logic';
+import {
+  HealthPage,
+  OrganizationPage,
+  OrganizationsPage,
+  OverviewPage,
+  PropertiesPage,
+} from './insights';
 import { AccountsPage, HostelPage, HostelsPage } from './manage';
-import { AuditPage, Heading, NotBuilt, SettingsPage } from './pages';
+import { AuditPage, SettingsPage } from './pages';
 
 type State =
   | { at: 'loading' }
@@ -64,14 +78,13 @@ export function App() {
 }
 
 function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
-  const [section, setSection] = useState<Section>(() => sectionFromHash(window.location.hash));
-  const [hostelId, setHostelId] = useState(() => hostelFromHash(window.location.hash));
+  const management = me.management === true;
+  const [hash, setHash] = useState(() => window.location.hash);
   const [menuOpen, setMenuOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useEffect(() => {
     const change = () => {
-      setSection(sectionFromHash(window.location.hash));
-      setHostelId(hostelFromHash(window.location.hash));
+      setHash(window.location.hash);
       setMenuOpen(false);
       // A session that ended elsewhere sends the administrator back to sign-in on the next navigation.
       loadMe().catch((failure: unknown) => {
@@ -81,6 +94,7 @@ function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
     window.addEventListener('hashchange', change);
     return () => window.removeEventListener('hashchange', change);
   }, [onSignedOut]);
+  const section = sectionFromHash(hash, management);
 
   const base = import.meta.env?.BASE_URL ?? '/';
   return (
@@ -101,19 +115,40 @@ function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
           Menu
         </button>
         <div className={`workspace-navigation${menuOpen ? ' is-open' : ''}`}>
-          <p className="sidebar-label">PLATFORM ADMIN</p>
-          <nav aria-label="Sections">
-            {SECTIONS.map(([id, label]) => (
-              <a
-                key={id}
-                className="nav-item"
-                href={`#/${id}`}
-                aria-current={section === id ? 'page' : undefined}
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
+          {navGroups(management).map(([group, items]) => (
+            <div key={group}>
+              <p className="sidebar-label">{group}</p>
+              <nav aria-label={group}>
+                {items.map(([id, label]) => (
+                  <a
+                    key={id}
+                    className="nav-item"
+                    href={`#/${id}`}
+                    aria-current={section === id ? 'page' : undefined}
+                  >
+                    {label}
+                  </a>
+                ))}
+                {group === 'ACCOUNT' ? (
+                  <button
+                    type="button"
+                    className="nav-item sidebar-signout"
+                    onClick={() =>
+                      void post('/auth/logout')
+                        .then(onSignedOut)
+                        .catch((failure: unknown) => setError(messageOf(failure)))
+                    }
+                  >
+                    Sign out
+                  </button>
+                ) : null}
+              </nav>
+            </div>
+          ))}
+        </div>
+        <div className="sidebar-credit">
+          <img src={`${base}brand/forge-horizontal-white-on-ink.svg`} alt="FORGE" />
+          <span>Operated by FORGE</span>
         </div>
       </aside>
       <main className="main-content" id="content">
@@ -124,17 +159,6 @@ function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
               <strong>{me.displayName}</strong>
               <small>{me.email}</small>
             </span>
-            <button
-              type="button"
-              className="user-menu-signout"
-              onClick={() =>
-                void post('/auth/logout')
-                  .then(onSignedOut)
-                  .catch((failure: unknown) => setError(messageOf(failure)))
-              }
-            >
-              Sign out
-            </button>
           </div>
         </div>
         {error ? (
@@ -142,49 +166,35 @@ function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
             {error}
           </p>
         ) : null}
-        <Page section={section} hostelId={hostelId} />
+        <Page section={section} hash={hash} />
       </main>
     </div>
   );
 }
 
-function Page({ section, hostelId }: { section: Section; hostelId: string | null }) {
+function Page({ section, hash }: { section: Section; hash: string }) {
+  const organizationId = organizationFromHash(hash);
+  const hostelId = hostelFromHash(hash);
   switch (section) {
     case 'overview':
-      return (
-        <>
-          <Heading
-            title="Overview"
-            text="You are signed in with two-step verification. Platform figures arrive with a later phase."
-          />
-          <NotBuiltBody />
-        </>
+      return <OverviewPage />;
+    case 'organizations':
+      return organizationId ? (
+        <OrganizationPage key={organizationId} id={organizationId} />
+      ) : (
+        <OrganizationsPage />
       );
+    case 'properties':
+      return <PropertiesPage />;
+    case 'health':
+      return <HealthPage />;
     case 'hostels':
       return hostelId ? <HostelPage key={hostelId} id={hostelId} /> : <HostelsPage />;
     case 'accounts':
       return <AccountsPage />;
-    case 'subscriptions':
-      return (
-        <NotBuilt
-          title="Subscriptions"
-          phase={3}
-          items={['Price per bed and billed beds', 'Pilot or trial status', 'Renewal and payment']}
-        />
-      );
     case 'audit':
       return <AuditPage />;
     case 'settings':
       return <SettingsPage />;
   }
-}
-
-function NotBuiltBody() {
-  return (
-    <div className="empty-state">
-      <p className="environment-badge">NOT BUILT YET · PHASE 3</p>
-      <h2>No platform figures yet</h2>
-      <p>Totals will appear here. Hostel counts are on the Hostels page.</p>
-    </div>
-  );
 }

@@ -1,24 +1,68 @@
 import { ApiError } from './api';
 
-export const SECTIONS = [
-  ['overview', 'Overview'],
-  ['hostels', 'Hostels'],
-  ['accounts', 'Accounts'],
-  ['subscriptions', 'Subscriptions'],
-  ['audit', 'Audit Logs'],
-  ['settings', 'Settings'],
-] as const;
-export type Section = (typeof SECTIONS)[number][0];
+/** Everything a signed-in administrator can open. Only sections that exist appear; nothing is a placeholder. */
+export type Section =
+  | 'overview'
+  | 'organizations'
+  | 'properties'
+  | 'health'
+  | 'audit'
+  | 'settings'
+  | 'hostels'
+  | 'accounts';
 
-/** Anything unknown is the Overview. */
-export const sectionFromHash = (hash: string): Section =>
-  hostelFromHash(hash)
-    ? 'hostels'
-    : (SECTIONS.find(([id]) => `#/${id}` === hash)?.[0] ?? 'overview');
+type Group = readonly [string, readonly (readonly [Section, string])[]];
 
-/** `#/hostels/<id>` opens one hostel. */
+const PLATFORM: Group = [
+  'PLATFORM',
+  [
+    ['overview', 'Overview'],
+    ['organizations', 'Organizations'],
+    ['properties', 'Properties'],
+  ],
+];
+/** Customer management (V2.5b). Offered only while the API has it switched on. */
+const MANAGEMENT: Group = [
+  'MANAGEMENT',
+  [
+    ['hostels', 'Hostels'],
+    ['accounts', 'Accounts'],
+  ],
+];
+const OPERATIONS: Group = [
+  'OPERATIONS',
+  [
+    ['health', 'System health'],
+    ['audit', 'Audit logs'],
+  ],
+];
+const ACCOUNT: Group = ['ACCOUNT', [['settings', 'Settings']]];
+
+export const navGroups = (management: boolean): readonly Group[] =>
+  management ? [PLATFORM, MANAGEMENT, OPERATIONS, ACCOUNT] : [PLATFORM, OPERATIONS, ACCOUNT];
+
+/** Anything unknown, and any management section while management is off, is the Overview. */
+export function sectionFromHash(hash: string, management = false): Section {
+  if (organizationFromHash(hash)) return 'organizations';
+  if (management && hostelFromHash(hash)) return 'hostels';
+  const found = navGroups(management)
+    .flatMap(([, items]) => items)
+    .find(([id]) => hash === `#/${id}`);
+  return found ? found[0] : 'overview';
+}
+
+const UUID = '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})';
+
+/** `#/hostels/<id>` opens one hostel (management only). */
 export const hostelFromHash = (hash: string): string | null =>
-  /^#\/hostels\/([0-9a-f-]{36})$/i.exec(hash)?.[1] ?? null;
+  new RegExp(`^#/hostels/${UUID}$`, 'i').exec(hash)?.[1] ?? null;
+
+/** `#/organizations/<id>` opens one organization. */
+export const organizationFromHash = (hash: string): string | null =>
+  new RegExp(`^#/organizations/${UUID}$`, 'i').exec(hash)?.[1] ?? null;
+
+/** Whole numbers the way Indian readers expect them: 1,23,456. */
+export const count = (n: number) => n.toLocaleString('en-IN');
 
 export const STATE_LABELS = {
   ONBOARDING: 'Onboarding',

@@ -29,20 +29,23 @@ import { PlatformService } from './platform.service.js';
 type Input = Record<string, unknown> | undefined;
 type Client = PlatformRequest & { ip?: string };
 
-/** Host-only, never readable by script, never sent cross-site, and only sent to platform routes. */
-const cookie = (maxAge: number) => ({
+/** Host-only, never readable by script, never sent cross-site, and only sent to platform routes. Secure in production. */
+export const platformCookieOptions = (maxAge: number, config = loadRuntimeConfig()) => ({
   httpOnly: true,
-  secure: loadRuntimeConfig().secureCookies,
+  secure: config.secureCookies,
   sameSite: 'strict' as const,
   path: '/api/v1/platform',
   maxAge,
 });
+const cookie = (maxAge: number) => platformCookieOptions(maxAge);
 
 const publicContext = (c: PlatformContext) => ({
   email: c.email,
   displayName: c.displayName,
   mfaVerified: c.mfaVerifiedAt !== null,
   passwordChangeRequired: c.passwordChangeRequired,
+  /** Lets the app show customer-management sections only when the API will answer them. */
+  management: loadRuntimeConfig().platformManagementEnabled === true,
 });
 
 @Controller('platform')

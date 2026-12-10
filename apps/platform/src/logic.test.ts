@@ -4,23 +4,55 @@ import { ApiError } from './api';
 import {
   needsSignIn,
   accessNote,
+  count,
   hostelFromHash,
+  navGroups,
+  organizationFromHash,
   sectionFromHash,
-  SECTIONS,
   withStepUp,
 } from './logic';
 
 const refused = (status: number, code: string) => new ApiError(status, code, code);
 
-test('the six sections, in order; anything else is the Overview', () => {
-  assert.deepEqual(
-    SECTIONS.map(([, label]) => label),
-    ['Overview', 'Hostels', 'Accounts', 'Subscriptions', 'Audit Logs', 'Settings'],
-  );
+const labels = (management: boolean) =>
+  navGroups(management).map(([group, items]) => [group, items.map(([, label]) => label)]);
+
+test('only built sections are offered, in groups; nothing is a placeholder', () => {
+  assert.deepEqual(labels(false), [
+    ['PLATFORM', ['Overview', 'Organizations', 'Properties']],
+    ['OPERATIONS', ['System health', 'Audit logs']],
+    ['ACCOUNT', ['Settings']],
+  ]);
+  // Customer management appears only while the API has it switched on.
+  assert.deepEqual(labels(true)[1], ['MANAGEMENT', ['Hostels', 'Accounts']]);
+  const everything = JSON.stringify([labels(false), labels(true)]);
+  for (const unbuilt of ['Subscriptions', 'Modules', 'Billing', 'Revenue']) {
+    assert.ok(!everything.includes(unbuilt), unbuilt);
+  }
+});
+
+test('routing: anything unknown is the Overview; management pages need management', () => {
   assert.equal(sectionFromHash('#/audit'), 'audit');
-  for (const hash of ['', '#/', '#/nope', '#audit', '#/audit/extra']) {
+  assert.equal(sectionFromHash('#/health'), 'health');
+  assert.equal(sectionFromHash('#/properties'), 'properties');
+  for (const hash of ['', '#/', '#/nope', '#audit', '#/audit/extra', '#/subscriptions']) {
     assert.equal(sectionFromHash(hash), 'overview', hash);
   }
+  const id = '0f3c9a52-1b7e-4f2a-9c11-5d6e7f8a9b0c';
+  assert.equal(sectionFromHash(`#/organizations/${id}`), 'organizations');
+  assert.equal(organizationFromHash(`#/organizations/${id}`), id);
+  assert.equal(organizationFromHash('#/organizations/not-an-id'), null);
+  assert.equal(sectionFromHash('#/hostels'), 'overview');
+  assert.equal(sectionFromHash('#/accounts'), 'overview');
+  assert.equal(sectionFromHash(`#/hostels/${id}`), 'overview');
+  assert.equal(sectionFromHash('#/hostels', true), 'hostels');
+  assert.equal(sectionFromHash('#/accounts', true), 'accounts');
+  assert.equal(sectionFromHash(`#/hostels/${id}`, true), 'hostels');
+});
+
+test('numbers use Indian digit grouping', () => {
+  assert.equal(count(0), '0');
+  assert.equal(count(1234567), '12,34,567');
 });
 
 test('only a refused session shows the sign-in screen', () => {
@@ -63,7 +95,7 @@ test('step-up: confirms and retries once, only when the API asks, only with a co
 
 test('hostel links resolve and an account shows its most restrictive state first', () => {
   const id = '11111111-2222-3333-4444-555555555555';
-  assert.equal(sectionFromHash(`#/hostels/${id}`), 'hostels');
+  assert.equal(sectionFromHash(`#/hostels/${id}`, true), 'hostels');
   assert.equal(hostelFromHash(`#/hostels/${id}`), id);
   assert.equal(hostelFromHash('#/hostels/../accounts'), null);
   const base = {
