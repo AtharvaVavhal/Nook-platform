@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { ApiError } from './api';
 import {
+  actionLabel,
+  firstOpenStep,
   needsSignIn,
+  propertyInput,
+  setupFromHash,
   accessNote,
   count,
   hostelFromHash,
@@ -111,4 +115,36 @@ test('hostel links resolve and an account shows its most restrictive state first
     accessNote({ ...base, passwordChangeRequired: true, temporaryPasswordExpired: true }),
     'Temporary password used or expired',
   );
+});
+
+test('the wizard has its own addresses, closed while management is off, and resumes where it stopped', () => {
+  const id = '0f3c9a52-1b7e-4f2a-9c11-5d6e7f8a9b0c';
+  assert.equal(setupFromHash('#/hostels/new'), 'new');
+  assert.equal(setupFromHash(`#/hostels/${id}/setup`), id);
+  for (const hash of [
+    '#/hostels',
+    `#/hostels/${id}`,
+    '#/hostels/x/setup',
+    `#/hostels/${id}/setup/x`,
+  ]) {
+    assert.equal(setupFromHash(hash), null, hash);
+  }
+  assert.equal(sectionFromHash('#/hostels/new'), 'overview');
+  assert.equal(sectionFromHash(`#/hostels/${id}/setup`), 'overview');
+  assert.equal(sectionFromHash('#/hostels/new', true), 'hostels');
+  assert.equal(sectionFromHash(`#/hostels/${id}/setup`, true), 'hostels');
+  // The first unfinished step: people, then property, then review.
+  assert.equal(firstOpenStep({ ownerAssigned: false, propertyAdded: false }), 2);
+  assert.equal(firstOpenStep({ ownerAssigned: true, propertyAdded: false }), 3);
+  assert.equal(firstOpenStep({ ownerAssigned: true, propertyAdded: true }), 4);
+  assert.deepEqual(propertyInput({ code: 'A1', propertyName: 'Main' }), {
+    code: 'A1',
+    name: 'Main',
+  });
+});
+
+test('history actions read as plain words, and an unknown one is still readable', () => {
+  assert.equal(actionLabel('platform.hostel.suspended'), 'Suspended');
+  assert.equal(actionLabel('platform.property.created'), 'Property added');
+  assert.equal(actionLabel('platform.something.new'), 'something new');
 });

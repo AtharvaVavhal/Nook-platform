@@ -233,3 +233,56 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Setup wizard and suspended banner. */
+.admin-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0 0 20px;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+.admin-steps li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.admin-steps li[aria-current='step'] {
+  color: var(--color-brand-accent);
+  font-weight: 700;
+}
+.admin-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+}
+.admin-step-done {
+  color: var(--color-success-text);
+}
+.admin-banner-suspended {
+  margin: 12px 0;
+  padding: 12px 14px;
+  border: 1px solid var(--color-danger-solid);
+  border-left-width: 6px;
+  border-radius: 6px;
+  background: var(--color-danger-tint);
+  color: var(--color-danger-text);
+  font-size: 14px;
+}
+a.primary-button,
+a.outline-button {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+}
+.admin-wizard-nav {
+  margin-top: 20px;
+}

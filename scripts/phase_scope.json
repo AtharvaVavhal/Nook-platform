@@ -29,7 +29,10 @@
     "docs/nook-phase-3/PHASE_3_SCOPE_REGISTER.md",
     "docs/phase-4/IMPLEMENTATION_AUTHORIZATION.md"
   ],
-  "scopeDocPhrases": ["real resident data", "production deployment"],
+  "scopeDocPhrases": [
+    "real resident data",
+    "production deployment"
+  ],
   "slices": {
     "2.2": {
       "status": "approved",
@@ -112,9 +115,16 @@
       "date": "2026-11-01",
       "ref": "docs/nook-phase-3/PHASE_3_SCOPE_REGISTER.md#slice-31-resident-management",
       "description": "Resident model and organization-scoped CRUD (commit c7118b5). Recorded retroactively.",
-      "models": ["Resident"],
-      "enums": ["ResidentStatus", "DocumentVerificationStatus"],
-      "tables": ["residents"],
+      "models": [
+        "Resident"
+      ],
+      "enums": [
+        "ResidentStatus",
+        "DocumentVerificationStatus"
+      ],
+      "tables": [
+        "residents"
+      ],
       "functions": [],
       "extensions": [],
       "routes": [
@@ -127,7 +137,10 @@
         "POST /api/v1/residents",
         "PUT /api/v1/residents/:id"
       ],
-      "allowsVocabulary": ["resident", "document"]
+      "allowsVocabulary": [
+        "resident",
+        "document"
+      ]
     },
     "3.2": {
       "status": "approved",
@@ -135,9 +148,18 @@
       "date": "2026-11-01",
       "ref": "docs/nook-phase-3/PHASE_3_SCOPE_REGISTER.md#slice-32-enquiry-and-lead-management",
       "description": "Enquiry and follow-up models, CRUD and conversion (commits 40c2b36 and the archive follow-up). Recorded retroactively.",
-      "models": ["Enquiry", "EnquiryFollowUp"],
-      "enums": ["EnquiryStatus", "EnquirySource"],
-      "tables": ["enquiries", "enquiry_follow_ups"],
+      "models": [
+        "Enquiry",
+        "EnquiryFollowUp"
+      ],
+      "enums": [
+        "EnquiryStatus",
+        "EnquirySource"
+      ],
+      "tables": [
+        "enquiries",
+        "enquiry_follow_ups"
+      ],
       "functions": [],
       "extensions": [],
       "routes": [
@@ -152,7 +174,11 @@
         "POST /api/v1/enquiries/:id/follow-ups",
         "PUT /api/v1/enquiries/:id"
       ],
-      "allowsVocabulary": ["enquiry", "stay", "resident"]
+      "allowsVocabulary": [
+        "enquiry",
+        "stay",
+        "resident"
+      ]
     },
     "3.3": {
       "status": "approved",
@@ -160,9 +186,16 @@
       "date": "2026-11-01",
       "ref": "docs/nook-phase-3/PHASE_3_SCOPE_REGISTER.md#slice-33-booking-and-reservation-management",
       "description": "Booking model, bed availability and CRUD (commit c01bb93). Recorded retroactively.",
-      "models": ["Booking"],
-      "enums": ["BookingStatus", "PaymentStatus"],
-      "tables": ["bookings"],
+      "models": [
+        "Booking"
+      ],
+      "enums": [
+        "BookingStatus",
+        "PaymentStatus"
+      ],
+      "tables": [
+        "bookings"
+      ],
       "functions": [],
       "extensions": [],
       "routes": [
@@ -174,7 +207,11 @@
         "POST /api/v1/bookings/:id/extend",
         "PUT /api/v1/bookings/:id"
       ],
-      "allowsVocabulary": ["booking", "price", "payment"]
+      "allowsVocabulary": [
+        "booking",
+        "price",
+        "payment"
+      ]
     },
     "3.4": {
       "status": "approved",
@@ -182,9 +219,15 @@
       "date": "2026-11-01",
       "ref": "docs/nook-phase-3/PHASE_3_SCOPE_REGISTER.md#slice-34-admission-and-bed-allocation",
       "description": "Admission model and CRUD (commit 7238b78). Recorded retroactively.",
-      "models": ["Admission"],
-      "enums": ["AdmissionStatus"],
-      "tables": ["admissions"],
+      "models": [
+        "Admission"
+      ],
+      "enums": [
+        "AdmissionStatus"
+      ],
+      "tables": [
+        "admissions"
+      ],
       "functions": [],
       "extensions": [],
       "routes": [
@@ -201,9 +244,17 @@
       "date": "2026-11-01",
       "ref": "docs/nook-phase-3/PHASE_3_SCOPE_REGISTER.md#slice-35-check-in-and-check-out-management",
       "description": "CheckIn and CheckOut models and CRUD (commit 7edcf70). Recorded retroactively.",
-      "models": ["CheckIn", "CheckOut"],
-      "enums": ["CheckInStatus"],
-      "tables": ["check_ins", "check_outs"],
+      "models": [
+        "CheckIn",
+        "CheckOut"
+      ],
+      "enums": [
+        "CheckInStatus"
+      ],
+      "tables": [
+        "check_ins",
+        "check_outs"
+      ],
       "functions": [],
       "extensions": [],
       "routes": [
@@ -229,7 +280,10 @@
         "InvoiceAdjustment",
         "LoginThrottle"
       ],
-      "enums": ["InvoiceStatus", "PaymentMethod"],
+      "enums": [
+        "InvoiceStatus",
+        "PaymentMethod"
+      ],
       "tables": [
         "invoices",
         "payments",
@@ -267,8 +321,15 @@
         "POST /api/v1/finance/payments/:id/reverse",
         "POST /api/v1/auth/password"
       ],
-      "allowsVocabulary": ["amount", "invoice", "payment", "receipt"],
-      "allowsTypes": ["Decimal"]
+      "allowsVocabulary": [
+        "amount",
+        "invoice",
+        "payment",
+        "receipt"
+      ],
+      "allowsTypes": [
+        "Decimal"
+      ]
     },
     "3.7": {
       "status": "approved",
@@ -276,13 +337,24 @@
       "date": "2026-11-02",
       "ref": "docs/nook-phase-3/PHASE_3_SCOPE_REGISTER.md#slice-37-finance-ledger-integrity",
       "description": "Payment receipt snapshots, the append-only invoice void record, and issued-invoice trigger hardening (Task 4F.2). Approved in session on 2026-11-02 from the 4F.2 migration design.",
-      "models": ["InvoiceVoid"],
+      "models": [
+        "InvoiceVoid"
+      ],
       "enums": [],
-      "tables": ["invoice_voids"],
-      "functions": ["finance_snapshot_payment", "finance_check_void"],
+      "tables": [
+        "invoice_voids"
+      ],
+      "functions": [
+        "finance_snapshot_payment",
+        "finance_check_void"
+      ],
       "extensions": [],
-      "routes": ["POST /api/v1/finance/invoices/:id/void"],
-      "allowsVocabulary": ["balance"]
+      "routes": [
+        "POST /api/v1/finance/invoices/:id/void"
+      ],
+      "allowsVocabulary": [
+        "balance"
+      ]
     },
     "3.8": {
       "status": "approved",
@@ -309,7 +381,9 @@
       "tables": [],
       "functions": [],
       "extensions": [],
-      "routes": ["POST /api/v1/properties/:propertyId/rooms/bulk"]
+      "routes": [
+        "POST /api/v1/properties/:propertyId/rooms/bulk"
+      ]
     },
     "3.10": {
       "status": "approved",
@@ -322,7 +396,9 @@
       "tables": [],
       "functions": [],
       "extensions": [],
-      "routes": ["GET /api/v1/properties/:propertyId/dashboard"]
+      "routes": [
+        "GET /api/v1/properties/:propertyId/dashboard"
+      ]
     },
     "4.1": {
       "status": "approved",
@@ -330,7 +406,11 @@
       "date": "2026-11-09",
       "ref": "docs/phase-4/IMPLEMENTATION_AUTHORIZATION.md#current-mission-authorization",
       "description": "Implementation/test scope only; not acceptance or financial-application authorization. Existing resident history and gated corrections.",
-      "models": ["CorrectionProposal", "CorrectionCommandReceipt", "CorrectionFinanceLink"],
+      "models": [
+        "CorrectionProposal",
+        "CorrectionCommandReceipt",
+        "CorrectionFinanceLink"
+      ],
       "enums": [
         "CorrectionTargetType",
         "CorrectionFieldKey",
@@ -340,7 +420,11 @@
         "CorrectionFinanceLinkKind",
         "CorrectionFinanceOutcome"
       ],
-      "tables": ["correction_proposals", "correction_command_receipts", "correction_finance_links"],
+      "tables": [
+        "correction_proposals",
+        "correction_command_receipts",
+        "correction_finance_links"
+      ],
       "functions": [
         "correction_proposals_guard",
         "correction_append_only",
@@ -380,7 +464,11 @@
         "TransferFinanceReview",
         "TransferFinanceResolution"
       ],
-      "enums": ["StayAssignmentKind", "StayAssignmentStatus", "TransferType"],
+      "enums": [
+        "StayAssignmentKind",
+        "StayAssignmentStatus",
+        "TransferType"
+      ],
       "tables": [
         "stay_assignments",
         "transfers",
@@ -398,7 +486,9 @@
         "transfer_finance_resolution_authority",
         "assignment_replacement_chain"
       ],
-      "extensions": ["btree_gist"],
+      "extensions": [
+        "btree_gist"
+      ],
       "routes": [
         "GET /api/v1/transfers/preview",
         "GET /api/v1/transfers/history",
@@ -408,7 +498,9 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": [],
-      "views": ["effective_stay_assignments"]
+      "views": [
+        "effective_stay_assignments"
+      ]
     },
     "5.1": {
       "status": "approved",
@@ -422,14 +514,18 @@
         "ResidentSession",
         "ResidentAuthThrottle"
       ],
-      "enums": ["ResidentAccountStatus"],
+      "enums": [
+        "ResidentAccountStatus"
+      ],
       "tables": [
         "resident_accounts",
         "resident_otp_challenges",
         "resident_sessions",
         "resident_auth_throttles"
       ],
-      "functions": ["resident_accounts_identity_immutable"],
+      "functions": [
+        "resident_accounts_identity_immutable"
+      ],
       "extensions": [],
       "routes": [
         "POST /api/v1/resident-accounts",
@@ -444,7 +540,10 @@
         "POST /api/v1/resident-auth/logout",
         "GET /api/v1/resident-auth/me"
       ],
-      "allowsVocabulary": ["otp", "sms"],
+      "allowsVocabulary": [
+        "otp",
+        "sms"
+      ],
       "allowsTypes": []
     },
     "5.2": {
@@ -476,10 +575,20 @@
       "date": "2026-11-30",
       "ref": "docs/security-deposit/P1_5_FINAL_CLOSURE_REPORT.md#scope-approval",
       "description": "Security Deposit v1, API only (no frontend). One deposit account per booking, an append-only ledger of COLLECTION, DEDUCTION and REFUND transactions, service-owned summary totals reconciled against the ledger before every write, and five staff routes. OWNER and PROPERTY_MANAGER may collect and deduct (a deduction needs a reason); only OWNER may record a refund; the requirement can change only before the first financial transaction; recollection after a deduction or refund is prohibited. The words deposit and refund are permitted as domain vocabulary for this slice only. The migration is mapped through migrationSlices so its bytes stay unedited. Local and disposable-database testing only; no production migration, deployment or provider activation is authorized.",
-      "models": ["ResidentDeposit", "DepositTransaction"],
-      "enums": ["DepositTransactionType"],
-      "tables": ["resident_deposits", "deposit_transactions"],
-      "functions": ["deposit_transactions_forbid_change"],
+      "models": [
+        "ResidentDeposit",
+        "DepositTransaction"
+      ],
+      "enums": [
+        "DepositTransactionType"
+      ],
+      "tables": [
+        "resident_deposits",
+        "deposit_transactions"
+      ],
+      "functions": [
+        "deposit_transactions_forbid_change"
+      ],
       "extensions": [],
       "routes": [
         "GET /api/v1/bookings/:bookingId/deposit",
@@ -488,7 +597,10 @@
         "POST /api/v1/deposits/:depositId/deductions",
         "POST /api/v1/deposits/:depositId/refunds"
       ],
-      "allowsVocabulary": ["deposit", "refund"],
+      "allowsVocabulary": [
+        "deposit",
+        "refund"
+      ],
       "allowsTypes": []
     },
     "5.4": {
@@ -506,8 +618,12 @@
       "allowsVocabulary": [],
       "allowsTypes": [],
       "allowsFileIdentifiers": {
-        "resident-auth/sms/renflair-whatsapp.contract.ts": ["whatsapp"],
-        "resident-auth/sms/renflair-whatsapp.provider.ts": ["whatsapp"]
+        "resident-auth/sms/renflair-whatsapp.contract.ts": [
+          "whatsapp"
+        ],
+        "resident-auth/sms/renflair-whatsapp.provider.ts": [
+          "whatsapp"
+        ]
       }
     },
     "5.5": {
@@ -518,10 +634,16 @@
       "description": "Hostel QR infrastructure: one column on organizations with its immutability function and trigger, and one public hostel-name route. No registration.",
       "models": [],
       "enums": [],
-      "tables": ["organizations"],
-      "functions": ["organizations_public_id_immutable"],
+      "tables": [
+        "organizations"
+      ],
+      "functions": [
+        "organizations_public_id_immutable"
+      ],
       "extensions": [],
-      "routes": ["GET /api/v1/resident-auth/hostels/:publicId"],
+      "routes": [
+        "GET /api/v1/resident-auth/hostels/:publicId"
+      ],
       "allowsVocabulary": [],
       "allowsTypes": []
     },
@@ -573,9 +695,13 @@
       "date": "2026-12-03",
       "ref": "docs/designer/HOSTEL_DESIGNER.md#scope-approval",
       "description": "Floor drawings (draft and published) and their 2D/3D editor. Publishing changes no inventory.",
-      "models": ["HostelLayout"],
+      "models": [
+        "HostelLayout"
+      ],
       "enums": [],
-      "tables": ["hostel_layouts"],
+      "tables": [
+        "hostel_layouts"
+      ],
       "functions": [],
       "extensions": [],
       "routes": [
@@ -592,9 +718,17 @@
       "date": "2026-12-04",
       "ref": "docs/platform/SUPERADMIN_PHASE1.md#scope-approval",
       "description": "Superadmin foundation: separate platform administrators with mandatory TOTP, isolated sessions and audit.",
-      "models": ["PlatformAdmin", "PlatformSession", "PlatformRecoveryCode"],
+      "models": [
+        "PlatformAdmin",
+        "PlatformSession",
+        "PlatformRecoveryCode"
+      ],
       "enums": [],
-      "tables": ["platform_admins", "platform_sessions", "platform_recovery_codes"],
+      "tables": [
+        "platform_admins",
+        "platform_sessions",
+        "platform_recovery_codes"
+      ],
       "functions": [],
       "extensions": [],
       "routes": [
@@ -650,16 +784,28 @@
       "ref": "docs/security-deposit/V1_1_FOUNDATION.md#scope-approval",
       "description": "Security deposit v1.1 financial foundation: reversals, payment method, dates, notes, opening balances and database-enforced total rules. Local implementation only; no production migration or deployment.",
       "models": [],
-      "enums": ["DepositMethod"],
-      "tables": ["deposit_transactions", "resident_deposits"],
-      "functions": ["deposit_reversal_must_match", "deposit_totals_must_balance"],
+      "enums": [
+        "DepositMethod"
+      ],
+      "tables": [
+        "deposit_transactions",
+        "resident_deposits"
+      ],
+      "functions": [
+        "deposit_reversal_must_match",
+        "deposit_totals_must_balance"
+      ],
       "extensions": [],
       "routes": [
         "GET /api/v1/residents/:residentId/deposits",
         "POST /api/v1/deposits/:depositId/reversals",
         "POST /api/v1/deposits/:depositId/opening-balance"
       ],
-      "allowsVocabulary": ["deposit", "refund", "balance"],
+      "allowsVocabulary": [
+        "deposit",
+        "refund",
+        "balance"
+      ],
       "allowsTypes": []
     },
     "5.11": {
@@ -668,10 +814,19 @@
       "date": "2026-12-04",
       "ref": "docs/security-deposit/CONSOLIDATION.md#scope-approval",
       "description": "Authoritative V1.1 owner workflows, deposit reporting, resident visibility and fixed 30-day notices. Local consolidation only.",
-      "models": ["VacatingNotice"],
-      "enums": ["VacatingNoticeStatus"],
-      "tables": ["vacating_notices"],
-      "functions": ["vacating_notice_guard", "vacating_notice_checkout"],
+      "models": [
+        "VacatingNotice"
+      ],
+      "enums": [
+        "VacatingNoticeStatus"
+      ],
+      "tables": [
+        "vacating_notices"
+      ],
+      "functions": [
+        "vacating_notice_guard",
+        "vacating_notice_checkout"
+      ],
       "extensions": [],
       "routes": [
         "GET /api/v1/deposits",
@@ -689,7 +844,11 @@
         "PUT /api/v1/vacating-notices/:noticeId/waive",
         "GET /api/v1/bookings/:bookingId/checkout-settlement"
       ],
-      "allowsVocabulary": ["settlement", "deposit", "refund"],
+      "allowsVocabulary": [
+        "settlement",
+        "deposit",
+        "refund"
+      ],
       "allowsTypes": []
     },
     "5.12": {
@@ -698,12 +857,19 @@
       "date": "2026-12-05",
       "ref": "docs/resident-portal/FIRST_LOGIN_ONBOARDING.md#scope-approval",
       "description": "Resident first-login introduction, resumable progress and versioned notices; read-only stay and money, staff-visible correction reports. Production release requires successful safety gates.",
-      "models": ["ResidentOnboarding"],
+      "models": [
+        "ResidentOnboarding"
+      ],
       "enums": [],
-      "tables": ["resident_onboardings"],
+      "tables": [
+        "resident_onboardings"
+      ],
       "functions": [],
       "extensions": [],
-      "routes": ["GET /api/v1/me/onboarding", "PUT /api/v1/me/onboarding"],
+      "routes": [
+        "GET /api/v1/me/onboarding",
+        "PUT /api/v1/me/onboarding"
+      ],
       "allowsVocabulary": [],
       "allowsTypes": []
     },
@@ -715,10 +881,17 @@
       "description": "Open-ended bookings and pending financial onboarding, invoice gates, retry-safe same-record finance completion; local implementation only, no deployment or production imports.",
       "models": [],
       "enums": [],
-      "tables": ["bookings", "invoices"],
-      "functions": ["guard_pending_finance_invoice"],
+      "tables": [
+        "bookings",
+        "invoices"
+      ],
+      "functions": [
+        "guard_pending_finance_invoice"
+      ],
       "extensions": [],
-      "routes": ["PUT /api/v1/bookings/:id/financial-setup"],
+      "routes": [
+        "PUT /api/v1/bookings/:id/financial-setup"
+      ],
       "allowsVocabulary": [],
       "allowsTypes": []
     },
@@ -728,7 +901,11 @@
       "date": "2026-12-07",
       "ref": "docs/resident-portal/ONBOARDING_V2.md#scope-approval",
       "description": "Resident onboarding V2: eight-screen first login, permanent address, occupation, parent/guardian and emergency contacts, resident-submitted versus management-verified sections, correction requests, and a resident photograph (optional or required by hostel policy) in private object storage, added or replaced from My Profile after onboarding. Local implementation only; no deployment or production change until the owner approves the release.",
-      "models": ["ResidentProfile", "ResidentProfileCorrection", "ResidentPhoto"],
+      "models": [
+        "ResidentProfile",
+        "ResidentProfileCorrection",
+        "ResidentPhoto"
+      ],
       "enums": [],
       "tables": [
         "resident_profiles",
@@ -766,12 +943,26 @@
       "date": "2026-12-08",
       "ref": "docs/finance/RENT_REVISIONS.md#scope-approval",
       "description": "Owner-only rent revisions with an effective billing month, mandatory reason, append-only history and an invoice amount guard. Local implementation only; no production migration, deployment or revision without separate approval.",
-      "models": ["BookingPriceRevision"],
+      "models": [
+        "BookingPriceRevision"
+      ],
       "enums": [],
-      "tables": ["booking_price_revisions", "bookings", "invoices", "users", "memberships"],
-      "functions": ["forbid_price_revision_change", "guard_price_revision_invoice"],
+      "tables": [
+        "booking_price_revisions",
+        "bookings",
+        "invoices",
+        "users",
+        "memberships"
+      ],
+      "functions": [
+        "forbid_price_revision_change",
+        "guard_price_revision_invoice"
+      ],
       "extensions": [],
-      "routes": ["GET /api/v1/bookings/:id/price", "POST /api/v1/bookings/:id/price-revisions"],
+      "routes": [
+        "GET /api/v1/bookings/:id/price",
+        "POST /api/v1/bookings/:id/price-revisions"
+      ],
       "allowsVocabulary": [],
       "allowsTypes": []
     },
@@ -781,7 +972,10 @@
       "date": "2026-12-09",
       "ref": "docs/agreements/DIGITAL_AGREEMENTS.md#scope-approval",
       "description": "Owner-managed agreement wording, issuing from booking data, PDF storage, resident digital acknowledgement and an agreement tracker. Local development only; no production migration, deployment, merge or production agreement is authorized.",
-      "models": ["AgreementTemplate", "ResidentAgreement"],
+      "models": [
+        "AgreementTemplate",
+        "ResidentAgreement"
+      ],
       "enums": [],
       "tables": [
         "agreement_templates",
@@ -840,9 +1034,31 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.18": {
+      "status": "approved",
+      "approver": "Repository owner (explicit approval in conversation)",
+      "date": "2026-12-10",
+      "ref": "docs/platform/SUPERADMIN_V2_5B.md#scope-approval",
+      "description": "Super Admin V2.5b customer management: manager accounts, minimal platform-side property creation and a per-organization history, behind PLATFORM_MANAGEMENT_ENABLED. No migration, table or grant change; local implementation only, nothing deployed or activated.",
+      "models": [],
+      "enums": [],
+      "tables": [],
+      "functions": [],
+      "extensions": [],
+      "routes": [
+        "POST /api/v1/platform/hostels/:id/managers",
+        "POST /api/v1/platform/hostels/:id/properties",
+        "GET /api/v1/platform/hostels/:id/history"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
-  "baselineRoutes": ["GET /api/v1/health", "GET /api/v1/health/database"],
+  "baselineRoutes": [
+    "GET /api/v1/health",
+    "GET /api/v1/health/database"
+  ],
   "dependencies": {
     "package.json": {
       "@eslint/js": "9.39.1",
@@ -1005,7 +1221,9 @@
     "sms",
     "whatsapp"
   ],
-  "allowedIdentifiers": ["_api_v1_me_rent"],
+  "allowedIdentifiers": [
+    "_api_v1_me_rent"
+  ],
   "forbiddenDependencyPatterns": [
     "razorpay",
     "stripe",

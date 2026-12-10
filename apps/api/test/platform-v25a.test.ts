@@ -417,6 +417,30 @@ test('every platform route is either on the short always-on list or behind the m
     assert.equal((Reflect.getMetadata(ROUTE_ACCESS_KEY, route.handlerFn) as any)?.kind, 'platform');
 });
 
+test('every management route has the right stage: reads need a session, every change needs a fresh second factor', () => {
+  for (const route of platformRoutes().filter(isManagement)) {
+    const access = Reflect.getMetadata(ROUTE_ACCESS_KEY, route.handlerFn) as { stage: string };
+    assert.equal(access.stage, route.method === 'GET' ? 'active' : 'sensitive', label(route));
+  }
+});
+
+test('no platform route can delete, and customer data has no delete or update-in-place verb', () => {
+  const verbs = new Set(platformRoutes().map((r) => r.method));
+  assert.deepEqual([...verbs].sort(), ['GET', 'POST']);
+  for (const route of platformRoutes())
+    assert.doesNotMatch(route.path, /delete|remove|destroy|purge/i, label(route));
+});
+
+test('the V2.5b customer routes exist and are all behind the management switch', () => {
+  const wanted = [
+    'POST /platform/hostels/:id/managers',
+    'POST /platform/hostels/:id/properties',
+    'GET /platform/hostels/:id/history',
+  ];
+  const gated = platformRoutes().filter(isManagement).map(label);
+  for (const route of wanted) assert.ok(gated.includes(route), `${route} is gated`);
+});
+
 const call = (route: RouteInfo, headers: Record<string, string> = {}, session = true) => {
   const verb = route.method.toLowerCase() as 'get' | 'post';
   const target = (server as any)[verb] as (path: string) => any;

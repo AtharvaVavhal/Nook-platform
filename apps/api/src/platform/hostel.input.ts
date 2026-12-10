@@ -46,11 +46,21 @@ export function parseProfile(body: Body) {
   };
 }
 
-/** The role is never taken from the request: this creates hostel owners and nothing else. */
+/** The role is never taken from the request: the route decides whether this is an owner or a manager. */
 export const parseOwner = (body: Body) => ({
-  email: email(body?.email, 'Owner e-mail'),
-  displayName: text(body?.name, 'Owner name', 100),
+  email: email(body?.email, 'E-mail'),
+  displayName: text(body?.name, 'Name', 100),
 });
+
+/** A minimal property: a code and a name. Floors, rooms and beds are set up by the owner in the staff app. */
+export const parseProperty = (body: Body) => ({
+  code: text(body?.code, 'Property code', 64),
+  name: text(body?.name, 'Property name', 100),
+});
+
+/** Activation starts billing and registration, so the administrator types the hostel name to confirm it. */
+export const parseConfirmName = (body: Body) =>
+  typeof body?.confirmName === 'string' ? body.confirmName.trim() : '';
 
 export const parseReason = (body: Body) => text(body?.reason, 'Reason', 300, 5);
 

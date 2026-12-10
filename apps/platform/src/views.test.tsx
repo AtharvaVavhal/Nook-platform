@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { RecoveryCodes, SignIn } from './auth';
-import { PanelForm, TemporaryPassword } from './manage';
+import { readFileSync, readdirSync } from 'node:fs';
+import { MANAGER_SCOPE, OWNER_SCOPE, PanelForm, TemporaryPassword } from './manage';
 import { HealthView, OverviewView, PropertyTable, type Health, type Overview } from './insights';
 
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -118,4 +119,36 @@ test('a confirmation requires its fields and always offers a way out', () => {
   );
   assert.match(html, /<input[^>]*required=""/);
   assert.match(html, />Cancel</);
+});
+
+test('the access a manager gets is stated plainly, and is not described as per-property', () => {
+  assert.match(MANAGER_SCOPE, /whole hostel and all its properties/);
+  assert.match(MANAGER_SCOPE, /single property is not available yet/);
+  assert.match(OWNER_SCOPE, /full control/);
+  assert.match(MANAGER_SCOPE, /cannot do owner-only actions/);
+  assert.doesNotMatch(MANAGER_SCOPE, /same access as an owner/);
+  const html = renderToStaticMarkup(
+    <PanelForm
+      title="Add manager"
+      text={MANAGER_SCOPE}
+      fields={[]}
+      submitLabel="Create account"
+      busy={false}
+      onSubmit={() => {}}
+      onCancel={() => {}}
+    />,
+  );
+  assert.match(text(html), /whole hostel/);
+});
+
+test('the admin app never keeps anything in browser storage, and sets no inline style', () => {
+  const sources = readdirSync(new URL('.', import.meta.url)).filter(
+    (name) => /\.tsx?$/.test(name) && !/\.test\./.test(name),
+  );
+  assert.ok(sources.includes('setup.tsx') && sources.includes('manage.tsx'));
+  for (const name of sources) {
+    const code = readFileSync(new URL(name, import.meta.url), 'utf8');
+    assert.doesNotMatch(code, /localStorage|sessionStorage|indexedDB|document\.cookie/, name);
+    assert.doesNotMatch(code, /\sstyle=\{/, name);
+  }
 });

@@ -44,7 +44,7 @@ export const navGroups = (management: boolean): readonly Group[] =>
 /** Anything unknown, and any management section while management is off, is the Overview. */
 export function sectionFromHash(hash: string, management = false): Section {
   if (organizationFromHash(hash)) return 'organizations';
-  if (management && hostelFromHash(hash)) return 'hostels';
+  if (management && (hostelFromHash(hash) || setupFromHash(hash))) return 'hostels';
   const found = navGroups(management)
     .flatMap(([, items]) => items)
     .find(([id]) => hash === `#/${id}`);
@@ -56,6 +56,12 @@ const UUID = '([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})';
 /** `#/hostels/<id>` opens one hostel (management only). */
 export const hostelFromHash = (hash: string): string | null =>
   new RegExp(`^#/hostels/${UUID}$`, 'i').exec(hash)?.[1] ?? null;
+
+/** `#/hostels/new` starts the new-customer wizard; `#/hostels/<id>/setup` resumes it for a hostel that exists. */
+export const setupFromHash = (hash: string): string | null =>
+  hash === '#/hostels/new'
+    ? 'new'
+    : (new RegExp(`^#/hostels/${UUID}/setup$`, 'i').exec(hash)?.[1] ?? null);
 
 /** `#/organizations/<id>` opens one organization. */
 export const organizationFromHash = (hash: string): string | null =>
@@ -80,10 +86,42 @@ export const profileInput = (values: Record<string, string>) => ({
   contactEmail: values.contactEmail ?? '',
   bedCapacity: values.bedCapacity ?? '',
 });
+export const propertyInput = (values: Record<string, string>) => ({
+  code: values.code ?? '',
+  name: values.propertyName ?? '',
+});
 export const ownerInput = (values: Record<string, string>) => ({
   name: values.ownerName ?? '',
   email: values.ownerEmail ?? '',
 });
+
+const ACTIONS: Record<string, string> = {
+  'platform.hostel.created': 'Hostel created',
+  'platform.hostel.updated': 'Details edited',
+  'platform.hostel.activated': 'Activated',
+  'platform.hostel.suspended': 'Suspended',
+  'platform.hostel.reactivated': 'Reactivated',
+  'platform.property.created': 'Property added',
+  'platform.account.provisioned': 'Account created',
+  'platform.account.reset': 'Access reset',
+  'platform.account.disabled': 'Account disabled',
+  'platform.account.enabled': 'Account enabled',
+  'platform.account.sessions_revoked': 'Sessions ended',
+};
+export const actionLabel = (action: string): string =>
+  ACTIONS[action] ?? action.replace(/^platform\./, '').replaceAll('.', ' ');
+
+export const ROLE_LABELS: Record<string, string> = {
+  OWNER: 'Owner',
+  PROPERTY_MANAGER: 'Manager',
+};
+
+/** Which wizard step to open: the first one that is not finished yet (1 details, 2 people, 3 property, 4 review). */
+export function firstOpenStep(onboarding: { ownerAssigned: boolean; propertyAdded: boolean }) {
+  if (!onboarding.ownerAssigned) return 2;
+  if (!onboarding.propertyAdded) return 3;
+  return 4;
+}
 
 /** The one thing worth knowing about an account, most restrictive first. */
 export function accessNote(account: {

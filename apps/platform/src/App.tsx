@@ -3,6 +3,7 @@ import { ApiError, post } from './api';
 import { Card, loadMe, messageOf, PasswordForm, SecondFactor, SignIn, type Me } from './auth';
 import {
   hostelFromHash,
+  setupFromHash,
   navGroups,
   needsSignIn,
   organizationFromHash,
@@ -17,6 +18,7 @@ import {
   PropertiesPage,
 } from './insights';
 import { AccountsPage, HostelPage, HostelsPage } from './manage';
+import { SetupPage } from './setup';
 import { AuditPage, SettingsPage } from './pages';
 
 type State =
@@ -175,6 +177,7 @@ function Shell({ me, onSignedOut }: { me: Me; onSignedOut: () => void }) {
 function Page({ section, hash }: { section: Section; hash: string }) {
   const organizationId = organizationFromHash(hash);
   const hostelId = hostelFromHash(hash);
+  const setupId = setupFromHash(hash);
   switch (section) {
     case 'overview':
       return <OverviewPage />;
@@ -189,6 +192,7 @@ function Page({ section, hash }: { section: Section; hash: string }) {
     case 'health':
       return <HealthPage />;
     case 'hostels':
+      if (setupId) return <SetupPage key={setupId} id={setupId} />;
       return hostelId ? <HostelPage key={hostelId} id={hostelId} /> : <HostelsPage />;
     case 'accounts':
       return <AccountsPage />;

@@ -39,7 +39,10 @@ Object.assign(process.env, {
   PLATFORM_MFA_KEY: randomBytes(32).toString('base64'),
   LOG_LEVEL: 'error',
 });
-delete process.env.PLATFORM_MANAGEMENT_ENABLED; // V2.5a as released: management off
+// SHOT_MANAGEMENT=on walks the V2.5b customer-management screens; otherwise management stays off, as released in V2.5a.
+const MANAGEMENT = process.env.SHOT_MANAGEMENT === 'on';
+if (MANAGEMENT) process.env.PLATFORM_MANAGEMENT_ENABLED = 'true';
+else delete process.env.PLATFORM_MANAGEMENT_ENABLED;
 
 // ------------------------------------------------------------------ synthetic data only
 const db = new pg.Client({ connectionString: migratorUrl });
@@ -224,6 +227,124 @@ const browser = await puppeteer.launch({
 const problems: string[] = [];
 try {
   const page = await browser.newPage();
+  const customerManagement = async () => {
+    const press = async (label: string) => {
+      const handle = await page.evaluateHandle(
+        (t: string) =>
+          [...document.querySelectorAll('button, a')].find((b) => b.textContent?.trim() === t),
+        label,
+      );
+      const element = handle.asElement() as any;
+      assert.ok(element, `no button or link named ${label}`);
+      await element.click();
+    };
+    const fill = async (label: string, value: string) => {
+      for (const field of await page.$$('form label')) {
+        const own = await field.evaluate((e: Element) => e.firstChild?.textContent ?? '');
+        if (!own.trim().startsWith(label)) continue;
+        const input = (await field.$('input')) as any;
+        await input.click({ clickCount: 3 });
+        await input.type(value);
+        return;
+      }
+      throw new Error(`no field ${label}`);
+    };
+    const seen = async (value: string) =>
+      page.waitForFunction(
+        (v: string) => document.body.innerText.includes(v),
+        { timeout: 15000 },
+        value,
+      );
+    const here = async (hash: string, wait: string) => {
+      await page.evaluate((h: string) => (window.location.hash = h), hash);
+      await seen(wait);
+    };
+    const snap = async (name: string) =>
+      page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+
+    await here('#/hostels', 'Sample Hostel Four');
+    const nav = (await page.evaluate(
+      () => document.querySelector('.sidebar')!.textContent,
+    )) as string;
+    for (const present of ['Hostels', 'Accounts']) assert.ok(nav.includes(present), present);
+    for (const absent of ['Subscriptions', 'Modules', 'Billing'])
+      assert.ok(!nav.includes(absent), `${absent} is V2.6 and must not be offered`);
+    await snap('13-hostels');
+
+    // Wizard, step 1.
+    await press('New customer');
+    await seen('Step 1 of 4');
+    await snap('14-wizard-1-details');
+    await fill('Hostel name', 'Synthetic Customer Five');
+    await fill('City', 'Pune');
+    await press('Create hostel and continue');
+    await seen('step 2 of 4');
+    await snap('15-wizard-2-people-empty');
+
+    // Step 2: owner, then manager. The temporary password is on screen once and is a throwaway for this scratch database.
+    await press('Add owner');
+    await fill('Name', 'Sample Owner');
+    await fill('E-mail', 'owner@customer-five.test.invalid');
+    await press('Create account');
+    await seen('Shown once and never stored');
+    await snap('16-wizard-2-temporary-password');
+    await press('I have passed it on');
+    await press('Add manager');
+    await seen('Access to a single property is not available yet');
+    await snap('17-wizard-2-manager-scope');
+    await fill('Name', 'Sample Manager');
+    await fill('E-mail', 'manager@customer-five.test.invalid');
+    await press('Create account');
+    await seen('Shown once and never stored');
+    await press('I have passed it on');
+    await seen('Invitation expires');
+    await snap('18-wizard-2-people');
+
+    // Step 3: property.
+    await press('Continue');
+    await seen('Add the first property');
+    await fill('Property code', 'MAIN');
+    await fill('Property name', 'Main building');
+    await press('Add property');
+    await seen('Main building');
+    await snap('19-wizard-3-property');
+
+    // Reload mid-wizard: the server remembers, nothing else does.
+    await page.reload();
+    await seen('Readiness'); // owner and property exist, so it resumes at the review step
+    assert.equal(
+      await page.evaluate(() => window.localStorage.length + window.sessionStorage.length),
+      0,
+    );
+    await snap('20-wizard-4-review');
+    await fill('Type', 'Synthetic Customer Five');
+    await press('Activate hostel');
+    await seen('Active');
+    await seen('Property added');
+    await snap('21-hostel-detail-history');
+
+    // A half-finished customer resumes at the first open step.
+    const three = (
+      await db.query("SELECT id FROM organizations WHERE name = 'Sample Hostel Three'")
+    ).rows[0].id;
+    await here(`#/hostels/${three}/setup`, 'step 2 of 4');
+    await snap('22-wizard-resume');
+
+    // Suspended is unmistakable, and only that hostel.
+    const four = (await db.query("SELECT id FROM organizations WHERE name = 'Sample Hostel Four'"))
+      .rows[0].id;
+    await here(`#/hostels/${four}`, 'Owners and managers cannot sign in');
+    await snap('23-hostel-suspended');
+    await here('#/accounts', 'Synthetic Customer Five');
+    await snap('24-accounts');
+
+    // Mobile.
+    await page.setViewport({ width: 390, height: 844 });
+    await here(`#/hostels/${three}/setup`, 'step 2 of 4');
+    await snap('25-mobile-wizard');
+    await here(`#/hostels/${four}`, 'Owners and managers cannot sign in');
+    await snap('26-mobile-hostel');
+  };
   page.on('pageerror', (e) => problems.push(`pageerror ${e}`));
   // Chrome logs every non-2xx response (the signed-out 401, the deliberate 404 probes). Anything else, CSP included, is a problem.
   page.on(
@@ -268,6 +389,16 @@ try {
   await text('Revenue and subscriptions');
   await new Promise((r) => setTimeout(r, 300));
   await shot('03-overview');
+  if (MANAGEMENT) {
+    await customerManagement();
+    assert.deepEqual(problems, [], `browser problems: ${problems.join(' | ')}`);
+    console.log('SCREENSHOTS_OK management', out);
+    await browser.close();
+    server.close();
+    await app.close();
+    await db.end();
+    process.exit(0);
+  }
 
   await go('#/organizations', 'Sample Hostel One');
   await shot('04-organizations');
