@@ -59,7 +59,8 @@ async function at(page: Page, title: string) {
   await page.waitForFunction(() => !document.querySelector('[aria-busy=true]'));
 }
 async function next(page: Page) {
-  await page.click('.rp-onboarding__actions .rp-btn--primary');
+  // locator waits for stable bounds: a click straight after the text-zoom reset could miss.
+  await page.locator('.rp-onboarding__actions .rp-btn--primary').click();
 }
 async function typeInto(page: Page, selector: string, value: string) {
   await page.click(selector, { count: 3 });
