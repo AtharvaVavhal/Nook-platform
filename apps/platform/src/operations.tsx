@@ -122,6 +122,7 @@ export function HealthPage() {
 
 export type Freshness =
   | 'CURRENT'
+  | 'TRIGGER_UNKNOWN'
   | 'RUNNING'
   | 'FAILED'
   | 'OVERDUE'
@@ -190,6 +191,7 @@ export interface Backups {
 
 export const FRESHNESS_LABEL: Record<Freshness, string> = {
   CURRENT: 'Successful and current',
+  TRIGGER_UNKNOWN: 'Successful, trigger unknown',
   RUNNING: 'Running',
   FAILED: 'Latest backup failed',
   OVERDUE: 'Backup overdue',

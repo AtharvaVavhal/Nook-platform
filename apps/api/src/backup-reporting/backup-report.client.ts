@@ -60,6 +60,17 @@ export function reportTarget(env: NodeJS.ProcessEnv): ReportTarget | null {
   }
 }
 
+/**
+ * The fixed category for a photo backup error. Matches only the job's own encryption messages: a looser search for "age"
+ * also matches "storage".
+ */
+export function photoFailureCategory(message: string): FailureCategory {
+  if (/AGE_RECIPIENTS/.test(message)) return 'CONFIGURATION';
+  return /^age (failed|is not installed)/.test(message)
+    ? 'DUMP_OR_ENCRYPTION_FAILED'
+    : 'STORAGE_UNAVAILABLE';
+}
+
 export const newRunId = () => randomUUID().replaceAll('-', '');
 
 export async function sendReport(

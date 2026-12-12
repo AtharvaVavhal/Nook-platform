@@ -9,7 +9,7 @@ const row = (o: Record<string, unknown>) => ({
   runId: 'run-aaaaaaaa',
   backupType: 'DATABASE',
   status: 'SUCCESS',
-  trigger: null,
+  trigger: 'SCHEDULED',
   startedAt: new Date('2026-12-12T20:30:00Z'),
   completedAt: new Date('2026-12-12T20:30:04Z'),
   durationMs: 4000,

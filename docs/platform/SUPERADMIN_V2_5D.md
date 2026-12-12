@@ -77,18 +77,21 @@ different one is refused (409). A START after FINISH changes nothing. Old reques
 Separate facts are kept and shown: latest execution, last successful backup, encryption result, integrity result, restoration
 evidence, and reporting freshness. A successful upload is not a successful restore.
 
-| State                  | When                                                                                   |
-| ---------------------- | -------------------------------------------------------------------------------------- |
-| Successful and current | the latest run succeeded and the slot that is due has a successful run in its window   |
-| Running                | latest run started under 2 hours ago and has not finished                              |
-| Latest backup failed   | latest run failed (an older success is shown beside it, never instead)                 |
-| Backup overdue         | the due slot (60 minutes after its scheduled time) has no successful run in its window |
-| No completion report   | a run started more than 2 hours ago and never finished                                 |
-| Not reported           | nothing has ever been reported                                                         |
+| State                       | When                                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------------- |
+| Successful and current      | the latest run succeeded and the slot that is due has a run marked `SCHEDULED`         |
+| Successful, trigger unknown | as above, but the only successful run in the window has no trigger marker              |
+| Running                     | latest run started under 2 hours ago and has not finished                              |
+| Latest backup failed        | latest run failed (an older success is shown beside it, never instead)                 |
+| Backup overdue              | the due slot (60 minutes after its scheduled time) has no successful run in its window |
+| No completion report        | a run started more than 2 hours ago and never finished                                 |
+| Not reported                | nothing has ever been reported                                                         |
 
-A run marked `MANUAL` never covers a scheduled slot. A run with no marker covers a slot only when it began inside that slot's
-window (15 minutes before to 60 minutes after), never hours later. The trigger cannot be known reliably today, so it is shown as
-Unknown unless the job is told. The same functions (`backup-freshness.ts`) feed the Backups page, System health and the Overview.
+Only a run marked `SCHEDULED` covers a scheduled slot. A successful run with no marker that began inside the slot's window
+(15 minutes before to 60 minutes after) is shown as **Successful, trigger unknown**: the backup exists, but nothing confirms the
+scheduler started it. A `MANUAL` run never counts towards a slot. The trigger cannot be known reliably today, so both jobs
+normally show the unknown-trigger state.
+The same functions (`backup-freshness.ts`) feed the Backups page, System health and the Overview.
 A job that dies before it can report shows as Overdue or No completion report; a reporting outage does not mark a good backup failed.
 
 ## Database change
@@ -168,7 +171,7 @@ Everything is additive and the jobs work without reporting.
 
 ## Remaining risks
 
-- The trigger (scheduled or manual) is Unknown unless the job is told; freshness copes by judging each run's time against the schedule.
+- The trigger (scheduled or manual) is Unknown unless the job is told; so a run in the scheduled window is labelled as such and never counted as a confirmed scheduled run.
 - A job that cannot start at all (bad settings) sends no report; the console shows Overdue.
 - Reporting depends on the public API address; if the API is down the jobs still back up and the console shows Overdue then No report.
 - The photo job has no integrity check of its own.

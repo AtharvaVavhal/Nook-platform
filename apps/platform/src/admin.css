@@ -914,6 +914,7 @@ a.outline-button {
   color: var(--color-success-text);
 }
 .pc-fresh-RUNNING,
+.pc-fresh-TRIGGER_UNKNOWN,
 .pc-outcome-RUNNING {
   background: var(--color-info-tint);
   color: #1c3f93;

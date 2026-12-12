@@ -68,28 +68,27 @@ test('a manual backup never proves a scheduled one happened', () => {
   assert.equal(assessFreshness('DATABASE', [manual], at('2026-12-12T10:00:00Z')), 'OVERDUE');
 });
 
-test('an unmarked run counts as the scheduled one only inside its own window, never when it is hours late', () => {
+test('a run with an unknown trigger never confirms the schedule, and is labelled as such inside the window', () => {
   const slot = at('2026-12-11T20:30:00Z');
-  assert.equal(coversSlot(run('SUCCESS', '2026-12-11T20:30:00Z'), slot), true);
-  assert.equal(
-    coversSlot(run('SUCCESS', '2026-12-11T20:20:00Z'), slot),
-    true,
-    'a little early is fine',
-  );
-  assert.equal(
-    coversSlot(run('SUCCESS', '2026-12-11T22:00:00Z'), slot),
-    false,
-    'a run long after the slot is not that slot',
-  );
-  assert.equal(coversSlot(run('SUCCESS', '2026-12-11T19:00:00Z'), slot), false);
-  assert.equal(coversSlot(run('FAILED', '2026-12-11T20:30:00Z'), slot), false);
+  const now = at('2026-12-12T10:00:00Z');
+  const unmarked = (started: string) => run('SUCCESS', started);
+  assert.equal(coversSlot(unmarked('2026-12-11T20:30:00Z'), slot), false);
+  for (const started of ['2026-12-11T20:20:00Z', '2026-12-11T20:30:00Z', '2026-12-11T21:30:00Z'])
+    assert.equal(assessFreshness('DATABASE', [unmarked(started)], now), 'TRIGGER_UNKNOWN', started);
+  for (const started of ['2026-12-11T19:00:00Z', '2026-12-11T22:00:00Z'])
+    assert.equal(assessFreshness('DATABASE', [unmarked(started)], now), 'OVERDUE', started);
+  // A manual run in the same window confirms nothing either, and a failed one never counts.
+  const manual = run('SUCCESS', '2026-12-11T20:30:00Z', 'MANUAL');
+  assert.equal(assessFreshness('DATABASE', [manual], now), 'OVERDUE');
+  assert.equal(coversSlot(run('FAILED', '2026-12-11T20:30:00Z', 'SCHEDULED'), slot), false);
+  // A confirmed scheduled run wins over a later unmarked one.
   assert.equal(
     assessFreshness(
       'DATABASE',
-      [run('SUCCESS', '2026-12-11T22:30:00Z')],
-      at('2026-12-12T10:00:00Z'),
+      [unmarked('2026-12-11T20:40:00Z'), run('SUCCESS', '2026-12-11T20:30:00Z', 'SCHEDULED')],
+      now,
     ),
-    'OVERDUE',
+    'CURRENT',
   );
 });
 
@@ -101,12 +100,12 @@ test('a failed latest run is Failed even when an older backup exists; the older 
   assert.equal(assessFreshness('DATABASE', runs, at('2026-12-12T20:40:00Z')), 'FAILED');
   assert.equal(assessFreshness('DATABASE', runs, at('2026-12-13T10:00:00Z')), 'FAILED');
   // A later success replaces it as the latest attempt. A retry inside the slot's window counts as that slot's run; one hours later does not.
-  const retry = run('SUCCESS', '2026-12-12T21:00:00Z');
+  const retry = run('SUCCESS', '2026-12-12T21:00:00Z', 'SCHEDULED');
   assert.equal(
     assessFreshness('DATABASE', [retry, ...runs], at('2026-12-13T10:00:00Z')),
     'CURRENT',
   );
-  const late = run('SUCCESS', '2026-12-12T23:30:00Z');
+  const late = run('SUCCESS', '2026-12-12T23:30:00Z', 'SCHEDULED');
   assert.equal(assessFreshness('DATABASE', [late, ...runs], at('2026-12-13T10:00:00Z')), 'OVERDUE');
 });
 

@@ -16,6 +16,7 @@ const EARLY_MINUTES = 15;
 
 export type Freshness =
   | 'CURRENT'
+  | 'TRIGGER_UNKNOWN'
   | 'RUNNING'
   | 'FAILED'
   | 'OVERDUE'
@@ -56,15 +57,20 @@ export function dueSlot(type: BackupType, now: Date): Date {
     : slotAtOrBefore(type, now, 1);
 }
 
-/**
- * Whether a run is that slot's scheduled run. A run explicitly marked MANUAL never is, so a manual backup cannot hide a missed
- * schedule. A run with no marker counts only when it began in the slot's own window, never later.
- */
-export function coversSlot(run: RunFacts, slot: Date): boolean {
-  if (run.status !== 'SUCCESS' || run.trigger === 'MANUAL') return false;
+/** Whether a successful run began inside a slot's window: a little early, or within the grace period, never later. */
+export function inSlotWindow(run: RunFacts, slot: Date): boolean {
+  if (run.status !== 'SUCCESS') return false;
   const from = slot.getTime() - EARLY_MINUTES * MINUTE;
   const to = slot.getTime() + GRACE_MINUTES * MINUTE;
   return run.startedAt.getTime() >= from && run.startedAt.getTime() <= to;
+}
+
+/**
+ * Whether a run is that slot's scheduled run. Only a run marked SCHEDULED is: a MANUAL or unmarked run can never confirm
+ * that the schedule fired.
+ */
+export function coversSlot(run: RunFacts, slot: Date): boolean {
+  return run.trigger === 'SCHEDULED' && inSlotWindow(run, slot);
 }
 
 /** `runs` newest first by start time. The latest attempt and the last success are kept apart on purpose. */
@@ -78,11 +84,16 @@ export function assessFreshness(type: BackupType, runs: readonly RunFacts[], now
   }
   if (latest.status === 'FAILED') return 'FAILED';
   const slot = dueSlot(type, now);
-  return runs.some((r) => coversSlot(r, slot)) ? 'CURRENT' : 'OVERDUE';
+  if (runs.some((r) => coversSlot(r, slot))) return 'CURRENT';
+  // A backup did succeed at the scheduled time, but nothing says the scheduler started it.
+  return runs.some((r) => r.trigger === null && inSlotWindow(r, slot))
+    ? 'TRIGGER_UNKNOWN'
+    : 'OVERDUE';
 }
 
 export const FRESHNESS_LABEL: Record<Freshness, string> = {
   CURRENT: 'Successful and current',
+  TRIGGER_UNKNOWN: 'Successful, trigger unknown',
   RUNNING: 'Running',
   FAILED: 'Latest backup failed',
   OVERDUE: 'Backup overdue',

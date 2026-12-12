@@ -19,10 +19,10 @@ import { dirname, join, resolve, sep } from 'node:path';
 import pg from 'pg';
 import {
   newRunId,
+  photoFailureCategory,
   reportTarget,
   sendReport,
   warnNotDelivered,
-  type FailureCategory,
 } from '../../apps/api/src/backup-reporting/backup-report.client.js';
 import {
   BACKUP_MAX_DAYS,
@@ -181,12 +181,7 @@ try {
     } catch (error) {
       const message =
         error instanceof Stop ? error.message : String((error as Error)?.message ?? error);
-      const category: FailureCategory =
-        error instanceof Stop
-          ? 'CONFIGURATION'
-          : /age|encrypt/i.test(message)
-            ? 'DUMP_OR_ENCRYPTION_FAILED'
-            : 'STORAGE_UNAVAILABLE';
+      const category = error instanceof Stop ? 'CONFIGURATION' : photoFailureCategory(message);
       await finish({ status: 'FAILED', failureCategory: category });
       throw error;
     }

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
   newRunId,
+  photoFailureCategory,
   reportTarget,
   sendReport,
 } from '../src/backup-reporting/backup-report.client.js';
@@ -94,4 +95,15 @@ test('the token travels only in the Authorization header, and redirects are not 
   assert.equal((seen!.headers as Record<string, string>).Authorization, `Bearer ${TOKEN}`);
   assert.ok(!String(seen!.body).includes(TOKEN));
   assert.equal(seen!.redirect, 'manual');
+});
+
+test('a photo backup error gets the right category: "storage" is not an encryption failure', () => {
+  for (const [message, category] of [
+    ['age failed (1): bad recipient', 'DUMP_OR_ENCRYPTION_FAILED'],
+    ['age is not installed or could not be started', 'DUMP_OR_ENCRYPTION_FAILED'],
+    ['AGE_RECIPIENTS must hold one or more public age recipients (age1...)', 'CONFIGURATION'],
+    ['PHOTO_STORAGE_UNAVAILABLE: the storage bucket did not answer', 'STORAGE_UNAVAILABLE'],
+    ['The stored snapshot does not match what was written', 'STORAGE_UNAVAILABLE'],
+  ] as const)
+    assert.equal(photoFailureCategory(message), category, message);
 });
