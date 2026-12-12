@@ -1081,6 +1081,27 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.20": {
+      "status": "approved",
+      "approver": "Repository owner (explicit approval in conversation)",
+      "date": "2026-12-12",
+      "ref": "docs/platform/SUPERADMIN_V2_5D.md#scope-approval",
+      "description": "Super Admin V2.5d automated backup reporting: one small table (backup_runs) written by an authenticated internal endpoint when the backup jobs report their own results, shown on the Backups page, System health and Overview. Local implementation only; nothing deployed and no production migration run.",
+      "models": [
+        "BackupRun"
+      ],
+      "enums": [],
+      "tables": [
+        "backup_runs"
+      ],
+      "functions": [],
+      "extensions": [],
+      "routes": [
+        "POST /api/v1/internal/backup-reports"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": [
@@ -1306,7 +1327,8 @@
     "apps/api/src/agreement/agreement.service.ts",
     "apps/api/src/agreement/agreement-template.service.ts",
     "apps/api/src/controls/limits.service.ts",
-    "apps/api/src/platform/controls.service.ts"
+    "apps/api/src/platform/controls.service.ts",
+    "apps/api/src/backup-reporting/backup-reports.service.ts"
   ],
   "migrationSlices": {
     "20261101093228_add_resident_model": "3.1",
@@ -1338,6 +1360,7 @@
     "20261212090000_onboarding_v2_guardian_consent": "5.14",
     "20261213090000_booking_price_revisions": "5.15",
     "20261214090000_digital_agreements": "5.16",
-    "20261215090000_platform_controls": "5.19"
+    "20261215090000_platform_controls": "5.19",
+    "20261216090000_backup_runs": "5.20"
   }
 }

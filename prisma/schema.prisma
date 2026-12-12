@@ -1648,3 +1648,29 @@ model PlatformFeatureFlag {
 
   @@map("platform_feature_flags")
 }
+
+/// One execution of a backup job, as reported by the job itself (V2.5d). Operational metadata only: no backup content, no
+/// object names, no storage address, no key. One row per (backup_type, run_id); a START report creates it, a FINISH report completes it.
+model BackupRun {
+  id                String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  runId             String    @map("run_id")
+  backupType        String    @map("backup_type")
+  status            String
+  trigger           String?
+  startedAt         DateTime  @map("started_at") @db.Timestamptz(6)
+  completedAt       DateTime? @map("completed_at") @db.Timestamptz(6)
+  durationMs        Int?      @map("duration_ms")
+  sizeBytes         BigInt?   @map("size_bytes")
+  objectCount       Int?      @map("object_count")
+  artifactReference String?   @map("artifact_reference")
+  artifactSha256    String?   @map("artifact_sha256")
+  integrityStatus   String    @default("NOT_CHECKED") @map("integrity_status")
+  encryptionStatus  String    @default("NOT_CHECKED") @map("encryption_status")
+  failureCategory   String?   @map("failure_category")
+  reportedAt        DateTime  @default(now()) @map("reported_at") @db.Timestamptz(6)
+  schemaVersion     Int       @default(1) @map("schema_version")
+
+  @@unique([backupType, runId])
+  @@index([backupType, startedAt(sort: Desc)])
+  @@map("backup_runs")
+}

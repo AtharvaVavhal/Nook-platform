@@ -34,6 +34,11 @@ process.env.TRUST_PROXY_HOPS = '1';
 const RESIDENT_ORIGIN = 'https://resident.example.test';
 process.env.RESIDENT_WEB_ORIGIN = RESIDENT_ORIGIN;
 process.env.RESIDENT_OTP_SECRET = randomBytes(32).toString('base64');
+// V2.5d: one reporting token per backup job. Synthetic values for this disposable database only.
+const TOKEN_DB = `db-${randomBytes(24).toString('hex')}`;
+const TOKEN_PHOTOS = `ph-${randomBytes(24).toString('hex')}`;
+process.env.BACKUP_REPORT_TOKEN_DATABASE = TOKEN_DB;
+process.env.BACKUP_REPORT_TOKEN_OBJECT_STORAGE = TOKEN_PHOTOS;
 
 const root = fileURLToPath(new URL('../../../../', import.meta.url));
 const run = promisify(execFile);
@@ -2462,13 +2467,18 @@ test('V2.5c: system health and backups report only what is measured or recorded'
     ],
   );
   for (const job of backups.jobs) {
-    assert.deepEqual([job.lastSuccessfulAt, job.ageHours, job.sizeBytes], [null, null, null]);
+    assert.deepEqual(
+      [job.freshness, job.latest, job.lastSuccess],
+      ['NEVER_REPORTED', null, null],
+      'nothing reported means nothing shown',
+    );
     assert.ok(
       new Date(job.nextRunAt).getTime() > Date.now() &&
         new Date(job.nextRunAt).getTime() - Date.now() <= 24 * 3600 * 1000,
     );
   }
   assert.ok(backups.restoreDrills.length >= 1 && backups.warnings.length >= 1);
+  assert.deepEqual([backups.history.total, backups.history.items.length], [0, 0]);
   assert.ok(
     !/age1|BEGIN|secret|password|key_?id/i.test(
       JSON.stringify(backups).replace(/"key":"[a-z]+"/g, ''),
@@ -2476,4 +2486,483 @@ test('V2.5c: system health and backups report only what is measured or recorded'
     'no key material',
   );
   assert.equal((await browser().call('GET', '/platform/backups')).status, 401);
+});
+
+// ---------------------------------------------------------------- V2.5d: automated backup reporting
+
+const stamp = (minutesAgo: number) =>
+  new Date(Date.now() - minutesAgo * 60_000).toISOString().replace(/\.\d{3}Z$/, 'Z');
+let sourceCounter = 0;
+/** A report call as a backup job makes it: bearer token, JSON body, its own source address. */
+async function report(
+  token: string | null,
+  body: unknown,
+  address = `10.77.${(sourceCounter += 1)}.1`,
+) {
+  const response = await fetch(`${base}/internal/backup-reports`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-Forwarded-For': address,
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
+    body: typeof body === 'string' ? body : JSON.stringify(body),
+  });
+  const text = await response.text();
+  return { status: response.status, json: text ? JSON.parse(text) : {}, text };
+}
+const startBody = (type: 'DATABASE' | 'OBJECT_STORAGE', runId: string, minutesAgo = 6) => ({
+  schemaVersion: 1,
+  runId,
+  type,
+  phase: 'START',
+  startedAt: stamp(minutesAgo),
+});
+const finishBody = (
+  type: 'DATABASE' | 'OBJECT_STORAGE',
+  runId: string,
+  extra: Record<string, unknown> = {},
+  minutesAgo = 6,
+) => ({
+  schemaVersion: 1,
+  runId,
+  type,
+  phase: 'FINISH',
+  startedAt: stamp(minutesAgo),
+  completedAt: stamp(minutesAgo - 1),
+  status: 'SUCCESS',
+  encryption: 'ENCRYPTED',
+  integrity: 'VERIFIED',
+  sizeBytes: 445281,
+  artifactReference: `nook-${runId}`,
+  artifactSha256: 'c'.repeat(64),
+  ...extra,
+});
+const runRows = async (runId?: string) =>
+  (
+    await owner.query(
+      `SELECT * FROM backup_runs ${runId ? 'WHERE run_id = $1' : ''} ORDER BY backup_type, run_id`,
+      runId ? [runId] : [],
+    )
+  ).rows;
+const runName = () => `run${randomUUID().replaceAll('-', '').slice(0, 20)}`;
+
+test('V2.5d: a report is accepted only with the token of its own backup job, and nothing else opens the route', async () => {
+  await owner.query('DELETE FROM backup_runs');
+  const id = runName();
+  assert.equal((await report(null, startBody('DATABASE', id))).status, 401, 'no credential');
+  assert.equal(
+    (await report('x'.repeat(40), startBody('DATABASE', id))).status,
+    401,
+    'wrong token',
+  );
+  assert.equal(
+    (await report(TOKEN_DB.slice(0, 20), startBody('DATABASE', id))).status,
+    401,
+    'a prefix of the token',
+  );
+  const cross = await report(TOKEN_DB, startBody('OBJECT_STORAGE', id));
+  assert.deepEqual(
+    [cross.status, cross.json.code],
+    [403, 'WRONG_BACKUP_TYPE'],
+    'the database job cannot write the photo history',
+  );
+  assert.equal((await report(TOKEN_PHOTOS, startBody('DATABASE', id))).status, 403);
+  assert.equal((await runRows()).length, 0, 'refused reports leave nothing behind');
+  // Other credentials are not accepted here: not a platform session, not a staff session, not another bearer value.
+  const admin1 = await admin();
+  const cookie = [...admin1.jar].map(([k, v]) => `${k}=${v}`).join('; ');
+  const asAdmin = await fetch(`${base}/internal/backup-reports`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Cookie: cookie,
+      Origin: ADMIN_ORIGIN,
+      'X-CSRF-Token': admin1.csrf(),
+    },
+    body: JSON.stringify(startBody('DATABASE', id)),
+  });
+  assert.equal(asAdmin.status, 401, 'an administrator session is not a reporting credential');
+  assert.equal((await report(TOKEN_DB, startBody('DATABASE', id))).status, 200);
+  assert.equal((await runRows()).length, 1);
+  // The reporting tokens do not open any other route.
+  for (const [method, path] of [
+    ['GET', '/platform/backups'],
+    ['GET', '/platform/overview'],
+    ['GET', '/auth/me'],
+    ['POST', '/platform/hostels'],
+  ] as const) {
+    const res = await fetch(`${base}${path}`, {
+      method,
+      headers: {
+        Authorization: `Bearer ${TOKEN_DB}`,
+        Origin: ADMIN_ORIGIN,
+        'Content-Type': 'application/json',
+      },
+      ...(method === 'POST' ? { body: '{}' } : {}),
+    });
+    assert.ok([401, 403].includes(res.status), `${path} ${res.status}`);
+  }
+});
+
+test('V2.5d: start and finish reports are idempotent, ordered safely, and never overwrite a finished run', async () => {
+  await owner.query('DELETE FROM backup_runs');
+  const id = runName();
+  const first = await report(TOKEN_DB, startBody('DATABASE', id));
+  assert.deepEqual([first.status, first.json.data], [200, { accepted: true, duplicate: false }]);
+  assert.equal(
+    (await report(TOKEN_DB, startBody('DATABASE', id))).json.data.duplicate,
+    true,
+    'a repeated start changes nothing',
+  );
+  assert.deepEqual(
+    (await runRows(id)).map((r) => [r.status, r.completed_at]),
+    [['RUNNING', null]],
+  );
+
+  const done = await report(TOKEN_DB, finishBody('DATABASE', id));
+  assert.equal(done.json.data.duplicate, false);
+  const [row] = await runRows(id);
+  assert.deepEqual(
+    [
+      row.status,
+      row.duration_ms,
+      Number(row.size_bytes),
+      row.artifact_reference,
+      row.artifact_sha256,
+      row.integrity_status,
+      row.encryption_status,
+      row.failure_category,
+      row.schema_version,
+    ],
+    ['SUCCESS', 60000, 445281, `nook-${id}`, 'c'.repeat(64), 'VERIFIED', 'ENCRYPTED', null, 1],
+  );
+  assert.equal(
+    (await report(TOKEN_DB, finishBody('DATABASE', id))).json.data.duplicate,
+    true,
+    'the same finish again is a duplicate',
+  );
+  const conflicting = await report(
+    TOKEN_DB,
+    finishBody('DATABASE', id, {
+      status: 'FAILED',
+      failureCategory: 'OTHER',
+      integrity: 'NOT_CHECKED',
+      encryption: 'NOT_CHECKED',
+    }),
+  );
+  assert.deepEqual([conflicting.status, conflicting.json.code], [409, 'REPORT_CONFLICT']);
+  assert.equal(
+    (await runRows(id))[0].status,
+    'SUCCESS',
+    'a finished run is never overwritten, whatever arrives later',
+  );
+  // A start that arrives after the finish (out of order) is ignored, not a step backwards.
+  assert.equal((await report(TOKEN_DB, startBody('DATABASE', id))).json.data.duplicate, true);
+  assert.equal((await runRows(id))[0].status, 'SUCCESS');
+
+  // A finish with no start creates the finished row; the late start then changes nothing.
+  const lone = runName();
+  assert.equal(
+    (
+      await report(
+        TOKEN_DB,
+        finishBody('DATABASE', lone, {
+          status: 'FAILED',
+          failureCategory: 'GUARD_REFUSED',
+          integrity: 'NOT_CHECKED',
+          encryption: 'NOT_CHECKED',
+          sizeBytes: undefined,
+          artifactReference: undefined,
+          artifactSha256: undefined,
+        }),
+      )
+    ).status,
+    200,
+  );
+  assert.deepEqual(
+    (await runRows(lone)).map((r) => [r.status, r.failure_category, r.size_bytes]),
+    [['FAILED', 'GUARD_REFUSED', null]],
+  );
+  assert.equal((await report(TOKEN_DB, startBody('DATABASE', lone))).json.data.duplicate, true);
+  assert.equal((await runRows(lone))[0].status, 'FAILED');
+});
+
+test("V2.5d: one job can never write, replace or read the other job's history, even with the same run id", async () => {
+  await owner.query('DELETE FROM backup_runs');
+  const id = runName();
+  await report(TOKEN_DB, finishBody('DATABASE', id));
+  await report(
+    TOKEN_PHOTOS,
+    finishBody('OBJECT_STORAGE', id, {
+      sizeBytes: 216,
+      objectCount: 0,
+      integrity: 'NOT_CHECKED',
+      artifactSha256: undefined,
+      artifactReference: 'photos-20261212T210000Z.pack.age',
+    }),
+  );
+  const rows = await runRows(id);
+  assert.deepEqual(
+    rows.map((r) => [r.backup_type, r.object_count, Number(r.size_bytes)]),
+    [
+      ['DATABASE', null, 445281],
+      ['OBJECT_STORAGE', 0, 216],
+    ],
+  );
+  const answer = await report(TOKEN_DB, finishBody('DATABASE', id));
+  assert.deepEqual(
+    Object.keys(answer.json),
+    ['data'],
+    'the answer says only whether it was accepted',
+  );
+  assert.deepEqual(Object.keys(answer.json.data), ['accepted', 'duplicate']);
+});
+
+test('V2.5d: malformed, oversized, stale and self-contradicting reports are refused and stored as nothing', async () => {
+  await owner.query('DELETE FROM backup_runs');
+  const id = runName();
+  const cases: [unknown, number, string?][] = [
+    [{ ...startBody('DATABASE', id), extra: 1 }, 400],
+    [{ ...startBody('DATABASE', id), type: 'ELSEWHERE' }, 400],
+    [{ ...startBody('DATABASE', 'short') }, 400],
+    [{ ...startBody('DATABASE', id), schemaVersion: 2 }, 400, 'UNSUPPORTED_SCHEMA'],
+    [{ ...startBody('DATABASE', id, 60 * 24 * 5) }, 400, 'STALE_REPORT'],
+    [
+      { ...startBody('DATABASE', id), startedAt: new Date(Date.now() + 3_600_000).toISOString() },
+      400,
+    ],
+    [{ ...finishBody('DATABASE', id), integrity: 'FAILED' }, 400, 'SUCCESS_WITHOUT_VERIFICATION'],
+    [{ ...finishBody('DATABASE', id), artifactReference: 'https://bucket.example/obj?sig=1' }, 400],
+    [{ ...finishBody('DATABASE', id), sizeBytes: -5 }, 400],
+    [{ ...startBody('DATABASE', id), runId: 'r'.repeat(5000) }, 413, 'REPORT_TOO_LARGE'],
+    ['{"not":', 400],
+    ['[]', 400],
+  ];
+  for (const [body, status, code] of cases) {
+    const res = await report(TOKEN_DB, body);
+    assert.equal(res.status, status, JSON.stringify(body).slice(0, 90));
+    if (code) assert.equal(res.json.code, code);
+  }
+  const huge = await report(
+    TOKEN_DB,
+    JSON.stringify({ ...startBody('DATABASE', id), padding: 'x'.repeat(300_000) }),
+  );
+  assert.equal(huge.status, 413, 'a request over the body limit is refused');
+  assert.equal((await runRows()).length, 0);
+});
+
+test('V2.5d: the database refuses impossible rows even if the API were bypassed', async () => {
+  const insert = (sql: string) =>
+    owner.query(`INSERT INTO backup_runs (run_id, backup_type, status, started_at ${sql}`);
+  const now = 'now()';
+  await assert.rejects(
+    insert(`) VALUES ('shortid', 'DATABASE', 'RUNNING', ${now})`),
+    /backup_runs_run_id_check/,
+  );
+  await assert.rejects(
+    insert(`) VALUES ('run-valid-0001', 'NOPE', 'RUNNING', ${now})`),
+    /backup_runs_type_check/,
+  );
+  await assert.rejects(
+    insert(`) VALUES ('run-valid-0002', 'DATABASE', 'SUCCESS', ${now})`),
+    /backup_runs_state_check/,
+  );
+  await assert.rejects(
+    insert(
+      `, completed_at) VALUES ('run-valid-0003', 'DATABASE', 'SUCCESS', ${now}, now() - interval '1 hour')`,
+    ),
+    /backup_runs_state_check/,
+  );
+  await assert.rejects(
+    insert(
+      `, artifact_reference) VALUES ('run-valid-0004', 'DATABASE', 'RUNNING', ${now}, 'https://x/y')`,
+    ),
+    /backup_runs_reference_check/,
+  );
+  await assert.rejects(
+    insert(
+      `, failure_category) VALUES ('run-valid-0005', 'DATABASE', 'RUNNING', ${now}, 'TIMEOUT')`,
+    ),
+    /backup_runs_failure_only_when_failed/,
+  );
+  const id = runName();
+  await owner.query(`DELETE FROM backup_runs`);
+  await insert(`) VALUES ('${id}', 'DATABASE', 'RUNNING', now())`);
+  await assert.rejects(
+    insert(`) VALUES ('${id}', 'DATABASE', 'RUNNING', now())`),
+    /backup_runs_backup_type_run_id_key/,
+    'one row per type and run',
+  );
+  // The runtime role can write reports but cannot delete history, and the backup role cannot write at all.
+  await assert.rejects(runtime.query(`DELETE FROM backup_runs`), /permission denied/);
+});
+
+test('V2.5d: only a platform administrator can read backup history; staff, owners and signed-out callers cannot', async () => {
+  await owner.query('DELETE FROM backup_runs');
+  const id = runName();
+  await report(TOKEN_DB, finishBody('DATABASE', id));
+  const hostel = await newHostel();
+  const staff = await staffOf(hostel);
+  for (const path of [
+    '/platform/backups',
+    '/platform/backups?type=DATABASE&outcome=FAILED&from=2026-01-01&pageSize=5',
+  ]) {
+    const anonymous = browser();
+    assert.equal((await anonymous.call('GET', path)).status, 401, `signed out ${path}`);
+    const asOwner = await staff.call('GET', path);
+    assert.ok([401, 403, 404].includes(asOwner.status), `a hostel owner: ${asOwner.status}`);
+    assert.equal(JSON.stringify(asOwner.body).includes(id), false);
+  }
+  const admin1 = await admin();
+  const page = (await admin1.call('GET', '/platform/backups')).data;
+  assert.equal(page.reporting.status, 'ACTIVE');
+  assert.equal(page.jobs.find((j: { key: string }) => j.key === 'database').lastSuccess.runId, id);
+});
+
+test('V2.5d: the console shows the latest attempt and the last success apart, filters and pages the history, and holds no secret', async () => {
+  await owner.query('DELETE FROM backup_runs');
+  const [older, newer] = [runName(), runName()];
+  await report(TOKEN_DB, finishBody('DATABASE', older, {}, 60 * 30));
+  await report(
+    TOKEN_DB,
+    finishBody(
+      'DATABASE',
+      newer,
+      {
+        status: 'FAILED',
+        failureCategory: 'DUMP_OR_ENCRYPTION_FAILED',
+        integrity: 'NOT_CHECKED',
+        encryption: 'NOT_CHECKED',
+        sizeBytes: undefined,
+        artifactReference: undefined,
+        artifactSha256: undefined,
+      },
+      10,
+    ),
+  );
+  await report(
+    TOKEN_PHOTOS,
+    finishBody(
+      'OBJECT_STORAGE',
+      runName(),
+      {
+        sizeBytes: 216,
+        objectCount: 0,
+        integrity: 'NOT_CHECKED',
+        trigger: 'MANUAL',
+        artifactSha256: undefined,
+        artifactReference: 'photos-20261212T210000Z.pack.age',
+      },
+      8,
+    ),
+  );
+  const a = await admin();
+  const view = (await a.call('GET', '/platform/backups?pageSize=2')).data;
+  const database = view.jobs.find((j: { key: string }) => j.key === 'database');
+  assert.deepEqual(
+    [
+      database.freshness,
+      database.latest.runId,
+      database.latest.status,
+      database.latest.failureCategory,
+      database.lastSuccess.runId,
+    ],
+    ['FAILED', newer, 'FAILED', 'DUMP_OR_ENCRYPTION_FAILED', older],
+  );
+  const photos = view.jobs.find((j: { key: string }) => j.key === 'photos');
+  assert.deepEqual(
+    [photos.latest.objectCount, photos.latest.trigger, photos.latest.integrity],
+    [0, 'MANUAL', 'NOT_CHECKED'],
+  );
+  assert.deepEqual(
+    [view.history.total, view.history.items.length, view.history.pageSize],
+    [3, 2, 2],
+  );
+  assert.equal(
+    (await a.call('GET', '/platform/backups?outcome=FAILED')).data.history.items.length,
+    1,
+  );
+  assert.equal(
+    (await a.call('GET', '/platform/backups?type=OBJECT_STORAGE')).data.history.items.length,
+    1,
+  );
+  assert.equal((await a.call('GET', '/platform/backups?from=2999-01-01')).data.history.total, 0);
+  assert.ok(view.warnings.some((w: string) => /latest run failed/.test(w)));
+  const text = JSON.stringify(view);
+  for (const secret of [
+    TOKEN_DB,
+    TOKEN_PHOTOS,
+    'DATABASE_URL',
+    'postgres://',
+    process.env.PLATFORM_MFA_KEY!,
+  ])
+    assert.ok(!text.includes(secret), 'a secret reached the response');
+  assert.doesNotMatch(text, /\.dump\.age|\.pack\.age"\s*:\s*"[^"]*\//, 'no storage path');
+});
+
+test('V2.5d: System health and the Overview use the same backup state, and say Unknown until both jobs have reported', async () => {
+  await owner.query('DELETE FROM backup_runs');
+  const a = await admin();
+  const component = async () =>
+    (await a.call('GET', '/platform/health?refresh=1')).data.components.find(
+      (c: { key: string }) => c.key === 'backups',
+    );
+  await new Promise((resolve) => setTimeout(resolve, 5200)); // "check again" is honoured at most every few seconds
+  const none = await component();
+  assert.deepEqual([none.status, none.lastSuccessAt], ['UNKNOWN', null]);
+  assert.match(none.note, /Not reported/);
+  await report(
+    TOKEN_DB,
+    finishBody(
+      'DATABASE',
+      runName(),
+      {
+        status: 'FAILED',
+        failureCategory: 'TIMEOUT',
+        integrity: 'NOT_CHECKED',
+        encryption: 'NOT_CHECKED',
+        sizeBytes: undefined,
+        artifactReference: undefined,
+        artifactSha256: undefined,
+      },
+      5,
+    ),
+  );
+  await new Promise((resolve) => setTimeout(resolve, 5200));
+  const failed = await component();
+  assert.equal(failed.status, 'DEGRADED', 'a failed backup is Degraded, never Operational');
+  assert.match(failed.note, /Database: Latest backup failed/);
+});
+
+test('V2.5d: repeated bad credentials from one address are rate limited, and no token or request body reaches the logs', async () => {
+  const written: string[] = [];
+  const original = process.stdout.write.bind(process.stdout);
+  process.stdout.write = ((chunk: string | Uint8Array, ...rest: unknown[]) => {
+    written.push(String(chunk));
+    return (original as (...a: unknown[]) => boolean)(chunk, ...rest);
+  }) as typeof process.stdout.write;
+  try {
+    const address = '10.99.99.99';
+    const wrong = `wrong-${randomBytes(30).toString('hex')}`;
+    const statuses: number[] = [];
+    for (let i = 0; i < 24; i += 1)
+      statuses.push((await report(wrong, startBody('DATABASE', runName()), address)).status);
+    assert.equal(statuses.filter((s) => s === 401).length, 20);
+    assert.ok(
+      statuses.slice(20).every((s) => s === 429),
+      `rate limited after 20: ${statuses.join(',')}`,
+    );
+    // The right token from a quiet address still works.
+    assert.equal(
+      (await report(TOKEN_DB, startBody('DATABASE', runName()), '10.99.99.100')).status,
+      200,
+    );
+    const logs = written.join('');
+    for (const secret of [TOKEN_DB, TOKEN_PHOTOS, wrong])
+      assert.ok(!logs.includes(secret), 'a token reached the log');
+    assert.ok(/backup report accepted/.test(logs) || /request completed/.test(logs));
+  } finally {
+    process.stdout.write = original;
+  }
 });

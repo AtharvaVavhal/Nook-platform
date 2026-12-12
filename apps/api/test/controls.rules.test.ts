@@ -12,12 +12,6 @@ import {
   moduleState,
   readOverrides,
 } from '../src/controls/registry.js';
-import {
-  BACKUP_JOBS,
-  BackupsService,
-  RESTORE_DRILLS,
-  nextDailyRun,
-} from '../src/platform/backups.service.js';
 import { SystemHealthService, classify } from '../src/platform/system-health.service.js';
 
 test('core modules are always on; built optional modules are on until switched off; unbuilt modules are never on', () => {
@@ -237,48 +231,4 @@ test('object storage is probed read-only with a prefix nothing uses; a provider 
   assert.deepEqual(seen, ['.nook-health-probe/']);
   assert.equal(r.notifications!.status, 'UNKNOWN');
   assert.match(r.notifications!.note!, /sends nothing/);
-});
-
-test('backups: schedules are the verified ones, nothing about the last run is invented', () => {
-  assert.deepEqual(
-    BACKUP_JOBS.map((j) => [j.key, j.at.hour, j.at.minute, j.ist]),
-    [
-      ['database', 20, 30, '02:00 IST'],
-      ['photos', 21, 0, '02:30 IST'],
-    ],
-  );
-  const report = new BackupsService().report(new Date('2026-12-12T10:00:00Z'));
-  assert.equal(report.reporting.status, 'NOT_REPORTED');
-  for (const job of report.jobs) {
-    assert.equal(job.lastSuccessfulAt, null);
-    assert.equal(job.ageHours, null);
-    assert.equal(job.sizeBytes, null);
-  }
-  assert.deepEqual(
-    report.jobs.map((j) => j.nextRunAt),
-    ['2026-12-12T20:30:00.000Z', '2026-12-12T21:00:00.000Z'],
-  );
-  assert.ok(report.warnings.length >= 1);
-  assert.ok(RESTORE_DRILLS.every((d) => /^\d{4}-\d{2}-\d{2}$/.test(d.on)));
-  const text = JSON.stringify(report);
-  assert.ok(
-    !/key|secret|password|age1|BEGIN/i.test(text.replace(/"key":"(database|photos)"/g, '')),
-    'no key or secret material',
-  );
-});
-
-test('the next daily run rolls to tomorrow once today has passed', () => {
-  const at = { hour: 20, minute: 30 };
-  assert.equal(
-    nextDailyRun(at, new Date('2026-12-12T20:29:59Z')).toISOString(),
-    '2026-12-12T20:30:00.000Z',
-  );
-  assert.equal(
-    nextDailyRun(at, new Date('2026-12-12T20:30:00Z')).toISOString(),
-    '2026-12-13T20:30:00.000Z',
-  );
-  assert.equal(
-    nextDailyRun(at, new Date('2026-12-31T23:00:00Z')).toISOString(),
-    '2027-01-01T20:30:00.000Z',
-  );
 });

@@ -452,18 +452,114 @@ try {
     await press('Check again');
     await seen('Response time');
     await snap('35-health');
+    // ---- V2.5d: backup reporting. Synthetic runs go straight into the scratch database; nothing here is real.
     await here('#/backups', '02:00 IST');
+    await seen('No reports yet');
     await seen('Not reported');
     await seen('Restore drills');
-    await seen('02:30 IST');
+    await seen('Manually recorded');
+    await seen('No executions match.');
     assert.ok(
       !(await page.evaluate(() => document.querySelector('.main-content')!.textContent)).includes(
         'Restore now',
       ),
     );
+    await snap('36-backups-empty');
+    const slotOf = (hour: number, minute: number, back = 0) => {
+      const now = new Date();
+      const slot = new Date(
+        Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate(), hour, minute),
+      );
+      if (slot > now) slot.setUTCDate(slot.getUTCDate() - 1);
+      slot.setUTCDate(slot.getUTCDate() - back);
+      return slot;
+    };
+    const insertRun = (
+      type: string,
+      id: string,
+      status: string,
+      startedAt: Date,
+      extra: Record<string, unknown> = {},
+    ) =>
+      db.query(
+        `INSERT INTO backup_runs (run_id, backup_type, status, trigger, started_at, completed_at, duration_ms, size_bytes, object_count, artifact_reference, integrity_status, encryption_status, failure_category)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13)`,
+        [
+          id,
+          type,
+          status,
+          extra.trigger ?? null,
+          startedAt,
+          status === 'RUNNING' ? null : new Date(startedAt.getTime() + 4000),
+          status === 'RUNNING' ? null : 4000,
+          extra.size ?? null,
+          extra.objects ?? null,
+          extra.ref ?? null,
+          extra.integrity ?? 'NOT_CHECKED',
+          extra.encryption ?? 'NOT_CHECKED',
+          extra.failure ?? null,
+        ],
+      );
+    for (const back of [0, 1, 2])
+      await insertRun('DATABASE', `synthetic-db-0${back}`, 'SUCCESS', slotOf(20, 30, back), {
+        trigger: 'SCHEDULED',
+        size: 445281 + back,
+        ref: `nook-synthetic-${back}`,
+        integrity: 'VERIFIED',
+        encryption: 'ENCRYPTED',
+      });
+    await insertRun('OBJECT_STORAGE', 'synthetic-ph-old', 'SUCCESS', slotOf(21, 0, 2), {
+      trigger: 'SCHEDULED',
+      size: 216,
+      objects: 0,
+      ref: 'photos-synthetic-old',
+      encryption: 'ENCRYPTED',
+    });
+    await insertRun('OBJECT_STORAGE', 'synthetic-ph-fail', 'FAILED', slotOf(21, 0, 0), {
+      trigger: 'SCHEDULED',
+      failure: 'STORAGE_UNAVAILABLE',
+    });
+    await page.reload();
+    await seen('Successful and current');
+    await seen('Latest backup failed');
+    await seen('storage unavailable');
+    const text = (await page.evaluate(
+      () => document.querySelector('.main-content')!.textContent,
+    )) as string;
+    assert.ok(
+      text.includes('Last successful backup'),
+      'the last success is shown next to the failed latest run',
+    );
+    assert.ok(text.includes('Integrity verified') && text.includes('Encrypted'));
+    assert.ok(/latest run failed/.test(text), 'a warning is shown');
     await snap('36-backups');
+    // Filters and paging act on the server's history.
+    await page.evaluate(() => {
+      const select = [...document.querySelectorAll('.pc-filters label')]
+        .find((l) => l.firstChild?.textContent?.trim() === 'Outcome')!
+        .querySelector('select') as HTMLSelectElement;
+      select.value = 'FAILED';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page.waitForFunction(() => document.body.innerText.includes('1 execution ·'), {
+      timeout: 15000,
+    });
+    await snap('36-backups-filtered');
+    await page.evaluate(() => {
+      const select = [...document.querySelectorAll('.pc-filters label')]
+        .find((l) => l.firstChild?.textContent?.trim() === 'Outcome')!
+        .querySelector('select') as HTMLSelectElement;
+      select.value = '';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await page.waitForFunction(() => document.body.innerText.includes('5 executions ·'), {
+      timeout: 15000,
+    });
+    await press('Refresh');
     await here('#/overview', 'Occupancy');
     await seen('Beds');
+    await seen('All backups');
+    await seen('Latest backup failed');
     await snap('37-overview');
 
     // Mobile.

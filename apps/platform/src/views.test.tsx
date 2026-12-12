@@ -5,7 +5,19 @@ import { FormError, RecoveryCodes, SignIn } from './auth';
 import { readFileSync, readdirSync } from 'node:fs';
 import { MANAGER_SCOPE, OWNER_SCOPE, PanelForm, TemporaryPassword } from './manage';
 import { OccupancyBar, OverviewView, PropertyTable, type Overview } from './insights';
-import { BackupsView, HealthView, type Backups, type Health } from './operations';
+import {
+  BackupHealthPanel,
+  BackupsView,
+  HealthView,
+  backupsPath,
+  bytes,
+  duration,
+  whenIst,
+  type Backups,
+  type BackupJob,
+  type Health,
+  type Run,
+} from './operations';
 
 const text = (html: string) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
@@ -85,35 +97,146 @@ const health: Health = {
     },
   ],
 };
+const run = (over: Partial<Run> = {}): Run => ({
+  runId: 'run-aaaaaaaa',
+  type: 'DATABASE',
+  status: 'SUCCESS',
+  trigger: 'SCHEDULED',
+  startedAt: '2026-12-12T20:30:00.000Z',
+  completedAt: '2026-12-12T20:30:04.000Z',
+  durationMs: 4000,
+  sizeBytes: 445281,
+  objectCount: null,
+  artifactReference: 'nook-20261212T203000Z-abc',
+  artifactSha256: 'a'.repeat(64),
+  integrity: 'VERIFIED',
+  encryption: 'ENCRYPTED',
+  failureCategory: null,
+  reportedAt: '2026-12-12T20:30:05.000Z',
+  ageHours: 3,
+  ...over,
+});
+const job = (over: Partial<BackupJob>): BackupJob => ({
+  key: 'database',
+  type: 'DATABASE',
+  name: 'Database backup',
+  covers: 'Every table.',
+  schedule: {
+    utc: '20:30 UTC',
+    ist: '02:00 IST',
+    source: 'Railway cron setting, read on 2026-12-12',
+  },
+  nextRunAt: '2026-12-13T20:30:00.000Z',
+  graceMinutes: 60,
+  freshness: 'CURRENT',
+  freshnessLabel: 'Successful and current',
+  latest: run(),
+  lastSuccess: run(),
+  coverage: { runsLast30Days: 5, firstReportedAt: '2026-12-12T20:30:05.000Z' },
+  retention: 'Keeps 14 daily.',
+  integrity: 'Checked by the job.',
+  ...over,
+});
+const failedRun = run({
+  runId: 'run-failed-1',
+  status: 'FAILED',
+  failureCategory: 'GUARD_REFUSED',
+  sizeBytes: null,
+  durationMs: 2000,
+  integrity: 'NOT_CHECKED',
+  encryption: 'NOT_CHECKED',
+  artifactReference: null,
+  artifactSha256: null,
+  ageHours: null,
+  startedAt: '2026-12-13T20:30:00.000Z',
+  completedAt: '2026-12-13T20:30:02.000Z',
+});
 const backups: Backups = {
-  asOf: '2026-12-12T10:00:00.000Z',
+  asOf: '2026-12-13T22:00:00.000Z',
   reporting: {
-    status: 'NOT_REPORTED',
-    note: 'The backup jobs do not report their results to the console yet.',
+    status: 'ACTIVE',
+    note: 'Results below are what the backup jobs reported about their own runs.',
   },
   jobs: [
-    {
-      key: 'database',
-      name: 'Database backup',
-      covers: 'Every table.',
+    job({ freshness: 'FAILED', freshnessLabel: 'Latest backup failed', latest: failedRun }),
+    job({
+      key: 'photos',
+      type: 'OBJECT_STORAGE',
+      name: 'Photos and agreements',
       schedule: {
-        utc: '20:30 UTC',
-        ist: '02:00 IST',
+        utc: '21:00 UTC',
+        ist: '02:30 IST',
         source: 'Railway cron setting, read on 2026-12-12',
       },
-      nextRunAt: '2026-12-12T20:30:00.000Z',
-      lastSuccessfulAt: null,
-      ageHours: null,
-      sizeBytes: null,
-      retention: 'Keeps 14 daily.',
-      integrity: 'Checked by the job.',
+      latest: run({
+        type: 'OBJECT_STORAGE',
+        objectCount: 0,
+        sizeBytes: 216,
+        trigger: 'MANUAL',
+        integrity: 'NOT_CHECKED',
+        durationMs: null,
+      }),
+      lastSuccess: run({
+        type: 'OBJECT_STORAGE',
+        objectCount: 0,
+        sizeBytes: 216,
+        trigger: 'MANUAL',
+        integrity: 'NOT_CHECKED',
+        durationMs: null,
+      }),
+      freshness: 'OVERDUE',
+      freshnessLabel: 'Backup overdue',
+    }),
+  ],
+  history: {
+    items: [
+      failedRun,
+      run(),
+      run({
+        type: 'OBJECT_STORAGE',
+        runId: 'run-photos-1',
+        trigger: null,
+        sizeBytes: null,
+        durationMs: null,
+      }),
+    ],
+    page: 1,
+    pageSize: 10,
+    total: 23,
+  },
+  restoration: [
+    {
+      key: 'database',
+      type: 'DATABASE',
+      lastDrill: {
+        on: '2026-12-12',
+        subject: 'nook-20261209T162825Z-78a3',
+        scope: 'Restored locally.',
+        result: 'Passed.',
+        recordedBy: 'Written by hand from the release runbook',
+      },
+      testedLatestBackup: false,
     },
+    { key: 'photos', type: 'OBJECT_STORAGE', lastDrill: null, testedLatestBackup: null },
   ],
   restoreDrills: [
-    { on: '2026-12-09', scope: 'Database backup, restored locally.', result: 'Passed.' },
+    {
+      type: 'DATABASE',
+      on: '2026-12-12',
+      subject: 'nook-20261209T162825Z-78a3',
+      scope: 'Restored locally.',
+      result: 'Passed.',
+    },
   ],
-  warnings: ['Backup freshness cannot be checked from the console.'],
+  warnings: [
+    'Database backup: the latest run failed (guard refused). The last successful backup is older.',
+  ],
 };
+const noFilters = { type: '', outcome: '', from: '', to: '', page: 1 };
+const view = (b: Backups = backups) =>
+  renderToStaticMarkup(
+    <BackupsView b={b} filters={noFilters} onFilters={() => {}} onRefresh={() => {}} />,
+  );
 
 test('the overview shows real counts, and revenue as not configured — never a number or currency', () => {
   const html = renderToStaticMarkup(<OverviewView o={overview} />);
@@ -164,18 +287,135 @@ test('system health shows each status by its own word, a measured time or "Not m
   assert.doesNotMatch(html, /\sstyle=/);
 });
 
-test('the backups page says what is not reported, and shows schedules, retention and recorded drills', () => {
-  const html = renderToStaticMarkup(<BackupsView b={backups} />);
+test('the backups page shows the latest attempt and the last success apart, and never calls a failed latest run healthy', () => {
+  const words = text(view());
+  assert.match(words, /Database backup Latest backup failed/);
+  assert.match(words, /Latest execution Failed, .*IST/);
+  assert.match(words, /Failure guard refused/);
+  assert.match(words, /Last successful backup .*13 Dec 2026|Last successful backup .*12 Dec 2026/);
+  assert.match(words, /Photos and agreements Backup overdue/);
+  assert.match(words, /Encrypted size 216 bytes/);
+  assert.match(words, /Objects 0/, 'a zero-object snapshot says 0');
+  assert.match(words, /Duration Not reported/, 'a missing duration is not invented');
+  assert.match(words, /Integrity Integrity not checked by the job/);
+  assert.match(words, /Encryption Encrypted/);
+  assert.match(words, /Next scheduled .*\(02:00 IST\)/);
+  assert.match(
+    words,
+    /Database backup: the latest run failed \(guard refused\)\. The last successful backup is older\./,
+  );
+});
+
+test('the summary cards cover both backups, restoration readiness and reporting coverage', () => {
+  const words = text(view());
+  assert.match(
+    words,
+    /Restoration readiness Drills recorded Database: 2026-12-12, an older backup · Photos and agreements: none/,
+  );
+  assert.match(
+    words,
+    /Reporting coverage Reports received Runs in 30 days: Database 5 · Photos and agreements 5/,
+  );
+  assert.match(
+    text(
+      view({
+        ...backups,
+        reporting: { status: 'NOT_REPORTED', note: 'No backup job has reported a result yet.' },
+        jobs: backups.jobs.map((j) => ({
+          ...j,
+          freshness: 'NEVER_REPORTED',
+          freshnessLabel: 'Not reported',
+          latest: null,
+          lastSuccess: null,
+          coverage: { runsLast30Days: 0, firstReportedAt: null },
+        })),
+        history: { items: [], page: 1, pageSize: 10, total: 0 },
+        warnings: [],
+      }),
+    ),
+    /No reports yet.*Nothing has been reported yet\..*No executions match\./,
+  );
+});
+
+test('the history shows date, backup, outcome, duration, size, integrity and whether it was scheduled or manual, with filters and paging', () => {
+  const html = view();
   const words = text(html);
-  assert.match(words, /do not report their results/);
-  assert.match(words, /Schedule 02:00 IST \(20:30 UTC\)/);
-  assert.match(words, /Last successful backup Not reported Age Not reported Size Not reported/);
-  assert.match(words, /Retention\. Keeps 14 daily\./);
-  assert.match(words, /Restore drills.*2026-12-09 Database backup, restored locally\. Passed\./);
-  assert.match(words, /Backup freshness cannot be checked from the console\./);
-  assert.doesNotMatch(words, /Restore now|Delete backup|Download/i);
-  assert.doesNotMatch(html, /<button|<form/, 'read-only: no action on this page');
+  assert.match(words, /Execution history/);
+  for (const heading of [
+    'Date and time',
+    'Backup',
+    'Outcome',
+    'Duration',
+    'Size',
+    'Integrity',
+    'Run',
+  ])
+    assert.ok(words.includes(heading), heading);
+  assert.match(
+    words,
+    /Failed guard refused 2 s Not reported Integrity not checked by the job Scheduled/,
+  );
+  assert.match(words, /Successful 4 s 434\.8 KB Integrity verified Scheduled/);
+  assert.match(words, /Unknown/, 'a run whose trigger was not reported says Unknown');
+  assert.match(words, /Manual|Scheduled/);
+  assert.match(words, /23 executions · page 1 of 3/);
+  assert.match(html, /<option value="FAILED">Failed<\/option>/);
+  assert.match(html, /<option value="OBJECT_STORAGE">Photos and agreements<\/option>/);
+  assert.match(html, /type="date"/);
+  assert.match(words, /Refresh/);
+});
+
+test('restore drills are labelled as manually recorded and name the backup that was restored', () => {
+  const words = text(view());
+  assert.match(words, /Restore drills Manually recorded from the release runbook/);
+  assert.match(words, /2026-12-12 Database nook-20261209T162825Z-78a3 Restored locally\. Passed\./);
+});
+
+test('the backups page is read-only: no restore, download, delete or key action, and no inline style', () => {
+  const html = view();
+  assert.doesNotMatch(text(html), /Restore now|Delete|Download|Decrypt|Key/);
+  const buttons = [...html.matchAll(/<button[^>]*>(.*?)<\/button>/g)].map((m) =>
+    m[1]!.replace(/<[^>]+>/g, '').trim(),
+  );
+  assert.deepEqual(buttons.sort(), ['Next', 'Previous', 'Refresh']);
   assert.doesNotMatch(html, /\sstyle=/);
+});
+
+test('times are shown in India whatever the browser zone, and sizes and durations are plain', () => {
+  assert.equal(whenIst('2026-12-12T20:30:00.000Z'), '13 Dec 2026, 2:00 am IST');
+  assert.equal(duration(null), 'Not reported');
+  assert.equal(duration(800), '800 ms');
+  assert.equal(duration(4000), '4 s');
+  assert.equal(duration(185000), '3 min 5 s');
+  assert.equal(bytes(null), 'Not reported');
+  assert.equal(bytes(216), '216 bytes');
+  assert.equal(bytes(445281), '434.8 KB');
+  assert.equal(bytes(5 * 1048576), '5.0 MB');
+  assert.equal(
+    backupsPath({ ...noFilters, type: 'DATABASE', from: '2026-12-01', page: 2 }),
+    '/backups?pageSize=10&page=2&type=DATABASE&from=2026-12-01',
+  );
+});
+
+test('the overview shows both backups compactly with their state, last success, warnings and a link', () => {
+  const html = renderToStaticMarkup(<BackupHealthPanel b={backups} />);
+  const words = text(html);
+  assert.match(words, /Backups All backups/);
+  assert.match(words, /Database backup Latest backup failed Last success .*IST/);
+  assert.match(words, /Photos and agreements Backup overdue Last success/);
+  assert.match(words, /1 warning: open Backups for details\./);
+  assert.match(html, /href="#\/backups"/);
+  assert.doesNotMatch(words, /\d+%|uptime/i);
+  const none = renderToStaticMarkup(
+    <BackupHealthPanel
+      b={{
+        ...backups,
+        warnings: [],
+        jobs: backups.jobs.map((j) => ({ ...j, freshness: 'NEVER_REPORTED', lastSuccess: null })),
+      }}
+    />,
+  );
+  assert.match(text(none), /No success reported/);
 });
 
 test('the pages never use inline styles, which the admin Content-Security-Policy refuses', () => {
@@ -292,4 +532,13 @@ test('the admin app never keeps anything in browser storage, and sets no inline 
     assert.doesNotMatch(code, /localStorage|sessionStorage|indexedDB|document\.cookie/, name);
     assert.doesNotMatch(code, /\sstyle=\{/, name);
   }
+});
+
+test('restoration readiness does not claim a drill was "older" when no backup has been reported to compare with', () => {
+  const none = {
+    ...backups,
+    restoration: backups.restoration.map((r) => ({ ...r, testedLatestBackup: null })),
+  };
+  assert.match(text(view(none)), /Database: 2026-12-12, no backup reported to compare/);
+  assert.doesNotMatch(text(view(none)), /an older backup/);
 });
