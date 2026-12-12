@@ -15,6 +15,7 @@ import { ResidentHistoryModule } from './resident-history/resident-history.modul
 import { CorrectionsModule } from './corrections/corrections.module.js';
 import { TransferModule } from './transfer/transfer.module.js';
 import { PlatformModule } from './platform/platform.module.js';
+import { BackupReportingModule } from './backup-reporting/backup-reporting.module.js';
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { ResidentAuthModule } from './resident-auth/resident-auth.module.js';
 import { LayoutModule } from './layout/layout.module.js';
@@ -44,6 +45,7 @@ import { ResidentSelfModule } from './resident-self/resident-self.module.js';
     ResidentSelfModule,
     AgreementModule,
     PlatformModule,
+    BackupReportingModule,
   ],
   controllers: [HealthController],
   providers: [DatabaseService],

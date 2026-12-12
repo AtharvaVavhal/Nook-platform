@@ -71,8 +71,11 @@ export class InsightsController {
 
   @Platform('active')
   @Get('backups')
-  backupStatus(@Res({ passthrough: true }) response: HttpResponse) {
+  async backupStatus(
+    @Query() query: Record<string, unknown>,
+    @Res({ passthrough: true }) response: HttpResponse,
+  ) {
     fresh(response);
-    return { data: this.backups.report() };
+    return { data: await this.backups.report(query) };
   }
 }

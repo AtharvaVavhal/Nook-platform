@@ -908,3 +908,231 @@ for (const point of [
     assertRecoverable(s);
   });
 }
+
+// ------------------------------------------------------------------ V2.5d: run reporting (best effort, never changes the result)
+const REPORT_TOKEN = 'report-token-0123456789-abcdefghijklmnopqrstuv';
+interface Received {
+  auth: string | undefined;
+  body: Record<string, unknown>;
+}
+async function receiver(mode: 'ok' | 'hang' | 'reject') {
+  const requests: Received[] = [];
+  const server = createServer((req, res) => {
+    let data = '';
+    req.on('data', (chunk) => (data += chunk));
+    req.on('end', () => {
+      requests.push({ auth: req.headers.authorization, body: JSON.parse(data || '{}') });
+      if (mode === 'hang') return; // never answers
+      res.statusCode = mode === 'reject' ? 401 : 200;
+      res.end('{}');
+    });
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const port = (server.address() as { port: number }).port;
+  return {
+    url: `http://127.0.0.1:${port}/api/v1/internal/backup-reports`,
+    requests,
+    close: () => {
+      server.closeAllConnections();
+      server.close();
+    },
+  };
+}
+/** The synchronous runner would block the receiver, so reporting tests run the job asynchronously. */
+function runAsync(s: Case, extra: Record<string, string> = {}, ms = 30000) {
+  return new Promise<{ code: number | null; output: string; ms: number }>((resolve) => {
+    const started = Date.now();
+    const child = spawn('bash', [BACKUP], { env: { ...s.env, ...extra } });
+    let output = '';
+    child.stdout.on('data', (d) => (output += d));
+    child.stderr.on('data', (d) => (output += d));
+    const timer = setTimeout(() => child.kill('SIGKILL'), ms);
+    child.on('exit', (code) => {
+      clearTimeout(timer);
+      resolve({ code, output, ms: Date.now() - started });
+    });
+  });
+}
+const reporting = (url: string, extra: Record<string, string> = {}) => ({
+  BACKUP_REPORT_URL: url,
+  BACKUP_REPORT_TOKEN: REPORT_TOKEN,
+  BACKUP_REPORT_TIMEOUT_SECONDS: '1',
+  BACKUP_REPORT_WAIT_SECONDS: '4',
+  ...extra,
+});
+
+test('a successful run reports its start and its finish with the real artifact facts, and the token never reaches the output', async () => {
+  const s = setup();
+  const server = await receiver('ok');
+  try {
+    const r = await runAsync(s, reporting(server.url, { BACKUP_RUN_TRIGGER: 'SCHEDULED' }));
+    assert.equal(r.code, 0, r.output);
+    assert.ok(
+      !r.output.includes(REPORT_TOKEN) && !r.output.includes(server.url),
+      'the token and the address stay out of the output',
+    );
+    const [first, second] = [...server.requests].sort(
+      (a, b) => (a.body.phase === 'START' ? -1 : 1) - (b.body.phase === 'START' ? -1 : 1),
+    );
+    assert.ok(server.requests.every((q) => q.auth === `Bearer ${REPORT_TOKEN}`));
+    assert.deepEqual(
+      [first!.body.phase, second!.body.phase, first!.body.runId === second!.body.runId],
+      ['START', 'FINISH', true],
+    );
+    const name = published(s)[0]!;
+    const digest = /sha256=([0-9a-f]{64})/.exec(r.output)![1];
+    const finish = second!.body;
+    assert.deepEqual(
+      [
+        finish.status,
+        finish.type,
+        finish.trigger,
+        finish.artifactReference,
+        finish.artifactSha256,
+        finish.integrity,
+        finish.encryption,
+        finish.sizeBytes,
+      ],
+      [
+        'SUCCESS',
+        'DATABASE',
+        'SCHEDULED',
+        name,
+        digest,
+        'VERIFIED',
+        'ENCRYPTED',
+        'SYNTHETIC_DUMP'.length,
+      ],
+    );
+    assert.ok(!('failureCategory' in finish));
+    assert.ok(!JSON.stringify(server.requests).includes('SYNTHETIC_PASSWORD'));
+  } finally {
+    server.close();
+  }
+});
+
+test('with no trigger given the report leaves it unknown rather than guessing', async () => {
+  const s = setup();
+  const server = await receiver('ok');
+  try {
+    assert.equal((await runAsync(s, reporting(server.url))).code, 0);
+    assert.ok(server.requests.every((q) => !('trigger' in q.body)));
+  } finally {
+    server.close();
+  }
+});
+
+test('a reporting outage changes nothing: the backup is published, the heartbeat is sent, the exit is 0, and one warning says so', async () => {
+  const s = setup();
+  const r = await runAsync(s, reporting('http://127.0.0.1:1/api/v1/internal/backup-reports'));
+  assert.equal(r.code, 0, r.output);
+  assert.equal(published(s).length, 1);
+  assert.equal(alerts(s).length, 1, 'only the heartbeat');
+  assert.match(
+    r.output,
+    /WARNING: the run report was not delivered; the backup itself is unaffected/,
+  );
+  assert.ok(!r.output.includes(REPORT_TOKEN));
+});
+
+test('a reporting API that never answers costs a bounded wait, not the backup', async () => {
+  const s = setup();
+  const server = await receiver('hang');
+  try {
+    const r = await runAsync(s, reporting(server.url));
+    assert.equal(r.code, 0, r.output);
+    assert.equal(published(s).length, 1);
+    assert.ok(r.ms < 15000, `the run took ${r.ms} ms`);
+    assert.match(r.output, /not delivered/);
+  } finally {
+    server.close();
+  }
+});
+
+test('an API that refuses the report (wrong token, say) is not retried and does not affect the backup', async () => {
+  const s = setup();
+  const server = await receiver('reject');
+  try {
+    const r = await runAsync(s, reporting(server.url));
+    assert.equal(r.code, 0, r.output);
+    assert.equal(published(s).length, 1);
+    assert.equal(
+      server.requests.filter((q) => q.body.phase === 'FINISH').length,
+      1,
+      'a refusal is final',
+    );
+  } finally {
+    server.close();
+  }
+});
+
+test('a failed backup is reported failed, with a fixed category and no raw error text, and its failure alert is still sent', async () => {
+  const s = setup({ dumpFail: true });
+  const server = await receiver('ok');
+  try {
+    const r = await runAsync(s, reporting(server.url));
+    assert.equal(r.code, 1, 'the true exit status is unchanged');
+    assert.equal(published(s).length, 0);
+    const finish = server.requests.find((q) => q.body.phase === 'FINISH')!.body;
+    assert.deepEqual(
+      [finish.status, finish.failureCategory, finish.artifactReference],
+      ['FAILED', 'DUMP_OR_ENCRYPTION_FAILED', undefined],
+    );
+    assert.ok(!JSON.stringify(server.requests).includes('SYNTHETIC_DATABASE_DETAIL'));
+    assert.equal(
+      alerts(s).filter((a) => a.includes('FAILURE')).length,
+      1,
+      'the existing failure alert is sent as before',
+    );
+  } finally {
+    server.close();
+  }
+});
+
+test('a heartbeat failure after publication is a failed run that still reports the published artifact and its checks', async () => {
+  const s = setup({ curlFail: 'heartbeat' });
+  const server = await receiver('ok');
+  try {
+    const r = await runAsync(s, reporting(server.url));
+    assert.equal(r.code, 1);
+    assert.equal(published(s).length, 1, 'the backup is kept');
+    const finish = server.requests.find((q) => q.body.phase === 'FINISH')!.body;
+    assert.deepEqual(
+      [
+        finish.status,
+        finish.failureCategory,
+        finish.artifactReference,
+        finish.integrity,
+        finish.encryption,
+      ],
+      ['FAILED', 'NOTIFICATION_FAILED', published(s)[0], 'VERIFIED', 'ENCRYPTED'],
+    );
+  } finally {
+    server.close();
+  }
+});
+
+test('an unacceptable report address or a short token is ignored with a warning, and the backup runs normally', async () => {
+  for (const extra of [
+    { BACKUP_REPORT_URL: 'http://example.com/x', BACKUP_REPORT_TOKEN: REPORT_TOKEN },
+    { BACKUP_REPORT_URL: 'https://api.example.test/x?token=1', BACKUP_REPORT_TOKEN: REPORT_TOKEN },
+    { BACKUP_REPORT_URL: 'https://api.example.test/x', BACKUP_REPORT_TOKEN: 'short' },
+  ]) {
+    const s = setup();
+    const r = await runAsync(s, extra);
+    assert.equal(r.code, 0, r.output);
+    assert.equal(published(s).length, 1);
+    assert.match(
+      r.output,
+      /WARNING: (the run report address is not acceptable|run reporting is not configured correctly)/,
+    );
+    assert.ok(!r.output.includes(REPORT_TOKEN));
+  }
+});
+
+test('without reporting settings nothing changes: no request, no warning', async () => {
+  const s = setup();
+  const r = await runAsync(s);
+  assert.equal(r.code, 0, r.output);
+  assert.ok(!/report/i.test(r.output.replace(/Backup published.*/g, '')), r.output);
+});

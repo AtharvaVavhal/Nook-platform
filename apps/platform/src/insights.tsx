@@ -2,6 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import { count, plural } from './logic';
 import { StatePill, SearchBar } from './manage';
+import { OverviewBackups } from './operations';
 import { Heading } from './pages';
 import { Bar, Loaded, useLoad, when } from './shared';
 import type { HostelState } from './logic';
@@ -237,6 +238,7 @@ export function OverviewView({ o }: { o: Overview }) {
           </li>
         </ul>
       </section>
+      <OverviewBackups />
       <div className="pc-two">
         <OrganizationBreakdown />
         <PropertyBreakdown />

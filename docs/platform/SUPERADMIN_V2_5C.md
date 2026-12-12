@@ -1,6 +1,6 @@
 # Super Admin V2.5c — platform controls and system health
 
-Status: built and tested locally. Not deployed. No production migration has been run. Awaiting release approval.
+Status: **deployed to production on 2026-12-12 from `f27060c`** (PR #34); see the release runbook, section H.46. The rest of this page is the design and test record as built.
 
 V2.5c adds the controls a platform administrator needs before subscriptions (V2.6): which modules a hostel has, which
 features it can see, and how much it may grow, plus honest health and backup views.
@@ -53,8 +53,7 @@ its age or its size, and says "Not reported" instead of guessing. It shows what 
 02:00 IST; photos and agreements 21:00 UTC = 02:30 IST, both read from Railway on 2026-12-12), the retention each job is set
 to, and restore drills that people ran and recorded in `backups.service.ts`.
 
-**Follow-up for V2.5d:** have each backup job report its result (time, size, checksum status) to the API with a signed
-request, store it in `audit_events`, and show it here. That needs a change to the backup jobs and is not part of this slice.
+**Follow-up:** done in V2.5d (`SUPERADMIN_V2_5D.md`): the jobs report their own runs to the API, which stores them in a small `backup_runs` table.
 
 ## Tests
 
@@ -77,7 +76,7 @@ application role holds `SELECT, INSERT, UPDATE` on the new table and the backup 
 pending. New ledger hash for `BACKUP_EXPECTED_MIGRATIONS_SHA256`:
 `672bf701b0c4414170a54a75c8f0d077307565c854a30c15db1b8b2f00321e31`.
 
-## Deployment plan (needs release approval)
+## Deployment plan (carried out 2026-12-12)
 
 1. Merge the pull request after CI passes. Avoid the 20:00–21:00 UTC backup window.
 2. Confirm the latest database backup is under 24 hours old. Take a read-only data fingerprint.

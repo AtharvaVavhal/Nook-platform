@@ -2,6 +2,8 @@ import { Inject, Injectable, Optional } from '@nestjs/common';
 import { loadRuntimeConfig } from '../config.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { PHOTO_STORAGE, type PhotoStorage } from '../resident-self/photo.storage.js';
+import { FRESHNESS_LABEL, type Freshness } from '../backup-reporting/backup-freshness.js';
+import { BackupsService } from './backups.service.js';
 
 export type HealthStatus =
   | 'OPERATIONAL'
@@ -68,6 +70,7 @@ export class SystemHealthService {
   constructor(
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Optional() @Inject(PHOTO_STORAGE) private readonly storage?: PhotoStorage | null,
+    @Optional() @Inject(BackupsService) private readonly backups?: BackupsService,
   ) {}
 
   private async timed(run: () => Promise<boolean>): Promise<{ ok: boolean; ms: number }> {
@@ -127,6 +130,49 @@ export class SystemHealthService {
     return this.finish(key, name, classify(result, SLOW_HTTP_MS), result.ms, null, at);
   }
 
+  /**
+   * Backup services, from what the jobs reported. Unknown until both have reported at least once; Degraded when either latest run
+   * failed, is overdue or never finished. "Last success" is the older of the two jobs' last successful backups.
+   */
+  private async backupComponent(at: string): Promise<HealthComponent> {
+    const base = { key: 'backups', name: 'Backup services', responseMs: null, lastCheckedAt: at };
+    if (!this.backups)
+      return {
+        ...base,
+        status: 'UNKNOWN',
+        lastSuccessAt: null,
+        note: 'Backup reports are not available.',
+      };
+    try {
+      const s = await this.backups.summary(new Date(at));
+      const parts: [string, Freshness, string | null][] = [
+        ['Database', s.database.freshness, s.database.lastSuccess?.completedAt ?? null],
+        ['Photos and agreements', s.photos.freshness, s.photos.lastSuccess?.completedAt ?? null],
+      ];
+      const bad = parts.some(
+        ([, f]) => f === 'FAILED' || f === 'OVERDUE' || f === 'NO_COMPLETION_REPORT',
+      );
+      const unknown = parts.some(([, f]) => f === 'NEVER_REPORTED');
+      const times = parts
+        .map(([, , t]) => t)
+        .filter((t): t is string => t !== null)
+        .sort();
+      return {
+        ...base,
+        status: bad ? 'DEGRADED' : unknown ? 'UNKNOWN' : 'OPERATIONAL',
+        lastSuccessAt: parts.every(([, , t]) => t !== null) ? times[0]! : null,
+        note: parts.map(([name, f]) => `${name}: ${FRESHNESS_LABEL[f]}`).join(' · '),
+      };
+    } catch {
+      return {
+        ...base,
+        status: 'UNKNOWN',
+        lastSuccessAt: null,
+        note: 'Backup reports could not be read.',
+      };
+    }
+  }
+
   private async checkAll(): Promise<HealthComponent[]> {
     const config = loadRuntimeConfig();
     const at = new Date().toISOString();
@@ -179,14 +225,8 @@ export class SystemHealthService {
             'No photo storage is set on the API.',
             at,
           ),
-      this.finish(
-        'backups',
-        'Backup services',
-        'UNKNOWN',
-        null,
-        'The backup jobs do not report to the console yet. See Backups.',
-        at,
-      ),
+
+      await this.backupComponent(at),
       !sms || sms === 'disabled'
         ? this.finish(
             'notifications',

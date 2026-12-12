@@ -65,6 +65,7 @@ expected_table(name, privs) AS (VALUES
   ('resident_sessions', ARRAY['SELECT','INSERT','UPDATE']),
   ('resident_agreements', ARRAY['SELECT','INSERT','UPDATE']),
   ('platform_feature_flags', ARRAY['SELECT','INSERT','UPDATE']),
+  ('backup_runs', ARRAY['SELECT','INSERT','UPDATE']),
   ('residents', ARRAY['SELECT','INSERT','UPDATE']),
   ('rooms', ARRAY['SELECT','INSERT','UPDATE']),
   ('sessions', ARRAY['SELECT','INSERT','UPDATE']),

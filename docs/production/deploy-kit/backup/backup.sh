@@ -18,6 +18,11 @@
 #  after rename, before parent-directory sync: the complete, already-synced pair may or may not survive
 #   a power loss; this run never reports success or sends a heartbeat, and the lock stays.
 # Atomic visibility (one rename) and crash durability (ordered fsyncs) are separate guarantees.
+# Run reporting (V2.5d, optional): when BACKUP_REPORT_URL and BACKUP_REPORT_TOKEN are set, the supervisor tells the Nook API when a run
+# starts and how it ended (outcome, size, artifact name and digest, and whether encryption and the integrity check finished). It is
+# best effort and bounded (BACKUP_REPORT_TIMEOUT_SECONDS 3, BACKUP_REPORT_WAIT_SECONDS 12), prints one sanitized warning when a report
+# is not delivered, and can never change this job's exit status, its notifications, its retention or its files. The token is not
+# passed to the job. Optional BACKUP_RUN_TRIGGER=SCHEDULED|MANUAL is reported as given; otherwise the trigger is left unknown.
 # Process control: the script runs itself under a small supervisor (PID 1 in the container). The supervisor runs the job
 # in its own process group, forwards termination, enforces BACKUP_MAX_SECONDS, kills what ignores SIGTERM after
 # BACKUP_STOP_GRACE_SECONDS, and is the one place failure notices are sent from, so cleanup cannot suppress them.
@@ -134,6 +139,73 @@ def stop(reason,stage='startup'):
     if finish_notice(start_notice('nook-backup failed: '+reason,quick),'nook-backup failed: '+reason,quick) is False:
         record('failure notification not delivered',stage)
     sys.exit(1)
+
+# ---- run reporting (see the header): best effort, never fatal, never changes the result
+import json,re,urllib.parse,uuid
+REPORT_CODE="""
+import json,sys,time,urllib.request,urllib.error
+class Stay(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*a,**k): return None
+d=json.load(sys.stdin);limit=int(d['limit']);body=json.dumps(d['body']).encode()
+opener=urllib.request.build_opener(Stay)
+for attempt in range(2):
+    if attempt: time.sleep(1)
+    try:
+        req=urllib.request.Request(d['url'],data=body,method='POST',headers={'Authorization':'Bearer '+d['token'],'Content-Type':'application/json'})
+        with opener.open(req,timeout=limit) as r:
+            if r.status==200: sys.exit(0)
+    except urllib.error.HTTPError as e:
+        if e.code!=429 and e.code<500: print('rejected',file=sys.stderr);sys.exit(2)
+    except Exception: pass
+print('unreachable',file=sys.stderr);sys.exit(1)
+"""
+def report_target():
+    url=env.get('BACKUP_REPORT_URL','').strip();token=env.get('BACKUP_REPORT_TOKEN','').strip()
+    if not url or not token: return None
+    if len(token)<32 or any(c.isspace() for c in url): say('WARNING: run reporting is not configured correctly; the backup is unaffected');return None
+    try: u=urllib.parse.urlparse(url);host=u.hostname or ''
+    except ValueError: u=None;host=''
+    private=host in ('127.0.0.1','localhost','::1') or host.endswith('.railway.internal')
+    if u is None or u.username or u.password or u.query or u.fragment or not (u.scheme=='https' or (u.scheme=='http' and private)):
+        say('WARNING: the run report address is not acceptable; the backup is unaffected');return None
+    limit,_=setting('BACKUP_REPORT_TIMEOUT_SECONDS',3,1,10);setting('BACKUP_REPORT_WAIT_SECONDS',12,1,60)
+    return url,token,limit
+def send_report(target,body):
+    try:
+        p=spawn([sys.executable,'-I','-c',REPORT_CODE],stdin=subprocess.PIPE,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,env={'PATH':env.get('PATH','/usr/bin:/bin')})
+        p.stdin.write(json.dumps({'url':target[0],'token':target[1],'limit':target[2],'body':body}).encode());p.stdin.close()
+        return p
+    except OSError: return False
+def wait_reports(procs):
+    # Bounded: a slow or dead API costs the run at most BACKUP_REPORT_WAIT_SECONDS at the very end, after everything else is done.
+    end=time.monotonic()+int(env.get('BACKUP_REPORT_WAIT_SECONDS') or 12);bad=False
+    for p in procs:
+        if p is False: bad=True;continue
+        while True:
+            reap()
+            if p.pid in status_of:
+                if exit_code(status_of[p.pid])!=0: bad=True
+                break
+            if time.monotonic()>=end: send(p.pid,signal.SIGKILL);bad=True;break
+            time.sleep(0.05)
+    if bad: say('WARNING: the run report was not delivered; the backup itself is unaffected')
+def utcnow(): return datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+def category(why):
+    w=(why or '').lower()
+    for needle,name in (('migration ledger','GUARD_REFUSED'),('privilege','GUARD_REFUSED'),('dump, encryption or digest','DUMP_OR_ENCRYPTION_FAILED'),
+        ('publication','PUBLICATION_FAILED'),('retention','RETENTION_FAILED'),('heartbeat','NOTIFICATION_FAILED'),('timed out','TIMEOUT'),
+        ('terminated','TERMINATED'),('missing variable','CONFIGURATION'),('invalid','CONFIGURATION'),('cannot connect','DATABASE_UNREACHABLE'),('connect','DATABASE_UNREACHABLE')):
+        if needle in w: return name
+    return 'OTHER'
+def read_notes(state_dir):
+    notes={}
+    try:
+        with open(os.path.join(state_dir,'report'),errors='replace') as f:
+            for line in f.read(4000).splitlines():
+                k,_,v=line.partition('=')
+                if k in ('artifact','size','sha256','integrity','encryption'): notes[k]=v.strip()[:200]
+    except OSError: pass
+    return notes
 limits={};invalid=None
 for name,default,low,top in (('BACKUP_NOTIFY_ATTEMPTS',4,1,10),('BACKUP_NOTIFY_TIMEOUT_SECONDS',10,1,60),
         ('BACKUP_NOTIFY_RETRY_SECONDS',2,0,60),('BACKUP_MAX_SECONDS',3600,1,86400),('BACKUP_STOP_GRACE_SECONDS',5,1,300),
@@ -148,6 +220,22 @@ if env.get('HEARTBEAT_URL') or env.get('BACKUP_FAILURE_URL'):
 try: state=tempfile.mkdtemp(prefix='nook-supervisor.',dir=env.get('BACKUP_TMPDIR') or '/tmp')
 except OSError: stop('cannot create a temporary directory')
 env['NOOK_BACKUP_SUPERVISOR']=str(os.getpid());env['NOOK_BACKUP_STATE']=state
+# The job never receives the reporting token. Reporting starts only now, so a refused start (bad settings) is never reported.
+target=report_target();run_id=uuid.uuid4().hex;run_started=utcnow()
+trigger=env.get('BACKUP_RUN_TRIGGER','') if env.get('BACKUP_RUN_TRIGGER','') in ('SCHEDULED','MANUAL') else None
+base_report={'schemaVersion':1,'runId':run_id,'type':'DATABASE','startedAt':run_started}
+if trigger: base_report['trigger']=trigger
+start_proc=send_report(target,dict(base_report,phase='START')) if target else None
+def finish_report(ok,why,notes):
+    if not target: return
+    body=dict(base_report,phase='FINISH',completedAt=utcnow(),status='SUCCESS' if ok else 'FAILED')
+    if not ok: body['failureCategory']=category(why)
+    if notes.get('artifact'): body['artifactReference']=notes['artifact']
+    if notes.get('size','').isdigit(): body['sizeBytes']=int(notes['size'])
+    if notes.get('sha256'): body['artifactSha256']=notes['sha256']
+    for key,name in (('integrity','integrity'),('encryption','encryption')):
+        if notes.get(key): body[name]=notes[key]
+    wait_reports([start_proc,send_report(target,body)])
 def read(name,default):
     try:
         with open(os.path.join(state,name),errors='replace') as f: return f.readline().strip()[:200] or default
@@ -157,7 +245,7 @@ if received: stop(terminated()+' before the job started')
 # The job waits at a gate and does nothing until its guard is in place. If this supervisor dies before opening the gate,
 # the job reads end-of-file and exits; if it dies afterwards, the guard kills the job.
 gate_r,gate_w=os.pipe();env['NOOK_BACKUP_GATE']=str(gate_r)
-try: job=spawn(['bash',script],env=env,pass_fds=[gate_r])
+try: job=spawn(['bash',script],env={k:v for k,v in env.items() if not k.startswith('BACKUP_REPORT_')},pass_fds=[gate_r])
 except OSError: stop('cannot start the backup job')
 pg=job.pid;os.close(gate_r)
 r,w=os.pipe();ready_r,ready_w=os.pipe()
@@ -205,10 +293,11 @@ except OSError: pass
 code=exit_code(status_of[pg])
 if why is None and received: why=terminated()+' during '+read('stage','startup');signalled=True
 if why is None and code==0:
-    shutil.rmtree(state,ignore_errors=True);sys.exit(0)
+    finish_report(True,None,read_notes(state));shutil.rmtree(state,ignore_errors=True);sys.exit(0)
 if why is None:
     stage=read('stage','startup')
     why=read('reason','killed by signal %d during %s'%(-code,stage) if code<0 else 'unexpected error or termination')
+notes=read_notes(state)
 shutil.rmtree(state,ignore_errors=True)
 record(why,stage)
 message='nook-backup failed: '+why
@@ -217,6 +306,7 @@ else:
     quick=signalled or bool(received)
     delivered=finish_notice(start_notice(message,quick),message,quick)
 if delivered is False: record('failure notification not delivered',stage)
+finish_report(False,why,notes)
 if code<0 and not why.startswith(('terminated by','timed out')):
     if -code!=signal.SIGKILL: signal.signal(-code,signal.SIG_DFL)
     os.kill(os.getpid(),-code)
@@ -230,6 +320,8 @@ IFS= read -r gate <&"${NOOK_BACKUP_GATE:-}" && [ "$gate" = go ] || { echo 'STOP:
 eval "exec $((NOOK_BACKUP_GATE))<&-"
 reason_file="$NOOK_BACKUP_STATE/reason"
 stage() { printf '%s\n' "$1" > "$NOOK_BACKUP_STATE/stage" 2>/dev/null || true; }
+# Facts for the run report. Best effort: a failed write only means the report has less in it.
+note() { printf '%s=%s\n' "$1" "$2" >> "$NOOK_BACKUP_STATE/report" 2>/dev/null || true; }
 warn() { printf 'WARNING: %s\n' "$1" >&2 || true; }
 work=''; pending=''; locked=0; lockfile=''
 # The first reason wins, and is kept in a file so that a failure inside a subshell is not lost.
@@ -457,6 +549,7 @@ PY
     # Emitted as soon as a recovery point exists, so a later failure cannot leave it without a record.
     size="$(wc -c < "$BACKUP_DIR/daily/$name/$artifact" | tr -d ' ')" || fail 'cannot size artifact'
     printf 'NOOK-ARTIFACT-DIGEST v1 name=%s bytes=%s sha256=%s\n' "$artifact" "$size" "$stream_sha" || fail 'cannot emit artifact digest'
+    note artifact "$name"; note size "$size"; note sha256 "$stream_sha"; note encryption ENCRYPTED
   fi
 done
 stage retention
@@ -501,6 +594,7 @@ finally: os.close(fd)
 PY
 done
 printf 'Backup published: %s (tiers: %s); encrypted pairs verified locally.\n' "$name" "$tiers"
+note integrity VERIFIED
 stage heartbeat
 if [ -n "${HEARTBEAT_URL:-}" ]; then
   notify heartbeat "nook-backup succeeded: $name" || fail 'heartbeat failed'

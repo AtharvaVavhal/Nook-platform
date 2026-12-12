@@ -906,3 +906,109 @@ a.outline-button {
     font-size: 12px;
   }
 }
+
+/* ---- V2.5d: backup status, history and filters ---- */
+.pc-fresh-CURRENT,
+.pc-outcome-SUCCESS {
+  background: var(--color-success-tint);
+  color: var(--color-success-text);
+}
+.pc-fresh-RUNNING,
+.pc-outcome-RUNNING {
+  background: var(--color-info-tint);
+  color: #1c3f93;
+}
+.pc-fresh-FAILED,
+.pc-fresh-OVERDUE,
+.pc-outcome-FAILED {
+  background: var(--color-danger-tint);
+  color: var(--color-danger-text);
+}
+.pc-fresh-NO_COMPLETION_REPORT {
+  background: var(--color-warning-tint);
+  color: var(--color-warning-text);
+}
+.pc-fresh-NEVER_REPORTED {
+  background: transparent;
+  border: 1px dashed #9d98b8;
+}
+.pc-small {
+  font-size: 15px !important;
+  letter-spacing: 0 !important;
+}
+.pc-warnings {
+  margin: 0 0 12px;
+  padding: 12px 14px 12px 30px;
+  background: var(--color-warning-tint);
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--color-warning-text);
+}
+.pc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  margin: 8px 0 12px;
+}
+.pc-filters label {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.pc-filters select,
+.pc-filters input {
+  min-height: 36px;
+  padding: 0 10px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 13px;
+}
+.pc-filters .outline-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pc-backup-rows li {
+  grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1.6fr);
+}
+@media (max-width: 800px) {
+  .pc-history thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+  .pc-history,
+  .pc-history tbody,
+  .pc-history tr,
+  .pc-history td {
+    display: block;
+    width: 100%;
+  }
+  .pc-history tr {
+    padding: 8px 0;
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .pc-history td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 4px 12px;
+    border: 0;
+  }
+  .pc-history td::before {
+    content: attr(data-label);
+    color: var(--color-text-secondary);
+    font-size: 12px;
+  }
+  .pc-backup-rows li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .pc-backup-rows li .pc-num {
+    grid-column: 1 / -1;
+  }
+}

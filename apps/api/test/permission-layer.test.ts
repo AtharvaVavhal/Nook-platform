@@ -150,7 +150,9 @@ test('every route declares its access, and the declarations are exactly the expe
     'GET /resident-auth/hostels/:publicId',
     // An applicant is neither staff nor resident: these authenticate the applicant's own session themselves.
     'GET /resident-auth/registration/application',
+    // The backup jobs report their own runs here with a per-job bearer token (V2.5d); the route checks it itself and only writes.
     'POST /auth/login',
+    'POST /internal/backup-reports',
     'POST /resident-auth/otp/request',
     'POST /resident-auth/otp/verify',
     'POST /resident-auth/registration/application/submit',
