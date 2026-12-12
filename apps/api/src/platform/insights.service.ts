@@ -1,7 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { physicalBedId } from '../common/stay-occupancy.js';
 import { PrismaService } from '../database/prisma.service.js';
-import { loadRuntimeConfig } from '../config.js';
 import { isUuid } from './hostel.input.js';
 import { stateOf, type HostelState } from './org-state.js';
 import {
@@ -15,7 +14,6 @@ import {
 export const STATES: readonly HostelState[] = ['ACTIVE', 'ONBOARDING', 'SUSPENDED', 'DISABLED'];
 const PAGE_SIZE = 25;
 const MAX_PAGE_SIZE = 100;
-const STARTED = Date.now();
 
 /** A page number or size from a query string; anything unusable becomes the default. */
 export function whole(value: unknown, fallback: number, max: number): number {
@@ -223,30 +221,6 @@ export class InsightsService {
         ...propertyView(p),
         organization: { id: p.organization.id, name: p.organization.name },
       })),
-    };
-  }
-
-  async health() {
-    const started = Date.now();
-    let database: 'ok' | 'unavailable' = 'ok';
-    try {
-      await this.prisma.db.organization.findFirst({ select: { id: true } });
-    } catch {
-      database = 'unavailable'; // never the driver's message: it can carry connection details
-    }
-    const config = loadRuntimeConfig();
-    return {
-      checkedAt: new Date(),
-      api: {
-        status: 'ok' as const,
-        environment: config.appEnv,
-        version: process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 7) ?? null,
-        uptimeSeconds: Math.round((Date.now() - STARTED) / 1000),
-      },
-      database: { status: database, latencyMs: Date.now() - started },
-      platform: { management: config.platformManagementEnabled === true },
-      // The API cannot see the backup jobs. Backup status arrives in V2.5c.
-      backups: { status: 'NOT_MONITORED' as const },
     };
   }
 }

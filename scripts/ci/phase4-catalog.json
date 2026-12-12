@@ -155,6 +155,10 @@
     {
       "name": "20261214090000_digital_agreements",
       "checksum": "528fdaa2d072c3027e4d3a2cc3109819a3f1652a8a6526af296255eeccab0b87"
+    },
+    {
+      "name": "20261215090000_platform_controls",
+      "checksum": "6d709045ee644587e91a166a0725496d8e3ab7bc3de421c39a3a2340df899ef7"
     }
   ],
   "catalog": {
@@ -369,6 +373,14 @@
       },
       {
         "name": "platform_admins",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "platform_feature_flags",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -3452,6 +3464,46 @@
         "default": "'OPTIONAL'::text"
       },
       {
+        "relation": "organizations",
+        "name": "disabled_modules",
+        "position": 18,
+        "type": "text[]",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "'{}'::text[]"
+      },
+      {
+        "relation": "organizations",
+        "name": "feature_overrides",
+        "position": 19,
+        "type": "jsonb",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "'{}'::jsonb"
+      },
+      {
+        "relation": "organizations",
+        "name": "property_limit",
+        "position": 20,
+        "type": "integer",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "organizations",
+        "name": "staff_limit",
+        "position": 21,
+        "type": "integer",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
         "relation": "payment_idempotency_keys",
         "name": "id",
         "position": 1,
@@ -3860,6 +3912,46 @@
         "identity": "",
         "generated": "",
         "default": "now()"
+      },
+      {
+        "relation": "platform_feature_flags",
+        "name": "key",
+        "position": 1,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_feature_flags",
+        "name": "state",
+        "position": 2,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "platform_feature_flags",
+        "name": "updated_at",
+        "position": 3,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "now()"
+      },
+      {
+        "relation": "platform_feature_flags",
+        "name": "updated_by_admin_id",
+        "position": 4,
+        "type": "uuid",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
       },
       {
         "relation": "platform_recovery_codes",
@@ -8518,6 +8610,15 @@
       },
       {
         "relation": "organizations",
+        "name": "organizations_feature_overrides_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((jsonb_typeof(feature_overrides) = 'object'::text))"
+      },
+      {
+        "relation": "organizations",
         "name": "organizations_invoicing_from_month_format",
         "type": "c",
         "validated": true,
@@ -8536,6 +8637,15 @@
       },
       {
         "relation": "organizations",
+        "name": "organizations_property_limit_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((property_limit IS NULL) OR (property_limit >= 0)))"
+      },
+      {
+        "relation": "organizations",
         "name": "organizations_public_id_format",
         "type": "c",
         "validated": true,
@@ -8551,6 +8661,15 @@
         "deferrable": false,
         "deferred": false,
         "definition": "CHECK ((resident_photo_policy = ANY (ARRAY['OFF'::text, 'OPTIONAL'::text, 'REQUIRED'::text])))"
+      },
+      {
+        "relation": "organizations",
+        "name": "organizations_staff_limit_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((staff_limit IS NULL) OR (staff_limit >= 0)))"
       },
       {
         "relation": "organizations",
@@ -8767,6 +8886,42 @@
         "deferrable": false,
         "deferred": false,
         "definition": "CHECK ((status = ANY (ARRAY['ACTIVE'::text, 'DISABLED'::text])))"
+      },
+      {
+        "relation": "platform_feature_flags",
+        "name": "platform_feature_flags_admin_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (updated_by_admin_id) REFERENCES platform_admins(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "platform_feature_flags",
+        "name": "platform_feature_flags_key_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((key ~ '^[a-z][a-z0-9-]{2,63}$'::text))"
+      },
+      {
+        "relation": "platform_feature_flags",
+        "name": "platform_feature_flags_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (key)"
+      },
+      {
+        "relation": "platform_feature_flags",
+        "name": "platform_feature_flags_state_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((state = ANY (ARRAY['OFF'::text, 'PILOT'::text, 'BETA'::text, 'ON'::text])))"
       },
       {
         "relation": "platform_recovery_codes",
@@ -11226,6 +11381,15 @@
         "valid": true,
         "ready": true,
         "definition": "CREATE UNIQUE INDEX platform_admins_pkey ON public.platform_admins USING btree (id)"
+      },
+      {
+        "relation": "platform_feature_flags",
+        "name": "platform_feature_flags_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX platform_feature_flags_pkey ON public.platform_feature_flags USING btree (key)"
       },
       {
         "relation": "platform_recovery_codes",
@@ -16207,6 +16371,14 @@
         "extension": null
       },
       {
+        "name": "_platform_feature_flags",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_platform_recovery_codes",
         "type": "b",
         "category": "A",
@@ -16688,6 +16860,14 @@
       },
       {
         "name": "platform_admins",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "platform_feature_flags",
         "type": "c",
         "category": "C",
         "owner": "nook_ci_full_migrator",

@@ -1,3 +1,4 @@
+import { ControlsModule } from '../controls/controls.module.js';
 import { Module } from '@nestjs/common';
 import { AuthModule } from '../auth/auth.module.js';
 import { DatabaseModule } from '../database/database.module.js';
@@ -6,7 +7,7 @@ import { INVENTORY_REPOSITORY, PrismaInventoryRepository } from './inventory.rep
 import { InventoryService } from './inventory.service.js';
 
 @Module({
-  imports: [AuthModule, DatabaseModule],
+  imports: [AuthModule, DatabaseModule, ControlsModule],
   controllers: [InventoryController],
   providers: [
     PrismaInventoryRepository,

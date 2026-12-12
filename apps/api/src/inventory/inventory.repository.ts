@@ -5,12 +5,16 @@ import { Prisma } from '../generated/client.js';
 import { acquireOrgGate, ORDINARY_TX_OPTIONS } from '../common/org-gate.js';
 import type { InventoryRepository, BulkRoomsOutcome } from './inventory.types.js';
 import { findBulkConflicts, type BulkRoomInput } from './inventory.bulk.validation.js';
+import { LimitsService } from '../controls/limits.service.js';
 
 export const INVENTORY_REPOSITORY = Symbol('INVENTORY_REPOSITORY');
 
 @Injectable()
 export class PrismaInventoryRepository implements InventoryRepository {
-  constructor(@Inject(PrismaService) private readonly prisma: PrismaService) {}
+  constructor(
+    @Inject(PrismaService) private readonly prisma: PrismaService,
+    @Inject(LimitsService) private readonly limits: LimitsService,
+  ) {}
 
   listProperties(organizationId: string) {
     return this.prisma.db.property.findMany({
@@ -26,8 +30,10 @@ export class PrismaInventoryRepository implements InventoryRepository {
   }
 
   createProperty(organizationId: string, input: { code: string; name: string }) {
-    return this.prisma.db.property.create({
-      data: { organizationId, ...input },
+    // The contracted property limit is checked in the same transaction as the insert.
+    return this.prisma.db.$transaction(async (tx) => {
+      await this.limits.assertCanAdd(tx, organizationId, 'PROPERTIES', 1);
+      return tx.property.create({ data: { organizationId, ...input } });
     });
   }
 
@@ -194,13 +200,17 @@ export class PrismaInventoryRepository implements InventoryRepository {
       where: { id: roomId, organizationId, archivedAt: null },
     });
     if (!room) return null;
-    return this.prisma.db.bed.create({
-      data: {
-        organizationId,
-        propertyId: room.propertyId,
-        roomId,
-        ...input,
-      },
+    // The contracted bed limit is checked in the same transaction as the insert.
+    return this.prisma.db.$transaction(async (tx) => {
+      await this.limits.assertCanAdd(tx, organizationId, 'BEDS', 1);
+      return tx.bed.create({
+        data: {
+          organizationId,
+          propertyId: room.propertyId,
+          roomId,
+          ...input,
+        },
+      });
     });
   }
 
@@ -283,6 +293,14 @@ export class PrismaInventoryRepository implements InventoryRepository {
       });
       const conflicts = findBulkConflicts(rooms, new Set(existing.map((room) => room.label)));
       if (conflicts.length) return { kind: 'conflict', details: conflicts };
+
+      // A dry run reports a limit problem too, so the preview matches what a real submission would do.
+      await this.limits.assertCanAdd(
+        tx,
+        organizationId,
+        'BEDS',
+        rooms.reduce((total, room) => total + room.beds.length, 0),
+      );
 
       if (dryRun) {
         return {

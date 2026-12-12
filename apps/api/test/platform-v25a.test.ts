@@ -13,6 +13,7 @@ import { PLATFORM_MANAGEMENT_KEY, ROUTE_ACCESS_KEY } from '../src/auth/permissio
 import { loadRuntimeConfig, parsePlatformManagement } from '../src/config.js';
 import { platformCookieOptions } from '../src/platform/platform.controller.js';
 import { InsightsService, paginate, whole } from '../src/platform/insights.service.js';
+import { SystemHealthService } from '../src/platform/system-health.service.js';
 import { summarize, type Facts } from '../src/platform/platform-stats.js';
 import { concretePath, listRoutes, type RouteInfo } from './route-inventory.js';
 
@@ -271,9 +272,13 @@ test('platform responses contain exactly the allowed fields and no customer deta
     assert.deepEqual(keys(row.organization), ['id', 'name']);
   }
 
-  const health = await service.health();
-  assert.deepEqual(keys(health), ['api', 'backups', 'checkedAt', 'database', 'platform']);
-  assert.deepEqual(keys(health.database), ['latencyMs', 'status']);
+  const checker = new SystemHealthService(
+    { db: { organization: { findFirst: async () => ({}) } } } as any,
+    null,
+  );
+  checker.fetcher = async () => new Response(null, { status: 200 });
+  const health = await checker.check(true);
+  assert.deepEqual(keys(health), ['cachedForSeconds', 'checkedAt', 'components', 'platform']);
 
   const everything = JSON.stringify([overview, list, properties, health]);
   for (const secret of [
@@ -382,6 +387,7 @@ const ALWAYS_ON = [
   'GET /platform/audit-events',
   'GET /platform/auth/csrf',
   'GET /platform/auth/me',
+  'GET /platform/backups',
   'GET /platform/health',
   'GET /platform/organizations',
   'GET /platform/organizations/:id',

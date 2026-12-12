@@ -17,13 +17,16 @@ import type { ResidentAuthenticatedRequest } from '../resident-auth/resident-aut
 import { ResidentSessionService } from '../resident-auth/resident-session.service.js';
 import type { AuthenticatedRequest } from './auth.types.js';
 import {
+  PERMISSION_MODULE,
   PLATFORM_MANAGEMENT_KEY,
+  RESIDENT_PERMISSION_MODULE,
   ROUTE_ACCESS_KEY,
   residentHasPermission,
   roleHasPermission,
   type RouteAccess,
 } from './permissions.js';
 import { PlatformAccess } from '../platform/platform-access.js';
+import { ModuleAccessService } from '../controls/limits.service.js';
 import { SessionService } from './session.service.js';
 
 /**
@@ -53,6 +56,9 @@ export class AccessGuard implements CanActivate {
     @Optional()
     @Inject(PlatformAccess)
     private readonly platform?: PlatformAccess,
+    @Optional()
+    @Inject(ModuleAccessService)
+    private readonly modules?: ModuleAccessService,
   ) {}
 
   private residentSecret(request: ResidentAuthenticatedRequest): string {
@@ -106,6 +112,9 @@ export class AccessGuard implements CanActivate {
       if (access.permission && !residentHasPermission(access.permission)) {
         throw new ForbiddenException({ code: 'INSUFFICIENT_ROLE' });
       }
+      // The Resident portal module itself is part of portal eligibility (session and sign-in); a further module may be needed.
+      const needed = access.permission && RESIDENT_PERMISSION_MODULE[access.permission];
+      if (needed) await this.modules?.assertEnabled(resident.organizationId, needed);
       return true;
     }
     let auth;
@@ -126,8 +135,12 @@ export class AccessGuard implements CanActivate {
       throw error;
     }
     if (access.kind === 'self') return true;
-    if (access.kind === 'permission' && roleHasPermission(auth.role, access.permission))
+    if (access.kind === 'permission' && roleHasPermission(auth.role, access.permission)) {
+      // Module entitlement, after authentication and the role check and before any controller code runs.
+      const needed = PERMISSION_MODULE[access.permission];
+      if (needed) await this.modules?.assertEnabled(auth.organizationId, needed);
       return true;
+    }
     log.warn('permission denied', {
       context: 'access',
       permission: access.kind === 'permission' ? access.permission : 'unknown',

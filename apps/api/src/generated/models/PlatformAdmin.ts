@@ -283,6 +283,7 @@ export type PlatformAdminWhereInput = {
   sessions?: Prisma.PlatformSessionListRelationFilter
   recoveryCodes?: Prisma.PlatformRecoveryCodeListRelationFilter
   auditEvents?: Prisma.AuditEventListRelationFilter
+  featureFlagChanges?: Prisma.PlatformFeatureFlagListRelationFilter
 }
 
 export type PlatformAdminOrderByWithRelationInput = {
@@ -302,6 +303,7 @@ export type PlatformAdminOrderByWithRelationInput = {
   sessions?: Prisma.PlatformSessionOrderByRelationAggregateInput
   recoveryCodes?: Prisma.PlatformRecoveryCodeOrderByRelationAggregateInput
   auditEvents?: Prisma.AuditEventOrderByRelationAggregateInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagOrderByRelationAggregateInput
 }
 
 export type PlatformAdminWhereUniqueInput = Prisma.AtLeast<{
@@ -324,6 +326,7 @@ export type PlatformAdminWhereUniqueInput = Prisma.AtLeast<{
   sessions?: Prisma.PlatformSessionListRelationFilter
   recoveryCodes?: Prisma.PlatformRecoveryCodeListRelationFilter
   auditEvents?: Prisma.AuditEventListRelationFilter
+  featureFlagChanges?: Prisma.PlatformFeatureFlagListRelationFilter
 }, "id" | "email">
 
 export type PlatformAdminOrderByWithAggregationInput = {
@@ -383,6 +386,7 @@ export type PlatformAdminCreateInput = {
   sessions?: Prisma.PlatformSessionCreateNestedManyWithoutAdminInput
   recoveryCodes?: Prisma.PlatformRecoveryCodeCreateNestedManyWithoutAdminInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutPlatformAdminInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagCreateNestedManyWithoutUpdatedByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateInput = {
@@ -402,6 +406,7 @@ export type PlatformAdminUncheckedCreateInput = {
   sessions?: Prisma.PlatformSessionUncheckedCreateNestedManyWithoutAdminInput
   recoveryCodes?: Prisma.PlatformRecoveryCodeUncheckedCreateNestedManyWithoutAdminInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutPlatformAdminInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUncheckedCreateNestedManyWithoutUpdatedByAdminInput
 }
 
 export type PlatformAdminUpdateInput = {
@@ -421,6 +426,7 @@ export type PlatformAdminUpdateInput = {
   sessions?: Prisma.PlatformSessionUpdateManyWithoutAdminNestedInput
   recoveryCodes?: Prisma.PlatformRecoveryCodeUpdateManyWithoutAdminNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutPlatformAdminNestedInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateInput = {
@@ -440,6 +446,7 @@ export type PlatformAdminUncheckedUpdateInput = {
   sessions?: Prisma.PlatformSessionUncheckedUpdateManyWithoutAdminNestedInput
   recoveryCodes?: Prisma.PlatformRecoveryCodeUncheckedUpdateManyWithoutAdminNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
 export type PlatformAdminCreateManyInput = {
@@ -608,6 +615,22 @@ export type PlatformAdminUpdateOneRequiredWithoutRecoveryCodesNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutRecoveryCodesInput, Prisma.PlatformAdminUpdateWithoutRecoveryCodesInput>, Prisma.PlatformAdminUncheckedUpdateWithoutRecoveryCodesInput>
 }
 
+export type PlatformAdminCreateNestedOneWithoutFeatureFlagChangesInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutFeatureFlagChangesInput, Prisma.PlatformAdminUncheckedCreateWithoutFeatureFlagChangesInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutFeatureFlagChangesInput
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+}
+
+export type PlatformAdminUpdateOneWithoutFeatureFlagChangesNestedInput = {
+  create?: Prisma.XOR<Prisma.PlatformAdminCreateWithoutFeatureFlagChangesInput, Prisma.PlatformAdminUncheckedCreateWithoutFeatureFlagChangesInput>
+  connectOrCreate?: Prisma.PlatformAdminCreateOrConnectWithoutFeatureFlagChangesInput
+  upsert?: Prisma.PlatformAdminUpsertWithoutFeatureFlagChangesInput
+  disconnect?: Prisma.PlatformAdminWhereInput | boolean
+  delete?: Prisma.PlatformAdminWhereInput | boolean
+  connect?: Prisma.PlatformAdminWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PlatformAdminUpdateToOneWithWhereWithoutFeatureFlagChangesInput, Prisma.PlatformAdminUpdateWithoutFeatureFlagChangesInput>, Prisma.PlatformAdminUncheckedUpdateWithoutFeatureFlagChangesInput>
+}
+
 export type PlatformAdminCreateWithoutAuditEventsInput = {
   id?: string
   email: string
@@ -624,6 +647,7 @@ export type PlatformAdminCreateWithoutAuditEventsInput = {
   updatedAt?: Date | string
   sessions?: Prisma.PlatformSessionCreateNestedManyWithoutAdminInput
   recoveryCodes?: Prisma.PlatformRecoveryCodeCreateNestedManyWithoutAdminInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagCreateNestedManyWithoutUpdatedByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutAuditEventsInput = {
@@ -642,6 +666,7 @@ export type PlatformAdminUncheckedCreateWithoutAuditEventsInput = {
   updatedAt?: Date | string
   sessions?: Prisma.PlatformSessionUncheckedCreateNestedManyWithoutAdminInput
   recoveryCodes?: Prisma.PlatformRecoveryCodeUncheckedCreateNestedManyWithoutAdminInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUncheckedCreateNestedManyWithoutUpdatedByAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutAuditEventsInput = {
@@ -676,6 +701,7 @@ export type PlatformAdminUpdateWithoutAuditEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.PlatformSessionUpdateManyWithoutAdminNestedInput
   recoveryCodes?: Prisma.PlatformRecoveryCodeUpdateManyWithoutAdminNestedInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutAuditEventsInput = {
@@ -694,6 +720,7 @@ export type PlatformAdminUncheckedUpdateWithoutAuditEventsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.PlatformSessionUncheckedUpdateManyWithoutAdminNestedInput
   recoveryCodes?: Prisma.PlatformRecoveryCodeUncheckedUpdateManyWithoutAdminNestedInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
 export type PlatformAdminCreateWithoutSessionsInput = {
@@ -712,6 +739,7 @@ export type PlatformAdminCreateWithoutSessionsInput = {
   updatedAt?: Date | string
   recoveryCodes?: Prisma.PlatformRecoveryCodeCreateNestedManyWithoutAdminInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutPlatformAdminInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagCreateNestedManyWithoutUpdatedByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutSessionsInput = {
@@ -730,6 +758,7 @@ export type PlatformAdminUncheckedCreateWithoutSessionsInput = {
   updatedAt?: Date | string
   recoveryCodes?: Prisma.PlatformRecoveryCodeUncheckedCreateNestedManyWithoutAdminInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutPlatformAdminInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUncheckedCreateNestedManyWithoutUpdatedByAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutSessionsInput = {
@@ -764,6 +793,7 @@ export type PlatformAdminUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryCodes?: Prisma.PlatformRecoveryCodeUpdateManyWithoutAdminNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutPlatformAdminNestedInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutSessionsInput = {
@@ -782,6 +812,7 @@ export type PlatformAdminUncheckedUpdateWithoutSessionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   recoveryCodes?: Prisma.PlatformRecoveryCodeUncheckedUpdateManyWithoutAdminNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
 export type PlatformAdminCreateWithoutRecoveryCodesInput = {
@@ -800,6 +831,7 @@ export type PlatformAdminCreateWithoutRecoveryCodesInput = {
   updatedAt?: Date | string
   sessions?: Prisma.PlatformSessionCreateNestedManyWithoutAdminInput
   auditEvents?: Prisma.AuditEventCreateNestedManyWithoutPlatformAdminInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagCreateNestedManyWithoutUpdatedByAdminInput
 }
 
 export type PlatformAdminUncheckedCreateWithoutRecoveryCodesInput = {
@@ -818,6 +850,7 @@ export type PlatformAdminUncheckedCreateWithoutRecoveryCodesInput = {
   updatedAt?: Date | string
   sessions?: Prisma.PlatformSessionUncheckedCreateNestedManyWithoutAdminInput
   auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutPlatformAdminInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUncheckedCreateNestedManyWithoutUpdatedByAdminInput
 }
 
 export type PlatformAdminCreateOrConnectWithoutRecoveryCodesInput = {
@@ -852,6 +885,7 @@ export type PlatformAdminUpdateWithoutRecoveryCodesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.PlatformSessionUpdateManyWithoutAdminNestedInput
   auditEvents?: Prisma.AuditEventUpdateManyWithoutPlatformAdminNestedInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUpdateManyWithoutUpdatedByAdminNestedInput
 }
 
 export type PlatformAdminUncheckedUpdateWithoutRecoveryCodesInput = {
@@ -870,6 +904,99 @@ export type PlatformAdminUncheckedUpdateWithoutRecoveryCodesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   sessions?: Prisma.PlatformSessionUncheckedUpdateManyWithoutAdminNestedInput
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutPlatformAdminNestedInput
+  featureFlagChanges?: Prisma.PlatformFeatureFlagUncheckedUpdateManyWithoutUpdatedByAdminNestedInput
+}
+
+export type PlatformAdminCreateWithoutFeatureFlagChangesInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
+  totpSecretEnc?: string | null
+  totpEnrolledAt?: Date | string | null
+  totpLastStep?: bigint | number | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.PlatformSessionCreateNestedManyWithoutAdminInput
+  recoveryCodes?: Prisma.PlatformRecoveryCodeCreateNestedManyWithoutAdminInput
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutPlatformAdminInput
+}
+
+export type PlatformAdminUncheckedCreateWithoutFeatureFlagChangesInput = {
+  id?: string
+  email: string
+  displayName: string
+  passwordHash: string
+  passwordChangeRequired?: boolean
+  temporaryPasswordExpiresAt?: Date | string | null
+  temporaryPasswordUsedAt?: Date | string | null
+  totpSecretEnc?: string | null
+  totpEnrolledAt?: Date | string | null
+  totpLastStep?: bigint | number | null
+  status?: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  sessions?: Prisma.PlatformSessionUncheckedCreateNestedManyWithoutAdminInput
+  recoveryCodes?: Prisma.PlatformRecoveryCodeUncheckedCreateNestedManyWithoutAdminInput
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutPlatformAdminInput
+}
+
+export type PlatformAdminCreateOrConnectWithoutFeatureFlagChangesInput = {
+  where: Prisma.PlatformAdminWhereUniqueInput
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutFeatureFlagChangesInput, Prisma.PlatformAdminUncheckedCreateWithoutFeatureFlagChangesInput>
+}
+
+export type PlatformAdminUpsertWithoutFeatureFlagChangesInput = {
+  update: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutFeatureFlagChangesInput, Prisma.PlatformAdminUncheckedUpdateWithoutFeatureFlagChangesInput>
+  create: Prisma.XOR<Prisma.PlatformAdminCreateWithoutFeatureFlagChangesInput, Prisma.PlatformAdminUncheckedCreateWithoutFeatureFlagChangesInput>
+  where?: Prisma.PlatformAdminWhereInput
+}
+
+export type PlatformAdminUpdateToOneWithWhereWithoutFeatureFlagChangesInput = {
+  where?: Prisma.PlatformAdminWhereInput
+  data: Prisma.XOR<Prisma.PlatformAdminUpdateWithoutFeatureFlagChangesInput, Prisma.PlatformAdminUncheckedUpdateWithoutFeatureFlagChangesInput>
+}
+
+export type PlatformAdminUpdateWithoutFeatureFlagChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totpSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnrolledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totpLastStep?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.PlatformSessionUpdateManyWithoutAdminNestedInput
+  recoveryCodes?: Prisma.PlatformRecoveryCodeUpdateManyWithoutAdminNestedInput
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutPlatformAdminNestedInput
+}
+
+export type PlatformAdminUncheckedUpdateWithoutFeatureFlagChangesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  displayName?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordHash?: Prisma.StringFieldUpdateOperationsInput | string
+  passwordChangeRequired?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  temporaryPasswordExpiresAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  temporaryPasswordUsedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totpSecretEnc?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnrolledAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  totpLastStep?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  status?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  sessions?: Prisma.PlatformSessionUncheckedUpdateManyWithoutAdminNestedInput
+  recoveryCodes?: Prisma.PlatformRecoveryCodeUncheckedUpdateManyWithoutAdminNestedInput
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutPlatformAdminNestedInput
 }
 
 
@@ -881,12 +1008,14 @@ export type PlatformAdminCountOutputType = {
   sessions: number
   recoveryCodes: number
   auditEvents: number
+  featureFlagChanges: number
 }
 
 export type PlatformAdminCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   sessions?: boolean | PlatformAdminCountOutputTypeCountSessionsArgs
   recoveryCodes?: boolean | PlatformAdminCountOutputTypeCountRecoveryCodesArgs
   auditEvents?: boolean | PlatformAdminCountOutputTypeCountAuditEventsArgs
+  featureFlagChanges?: boolean | PlatformAdminCountOutputTypeCountFeatureFlagChangesArgs
 }
 
 /**
@@ -920,6 +1049,13 @@ export type PlatformAdminCountOutputTypeCountAuditEventsArgs<ExtArgs extends run
   where?: Prisma.AuditEventWhereInput
 }
 
+/**
+ * PlatformAdminCountOutputType without action
+ */
+export type PlatformAdminCountOutputTypeCountFeatureFlagChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PlatformFeatureFlagWhereInput
+}
+
 
 export type PlatformAdminSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -938,6 +1074,7 @@ export type PlatformAdminSelect<ExtArgs extends runtime.Types.Extensions.Interna
   sessions?: boolean | Prisma.PlatformAdmin$sessionsArgs<ExtArgs>
   recoveryCodes?: boolean | Prisma.PlatformAdmin$recoveryCodesArgs<ExtArgs>
   auditEvents?: boolean | Prisma.PlatformAdmin$auditEventsArgs<ExtArgs>
+  featureFlagChanges?: boolean | Prisma.PlatformAdmin$featureFlagChangesArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformAdminCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["platformAdmin"]>
 
@@ -994,6 +1131,7 @@ export type PlatformAdminInclude<ExtArgs extends runtime.Types.Extensions.Intern
   sessions?: boolean | Prisma.PlatformAdmin$sessionsArgs<ExtArgs>
   recoveryCodes?: boolean | Prisma.PlatformAdmin$recoveryCodesArgs<ExtArgs>
   auditEvents?: boolean | Prisma.PlatformAdmin$auditEventsArgs<ExtArgs>
+  featureFlagChanges?: boolean | Prisma.PlatformAdmin$featureFlagChangesArgs<ExtArgs>
   _count?: boolean | Prisma.PlatformAdminCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PlatformAdminIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1005,6 +1143,7 @@ export type $PlatformAdminPayload<ExtArgs extends runtime.Types.Extensions.Inter
     sessions: Prisma.$PlatformSessionPayload<ExtArgs>[]
     recoveryCodes: Prisma.$PlatformRecoveryCodePayload<ExtArgs>[]
     auditEvents: Prisma.$AuditEventPayload<ExtArgs>[]
+    featureFlagChanges: Prisma.$PlatformFeatureFlagPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1417,6 +1556,7 @@ export interface Prisma__PlatformAdminClient<T, Null = never, ExtArgs extends ru
   sessions<T extends Prisma.PlatformAdmin$sessionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   recoveryCodes<T extends Prisma.PlatformAdmin$recoveryCodesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$recoveryCodesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformRecoveryCodePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditEvents<T extends Prisma.PlatformAdmin$auditEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$auditEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AuditEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  featureFlagChanges<T extends Prisma.PlatformAdmin$featureFlagChangesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PlatformAdmin$featureFlagChangesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PlatformFeatureFlagPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1921,6 +2061,30 @@ export type PlatformAdmin$auditEventsArgs<ExtArgs extends runtime.Types.Extensio
   take?: number
   skip?: number
   distinct?: Prisma.AuditEventScalarFieldEnum | Prisma.AuditEventScalarFieldEnum[]
+}
+
+/**
+ * PlatformAdmin.featureFlagChanges
+ */
+export type PlatformAdmin$featureFlagChangesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PlatformFeatureFlag
+   */
+  select?: Prisma.PlatformFeatureFlagSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PlatformFeatureFlag
+   */
+  omit?: Prisma.PlatformFeatureFlagOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PlatformFeatureFlagInclude<ExtArgs> | null
+  where?: Prisma.PlatformFeatureFlagWhereInput
+  orderBy?: Prisma.PlatformFeatureFlagOrderByWithRelationInput | Prisma.PlatformFeatureFlagOrderByWithRelationInput[]
+  cursor?: Prisma.PlatformFeatureFlagWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PlatformFeatureFlagScalarFieldEnum | Prisma.PlatformFeatureFlagScalarFieldEnum[]
 }
 
 /**

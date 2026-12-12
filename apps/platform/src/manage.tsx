@@ -186,7 +186,7 @@ export const PROFILE_FIELDS: FieldSpec[] = [
   { name: 'contactName', label: 'Contact name' },
   { name: 'contactPhone', label: 'Contact phone', type: 'tel' },
   { name: 'contactEmail', label: 'Contact e-mail', type: 'email' },
-  { name: 'bedCapacity', label: 'Bed capacity', type: 'number' },
+  { name: 'bedCapacity', label: 'Contracted beds (empty for unlimited)', type: 'number' },
 ];
 export const OWNER_FIELDS: FieldSpec[] = [
   { name: 'ownerName', label: 'Name', required: true },

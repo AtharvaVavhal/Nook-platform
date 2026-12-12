@@ -1,7 +1,9 @@
 import { Controller, Get, Inject, Param, Query, Res } from '@nestjs/common';
 import type { HttpResponse } from '../auth/auth.types.js';
 import { Platform } from '../auth/permissions.js';
+import { BackupsService } from './backups.service.js';
 import { InsightsService } from './insights.service.js';
+import { SystemHealthService } from './system-health.service.js';
 
 const fresh = (response: HttpResponse) => response.setHeader('Cache-Control', 'no-store');
 
@@ -11,7 +13,11 @@ const fresh = (response: HttpResponse) => response.setHeader('Cache-Control', 'n
  */
 @Controller('platform')
 export class InsightsController {
-  constructor(@Inject(InsightsService) private readonly insights: InsightsService) {}
+  constructor(
+    @Inject(InsightsService) private readonly insights: InsightsService,
+    @Inject(SystemHealthService) private readonly systemHealth: SystemHealthService,
+    @Inject(BackupsService) private readonly backups: BackupsService,
+  ) {}
 
   @Platform('active')
   @Get('overview')
@@ -55,8 +61,18 @@ export class InsightsController {
 
   @Platform('active')
   @Get('health')
-  async health(@Res({ passthrough: true }) response: HttpResponse) {
+  async health(
+    @Query('refresh') refresh: unknown,
+    @Res({ passthrough: true }) response: HttpResponse,
+  ) {
     fresh(response);
-    return { data: await this.insights.health() };
+    return { data: await this.systemHealth.check(refresh === '1') };
+  }
+
+  @Platform('active')
+  @Get('backups')
+  backupStatus(@Res({ passthrough: true }) response: HttpResponse) {
+    fresh(response);
+    return { data: this.backups.report() };
   }
 }

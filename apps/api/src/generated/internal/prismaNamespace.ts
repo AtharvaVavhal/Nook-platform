@@ -451,7 +451,8 @@ export const ModelName = {
   PlatformSession: 'PlatformSession',
   PlatformRecoveryCode: 'PlatformRecoveryCode',
   AgreementTemplate: 'AgreementTemplate',
-  ResidentAgreement: 'ResidentAgreement'
+  ResidentAgreement: 'ResidentAgreement',
+  PlatformFeatureFlag: 'PlatformFeatureFlag'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -467,7 +468,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "bookingPriceRevision" | "residentDeposit" | "vacatingNotice" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOnboarding" | "residentProfile" | "residentProfileCorrection" | "residentPhoto" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession" | "hostelLayout" | "platformAdmin" | "platformSession" | "platformRecoveryCode" | "agreementTemplate" | "residentAgreement"
+    modelProps: "organization" | "user" | "membership" | "session" | "auditEvent" | "property" | "floor" | "room" | "bed" | "resident" | "booking" | "bookingPriceRevision" | "residentDeposit" | "vacatingNotice" | "depositTransaction" | "admission" | "enquiry" | "enquiryFollowUp" | "checkIn" | "checkOut" | "invoice" | "payment" | "paymentReversal" | "invoiceAdjustment" | "invoiceVoid" | "paymentIdempotencyKey" | "loginThrottle" | "correctionProposal" | "correctionCommandReceipt" | "correctionFinanceLink" | "stayAssignment" | "transfer" | "transferCommandReceipt" | "stayAssignmentReplacement" | "effectiveStayAssignment" | "transferFinanceReview" | "transferFinanceResolution" | "residentAccount" | "residentOnboarding" | "residentProfile" | "residentProfileCorrection" | "residentPhoto" | "residentOtpChallenge" | "residentSession" | "residentAuthThrottle" | "registrationSettings" | "registrationApplication" | "registrationCode" | "registrationSession" | "hostelLayout" | "platformAdmin" | "platformSession" | "platformRecoveryCode" | "agreementTemplate" | "residentAgreement" | "platformFeatureFlag"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -4541,6 +4542,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PlatformFeatureFlag: {
+      payload: Prisma.$PlatformFeatureFlagPayload<ExtArgs>
+      fields: Prisma.PlatformFeatureFlagFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PlatformFeatureFlagFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PlatformFeatureFlagFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload>
+        }
+        findFirst: {
+          args: Prisma.PlatformFeatureFlagFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PlatformFeatureFlagFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload>
+        }
+        findMany: {
+          args: Prisma.PlatformFeatureFlagFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload>[]
+        }
+        create: {
+          args: Prisma.PlatformFeatureFlagCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload>
+        }
+        createMany: {
+          args: Prisma.PlatformFeatureFlagCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PlatformFeatureFlagCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload>[]
+        }
+        delete: {
+          args: Prisma.PlatformFeatureFlagDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload>
+        }
+        update: {
+          args: Prisma.PlatformFeatureFlagUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload>
+        }
+        deleteMany: {
+          args: Prisma.PlatformFeatureFlagDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PlatformFeatureFlagUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PlatformFeatureFlagUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload>[]
+        }
+        upsert: {
+          args: Prisma.PlatformFeatureFlagUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PlatformFeatureFlagPayload>
+        }
+        aggregate: {
+          args: Prisma.PlatformFeatureFlagAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePlatformFeatureFlag>
+        }
+        groupBy: {
+          args: Prisma.PlatformFeatureFlagGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformFeatureFlagGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PlatformFeatureFlagCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PlatformFeatureFlagCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4597,7 +4672,11 @@ export const OrganizationScalarFieldEnum = {
   contactPhone: 'contactPhone',
   contactEmail: 'contactEmail',
   city: 'city',
-  bedCapacity: 'bedCapacity'
+  bedCapacity: 'bedCapacity',
+  disabledModules: 'disabledModules',
+  featureOverrides: 'featureOverrides',
+  propertyLimit: 'propertyLimit',
+  staffLimit: 'staffLimit'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
@@ -5569,6 +5648,16 @@ export const ResidentAgreementScalarFieldEnum = {
 export type ResidentAgreementScalarFieldEnum = (typeof ResidentAgreementScalarFieldEnum)[keyof typeof ResidentAgreementScalarFieldEnum]
 
 
+export const PlatformFeatureFlagScalarFieldEnum = {
+  key: 'key',
+  state: 'state',
+  updatedAt: 'updatedAt',
+  updatedByAdminId: 'updatedByAdminId'
+} as const
+
+export type PlatformFeatureFlagScalarFieldEnum = (typeof PlatformFeatureFlagScalarFieldEnum)[keyof typeof PlatformFeatureFlagScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -5600,14 +5689,6 @@ export const QueryMode = {
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -5615,6 +5696,14 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 
@@ -5687,6 +5776,20 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
+
+
+
+/**
  * Reference to a field of type 'UserStatus'
  */
 export type EnumUserStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'UserStatus'>
@@ -5725,20 +5828,6 @@ export type EnumMembershipStatusFieldRefInput<$PrismaModel> = FieldRefInputType<
  * Reference to a field of type 'MembershipStatus[]'
  */
 export type ListEnumMembershipStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'MembershipStatus[]'>
-
-
-
-/**
- * Reference to a field of type 'Json'
- */
-export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
-
-
-
-/**
- * Reference to a field of type 'QueryMode'
- */
-export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
 
 
 
@@ -6339,6 +6428,7 @@ export type GlobalOmitConfig = {
   platformRecoveryCode?: Prisma.PlatformRecoveryCodeOmit
   agreementTemplate?: Prisma.AgreementTemplateOmit
   residentAgreement?: Prisma.ResidentAgreementOmit
+  platformFeatureFlag?: Prisma.PlatformFeatureFlagOmit
 }
 
 /* Types for Logging */

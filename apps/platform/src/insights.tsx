@@ -1,9 +1,9 @@
 // V2.5a: read-only organization, property and platform figures. Counts and business names only; the API sends nothing else.
 import { useState, type ReactNode } from 'react';
-import { count } from './logic';
+import { count, plural } from './logic';
 import { StatePill, SearchBar } from './manage';
 import { Heading } from './pages';
-import { Loaded, useLoad, when } from './shared';
+import { Bar, Loaded, useLoad, when } from './shared';
 import type { HostelState } from './logic';
 
 interface Inventory {
@@ -55,28 +55,9 @@ export interface Overview extends Inventory {
   revenue: { status: 'NOT_CONFIGURED' };
   subscriptions: { status: 'NOT_CONFIGURED' };
 }
-export interface Health {
-  checkedAt: string;
-  api: { status: string; environment: string; version: string | null; uptimeSeconds: number };
-  database: { status: 'ok' | 'unavailable'; latencyMs: number };
-  platform: { management: boolean };
-  backups: { status: 'NOT_MONITORED' };
-}
 
 const percent = (n: number) => `${n}%`;
 const openOrganization = (id: string) => `#/organizations/${id}`;
-
-function Tile({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
-  return (
-    <div className="summary-card">
-      <div>
-        <span className="card-label">{label}</span>
-        <strong>{value}</strong>
-        {note ? <p>{note}</p> : null}
-      </div>
-    </div>
-  );
-}
 
 function Pager({
   data,
@@ -119,83 +100,151 @@ export function OverviewPage() {
     <>
       <Heading
         title="Overview"
-        text="Live totals across every organization that is not disabled. Counts only; no resident details."
+        text="Live totals across every hostel that is not disabled. Counts only; no resident details."
       />
       <Loaded state={state}>{(o) => <OverviewView o={o} />}</Loaded>
     </>
   );
 }
 
+function Card({ label, value, note }: { label: string; value: ReactNode; note?: string }) {
+  return (
+    <div className="pc-card">
+      <span>{label}</span>
+      <strong>{value}</strong>
+      {note ? <small>{note}</small> : null}
+    </div>
+  );
+}
+
+/** Occupied and out-of-service beds as one bar. Vacant is the part of the track that is left. */
+export function OccupancyBar({ i, className }: { i: Inventory; className?: string }) {
+  return (
+    <Bar
+      className={className ?? 'pc-bar'}
+      total={i.bedCapacity}
+      parts={[
+        { value: i.occupiedBeds, tone: 'used' },
+        { value: i.outOfServiceBeds, tone: 'out' },
+      ]}
+      label={`${count(i.occupiedBeds)} occupied, ${count(i.vacantBeds)} vacant, ${count(i.outOfServiceBeds)} out of service`}
+    />
+  );
+}
+
+function OrganizationBreakdown() {
+  const state = useLoad<Paged<OrganizationRow>>('/organizations?pageSize=100');
+  return (
+    <section className="pc-panel" aria-labelledby="by-org">
+      <header>
+        <h2 id="by-org">Organizations</h2>
+        <a href="#/organizations">All organizations</a>
+      </header>
+      <Loaded state={state}>
+        {(data) => {
+          const rows = [...data.items].sort((a, b) => b.bedCapacity - a.bedCapacity).slice(0, 8);
+          return rows.length === 0 ? (
+            <p>No organizations yet.</p>
+          ) : (
+            <ul className="pc-breakdown">
+              {rows.map((r) => (
+                <li key={r.id}>
+                  <a href={openOrganization(r.id)}>{r.name}</a>
+                  <StatePill state={r.state} />
+                  <span className="pc-num">
+                    {plural(r.propertyCount, 'property', 'properties')}
+                  </span>
+                  <span className="pc-num">{plural(r.bedCapacity, 'bed', 'beds')}</span>
+                  <OccupancyBar i={r} className="pc-bar pc-bar-small" />
+                  <span className="pc-num">{percent(r.occupancyPercent)}</span>
+                </li>
+              ))}
+            </ul>
+          );
+        }}
+      </Loaded>
+    </section>
+  );
+}
+
+function PropertyBreakdown() {
+  const state = useLoad<Paged<PropertyRow & { organization: { id: string; name: string } }>>(
+    '/properties?pageSize=100',
+  );
+  return (
+    <section className="pc-panel" aria-labelledby="by-prop">
+      <header>
+        <h2 id="by-prop">Properties</h2>
+        <a href="#/properties">All properties</a>
+      </header>
+      <Loaded state={state}>
+        {(data) => {
+          const rows = [...data.items].sort((a, b) => b.bedCapacity - a.bedCapacity).slice(0, 8);
+          return rows.length === 0 ? (
+            <p>No properties yet.</p>
+          ) : (
+            <ul className="pc-breakdown">
+              {rows.map((r) => (
+                <li key={r.id}>
+                  <span>
+                    {r.name} <small>{r.organization.name}</small>
+                  </span>
+                  <span className="pc-num">{plural(r.rooms, 'room', 'rooms')}</span>
+                  <span className="pc-num">{plural(r.bedCapacity, 'bed', 'beds')}</span>
+                  <OccupancyBar i={r} className="pc-bar pc-bar-small" />
+                  <span className="pc-num">{percent(r.occupancyPercent)}</span>
+                </li>
+              ))}
+            </ul>
+          );
+        }}
+      </Loaded>
+    </section>
+  );
+}
+
 export function OverviewView({ o }: { o: Overview }) {
   return (
     <>
-      <>
-        <div className="summary-grid">
-          <Tile
-            label="Organizations"
-            value={count(o.organizations.total)}
-            note={`${count(o.organizations.active)} active · ${count(o.organizations.onboarding)} onboarding · ${count(o.organizations.suspended)} suspended · ${count(o.organizations.disabled)} disabled`}
-          />
-          <Tile label="Properties" value={count(o.properties)} />
-          <Tile label="Rooms" value={count(o.rooms)} />
-          <Tile
-            label="Bed capacity"
-            value={count(o.bedCapacity)}
-            note="Every bed that is not archived"
-          />
-          <Tile label="Occupied beds" value={count(o.occupiedBeds)} />
-          <Tile
-            label="Vacant beds"
-            value={count(o.vacantBeds)}
-            note={`${count(o.outOfServiceBeds)} more out of service`}
-          />
-          <Tile
-            label="Occupancy rate"
-            value={percent(o.occupancyPercent)}
-            note="Occupied of all beds"
-          />
-          <Tile label="Active residents" value={count(o.activeResidents)} />
-          <Tile
-            label="Revenue and subscriptions"
-            value="Not configured"
-            note="Subscription billing is not set up. No figure is estimated."
-          />
-        </div>
-        <section className="admin-section" aria-labelledby="recent">
-          <h2 id="recent">Recent organizations</h2>
-          {o.recentOrganizations.length === 0 ? (
-            <p>No organizations yet.</p>
-          ) : (
-            <div className="inventory-table-wrap" tabIndex={0}>
-              <table className="inventory-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Organization</th>
-                    <th scope="col">Status</th>
-                    <th scope="col">Properties</th>
-                    <th scope="col">Created</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {o.recentOrganizations.map((row) => (
-                    <tr key={row.id}>
-                      <td>
-                        <a href={openOrganization(row.id)}>{row.name}</a>
-                      </td>
-                      <td>
-                        <StatePill state={row.state} />
-                      </td>
-                      <td>{count(row.propertyCount)}</td>
-                      <td>{when(row.createdAt)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-          <p className="admin-note">Figures as of {when(o.asOf)}.</p>
-        </section>
-      </>
+      <div className="pc-cards">
+        <Card
+          label="Organizations"
+          value={count(o.organizations.total)}
+          note={`${count(o.organizations.active)} active · ${count(o.organizations.onboarding)} onboarding · ${count(o.organizations.suspended)} suspended`}
+        />
+        <Card label="Properties" value={count(o.properties)} note={`${count(o.rooms)} rooms`} />
+        <Card label="Active residents" value={count(o.activeResidents)} />
+        <Card label="Occupancy" value={percent(o.occupancyPercent)} note="Occupied of all beds" />
+      </div>
+      <section className="pc-panel" aria-labelledby="beds">
+        <header>
+          <h2 id="beds">Beds</h2>
+          <span className="pc-num">{count(o.bedCapacity)} in total</span>
+        </header>
+        <OccupancyBar i={o} className="pc-bar pc-bar-large" />
+        <ul className="pc-legend">
+          <li>
+            <span className="pc-dot pc-dot-used" aria-hidden="true" />
+            Occupied <strong>{count(o.occupiedBeds)}</strong>
+          </li>
+          <li>
+            <span className="pc-dot pc-dot-vacant" aria-hidden="true" />
+            Vacant <strong>{count(o.vacantBeds)}</strong>
+          </li>
+          <li>
+            <span className="pc-dot pc-dot-out" aria-hidden="true" />
+            Out of service <strong>{count(o.outOfServiceBeds)}</strong>
+          </li>
+        </ul>
+      </section>
+      <div className="pc-two">
+        <OrganizationBreakdown />
+        <PropertyBreakdown />
+      </div>
+      <p className="admin-note">
+        Revenue and subscriptions: not configured, so no figure is shown. Figures as of{' '}
+        {when(o.asOf)}.
+      </p>
     </>
   );
 }
@@ -408,56 +457,6 @@ export function PropertiesPage() {
           )
         }
       </Loaded>
-    </>
-  );
-}
-
-const uptime = (seconds: number) =>
-  seconds < 3600
-    ? `${Math.floor(seconds / 60)} min`
-    : `${Math.floor(seconds / 3600)} h ${Math.floor((seconds % 3600) / 60)} min`;
-
-export function HealthPage() {
-  const state = useLoad<Health>('/health');
-  return (
-    <>
-      <Heading title="System health" text="What the API can see about itself right now." />
-      <Loaded state={state}>{(h) => <HealthView h={h} onRefresh={state.load} />}</Loaded>
-    </>
-  );
-}
-
-export function HealthView({ h, onRefresh }: { h: Health; onRefresh: () => void }) {
-  return (
-    <>
-      <>
-        <div className="summary-grid">
-          <Tile
-            label="API"
-            value={h.api.status === 'ok' ? 'Running' : h.api.status}
-            note={`${h.api.environment} · version ${h.api.version ?? 'unknown'} · up ${uptime(h.api.uptimeSeconds)}`}
-          />
-          <Tile
-            label="Database"
-            value={h.database.status === 'ok' ? 'Reachable' : 'Unavailable'}
-            note={`Answered in ${h.database.latencyMs} ms`}
-          />
-          <Tile
-            label="Customer management"
-            value={h.platform.management ? 'On' : 'Off'}
-            note="Creating or changing organizations and accounts"
-          />
-          <Tile
-            label="Backups"
-            value="Not monitored here"
-            note="The API cannot see the backup jobs. Check them in Railway."
-          />
-        </div>
-        <p className="admin-note">Checked {when(h.checkedAt)}.</p>
-        <button type="button" className="outline-button" onClick={onRefresh}>
-          Check again
-        </button>
-      </>
     </>
   );
 }

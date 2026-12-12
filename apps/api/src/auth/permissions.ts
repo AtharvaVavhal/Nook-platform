@@ -65,6 +65,15 @@ export const PERMISSIONS = [
 
 export type Permission = (typeof PERMISSIONS)[number];
 
+/**
+ * The module each permission belongs to, where the module can be switched off for a hostel. Permissions of core modules are not
+ * listed: they cannot be switched off. AccessGuard checks the hostel's entitlement here, once, for every route.
+ */
+export const PERMISSION_MODULE: Readonly<Partial<Record<Permission, string>>> = {
+  'agreement.read': 'DIGITAL_AGREEMENTS',
+  'agreement.write': 'DIGITAL_AGREEMENTS',
+};
+
 /** Roles that exist in the database today. A role not in this table has no permissions at all. */
 const ROLE_PERMISSIONS: ReadonlyMap<string, ReadonlySet<Permission>> = new Map([
   ['OWNER', new Set<Permission>(PERMISSIONS)],
@@ -95,6 +104,10 @@ export const RESIDENT_PERMISSIONS = [
   'resident.agreement.accept',
 ] as const;
 export type ResidentPermission = (typeof RESIDENT_PERMISSIONS)[number];
+/** Resident routes need the Resident portal module (enforced where portal eligibility is decided); this adds the one extra module. */
+export const RESIDENT_PERMISSION_MODULE: Readonly<Partial<Record<ResidentPermission, string>>> = {
+  'resident.agreement.accept': 'DIGITAL_AGREEMENTS',
+};
 const RESIDENT_GRANTS: ReadonlySet<string> = new Set<string>(RESIDENT_PERMISSIONS);
 
 /** Default deny: a resident holds a permission only if it is a resident permission listed above. Staff permissions never match. */

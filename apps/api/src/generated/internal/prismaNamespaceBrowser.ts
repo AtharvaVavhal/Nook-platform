@@ -105,7 +105,8 @@ export const ModelName = {
   PlatformSession: 'PlatformSession',
   PlatformRecoveryCode: 'PlatformRecoveryCode',
   AgreementTemplate: 'AgreementTemplate',
-  ResidentAgreement: 'ResidentAgreement'
+  ResidentAgreement: 'ResidentAgreement',
+  PlatformFeatureFlag: 'PlatformFeatureFlag'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -141,7 +142,11 @@ export const OrganizationScalarFieldEnum = {
   contactPhone: 'contactPhone',
   contactEmail: 'contactEmail',
   city: 'city',
-  bedCapacity: 'bedCapacity'
+  bedCapacity: 'bedCapacity',
+  disabledModules: 'disabledModules',
+  featureOverrides: 'featureOverrides',
+  propertyLimit: 'propertyLimit',
+  staffLimit: 'staffLimit'
 } as const
 
 export type OrganizationScalarFieldEnum = (typeof OrganizationScalarFieldEnum)[keyof typeof OrganizationScalarFieldEnum]
@@ -1113,6 +1118,16 @@ export const ResidentAgreementScalarFieldEnum = {
 export type ResidentAgreementScalarFieldEnum = (typeof ResidentAgreementScalarFieldEnum)[keyof typeof ResidentAgreementScalarFieldEnum]
 
 
+export const PlatformFeatureFlagScalarFieldEnum = {
+  key: 'key',
+  state: 'state',
+  updatedAt: 'updatedAt',
+  updatedByAdminId: 'updatedByAdminId'
+} as const
+
+export type PlatformFeatureFlagScalarFieldEnum = (typeof PlatformFeatureFlagScalarFieldEnum)[keyof typeof PlatformFeatureFlagScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1144,14 +1159,6 @@ export const QueryMode = {
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
-
-
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -1159,4 +1166,12 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
+
+
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

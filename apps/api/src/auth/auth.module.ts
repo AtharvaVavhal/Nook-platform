@@ -1,3 +1,4 @@
+import { ControlsModule } from '../controls/controls.module.js';
 import { Module } from '@nestjs/common';
 import { APP_GUARD } from '@nestjs/core';
 import { AccessGuard } from './access.guard.js';
@@ -15,7 +16,7 @@ import { LoginThrottleService } from './throttle.service.js';
 import { ResidentAuthCoreModule } from '../resident-auth/resident-auth-core.module.js';
 
 @Module({
-  imports: [DatabaseModule, ResidentAuthCoreModule],
+  imports: [DatabaseModule, ResidentAuthCoreModule, ControlsModule],
   controllers: [AuthController],
   providers: [
     PrismaAuthRepository,
