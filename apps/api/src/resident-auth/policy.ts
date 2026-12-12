@@ -46,6 +46,7 @@ export const GENERIC_CODE_FAILURE = 'INVALID_OR_EXPIRED_CODE';
  */
 export const PORTAL_ELIGIBLE = {
   status: 'ACTIVE',
-  organization: { status: 'ACTIVE' },
+  // The Resident portal module can be switched off per hostel (V2.5c): no sign-in code, no session, no request.
+  organization: { status: 'ACTIVE', NOT: { disabledModules: { has: 'RESIDENT_PORTAL' } } },
   resident: { status: 'ACTIVE' },
 } as const;

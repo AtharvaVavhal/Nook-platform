@@ -299,3 +299,9 @@ export type AgreementTemplate = Prisma.AgreementTemplateModel
  *
  */
 export type ResidentAgreement = Prisma.ResidentAgreementModel
+/**
+ * Model PlatformFeatureFlag
+ * Global state of one feature flag (V2.5c). The flag itself, its description and its default live in code; a row exists only
+ * once an administrator has changed it. Per-hostel overrides are organizations.feature_overrides.
+ */
+export type PlatformFeatureFlag = Prisma.PlatformFeatureFlagModel

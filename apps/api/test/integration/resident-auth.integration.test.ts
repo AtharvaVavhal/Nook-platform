@@ -992,6 +992,48 @@ test('organization and resident state: a disabled organization or an archived re
   );
 });
 
+test('V2.5c: switching the Resident portal module off ends sign-in and live sessions for that hostel only; agreements need their own module', async () => {
+  const a = await setup();
+  const b = await setup();
+  const sA = await residentLogin(a.phone, '10.41.0.1');
+  const sB = await residentLogin(b.phone, '10.41.0.2');
+  assert.equal((await residentMe(sA)).status, 200);
+  await sql(`UPDATE organizations SET disabled_modules = ARRAY['RESIDENT_PORTAL'] WHERE id = $1`, [
+    a.org.id,
+  ]);
+  assert.equal((await residentMe(sA)).status, 401, 'a live session ends at once');
+  assert.equal((await residentMe(sB)).status, 200, 'another hostel is untouched');
+  sms.reset();
+  await sql(
+    `UPDATE resident_auth_throttles SET locked_until = NULL WHERE scope = 'OTP_COOLDOWN_PHONE'`,
+  );
+  await requestOtp(a.phone, '10.41.0.3');
+  assert.equal(sms.outbox.length, 0, 'no sign-in code is sent for a hostel without the portal');
+  await sql(`UPDATE organizations SET disabled_modules = '{}' WHERE id = $1`, [a.org.id]);
+  assert.equal(
+    (await residentMe(await residentLogin(a.phone, '10.41.0.4'))).status,
+    200,
+    'switching it back on lets residents sign in again',
+  );
+  // The agreement routes need the agreements module on top of a portal session.
+  const live = await residentLogin(b.phone, '10.41.0.5');
+  const list = () => server.get('/api/v1/me/agreements').set('Cookie', live.cookie);
+  assert.equal((await list()).status, 200);
+  await sql(
+    `UPDATE organizations SET disabled_modules = ARRAY['DIGITAL_AGREEMENTS'] WHERE id = $1`,
+    [b.org.id],
+  );
+  assert.equal((await residentMe(live)).status, 200, 'the rest of the portal keeps working');
+  const accept = await server
+    .post('/api/v1/me/agreements/00000000-0000-4000-8000-000000000000/accept')
+    .set('Origin', RESIDENT_ORIGIN)
+    .set('Cookie', live.cookie)
+    .set('X-CSRF-Token', live.csrf ?? '')
+    .send({});
+  assert.deepEqual([accept.status, accept.body.code], [403, 'MODULE_DISABLED']);
+  await sql(`UPDATE organizations SET disabled_modules = '{}' WHERE id = $1`, [b.org.id]);
+});
+
 // ------------------------------------------------------------------ 15. cross-organization isolation
 test('resident status policy: only an ACTIVE resident may use the portal; INACTIVE and ARCHIVED are refused at request, verification, session creation and on an existing session, with the same generic answers', async () => {
   const a = await setup();

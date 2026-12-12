@@ -132,6 +132,13 @@ model Organization {
   contactEmail               String?                     @map("contact_email")
   city                       String?
   bedCapacity                Int?                        @map("bed_capacity")
+  /// Modules switched off for this hostel (V2.5c). Empty means every implemented module is on. Core modules can never appear here.
+  disabledModules            String[]                    @default([]) @map("disabled_modules")
+  /// Per-hostel feature flag overrides, key -> true|false (V2.5c). Validated against the in-code registry.
+  featureOverrides           Json                        @default("{}") @map("feature_overrides") @db.JsonB
+  /// Contracted limits (V2.5c). Empty means unlimited. The bed limit is bed_capacity above.
+  propertyLimit              Int?                        @map("property_limit")
+  staffLimit                 Int?                        @map("staff_limit")
   memberships                Membership[]
   properties                 Property[]
   auditEvents                AuditEvent[]
@@ -1532,6 +1539,7 @@ model PlatformAdmin {
   sessions                   PlatformSession[]
   recoveryCodes              PlatformRecoveryCode[]
   auditEvents                AuditEvent[]
+  featureFlagChanges         PlatformFeatureFlag[]
 
   @@map("platform_admins")
 }
@@ -1627,4 +1635,16 @@ model ResidentAgreement {
   @@index([organizationId, residentId])
   @@index([organizationId, status])
   @@map("resident_agreements")
+}
+
+/// Global state of one feature flag (V2.5c). The flag itself, its description and its default live in code; a row exists only
+/// once an administrator has changed it. Per-hostel overrides are organizations.feature_overrides.
+model PlatformFeatureFlag {
+  key              String         @id
+  state            String
+  updatedAt        DateTime       @default(now()) @map("updated_at") @db.Timestamptz(6)
+  updatedByAdminId String?        @map("updated_by_admin_id") @db.Uuid
+  updatedByAdmin   PlatformAdmin? @relation(fields: [updatedByAdminId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@map("platform_feature_flags")
 }

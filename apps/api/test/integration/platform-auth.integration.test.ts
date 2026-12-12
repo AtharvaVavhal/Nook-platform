@@ -1100,21 +1100,22 @@ async function seedTenant(spec: TenantSpec) {
 const ALLOWED_KEYS = new Set([
   'activeResidents',
   'active',
-  'api',
   'asOf',
-  'backups',
   'bedCapacity',
+  'cachedForSeconds',
   'checkedAt',
+  'components',
   'code',
   'createdAt',
-  'database',
   'disabled',
-  'environment',
   'id',
   'items',
-  'latencyMs',
+  'key',
+  'lastCheckedAt',
+  'lastSuccessAt',
   'management',
   'name',
+  'note',
   'occupancyPercent',
   'occupiedBeds',
   'onboarding',
@@ -1127,6 +1128,7 @@ const ALLOWED_KEYS = new Set([
   'properties',
   'propertyCount',
   'recentOrganizations',
+  'responseMs',
   'revenue',
   'rooms',
   'state',
@@ -1134,9 +1136,7 @@ const ALLOWED_KEYS = new Set([
   'subscriptions',
   'suspended',
   'total',
-  'uptimeSeconds',
   'vacantBeds',
-  'version',
 ]);
 function keysOf(value: unknown, found = new Set<string>()): Set<string> {
   if (Array.isArray(value)) value.forEach((item) => keysOf(item, found));
@@ -1832,4 +1832,648 @@ test('temporary passwords are never logged, and a reset touches only that accoun
   // The reset changed hostel one's account only: hostel two's owner still signs in with the original password.
   assert.equal((await ownerSignIn(two.email, two.temporary)).status, 200);
   assert.equal((await ownerSignIn(one.email, one.temporary)).status, 401);
+});
+
+// ---------------------------------------------------------------- V2.5c: platform controls
+
+/** A hostel owner's staff session (the hostel is still onboarding, which is enough to work). */
+async function staffOf(hostel: { email: string; temporary: string }) {
+  const signedIn = await ownerSignIn(hostel.email, hostel.temporary);
+  assert.equal(signedIn.status, 200);
+  await owner.query(
+    'UPDATE users SET password_change_required = false WHERE login_identifier = $1',
+    [hostel.email],
+  );
+  const b = signedIn.b;
+  const call = (method: string, path: string, body?: unknown) =>
+    b.call(method, path, body, { 'X-CSRF-Token': b.jar.get('nook_csrf') });
+  return { call };
+}
+type Staff = Awaited<ReturnType<typeof staffOf>>;
+const REASON = 'Synthetic test change';
+const controlsOf = async (hostelId: string) =>
+  (await (await admin()).call('GET', `/platform/hostels/${hostelId}/controls`)).data;
+const auditOf = async (hostelId: string, action: string) =>
+  (
+    await owner.query(
+      `SELECT platform_admin_id, organization_id, occurred_at, metadata FROM audit_events WHERE organization_id = $1 AND action = $2 ORDER BY occurred_at`,
+      [hostelId, action],
+    )
+  ).rows;
+
+async function inventoryOf(staff: Staff) {
+  const property = await staff.call('POST', '/properties', {
+    code: `P${randomUUID().slice(0, 6)}`,
+    name: 'Controls property',
+  });
+  assert.equal(property.status, 201, property.code);
+  const propertyId = property.data.id as string;
+  const floor = await staff.call('POST', `/properties/${propertyId}/floors`, {
+    label: 'Ground',
+    ordinal: 0,
+  });
+  assert.equal(floor.status, 201, JSON.stringify(floor.body));
+  const room = await staff.call('POST', `/properties/${propertyId}/rooms`, {
+    floorId: floor.data.id,
+    label: 'R1',
+  });
+  assert.equal(room.status, 201, JSON.stringify(room.body));
+  return { propertyId, floorId: floor.data.id as string, roomId: room.data.id as string };
+}
+const addBed = (staff: Staff, roomId: string, label: string) =>
+  staff.call('POST', `/rooms/${roomId}/beds`, { label, operationalStatus: 'IN_SERVICE' });
+const bedCount = async (hostelId: string) =>
+  (
+    await owner.query(
+      `SELECT count(*)::int AS n FROM beds WHERE organization_id = $1 AND archived_at IS NULL`,
+      [hostelId],
+    )
+  ).rows[0].n as number;
+
+test('V2.5c: module access is enforced by the API per hostel; core modules cannot be switched off; unbuilt ones cannot be switched on', async () => {
+  const a = await admin();
+  const [one, two] = [await newHostel(), await newHostel()];
+  const [s1, s2] = [await staffOf(one), await staffOf(two)];
+  assert.equal((await s1.call('GET', '/agreements/tracker')).status, 200);
+
+  const before = await controlsOf(one.id);
+  const state = (c: typeof before, key: string) =>
+    c.modules.find((m: { key: string }) => m.key === key).state;
+  assert.deepEqual(
+    ['RESIDENT_MANAGEMENT', 'ROOM_BED_MANAGEMENT', 'RENT_MANAGEMENT'].map((k) => state(before, k)),
+    ['CORE', 'CORE', 'CORE'],
+  );
+  assert.deepEqual(
+    ['DIGITAL_AGREEMENTS', 'RESIDENT_PORTAL'].map((k) => state(before, k)),
+    ['ENABLED', 'ENABLED'],
+  );
+  for (const k of [
+    'COMPLAINTS_MAINTENANCE',
+    'NOOK_GATE',
+    'NOOK_CONNECT',
+    'NOOK_PAYMENTS',
+    'NOOK_INSIGHTS',
+  ])
+    assert.equal(state(before, k), 'COMING_SOON', k);
+
+  const off = await a.call('POST', `/platform/hostels/${one.id}/modules`, {
+    module: 'DIGITAL_AGREEMENTS',
+    enabled: false,
+    reason: REASON,
+  });
+  assert.equal(off.status, 204, off.code);
+  // The backend refuses, for every agreement route, whether the call is a read or a change.
+  for (const [method, path, body] of [
+    ['GET', '/agreements/tracker'],
+    ['GET', '/agreements/templates'],
+    ['POST', '/agreements/templates/draft', { title: 'x', clauses: [] }],
+  ] as const) {
+    const res = await s1.call(method, path, body);
+    assert.deepEqual([res.status, res.code], [403, 'MODULE_DISABLED'], `${method} ${path}`);
+  }
+  assert.equal(
+    (await s2.call('GET', '/agreements/tracker')).status,
+    200,
+    'another hostel keeps the module',
+  );
+  // Core functionality of the same hostel is untouched.
+  for (const path of ['/properties', '/inventory/summary'])
+    assert.equal((await s1.call('GET', path)).status, 200, path);
+
+  for (const [body, status, code] of [
+    [{ module: 'RESIDENT_MANAGEMENT', enabled: false }, 409, 'CORE_MODULE'],
+    [{ module: 'ROOM_BED_MANAGEMENT', enabled: false }, 409, 'CORE_MODULE'],
+    [{ module: 'RENT_MANAGEMENT', enabled: false }, 409, 'CORE_MODULE'],
+    [{ module: 'NOOK_GATE', enabled: true }, 409, 'COMING_SOON'],
+    [{ module: 'NOOK_INSIGHTS', enabled: true }, 409, 'COMING_SOON'],
+    [{ module: 'NO_SUCH_MODULE', enabled: false }, 400, 'INVALID_INPUT'],
+    [{ module: 'DIGITAL_AGREEMENTS', enabled: 'yes' }, 400, 'INVALID_INPUT'],
+  ] as const) {
+    const res = await a.call('POST', `/platform/hostels/${one.id}/modules`, {
+      ...body,
+      reason: REASON,
+    });
+    assert.deepEqual([res.status, res.code], [status, code], JSON.stringify(body));
+  }
+  assert.equal(
+    (
+      await a.call('POST', `/platform/hostels/${one.id}/modules`, {
+        module: 'DIGITAL_AGREEMENTS',
+        enabled: true,
+      })
+    ).status,
+    400,
+    'a reason is required',
+  );
+  assert.equal(state(await controlsOf(one.id), 'RESIDENT_MANAGEMENT'), 'CORE');
+
+  const rows = await auditOf(one.id, 'platform.control.module');
+  assert.equal(rows.length, 1, 'refused changes leave no audit row');
+  assert.deepEqual(
+    {
+      previous: rows[0].metadata.previous,
+      next: rows[0].metadata.next,
+      key: rows[0].metadata.key,
+      reason: rows[0].metadata.reason,
+      control: rows[0].metadata.control,
+    },
+    {
+      previous: 'ENABLED',
+      next: 'DISABLED',
+      key: 'DIGITAL_AGREEMENTS',
+      reason: REASON,
+      control: 'module',
+    },
+  );
+  assert.ok(rows[0].platform_admin_id && rows[0].occurred_at && rows[0].organization_id === one.id);
+
+  assert.equal(
+    (
+      await a.call('POST', `/platform/hostels/${one.id}/modules`, {
+        module: 'DIGITAL_AGREEMENTS',
+        enabled: true,
+        reason: REASON,
+      })
+    ).status,
+    204,
+  );
+  assert.equal(
+    (
+      await a.call('POST', `/platform/hostels/${one.id}/modules`, {
+        module: 'DIGITAL_AGREEMENTS',
+        enabled: true,
+        reason: REASON,
+      })
+    ).status,
+    204,
+  );
+  assert.equal(
+    (await s1.call('GET', '/agreements/tracker')).status,
+    200,
+    'switching back on restores access immediately',
+  );
+  assert.equal(
+    (await auditOf(one.id, 'platform.control.module')).length,
+    2,
+    'a repeat that changes nothing is not logged',
+  );
+  const history = (await a.call('GET', `/platform/hostels/${one.id}/history`)).data as {
+    action: string;
+    actor: string;
+    details: { previous?: string; next?: string; reason?: string };
+  }[];
+  const entry = history.find(
+    (h) => h.action === 'platform.control.module' && h.details.next === 'DISABLED',
+  )!;
+  assert.deepEqual([entry.details.previous, entry.details.reason], ['ENABLED', REASON]);
+  assert.ok(entry.actor, 'the administrator is named');
+});
+
+test('V2.5c: feature flags — hostel override beats global state; pilot and beta reach only hostels given access; every change is logged', async () => {
+  const a = await admin();
+  const [one, two] = [await newHostel(), await newHostel()];
+  const key = 'insights-preview';
+  const effective = async (h: { id: string }) =>
+    (await controlsOf(h.id)).features.find((f: { key: string }) => f.key === key);
+  const setGlobal = (state: string) =>
+    a.call('POST', `/platform/controls/features/${key}`, { state, reason: REASON });
+  const setOverride = (h: { id: string }, enabled: boolean | null) =>
+    a.call('POST', `/platform/hostels/${h.id}/features/${key}`, { enabled, reason: REASON });
+  try {
+    const listed = (await a.call('GET', '/platform/controls/features')).data as {
+      key: string;
+      state: string;
+      defaultState: string;
+      description: string;
+    }[];
+    assert.deepEqual(listed.map((f) => f.key).sort(), [
+      'insights-preview',
+      'subscription-management',
+    ]);
+    assert.ok(listed.every((f) => f.description.length > 10));
+    assert.equal((await effective(one)).effective, false, 'off by default');
+
+    assert.equal((await setGlobal('PILOT')).status, 204);
+    assert.equal((await effective(one)).effective, false, 'a pilot reaches no hostel by itself');
+    assert.equal((await setOverride(one, true)).status, 204);
+    assert.deepEqual(
+      [(await effective(one)).effective, (await effective(two)).effective],
+      [true, false],
+      'only the hostel given access',
+    );
+    assert.equal((await setGlobal('ON')).status, 204);
+    assert.deepEqual(
+      [(await effective(one)).effective, (await effective(two)).effective],
+      [true, true],
+    );
+    assert.equal((await setOverride(two, false)).status, 204);
+    assert.equal(
+      (await effective(two)).effective,
+      false,
+      'a hostel can be held back while the flag is on',
+    );
+    assert.equal((await setGlobal('OFF')).status, 204);
+    assert.deepEqual(
+      [(await effective(one)).effective, (await effective(two)).effective],
+      [true, false],
+      'an override survives a global change',
+    );
+    assert.equal((await setOverride(one, null)).status, 204);
+    assert.equal((await effective(one)).override, null);
+    assert.equal(
+      (await effective(one)).effective,
+      false,
+      'clearing the override follows the global state again',
+    );
+
+    for (const [res, status] of [
+      [await setGlobal('MAYBE'), 400],
+      [
+        await a.call('POST', '/platform/controls/features/not-a-flag', {
+          state: 'ON',
+          reason: REASON,
+        }),
+        404,
+      ],
+      [
+        await a.call('POST', `/platform/hostels/${one.id}/features/not-a-flag`, {
+          enabled: true,
+          reason: REASON,
+        }),
+        404,
+      ],
+      [
+        await a.call('POST', `/platform/hostels/${one.id}/features/${key}`, {
+          enabled: 'sure',
+          reason: REASON,
+        }),
+        400,
+      ],
+      [await a.call('POST', `/platform/controls/features/${key}`, { state: 'ON' }), 400],
+    ] as const)
+      assert.equal(res.status, status);
+
+    const globals = (
+      await owner.query(
+        `SELECT organization_id, metadata FROM audit_events WHERE action = 'platform.control.feature' AND target_id = $1 ORDER BY occurred_at`,
+        [key],
+      )
+    ).rows;
+    assert.deepEqual(
+      globals.slice(-3).map((r) => [r.metadata.previous, r.metadata.next]),
+      [
+        ['OFF', 'PILOT'],
+        ['PILOT', 'ON'],
+        ['ON', 'OFF'],
+      ],
+    );
+    assert.ok(globals.every((r) => r.organization_id === null && r.metadata.reason === REASON));
+    const overrides = await auditOf(one.id, 'platform.control.override');
+    assert.deepEqual(
+      overrides.map((r) => [r.metadata.previous, r.metadata.next]),
+      [
+        [null, true],
+        [true, null],
+      ],
+    );
+  } finally {
+    await setGlobal('OFF');
+    await owner.query(
+      `UPDATE organizations SET feature_overrides = '{}'::jsonb WHERE id = ANY($1::uuid[])`,
+      [[one.id, two.id]],
+    );
+  }
+});
+
+test('V2.5c: capacity limits stop only NEW records, are checked in the creating transaction, and never touch existing ones', async () => {
+  const a = await admin();
+  const [h, other] = [await newHostel(), await newHostel()];
+  const [staff, otherStaff] = [await staffOf(h), await staffOf(other)];
+  const set = (body: Record<string, unknown>) =>
+    a.call('POST', `/platform/hostels/${h.id}/limits`, { ...body, reason: REASON });
+  assert.deepEqual((await controlsOf(h.id)).limits, {
+    beds: { limit: null, used: 0 },
+    properties: { limit: null, used: 0 },
+    staff: { limit: null, used: 1 },
+  });
+
+  for (const bad of [{ beds: -1 }, { beds: 1.5 }, { properties: 'many' }, { staff: 1000000 }, {}])
+    assert.equal((await set(bad)).status, 400, JSON.stringify(bad));
+  assert.equal(
+    (await a.call('POST', `/platform/hostels/${h.id}/limits`, { beds: 3 })).status,
+    400,
+    'a reason is required',
+  );
+
+  assert.equal((await set({ properties: 2, staff: 2, beds: 3 })).status, 204);
+  const limits = (await controlsOf(h.id)).limits;
+  assert.deepEqual([limits.beds.limit, limits.properties.limit, limits.staff.limit], [3, 2, 2]);
+
+  // Properties: the staff app and the platform both count against the same limit.
+  const first = await inventoryOf(staff);
+  assert.equal(
+    (await staff.call('POST', '/properties', { code: 'SECOND', name: 'Second' })).status,
+    201,
+  );
+  for (const res of [
+    await staff.call('POST', '/properties', { code: 'THIRD', name: 'Third' }),
+    await a.call('POST', `/platform/hostels/${h.id}/properties`, {
+      code: 'FOURTH',
+      name: 'Fourth',
+    }),
+  ]) {
+    assert.deepEqual([res.status, res.code], [409, 'LIMIT_REACHED']);
+  }
+  assert.equal(
+    (
+      await otherStaff.call('POST', '/properties', {
+        code: 'FREE',
+        name: 'Other hostel is unaffected',
+      })
+    ).status,
+    201,
+  );
+
+  // Staff accounts: the owner is one of two; a manager is the second; a third is refused; re-enabling counts too.
+  const manager = await a.call('POST', `/platform/hostels/${h.id}/managers`, {
+    name: 'M One',
+    email: `m1-${randomUUID().slice(0, 8)}@hostel.test.invalid`,
+  });
+  assert.equal(manager.status, 201, manager.code);
+  const third = await a.call('POST', `/platform/hostels/${h.id}/managers`, {
+    name: 'M Two',
+    email: `m2-${randomUUID().slice(0, 8)}@hostel.test.invalid`,
+  });
+  assert.deepEqual([third.status, third.code], [409, 'LIMIT_REACHED']);
+  const managerId = await userIdOf(
+    (
+      await owner.query(
+        `SELECT u.login_identifier AS e FROM users u JOIN memberships m ON m.user_id = u.id WHERE m.organization_id = $1 AND m.role = 'PROPERTY_MANAGER'`,
+        [h.id],
+      )
+    ).rows[0].e,
+  );
+  assert.equal((await a.call('POST', `/platform/accounts/${managerId}/disable`, {})).status, 204);
+  assert.equal(
+    (await controlsOf(h.id)).limits.staff.used,
+    1,
+    'a disabled account no longer counts',
+  );
+  const replacement = await a.call('POST', `/platform/hostels/${h.id}/managers`, {
+    name: 'M Three',
+    email: `m3-${randomUUID().slice(0, 8)}@hostel.test.invalid`,
+  });
+  assert.equal(replacement.status, 201, replacement.code);
+  const reenable = await a.call('POST', `/platform/accounts/${managerId}/enable`, {});
+  assert.deepEqual([reenable.status, reenable.code], [409, 'LIMIT_REACHED']);
+
+  // Beds: single, bulk and the dry run all respect the limit.
+  for (const label of ['B1', 'B2', 'B3'])
+    assert.equal((await addBed(staff, first.roomId, label)).status, 201, label);
+  const full = await addBed(staff, first.roomId, 'B4');
+  assert.deepEqual([full.status, full.code], [409, 'LIMIT_REACHED']);
+  const bulk = {
+    rooms: [
+      {
+        floorId: first.floorId,
+        label: 'R2',
+        beds: [{ label: 'A', operationalStatus: 'IN_SERVICE' }],
+      },
+    ],
+  };
+  assert.deepEqual(
+    [
+      (
+        await staff.call('POST', `/properties/${first.propertyId}/rooms/bulk`, {
+          ...bulk,
+          dryRun: true,
+        })
+      ).code,
+      (
+        await staff.call('POST', `/properties/${first.propertyId}/rooms/bulk`, {
+          ...bulk,
+          dryRun: false,
+        })
+      ).code,
+    ],
+    ['LIMIT_REACHED', 'LIMIT_REACHED'],
+  );
+  assert.equal(
+    (
+      await owner.query(
+        `SELECT count(*)::int AS n FROM rooms WHERE organization_id = $1 AND label = 'R2'`,
+        [h.id],
+      )
+    ).rows[0].n,
+    0,
+    'a refused bulk request creates no room either',
+  );
+  assert.equal(await bedCount(h.id), 3);
+
+  // Lowering a limit below current use removes nothing and stops nothing that exists.
+  assert.equal((await set({ beds: 1, properties: 0, staff: 0 })).status, 204);
+  assert.equal(await bedCount(h.id), 3);
+  assert.equal((await staff.call('GET', '/properties')).status, 200);
+  const bedId = (
+    await owner.query(`SELECT id FROM beds WHERE organization_id = $1 LIMIT 1`, [h.id])
+  ).rows[0].id;
+  assert.equal(
+    (await staff.call('PATCH', `/beds/${bedId}`, { label: 'Renamed' })).status,
+    200,
+    'existing records stay editable',
+  );
+  assert.equal((await staff.call('GET', '/inventory/summary')).status, 200);
+  assert.equal((await addBed(staff, first.roomId, 'B5')).code, 'LIMIT_REACHED');
+  assert.equal((await set({ beds: null })).status, 204, 'empty means unlimited');
+  assert.equal((await addBed(staff, first.roomId, 'B5')).status, 201);
+
+  const audited = (await auditOf(h.id, 'platform.control.limits')).map((r) => r.metadata);
+  assert.deepEqual(
+    [audited[0].previous, audited[0].next],
+    [
+      { beds: null, properties: null, staff: null },
+      { beds: 3, properties: 2, staff: 2 },
+    ],
+  );
+  assert.deepEqual(audited[1].next, { beds: 1, properties: 0, staff: 0 });
+  assert.ok(audited.every((m) => m.reason === REASON && m.control === 'limits'));
+});
+
+test('V2.5c: concurrent requests cannot take more than the last free slots', async () => {
+  const a = await admin();
+  const h = await newHostel();
+  const staff = await staffOf(h);
+  const room = await inventoryOf(staff);
+  const sets = await a.call('POST', `/platform/hostels/${h.id}/limits`, {
+    beds: 5,
+    properties: 3,
+    reason: REASON,
+  });
+  assert.equal(sets.status, 204);
+  assert.equal((await addBed(staff, room.roomId, 'seed-1')).status, 201);
+  assert.equal((await addBed(staff, room.roomId, 'seed-2')).status, 201);
+  const results = await Promise.all(
+    Array.from({ length: 10 }, (_, i) => addBed(staff, room.roomId, `race-${i}`)),
+  );
+  assert.equal(results.filter((r) => r.status === 201).length, 3, 'exactly the three free slots');
+  assert.deepEqual(
+    [...new Set(results.filter((r) => r.status !== 201).map((r) => r.code))],
+    ['LIMIT_REACHED'],
+  );
+  assert.equal(await bedCount(h.id), 5);
+  // The staff app and the platform race for the last two property slots.
+  const props = await Promise.all([
+    staff.call('POST', '/properties', { code: 'RA', name: 'Race A' }),
+    a.call('POST', `/platform/hostels/${h.id}/properties`, { code: 'RB', name: 'Race B' }),
+    staff.call('POST', '/properties', { code: 'RC', name: 'Race C' }),
+    a.call('POST', `/platform/hostels/${h.id}/properties`, { code: 'RD', name: 'Race D' }),
+  ]);
+  assert.equal(props.filter((r) => r.status === 201).length, 2);
+  assert.equal(
+    (
+      await owner.query(`SELECT count(*)::int AS n FROM properties WHERE organization_id = $1`, [
+        h.id,
+      ])
+    ).rows[0].n,
+    3,
+  );
+});
+
+test('V2.5c: every controls change needs a recent second factor, the platform session, CSRF and the right origin', async () => {
+  const h = await newHostel();
+  const staff = await staffOf(h);
+  const b = await admin();
+  const writes: [string, unknown][] = [
+    [
+      `/platform/hostels/${h.id}/modules`,
+      { module: 'DIGITAL_AGREEMENTS', enabled: false, reason: REASON },
+    ],
+    [`/platform/hostels/${h.id}/limits`, { beds: 10, reason: REASON }],
+    [`/platform/hostels/${h.id}/features/insights-preview`, { enabled: true, reason: REASON }],
+    ['/platform/controls/features/insights-preview', { state: 'ON', reason: REASON }],
+  ];
+  await owner.query(`UPDATE platform_sessions SET mfa_verified_at = now() - interval '6 minutes'`);
+  for (const [path, body] of writes) {
+    const res = await b.call('POST', path, body);
+    assert.deepEqual([res.status, res.code], [403, 'STEP_UP_REQUIRED'], path);
+  }
+  for (const path of [
+    `/platform/hostels/${h.id}/controls`,
+    '/platform/controls/features',
+    '/platform/controls/limits',
+  ])
+    assert.equal((await b.call('GET', path)).status, 200, `${path} reads need no step-up`);
+  assert.deepEqual(
+    [
+      (await controlsOf(h.id)).limits.beds.limit,
+      (await controlsOf(h.id)).modules.find((m: { key: string }) => m.key === 'DIGITAL_AGREEMENTS')
+        .state,
+    ],
+    [null, 'ENABLED'],
+    'nothing changed',
+  );
+
+  const fresh = await admin();
+  for (const [path, body] of writes) {
+    assert.deepEqual(
+      [(await fresh.call('POST', path, body, { 'X-CSRF-Token': 'wrong' })).code],
+      ['INVALID_CSRF_TOKEN'],
+      path,
+    );
+    assert.deepEqual(
+      [(await fresh.call('POST', path, body, { Origin: 'https://evil.example.test' })).code],
+      ['INVALID_ORIGIN'],
+      path,
+    );
+    const anonymous = browser();
+    await anonymous.prepare();
+    assert.equal((await anonymous.call('POST', path, body)).status, 401, 'no session');
+    const asOwner = await staff.call('POST', path, body);
+    assert.ok(
+      [401, 403, 404].includes(asOwner.status),
+      `a hostel owner's session means nothing here: ${asOwner.status}`,
+    );
+  }
+  for (const path of [`/platform/hostels/${h.id}/controls`, '/platform/controls/limits'])
+    assert.equal((await browser().call('GET', path)).status, 401, path);
+  assert.equal(
+    (await staff.call('GET', `/platform/hostels/${h.id}/controls`)).status === 200,
+    false,
+  );
+  // Even a hostel owner calling their own hostel's controls path cannot read or change them.
+  assert.equal(
+    (await auditOf(h.id, 'platform.control.limits')).length +
+      (await auditOf(h.id, 'platform.control.module')).length,
+    0,
+  );
+  await admin();
+});
+
+test('V2.5c: system health and backups report only what is measured or recorded', async () => {
+  const a = await admin();
+  const health = (await a.call('GET', '/platform/health?refresh=1')).data;
+  const byKey = Object.fromEntries(health.components.map((c: { key: string }) => [c.key, c]));
+  assert.deepEqual(Object.keys(byKey), [
+    'api',
+    'database',
+    'staff',
+    'resident',
+    'admin',
+    'storage',
+    'backups',
+    'notifications',
+  ]);
+  const STATUSES = ['OPERATIONAL', 'DEGRADED', 'UNAVAILABLE', 'UNKNOWN', 'NOT_CONFIGURED'];
+  for (const c of health.components) {
+    assert.ok(STATUSES.includes(c.status), c.key);
+    assert.deepEqual(Object.keys(c).sort(), [
+      'key',
+      'lastCheckedAt',
+      'lastSuccessAt',
+      'name',
+      'note',
+      'responseMs',
+      'status',
+    ]);
+  }
+  assert.equal(byKey.database.status, 'OPERATIONAL');
+  assert.equal(typeof byKey.database.responseMs, 'number');
+  assert.equal(byKey.database.lastSuccessAt, byKey.database.lastCheckedAt);
+  assert.equal(byKey.backups.status, 'UNKNOWN');
+  assert.equal(byKey.backups.lastSuccessAt, null);
+  assert.ok(
+    byKey.staff.status !== 'OPERATIONAL' || byKey.staff.lastSuccessAt,
+    'a success has a time',
+  );
+  assert.ok(!/postgres(ql)?:\/\/|password|secret|DATABASE_URL/i.test(JSON.stringify(health)));
+  assert.equal((await browser().call('GET', '/platform/health')).status, 401);
+
+  const backups = (await a.call('GET', '/platform/backups')).data;
+  assert.equal(backups.reporting.status, 'NOT_REPORTED');
+  assert.deepEqual(
+    backups.jobs.map((j: { key: string; schedule: { utc: string; ist: string } }) => [
+      j.key,
+      j.schedule.utc,
+      j.schedule.ist,
+    ]),
+    [
+      ['database', '20:30 UTC', '02:00 IST'],
+      ['photos', '21:00 UTC', '02:30 IST'],
+    ],
+  );
+  for (const job of backups.jobs) {
+    assert.deepEqual([job.lastSuccessfulAt, job.ageHours, job.sizeBytes], [null, null, null]);
+    assert.ok(
+      new Date(job.nextRunAt).getTime() > Date.now() &&
+        new Date(job.nextRunAt).getTime() - Date.now() <= 24 * 3600 * 1000,
+    );
+  }
+  assert.ok(backups.restoreDrills.length >= 1 && backups.warnings.length >= 1);
+  assert.ok(
+    !/age1|BEGIN|secret|password|key_?id/i.test(
+      JSON.stringify(backups).replace(/"key":"[a-z]+"/g, ''),
+    ),
+    'no key material',
+  );
+  assert.equal((await browser().call('GET', '/platform/backups')).status, 401);
 });

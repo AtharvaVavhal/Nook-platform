@@ -28,10 +28,14 @@ export type AggregateOrganization = {
 
 export type OrganizationAvgAggregateOutputType = {
   bedCapacity: number | null
+  propertyLimit: number | null
+  staffLimit: number | null
 }
 
 export type OrganizationSumAggregateOutputType = {
   bedCapacity: number | null
+  propertyLimit: number | null
+  staffLimit: number | null
 }
 
 export type OrganizationMinAggregateOutputType = {
@@ -52,6 +56,8 @@ export type OrganizationMinAggregateOutputType = {
   contactEmail: string | null
   city: string | null
   bedCapacity: number | null
+  propertyLimit: number | null
+  staffLimit: number | null
 }
 
 export type OrganizationMaxAggregateOutputType = {
@@ -72,6 +78,8 @@ export type OrganizationMaxAggregateOutputType = {
   contactEmail: string | null
   city: string | null
   bedCapacity: number | null
+  propertyLimit: number | null
+  staffLimit: number | null
 }
 
 export type OrganizationCountAggregateOutputType = {
@@ -92,16 +100,24 @@ export type OrganizationCountAggregateOutputType = {
   contactEmail: number
   city: number
   bedCapacity: number
+  disabledModules: number
+  featureOverrides: number
+  propertyLimit: number
+  staffLimit: number
   _all: number
 }
 
 
 export type OrganizationAvgAggregateInputType = {
   bedCapacity?: true
+  propertyLimit?: true
+  staffLimit?: true
 }
 
 export type OrganizationSumAggregateInputType = {
   bedCapacity?: true
+  propertyLimit?: true
+  staffLimit?: true
 }
 
 export type OrganizationMinAggregateInputType = {
@@ -122,6 +138,8 @@ export type OrganizationMinAggregateInputType = {
   contactEmail?: true
   city?: true
   bedCapacity?: true
+  propertyLimit?: true
+  staffLimit?: true
 }
 
 export type OrganizationMaxAggregateInputType = {
@@ -142,6 +160,8 @@ export type OrganizationMaxAggregateInputType = {
   contactEmail?: true
   city?: true
   bedCapacity?: true
+  propertyLimit?: true
+  staffLimit?: true
 }
 
 export type OrganizationCountAggregateInputType = {
@@ -162,6 +182,10 @@ export type OrganizationCountAggregateInputType = {
   contactEmail?: true
   city?: true
   bedCapacity?: true
+  disabledModules?: true
+  featureOverrides?: true
+  propertyLimit?: true
+  staffLimit?: true
   _all?: true
 }
 
@@ -269,6 +293,10 @@ export type OrganizationGroupByOutputType = {
   contactEmail: string | null
   city: string | null
   bedCapacity: number | null
+  disabledModules: string[]
+  featureOverrides: runtime.JsonValue
+  propertyLimit: number | null
+  staffLimit: number | null
   _count: OrganizationCountAggregateOutputType | null
   _avg: OrganizationAvgAggregateOutputType | null
   _sum: OrganizationSumAggregateOutputType | null
@@ -312,6 +340,10 @@ export type OrganizationWhereInput = {
   contactEmail?: Prisma.StringNullableFilter<"Organization"> | string | null
   city?: Prisma.StringNullableFilter<"Organization"> | string | null
   bedCapacity?: Prisma.IntNullableFilter<"Organization"> | number | null
+  disabledModules?: Prisma.StringNullableListFilter<"Organization">
+  featureOverrides?: Prisma.JsonFilter<"Organization">
+  propertyLimit?: Prisma.IntNullableFilter<"Organization"> | number | null
+  staffLimit?: Prisma.IntNullableFilter<"Organization"> | number | null
   residentDeposits?: Prisma.ResidentDepositListRelationFilter
   vacatingNotices?: Prisma.VacatingNoticeListRelationFilter
   assignmentReplacements?: Prisma.StayAssignmentReplacementListRelationFilter
@@ -369,6 +401,10 @@ export type OrganizationOrderByWithRelationInput = {
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   bedCapacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  disabledModules?: Prisma.SortOrder
+  featureOverrides?: Prisma.SortOrder
+  propertyLimit?: Prisma.SortOrderInput | Prisma.SortOrder
+  staffLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   residentDeposits?: Prisma.ResidentDepositOrderByRelationAggregateInput
   vacatingNotices?: Prisma.VacatingNoticeOrderByRelationAggregateInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementOrderByRelationAggregateInput
@@ -429,6 +465,10 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<{
   contactEmail?: Prisma.StringNullableFilter<"Organization"> | string | null
   city?: Prisma.StringNullableFilter<"Organization"> | string | null
   bedCapacity?: Prisma.IntNullableFilter<"Organization"> | number | null
+  disabledModules?: Prisma.StringNullableListFilter<"Organization">
+  featureOverrides?: Prisma.JsonFilter<"Organization">
+  propertyLimit?: Prisma.IntNullableFilter<"Organization"> | number | null
+  staffLimit?: Prisma.IntNullableFilter<"Organization"> | number | null
   residentDeposits?: Prisma.ResidentDepositListRelationFilter
   vacatingNotices?: Prisma.VacatingNoticeListRelationFilter
   assignmentReplacements?: Prisma.StayAssignmentReplacementListRelationFilter
@@ -486,6 +526,10 @@ export type OrganizationOrderByWithAggregationInput = {
   contactEmail?: Prisma.SortOrderInput | Prisma.SortOrder
   city?: Prisma.SortOrderInput | Prisma.SortOrder
   bedCapacity?: Prisma.SortOrderInput | Prisma.SortOrder
+  disabledModules?: Prisma.SortOrder
+  featureOverrides?: Prisma.SortOrder
+  propertyLimit?: Prisma.SortOrderInput | Prisma.SortOrder
+  staffLimit?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.OrganizationCountOrderByAggregateInput
   _avg?: Prisma.OrganizationAvgOrderByAggregateInput
   _max?: Prisma.OrganizationMaxOrderByAggregateInput
@@ -514,6 +558,10 @@ export type OrganizationScalarWhereWithAggregatesInput = {
   contactEmail?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   city?: Prisma.StringNullableWithAggregatesFilter<"Organization"> | string | null
   bedCapacity?: Prisma.IntNullableWithAggregatesFilter<"Organization"> | number | null
+  disabledModules?: Prisma.StringNullableListFilter<"Organization">
+  featureOverrides?: Prisma.JsonWithAggregatesFilter<"Organization">
+  propertyLimit?: Prisma.IntNullableWithAggregatesFilter<"Organization"> | number | null
+  staffLimit?: Prisma.IntNullableWithAggregatesFilter<"Organization"> | number | null
 }
 
 export type OrganizationCreateInput = {
@@ -534,6 +582,10 @@ export type OrganizationCreateInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -591,6 +643,10 @@ export type OrganizationUncheckedCreateInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -648,6 +704,10 @@ export type OrganizationUpdateInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -705,6 +765,10 @@ export type OrganizationUncheckedUpdateInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -762,6 +826,10 @@ export type OrganizationCreateManyInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
 }
 
 export type OrganizationUpdateManyMutationInput = {
@@ -782,6 +850,10 @@ export type OrganizationUpdateManyMutationInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
 
 export type OrganizationUncheckedUpdateManyInput = {
@@ -802,6 +874,18 @@ export type OrganizationUncheckedUpdateManyInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type OrganizationCountOrderByAggregateInput = {
@@ -822,10 +906,16 @@ export type OrganizationCountOrderByAggregateInput = {
   contactEmail?: Prisma.SortOrder
   city?: Prisma.SortOrder
   bedCapacity?: Prisma.SortOrder
+  disabledModules?: Prisma.SortOrder
+  featureOverrides?: Prisma.SortOrder
+  propertyLimit?: Prisma.SortOrder
+  staffLimit?: Prisma.SortOrder
 }
 
 export type OrganizationAvgOrderByAggregateInput = {
   bedCapacity?: Prisma.SortOrder
+  propertyLimit?: Prisma.SortOrder
+  staffLimit?: Prisma.SortOrder
 }
 
 export type OrganizationMaxOrderByAggregateInput = {
@@ -846,6 +936,8 @@ export type OrganizationMaxOrderByAggregateInput = {
   contactEmail?: Prisma.SortOrder
   city?: Prisma.SortOrder
   bedCapacity?: Prisma.SortOrder
+  propertyLimit?: Prisma.SortOrder
+  staffLimit?: Prisma.SortOrder
 }
 
 export type OrganizationMinOrderByAggregateInput = {
@@ -866,10 +958,14 @@ export type OrganizationMinOrderByAggregateInput = {
   contactEmail?: Prisma.SortOrder
   city?: Prisma.SortOrder
   bedCapacity?: Prisma.SortOrder
+  propertyLimit?: Prisma.SortOrder
+  staffLimit?: Prisma.SortOrder
 }
 
 export type OrganizationSumOrderByAggregateInput = {
   bedCapacity?: Prisma.SortOrder
+  propertyLimit?: Prisma.SortOrder
+  staffLimit?: Prisma.SortOrder
 }
 
 export type OrganizationScalarRelationFilter = {
@@ -880,6 +976,10 @@ export type OrganizationScalarRelationFilter = {
 export type OrganizationNullableScalarRelationFilter = {
   is?: Prisma.OrganizationWhereInput | null
   isNot?: Prisma.OrganizationWhereInput | null
+}
+
+export type OrganizationCreatedisabledModulesInput = {
+  set: string[]
 }
 
 export type StringFieldUpdateOperationsInput = {
@@ -912,6 +1012,11 @@ export type NullableIntFieldUpdateOperationsInput = {
   decrement?: number
   multiply?: number
   divide?: number
+}
+
+export type OrganizationUpdatedisabledModulesInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type OrganizationCreateNestedOneWithoutMembershipsInput = {
@@ -1452,6 +1557,10 @@ export type OrganizationCreateWithoutMembershipsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -1508,6 +1617,10 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1580,6 +1693,10 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -1636,6 +1753,10 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1692,6 +1813,10 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -1748,6 +1873,10 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -1820,6 +1949,10 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -1876,6 +2009,10 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -1932,6 +2069,10 @@ export type OrganizationCreateWithoutPropertiesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -1988,6 +2129,10 @@ export type OrganizationUncheckedCreateWithoutPropertiesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2060,6 +2205,10 @@ export type OrganizationUpdateWithoutPropertiesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -2116,6 +2265,10 @@ export type OrganizationUncheckedUpdateWithoutPropertiesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2172,6 +2325,10 @@ export type OrganizationCreateWithoutResidentsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -2228,6 +2385,10 @@ export type OrganizationUncheckedCreateWithoutResidentsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2300,6 +2461,10 @@ export type OrganizationUpdateWithoutResidentsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -2356,6 +2521,10 @@ export type OrganizationUncheckedUpdateWithoutResidentsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2412,6 +2581,10 @@ export type OrganizationCreateWithoutBookingsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -2468,6 +2641,10 @@ export type OrganizationUncheckedCreateWithoutBookingsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2540,6 +2717,10 @@ export type OrganizationUpdateWithoutBookingsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -2596,6 +2777,10 @@ export type OrganizationUncheckedUpdateWithoutBookingsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2652,6 +2837,10 @@ export type OrganizationCreateWithoutResidentDepositsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -2708,6 +2897,10 @@ export type OrganizationUncheckedCreateWithoutResidentDepositsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -2780,6 +2973,10 @@ export type OrganizationUpdateWithoutResidentDepositsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -2836,6 +3033,10 @@ export type OrganizationUncheckedUpdateWithoutResidentDepositsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -2892,6 +3093,10 @@ export type OrganizationCreateWithoutVacatingNoticesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -2948,6 +3153,10 @@ export type OrganizationUncheckedCreateWithoutVacatingNoticesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3020,6 +3229,10 @@ export type OrganizationUpdateWithoutVacatingNoticesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -3076,6 +3289,10 @@ export type OrganizationUncheckedUpdateWithoutVacatingNoticesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3132,6 +3349,10 @@ export type OrganizationCreateWithoutAdmissionsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -3188,6 +3409,10 @@ export type OrganizationUncheckedCreateWithoutAdmissionsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3260,6 +3485,10 @@ export type OrganizationUpdateWithoutAdmissionsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -3316,6 +3545,10 @@ export type OrganizationUncheckedUpdateWithoutAdmissionsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3372,6 +3605,10 @@ export type OrganizationCreateWithoutEnquiriesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -3428,6 +3665,10 @@ export type OrganizationUncheckedCreateWithoutEnquiriesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3500,6 +3741,10 @@ export type OrganizationUpdateWithoutEnquiriesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -3556,6 +3801,10 @@ export type OrganizationUncheckedUpdateWithoutEnquiriesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3612,6 +3861,10 @@ export type OrganizationCreateWithoutCheckInsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -3668,6 +3921,10 @@ export type OrganizationUncheckedCreateWithoutCheckInsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3740,6 +3997,10 @@ export type OrganizationUpdateWithoutCheckInsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -3796,6 +4057,10 @@ export type OrganizationUncheckedUpdateWithoutCheckInsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -3852,6 +4117,10 @@ export type OrganizationCreateWithoutCheckOutsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -3908,6 +4177,10 @@ export type OrganizationUncheckedCreateWithoutCheckOutsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -3980,6 +4253,10 @@ export type OrganizationUpdateWithoutCheckOutsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -4036,6 +4313,10 @@ export type OrganizationUncheckedUpdateWithoutCheckOutsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4092,6 +4373,10 @@ export type OrganizationCreateWithoutInvoicesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -4148,6 +4433,10 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4220,6 +4509,10 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -4276,6 +4569,10 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4332,6 +4629,10 @@ export type OrganizationCreateWithoutPaymentsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -4388,6 +4689,10 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4460,6 +4765,10 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -4516,6 +4825,10 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4572,6 +4885,10 @@ export type OrganizationCreateWithoutPaymentReversalsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -4628,6 +4945,10 @@ export type OrganizationUncheckedCreateWithoutPaymentReversalsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4700,6 +5021,10 @@ export type OrganizationUpdateWithoutPaymentReversalsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -4756,6 +5081,10 @@ export type OrganizationUncheckedUpdateWithoutPaymentReversalsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -4812,6 +5141,10 @@ export type OrganizationCreateWithoutInvoiceAdjustmentsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -4868,6 +5201,10 @@ export type OrganizationUncheckedCreateWithoutInvoiceAdjustmentsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -4940,6 +5277,10 @@ export type OrganizationUpdateWithoutInvoiceAdjustmentsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -4996,6 +5337,10 @@ export type OrganizationUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5052,6 +5397,10 @@ export type OrganizationCreateWithoutInvoiceVoidsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -5108,6 +5457,10 @@ export type OrganizationUncheckedCreateWithoutInvoiceVoidsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5180,6 +5533,10 @@ export type OrganizationUpdateWithoutInvoiceVoidsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -5236,6 +5593,10 @@ export type OrganizationUncheckedUpdateWithoutInvoiceVoidsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5292,6 +5653,10 @@ export type OrganizationCreateWithoutPaymentIdempotencyKeysInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -5348,6 +5713,10 @@ export type OrganizationUncheckedCreateWithoutPaymentIdempotencyKeysInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5420,6 +5789,10 @@ export type OrganizationUpdateWithoutPaymentIdempotencyKeysInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -5476,6 +5849,10 @@ export type OrganizationUncheckedUpdateWithoutPaymentIdempotencyKeysInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5532,6 +5909,10 @@ export type OrganizationCreateWithoutCorrectionProposalsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -5588,6 +5969,10 @@ export type OrganizationUncheckedCreateWithoutCorrectionProposalsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5660,6 +6045,10 @@ export type OrganizationUpdateWithoutCorrectionProposalsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -5716,6 +6105,10 @@ export type OrganizationUncheckedUpdateWithoutCorrectionProposalsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -5772,6 +6165,10 @@ export type OrganizationCreateWithoutCorrectionReceiptsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -5828,6 +6225,10 @@ export type OrganizationUncheckedCreateWithoutCorrectionReceiptsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -5900,6 +6301,10 @@ export type OrganizationUpdateWithoutCorrectionReceiptsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -5956,6 +6361,10 @@ export type OrganizationUncheckedUpdateWithoutCorrectionReceiptsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6012,6 +6421,10 @@ export type OrganizationCreateWithoutCorrectionFinanceLinksInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -6068,6 +6481,10 @@ export type OrganizationUncheckedCreateWithoutCorrectionFinanceLinksInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6140,6 +6557,10 @@ export type OrganizationUpdateWithoutCorrectionFinanceLinksInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -6196,6 +6617,10 @@ export type OrganizationUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6252,6 +6677,10 @@ export type OrganizationCreateWithoutStayAssignmentsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -6308,6 +6737,10 @@ export type OrganizationUncheckedCreateWithoutStayAssignmentsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6380,6 +6813,10 @@ export type OrganizationUpdateWithoutStayAssignmentsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -6436,6 +6873,10 @@ export type OrganizationUncheckedUpdateWithoutStayAssignmentsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6492,6 +6933,10 @@ export type OrganizationCreateWithoutTransfersInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -6548,6 +6993,10 @@ export type OrganizationUncheckedCreateWithoutTransfersInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6620,6 +7069,10 @@ export type OrganizationUpdateWithoutTransfersInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -6676,6 +7129,10 @@ export type OrganizationUncheckedUpdateWithoutTransfersInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6732,6 +7189,10 @@ export type OrganizationCreateWithoutAssignmentReplacementsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput
@@ -6788,6 +7249,10 @@ export type OrganizationUncheckedCreateWithoutAssignmentReplacementsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput
@@ -6860,6 +7325,10 @@ export type OrganizationUpdateWithoutAssignmentReplacementsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput
@@ -6916,6 +7385,10 @@ export type OrganizationUncheckedUpdateWithoutAssignmentReplacementsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -6972,6 +7445,10 @@ export type OrganizationCreateWithoutTransferFinanceReviewsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -7028,6 +7505,10 @@ export type OrganizationUncheckedCreateWithoutTransferFinanceReviewsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7100,6 +7581,10 @@ export type OrganizationUpdateWithoutTransferFinanceReviewsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -7156,6 +7641,10 @@ export type OrganizationUncheckedUpdateWithoutTransferFinanceReviewsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7212,6 +7701,10 @@ export type OrganizationCreateWithoutResidentAccountsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -7268,6 +7761,10 @@ export type OrganizationUncheckedCreateWithoutResidentAccountsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7340,6 +7837,10 @@ export type OrganizationUpdateWithoutResidentAccountsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -7396,6 +7897,10 @@ export type OrganizationUncheckedUpdateWithoutResidentAccountsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7452,6 +7957,10 @@ export type OrganizationCreateWithoutResidentOnboardingsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -7508,6 +8017,10 @@ export type OrganizationUncheckedCreateWithoutResidentOnboardingsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7580,6 +8093,10 @@ export type OrganizationUpdateWithoutResidentOnboardingsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -7636,6 +8153,10 @@ export type OrganizationUncheckedUpdateWithoutResidentOnboardingsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7692,6 +8213,10 @@ export type OrganizationCreateWithoutResidentProfilesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -7748,6 +8273,10 @@ export type OrganizationUncheckedCreateWithoutResidentProfilesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -7820,6 +8349,10 @@ export type OrganizationUpdateWithoutResidentProfilesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -7876,6 +8409,10 @@ export type OrganizationUncheckedUpdateWithoutResidentProfilesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -7932,6 +8469,10 @@ export type OrganizationCreateWithoutResidentProfileCorrectionsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -7988,6 +8529,10 @@ export type OrganizationUncheckedCreateWithoutResidentProfileCorrectionsInput = 
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8060,6 +8605,10 @@ export type OrganizationUpdateWithoutResidentProfileCorrectionsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -8116,6 +8665,10 @@ export type OrganizationUncheckedUpdateWithoutResidentProfileCorrectionsInput = 
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8172,6 +8725,10 @@ export type OrganizationCreateWithoutResidentPhotosInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -8228,6 +8785,10 @@ export type OrganizationUncheckedCreateWithoutResidentPhotosInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8300,6 +8861,10 @@ export type OrganizationUpdateWithoutResidentPhotosInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -8356,6 +8921,10 @@ export type OrganizationUncheckedUpdateWithoutResidentPhotosInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8412,6 +8981,10 @@ export type OrganizationCreateWithoutResidentOtpChallengesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -8468,6 +9041,10 @@ export type OrganizationUncheckedCreateWithoutResidentOtpChallengesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8540,6 +9117,10 @@ export type OrganizationUpdateWithoutResidentOtpChallengesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -8596,6 +9177,10 @@ export type OrganizationUncheckedUpdateWithoutResidentOtpChallengesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8652,6 +9237,10 @@ export type OrganizationCreateWithoutResidentSessionsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -8708,6 +9297,10 @@ export type OrganizationUncheckedCreateWithoutResidentSessionsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -8780,6 +9373,10 @@ export type OrganizationUpdateWithoutResidentSessionsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -8836,6 +9433,10 @@ export type OrganizationUncheckedUpdateWithoutResidentSessionsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -8892,6 +9493,10 @@ export type OrganizationCreateWithoutRegistrationSettingsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -8948,6 +9553,10 @@ export type OrganizationUncheckedCreateWithoutRegistrationSettingsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9020,6 +9629,10 @@ export type OrganizationUpdateWithoutRegistrationSettingsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -9076,6 +9689,10 @@ export type OrganizationUncheckedUpdateWithoutRegistrationSettingsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9132,6 +9749,10 @@ export type OrganizationCreateWithoutRegistrationApplicationsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -9188,6 +9809,10 @@ export type OrganizationUncheckedCreateWithoutRegistrationApplicationsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9260,6 +9885,10 @@ export type OrganizationUpdateWithoutRegistrationApplicationsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -9316,6 +9945,10 @@ export type OrganizationUncheckedUpdateWithoutRegistrationApplicationsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9372,6 +10005,10 @@ export type OrganizationCreateWithoutRegistrationCodesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -9428,6 +10065,10 @@ export type OrganizationUncheckedCreateWithoutRegistrationCodesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9500,6 +10141,10 @@ export type OrganizationUpdateWithoutRegistrationCodesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -9556,6 +10201,10 @@ export type OrganizationUncheckedUpdateWithoutRegistrationCodesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9612,6 +10261,10 @@ export type OrganizationCreateWithoutRegistrationSessionsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -9668,6 +10321,10 @@ export type OrganizationUncheckedCreateWithoutRegistrationSessionsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9740,6 +10397,10 @@ export type OrganizationUpdateWithoutRegistrationSessionsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -9796,6 +10457,10 @@ export type OrganizationUncheckedUpdateWithoutRegistrationSessionsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -9852,6 +10517,10 @@ export type OrganizationCreateWithoutAgreementTemplatesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -9908,6 +10577,10 @@ export type OrganizationUncheckedCreateWithoutAgreementTemplatesInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -9980,6 +10653,10 @@ export type OrganizationUpdateWithoutAgreementTemplatesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -10036,6 +10713,10 @@ export type OrganizationUncheckedUpdateWithoutAgreementTemplatesInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10092,6 +10773,10 @@ export type OrganizationCreateWithoutResidentAgreementsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput
@@ -10148,6 +10833,10 @@ export type OrganizationUncheckedCreateWithoutResidentAgreementsInput = {
   contactEmail?: string | null
   city?: string | null
   bedCapacity?: number | null
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: number | null
+  staffLimit?: number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput
@@ -10220,6 +10909,10 @@ export type OrganizationUpdateWithoutResidentAgreementsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput
@@ -10276,6 +10969,10 @@ export type OrganizationUncheckedUpdateWithoutResidentAgreementsInput = {
   contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[]
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput
   vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput
   assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput
@@ -10678,6 +11375,10 @@ export type OrganizationSelect<ExtArgs extends runtime.Types.Extensions.Internal
   contactEmail?: boolean
   city?: boolean
   bedCapacity?: boolean
+  disabledModules?: boolean
+  featureOverrides?: boolean
+  propertyLimit?: boolean
+  staffLimit?: boolean
   residentDeposits?: boolean | Prisma.Organization$residentDepositsArgs<ExtArgs>
   vacatingNotices?: boolean | Prisma.Organization$vacatingNoticesArgs<ExtArgs>
   assignmentReplacements?: boolean | Prisma.Organization$assignmentReplacementsArgs<ExtArgs>
@@ -10736,6 +11437,10 @@ export type OrganizationSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   contactEmail?: boolean
   city?: boolean
   bedCapacity?: boolean
+  disabledModules?: boolean
+  featureOverrides?: boolean
+  propertyLimit?: boolean
+  staffLimit?: boolean
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -10756,6 +11461,10 @@ export type OrganizationSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   contactEmail?: boolean
   city?: boolean
   bedCapacity?: boolean
+  disabledModules?: boolean
+  featureOverrides?: boolean
+  propertyLimit?: boolean
+  staffLimit?: boolean
 }, ExtArgs["result"]["organization"]>
 
 export type OrganizationSelectScalar = {
@@ -10776,9 +11485,13 @@ export type OrganizationSelectScalar = {
   contactEmail?: boolean
   city?: boolean
   bedCapacity?: boolean
+  disabledModules?: boolean
+  featureOverrides?: boolean
+  propertyLimit?: boolean
+  staffLimit?: boolean
 }
 
-export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "residentPhotoPolicy" | "status" | "publicId" | "createdAt" | "updatedAt" | "pendingActivation" | "suspendedAt" | "suspensionKind" | "suspensionReason" | "invoicingFromMonth" | "contactName" | "contactPhone" | "contactEmail" | "city" | "bedCapacity", ExtArgs["result"]["organization"]>
+export type OrganizationOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "residentPhotoPolicy" | "status" | "publicId" | "createdAt" | "updatedAt" | "pendingActivation" | "suspendedAt" | "suspensionKind" | "suspensionReason" | "invoicingFromMonth" | "contactName" | "contactPhone" | "contactEmail" | "city" | "bedCapacity" | "disabledModules" | "featureOverrides" | "propertyLimit" | "staffLimit", ExtArgs["result"]["organization"]>
 export type OrganizationInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   residentDeposits?: boolean | Prisma.Organization$residentDepositsArgs<ExtArgs>
   vacatingNotices?: boolean | Prisma.Organization$vacatingNoticesArgs<ExtArgs>
@@ -10893,6 +11606,19 @@ export type $OrganizationPayload<ExtArgs extends runtime.Types.Extensions.Intern
     contactEmail: string | null
     city: string | null
     bedCapacity: number | null
+    /**
+     * Modules switched off for this hostel (V2.5c). Empty means every implemented module is on. Core modules can never appear here.
+     */
+    disabledModules: string[]
+    /**
+     * Per-hostel feature flag overrides, key -> true|false (V2.5c). Validated against the in-code registry.
+     */
+    featureOverrides: runtime.JsonValue
+    /**
+     * Contracted limits (V2.5c). Empty means unlimited. The bed limit is bed_capacity above.
+     */
+    propertyLimit: number | null
+    staffLimit: number | null
   }, ExtArgs["result"]["organization"]>
   composites: {}
 }
@@ -11370,6 +12096,10 @@ export interface OrganizationFieldRefs {
   readonly contactEmail: Prisma.FieldRef<"Organization", 'String'>
   readonly city: Prisma.FieldRef<"Organization", 'String'>
   readonly bedCapacity: Prisma.FieldRef<"Organization", 'Int'>
+  readonly disabledModules: Prisma.FieldRef<"Organization", 'String[]'>
+  readonly featureOverrides: Prisma.FieldRef<"Organization", 'Json'>
+  readonly propertyLimit: Prisma.FieldRef<"Organization", 'Int'>
+  readonly staffLimit: Prisma.FieldRef<"Organization", 'Int'>
 }
 
 

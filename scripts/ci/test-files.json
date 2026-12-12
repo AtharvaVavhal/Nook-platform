@@ -12,6 +12,7 @@
     "booking.rules",
     "checkin.rules",
     "client-address",
+    "controls.rules",
     "config",
     "correction-deadline",
     "corrections.bypass",

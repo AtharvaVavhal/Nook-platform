@@ -25,13 +25,25 @@ import {
 } from './hostel.input.js';
 import { STATE_FILTER, stateOf, type HostelState } from './org-state.js';
 import type { PlatformContext } from './platform-access.js';
+import { LimitsService } from '../controls/limits.service.js';
 
 type Tx = Prisma.TransactionClient;
 /** The current month in Asia/Kolkata: automatic invoicing restarts here. */
 const currentMonth = () => schedulerMonths(new Date(), 0)[0]!;
 
 /** The only audit details a hostel's history shows. */
-const HISTORY_FIELDS = ['kind', 'reason', 'fields', 'role', 'revokedSessions'] as const;
+const HISTORY_FIELDS = [
+  'kind',
+  'reason',
+  'fields',
+  'role',
+  'revokedSessions',
+  // Configuration changes (V2.5c): what it was, what it became, and for which module, flag or limit.
+  'control',
+  'key',
+  'previous',
+  'next',
+] as const;
 
 /**
  * Where an invitation stands: PENDING (temporary password not yet used and not expired), EXPIRED (it ran out or was used
@@ -69,6 +81,7 @@ export class HostelsService {
     @Inject(PrismaService) private readonly prisma: PrismaService,
     @Inject(PasswordHasher) private readonly passwords: PasswordHasher,
     @Inject(LoginThrottleService) private readonly throttle: LoginThrottleService,
+    @Inject(LimitsService) private readonly limits: LimitsService,
   ) {}
 
   private audit(
@@ -76,7 +89,7 @@ export class HostelsService {
     context: PlatformContext,
     action: string,
     organizationId: string | null,
-    target: { type: 'hostel' | 'user' | 'property'; id: string },
+    target: { type: 'hostel' | 'user' | 'property' | 'feature'; id: string },
     extra: Prisma.InputJsonObject = {},
   ) {
     return tx.auditEvent.create({
@@ -248,6 +261,8 @@ export class HostelsService {
   ) {
     const duplicate = () =>
       conflict('DUPLICATE_ACCOUNT', 'An account with this e-mail already exists.');
+    // A new staff account counts against the contracted limit, in this same transaction.
+    await this.limits.assertCanAdd(tx, organizationId, 'STAFF', 1);
     if (await tx.user.findUnique({ where: { loginIdentifier: owner.email } })) throw duplicate();
     const user = await tx.user
       .create({
@@ -503,6 +518,7 @@ export class HostelsService {
     const input = parseProperty(body);
     try {
       return await this.prisma.db.$transaction(async (tx) => {
+        await this.limits.assertCanAdd(tx, hostel.id, 'PROPERTIES', 1);
         const property = await tx.property.create({
           data: { organizationId: hostel.id, ...input },
         });
@@ -600,6 +616,8 @@ export class HostelsService {
   async setAccountStatus(context: PlatformContext, userId: string, status: 'ACTIVE' | 'DISABLED') {
     const { user, organizationId } = await this.account(userId);
     await this.prisma.db.$transaction(async (tx) => {
+      // Re-enabling a disabled account puts one more active account against the limit.
+      if (status === 'ACTIVE') await this.limits.assertCanAdd(tx, organizationId, 'STAFF', 1);
       const changed = await tx.user.updateMany({
         where: { id: user.id, status: status === 'ACTIVE' ? 'DISABLED' : 'ACTIVE' },
         data: { status },

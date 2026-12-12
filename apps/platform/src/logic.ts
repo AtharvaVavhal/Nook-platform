@@ -6,10 +6,14 @@ export type Section =
   | 'organizations'
   | 'properties'
   | 'health'
+  | 'backups'
   | 'audit'
   | 'settings'
   | 'hostels'
-  | 'accounts';
+  | 'accounts'
+  | 'modules'
+  | 'features'
+  | 'limits';
 
 type Group = readonly [string, readonly (readonly [Section, string])[]];
 
@@ -29,17 +33,29 @@ const MANAGEMENT: Group = [
     ['accounts', 'Accounts'],
   ],
 ];
+/** Module access, feature flags and capacity limits (V2.5c). They change customers, so they follow the management switch. */
+const CONTROLS: Group = [
+  'CONTROLS',
+  [
+    ['modules', 'Module access'],
+    ['features', 'Feature flags'],
+    ['limits', 'Capacity limits'],
+  ],
+];
 const OPERATIONS: Group = [
   'OPERATIONS',
   [
     ['health', 'System health'],
+    ['backups', 'Backups'],
     ['audit', 'Audit logs'],
   ],
 ];
 const ACCOUNT: Group = ['ACCOUNT', [['settings', 'Settings']]];
 
 export const navGroups = (management: boolean): readonly Group[] =>
-  management ? [PLATFORM, MANAGEMENT, OPERATIONS, ACCOUNT] : [PLATFORM, OPERATIONS, ACCOUNT];
+  management
+    ? [PLATFORM, MANAGEMENT, CONTROLS, OPERATIONS, ACCOUNT]
+    : [PLATFORM, OPERATIONS, ACCOUNT];
 
 /** Anything unknown, and any management section while management is off, is the Overview. */
 export function sectionFromHash(hash: string, management = false): Section {
@@ -66,6 +82,10 @@ export const setupFromHash = (hash: string): string | null =>
 /** `#/organizations/<id>` opens one organization. */
 export const organizationFromHash = (hash: string): string | null =>
   new RegExp(`^#/organizations/${UUID}$`, 'i').exec(hash)?.[1] ?? null;
+
+/** "1 property", "2 properties": the count in Indian grouping, then the right word. */
+export const plural = (n: number, one: string, many: string) =>
+  `${n.toLocaleString('en-IN')} ${n === 1 ? one : many}`;
 
 /** Whole numbers the way Indian readers expect them: 1,23,456. */
 export const count = (n: number) => n.toLocaleString('en-IN');

@@ -17,7 +17,12 @@ function fixture() {
       id: 'account-a',
       organizationId: 'org-a',
       status: 'ACTIVE',
-      organization: { id: 'org-a', name: 'Synthetic organisation', status: 'ACTIVE' },
+      organization: {
+        id: 'org-a',
+        name: 'Synthetic organisation',
+        status: 'ACTIVE',
+        disabledModules: [],
+      },
       resident: {
         id: 'resident-a',
         firstName: 'Synthetic',

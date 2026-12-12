@@ -56,7 +56,15 @@ export class ResidentSessionService {
         account: {
           include: {
             resident: { select: { id: true, firstName: true, lastName: true, status: true } },
-            organization: { select: { id: true, name: true, status: true, suspendedAt: true } },
+            organization: {
+              select: {
+                id: true,
+                name: true,
+                status: true,
+                suspendedAt: true,
+                disabledModules: true,
+              },
+            },
           },
         },
       },
@@ -74,6 +82,7 @@ export class ResidentSessionService {
       now >= session.absoluteExpiresAt.getTime() ||
       account.status !== 'ACTIVE' ||
       account.organization.status !== 'ACTIVE' ||
+      account.organization.disabledModules.includes('RESIDENT_PORTAL') ||
       account.resident.status !== 'ACTIVE' ||
       session.organizationId !== account.organizationId
     ) {

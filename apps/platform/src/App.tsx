@@ -1,3 +1,21 @@
+import {
+  Activity,
+  Blocks,
+  Building,
+  Building2,
+  DatabaseBackup,
+  Flag,
+  Gauge,
+  Hotel,
+  LayoutDashboard,
+  LogOut,
+  Menu,
+  ScrollText,
+  Settings,
+  Users,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { ApiError, post } from './api';
 import { AuthLayout } from './layout';
@@ -11,16 +29,27 @@ import {
   sectionFromHash,
   type Section,
 } from './logic';
-import {
-  HealthPage,
-  OrganizationPage,
-  OrganizationsPage,
-  OverviewPage,
-  PropertiesPage,
-} from './insights';
+import { BackupsPage, HealthPage } from './operations';
+import { CapacityLimitsPage, FeatureFlagsPage, ModuleAccessPage } from './controls';
+import { OrganizationPage, OrganizationsPage, OverviewPage, PropertiesPage } from './insights';
 import { AccountsPage, HostelPage, HostelsPage } from './manage';
 import { SetupPage } from './setup';
 import { AuditPage, SettingsPage } from './pages';
+
+const ICONS: Record<Section, LucideIcon> = {
+  overview: LayoutDashboard,
+  organizations: Building2,
+  properties: Building,
+  hostels: Hotel,
+  accounts: Users,
+  modules: Blocks,
+  features: Flag,
+  limits: Gauge,
+  health: Activity,
+  backups: DatabaseBackup,
+  audit: ScrollText,
+  settings: Settings,
+};
 
 type State =
   | { at: 'loading' }
@@ -137,6 +166,7 @@ function Shell({
           aria-expanded={menuOpen}
           onClick={() => setMenuOpen((open) => !open)}
         >
+          {menuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
           Menu
         </button>
         <div className={`workspace-navigation${menuOpen ? ' is-open' : ''}`}>
@@ -144,16 +174,20 @@ function Shell({
             <div key={group}>
               <p className="sidebar-label">{group}</p>
               <nav aria-label={group}>
-                {items.map(([id, label]) => (
-                  <a
-                    key={id}
-                    className="nav-item"
-                    href={`#/${id}`}
-                    aria-current={section === id ? 'page' : undefined}
-                  >
-                    {label}
-                  </a>
-                ))}
+                {items.map(([id, label]) => {
+                  const Icon = ICONS[id];
+                  return (
+                    <a
+                      key={id}
+                      className="nav-item"
+                      href={`#/${id}`}
+                      aria-current={section === id ? 'page' : undefined}
+                    >
+                      <Icon size={16} aria-hidden="true" />
+                      {label}
+                    </a>
+                  );
+                })}
                 {group === 'ACCOUNT' ? (
                   <button
                     type="button"
@@ -164,6 +198,7 @@ function Shell({
                         .catch((failure: unknown) => setError(messageOf(failure)))
                     }
                   >
+                    <LogOut size={16} aria-hidden="true" />
                     Sign out
                   </button>
                 ) : null}
@@ -172,13 +207,12 @@ function Shell({
           ))}
         </div>
         <div className="sidebar-credit">
-          <img src={`${base}brand/forge-horizontal-white-on-ink.svg`} alt="FORGE" />
-          <span>Operated by FORGE</span>
+          <span>A product of</span>
+          <img src={`${base}brand/forge-logo-white.svg`} alt="FORGE" />
         </div>
       </aside>
       <main className="main-content" id="content">
         <div className="topbar">
-          <span className="environment-badge">RESTRICTED</span>
           <div className="user-menu">
             <span className="user-menu-who">
               <strong>{me.displayName}</strong>
@@ -214,6 +248,14 @@ function Page({ section, hash }: { section: Section; hash: string }) {
       return <PropertiesPage />;
     case 'health':
       return <HealthPage />;
+    case 'backups':
+      return <BackupsPage />;
+    case 'modules':
+      return <ModuleAccessPage />;
+    case 'features':
+      return <FeatureFlagsPage />;
+    case 'limits':
+      return <CapacityLimitsPage />;
     case 'hostels':
       if (setupId) return <SetupPage key={setupId} id={setupId} />;
       return hostelId ? <HostelPage key={hostelId} id={hostelId} /> : <HostelsPage />;

@@ -384,10 +384,10 @@ test('CORS over real HTTP: each origin gets exactly its own surface, credentials
   }
 });
 
-test('portal eligibility policy: an ACTIVE resident with an ACTIVE account in an ACTIVE organization, nothing looser', () => {
+test('portal eligibility policy: an ACTIVE resident with an ACTIVE account in an ACTIVE organization that has not switched the portal off, nothing looser', () => {
   assert.deepEqual(PORTAL_ELIGIBLE, {
     status: 'ACTIVE',
-    organization: { status: 'ACTIVE' },
+    organization: { status: 'ACTIVE', NOT: { disabledModules: { has: 'RESIDENT_PORTAL' } } },
     resident: { status: 'ACTIVE' },
   });
   // no negation such as "not ARCHIVED": INACTIVE and ARCHIVED can never match

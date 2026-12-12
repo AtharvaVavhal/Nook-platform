@@ -261,14 +261,36 @@ try {
     };
     const snap = async (name: string) =>
       page.screenshot({ path: `${out}/${name}.png`, fullPage: true });
+    const pressNth = async (label: string, n: number) => {
+      const handles = await page.evaluateHandle(
+        (t: string) =>
+          [...document.querySelectorAll('button')].filter((b) => b.textContent?.trim() === t),
+        label,
+      );
+      const element = (await handles.getProperty(String(n))).asElement() as any;
+      assert.ok(element, `no ${label} button number ${n}`);
+      await element.click();
+    };
+    const choose = async (label: string, value: string) => {
+      for (const field of await page.$$('form label')) {
+        const own = await field.evaluate((e: Element) => e.firstChild?.textContent ?? '');
+        if (!own.trim().startsWith(label)) continue;
+        const select = (await field.$('select')) as any;
+        await select.select(value);
+        return;
+      }
+      throw new Error(`no select ${label}`);
+    };
 
     await here('#/hostels', 'Sample Hostel Four');
     const nav = (await page.evaluate(
       () => document.querySelector('.sidebar')!.textContent,
     )) as string;
     for (const present of ['Hostels', 'Accounts']) assert.ok(nav.includes(present), present);
-    for (const absent of ['Subscriptions', 'Modules', 'Billing'])
+    for (const absent of ['Subscriptions', 'Billing'])
       assert.ok(!nav.includes(absent), `${absent} is V2.6 and must not be offered`);
+    for (const present of ['Module access', 'Feature flags', 'Capacity limits', 'Backups'])
+      assert.ok(nav.includes(present), present);
     await snap('13-hostels');
 
     // Wizard, step 1.
@@ -338,8 +360,124 @@ try {
     await here('#/accounts', 'Synthetic Customer Five');
     await snap('24-accounts');
 
+    // ---- V2.5c controls, on synthetic hostels only. Each change asks for a reason and lands in the audit log.
+    await here('#/modules', 'Module access');
+    await seen('Digital agreements');
+    await seen('Coming soon');
+    await seen('Always on');
+    await snap('27-modules');
+    await press('Switch off');
+    await fill('Reason', 'Rehearsal: switch the agreements module off');
+    await snap('28-modules-reason');
+    await press('Apply');
+    await seen('is now off for');
+    const off = (
+      await db.query(
+        "SELECT name FROM organizations WHERE 'DIGITAL_AGREEMENTS' = ANY(disabled_modules)",
+      )
+    ).rows;
+    assert.equal(off.length, 1, 'exactly one hostel lost the module');
+    const moduleAudit = (
+      await db.query(
+        "SELECT metadata FROM audit_events WHERE action = 'platform.control.module' ORDER BY occurred_at DESC LIMIT 1",
+      )
+    ).rows[0].metadata;
+    assert.deepEqual(
+      [moduleAudit.previous, moduleAudit.next, moduleAudit.reason],
+      ['ENABLED', 'DISABLED', 'Rehearsal: switch the agreements module off'],
+    );
+    await snap('29-modules-off');
+    await press('Switch on');
+    await fill('Reason', 'Rehearsal: switch it back on');
+    await press('Apply');
+    await seen('is now on for');
+    assert.equal(
+      (await db.query('SELECT 1 FROM organizations WHERE cardinality(disabled_modules) > 0'))
+        .rowCount,
+      0,
+    );
+
+    await here('#/features', 'Availability');
+    await seen('Insights preview');
+    await snap('30-features');
+    await pressNth('Change', 0);
+    await choose('State', 'PILOT');
+    await fill('Reason', 'Rehearsal: start a pilot');
+    await press('Apply');
+    await seen('is now Pilot');
+    assert.equal(
+      (await db.query("SELECT 1 FROM platform_feature_flags WHERE state = 'PILOT'")).rowCount,
+      1,
+    );
+    await pressNth('Change', 2);
+    await choose('For this hostel', 'on');
+    await fill('Reason', 'Rehearsal: give this hostel access');
+    await press('Apply');
+    await seen('Saved for');
+    assert.equal(
+      (await db.query("SELECT 1 FROM organizations WHERE feature_overrides <> '{}'::jsonb"))
+        .rowCount,
+      1,
+    );
+    await seen('given access');
+    await snap('31-features-override');
+
+    await here('#/limits', 'Capacity limits');
+    await seen('unlimited');
+    await snap('32-limits');
+    await press('Edit');
+    await fill('Contracted beds', '200');
+    await fill('Properties', '3');
+    await fill('Reason', 'Rehearsal: contract limits');
+    await snap('33-limits-edit');
+    await press('Apply');
+    await seen('of 200');
+    const limited = (
+      await db.query(
+        'SELECT bed_capacity, property_limit, staff_limit FROM organizations WHERE property_limit = 3',
+      )
+    ).rows;
+    assert.deepEqual(limited, [{ bed_capacity: 200, property_limit: 3, staff_limit: null }]);
+    const limitAudit = (
+      await db.query(
+        "SELECT metadata FROM audit_events WHERE action = 'platform.control.limits' ORDER BY occurred_at DESC LIMIT 1",
+      )
+    ).rows[0].metadata;
+    assert.deepEqual(limitAudit.next, { beds: 200, properties: 3, staff: null });
+    await snap('34-limits-saved');
+
+    await here('#/health', 'PostgreSQL');
+    await seen('Operational');
+    await seen('Not configured');
+    await press('Check again');
+    await seen('Response time');
+    await snap('35-health');
+    await here('#/backups', '02:00 IST');
+    await seen('Not reported');
+    await seen('Restore drills');
+    await seen('02:30 IST');
+    assert.ok(
+      !(await page.evaluate(() => document.querySelector('.main-content')!.textContent)).includes(
+        'Restore now',
+      ),
+    );
+    await snap('36-backups');
+    await here('#/overview', 'Occupancy');
+    await seen('Beds');
+    await snap('37-overview');
+
     // Mobile.
     await page.setViewport({ width: 390, height: 844 });
+    for (const [hash, wait, name] of [
+      ['#/overview', 'Occupancy', '38-mobile-overview'],
+      ['#/modules', 'Module access', '39-mobile-modules'],
+      ['#/limits', 'Capacity limits', '40-mobile-limits'],
+      ['#/health', 'PostgreSQL', '41-mobile-health'],
+      ['#/backups', '02:00 IST', '42-mobile-backups'],
+    ] as const) {
+      await here(hash, wait);
+      await snap(name);
+    }
     await here(`#/hostels/${three}/setup`, 'step 2 of 4');
     await snap('25-mobile-wizard');
     await here(`#/hostels/${four}`, 'Owners and managers cannot sign in');
@@ -416,7 +554,7 @@ try {
   await shot('06-organization-detail');
   await go('#/properties', 'Annex');
   await shot('07-properties');
-  await go('#/health', 'Database');
+  await go('#/health', 'PostgreSQL');
   await shot('08-system-health');
   await go('#/audit', 'Audit Logs');
   await shot('09-audit-logs');
@@ -443,8 +581,16 @@ try {
     'overview leaked resident data',
   );
   const nav = await page.evaluate(() => document.querySelector('.sidebar')!.textContent);
-  for (const absent of ['Hostels', 'Accounts', 'Subscriptions', 'Modules'])
+  for (const absent of [
+    'Hostels',
+    'Accounts',
+    'Subscriptions',
+    'Module access',
+    'Feature flags',
+    'Capacity limits',
+  ])
     assert.ok(!nav!.includes(absent), `${absent} must not be offered`);
+  assert.ok(nav!.includes('Backups'), 'the read-only Backups page is always offered');
 
   await page.setViewport({ width: 390, height: 844 });
   await go('#/overview', 'Revenue and subscriptions');

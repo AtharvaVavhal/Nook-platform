@@ -11,6 +11,7 @@ import {
   count,
   hostelFromHash,
   navGroups,
+  plural,
   organizationFromHash,
   sectionFromHash,
   withStepUp,
@@ -24,13 +25,19 @@ const labels = (management: boolean) =>
 test('only built sections are offered, in groups; nothing is a placeholder', () => {
   assert.deepEqual(labels(false), [
     ['PLATFORM', ['Overview', 'Organizations', 'Properties']],
-    ['OPERATIONS', ['System health', 'Audit logs']],
+    ['OPERATIONS', ['System health', 'Backups', 'Audit logs']],
     ['ACCOUNT', ['Settings']],
   ]);
   // Customer management appears only while the API has it switched on.
-  assert.deepEqual(labels(true)[1], ['MANAGEMENT', ['Hostels', 'Accounts']]);
+  assert.deepEqual(labels(true), [
+    ['PLATFORM', ['Overview', 'Organizations', 'Properties']],
+    ['MANAGEMENT', ['Hostels', 'Accounts']],
+    ['CONTROLS', ['Module access', 'Feature flags', 'Capacity limits']],
+    ['OPERATIONS', ['System health', 'Backups', 'Audit logs']],
+    ['ACCOUNT', ['Settings']],
+  ]);
   const everything = JSON.stringify([labels(false), labels(true)]);
-  for (const unbuilt of ['Subscriptions', 'Modules', 'Billing', 'Revenue']) {
+  for (const unbuilt of ['Subscriptions', 'Billing', 'Revenue']) {
     assert.ok(!everything.includes(unbuilt), unbuilt);
   }
 });
@@ -49,6 +56,14 @@ test('routing: anything unknown is the Overview; management pages need managemen
   assert.equal(sectionFromHash('#/hostels'), 'overview');
   assert.equal(sectionFromHash('#/accounts'), 'overview');
   assert.equal(sectionFromHash(`#/hostels/${id}`), 'overview');
+  assert.equal(sectionFromHash('#/backups'), 'backups', 'backups are read-only and always offered');
+  for (const hash of ['#/modules', '#/features', '#/limits']) {
+    assert.equal(sectionFromHash(hash), 'overview', `${hash} needs management`);
+  }
+  assert.deepEqual(
+    ['#/modules', '#/features', '#/limits'].map((h) => sectionFromHash(h, true)),
+    ['modules', 'features', 'limits'],
+  );
   assert.equal(sectionFromHash('#/hostels', true), 'hostels');
   assert.equal(sectionFromHash('#/accounts', true), 'accounts');
   assert.equal(sectionFromHash(`#/hostels/${id}`, true), 'hostels');
@@ -147,4 +162,11 @@ test('history actions read as plain words, and an unknown one is still readable'
   assert.equal(actionLabel('platform.hostel.suspended'), 'Suspended');
   assert.equal(actionLabel('platform.property.created'), 'Property added');
   assert.equal(actionLabel('platform.something.new'), 'something new');
+});
+
+test('counts read as plain words: one is singular, the rest plural, with Indian digit grouping', () => {
+  assert.equal(plural(0, 'property', 'properties'), '0 properties');
+  assert.equal(plural(1, 'property', 'properties'), '1 property');
+  assert.equal(plural(131, 'bed', 'beds'), '131 beds');
+  assert.equal(plural(123456, 'bed', 'beds'), '1,23,456 beds');
 });

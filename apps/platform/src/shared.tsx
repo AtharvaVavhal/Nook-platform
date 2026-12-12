@@ -121,3 +121,48 @@ export function useSensitive() {
   );
   return { run, busy, setNotice, panels };
 }
+
+/**
+ * A proportional bar drawn as SVG, so it needs no inline style (the admin site's policy forbids them). Each part is a share of
+ * `total`; whatever is left stays as the track.
+ */
+export function Bar({
+  parts,
+  total,
+  label,
+  className = 'pc-bar',
+}: {
+  parts: readonly { value: number; tone: string }[];
+  total: number;
+  label: string;
+  className?: string;
+}) {
+  let x = 0;
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 100 6"
+      preserveAspectRatio="none"
+      role="img"
+      aria-label={label}
+    >
+      <rect className="pc-bar-track" x="0" y="0" width="100" height="6" rx="3" />
+      {parts.map((part) => {
+        const width = total > 0 ? Math.max(0, Math.min(100 - x, (part.value / total) * 100)) : 0;
+        const rect =
+          width > 0 ? (
+            <rect
+              key={part.tone}
+              className={`pc-bar-${part.tone}`}
+              x={x}
+              y="0"
+              width={width}
+              height="6"
+            />
+          ) : null;
+        x += width;
+        return rect;
+      })}
+    </svg>
+  );
+}

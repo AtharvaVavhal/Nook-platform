@@ -230,6 +230,7 @@ export const FULL_APPLICATION_TABLES: readonly string[] = [
   'payment_reversals',
   'payments',
   'platform_admins',
+  'platform_feature_flags',
   'platform_recovery_codes',
   'platform_sessions',
   'properties',
