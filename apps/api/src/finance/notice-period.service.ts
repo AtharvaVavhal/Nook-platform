@@ -119,6 +119,45 @@ export class NoticePeriodService {
     };
   }
 
+  /**
+   * What a resident may see of a notice: an allow-list, never the staff summary. It carries no staff user id (waivedBy,
+   * enteredBy), no internal offline-entry reason, no resident or organization id and no check-in id.
+   */
+  private residentView(notice: VacatingNotice & { booking?: unknown }, hostelName: string) {
+    return {
+      id: notice.id,
+      bookingId: notice.bookingId,
+      hostelName,
+      submittedAt: notice.submittedAt.toISOString(),
+      receivedAt: notice.receivedAt?.toISOString() ?? null,
+      intendedDepartureDate: notice.intendedDepartureDate.toISOString().slice(0, 10),
+      noticePeriodDays: notice.noticePeriodDays,
+      noticeCompletionDate: notice.noticeCompletionDate.toISOString().slice(0, 10),
+      remainingDays: this.calculateRemainingDays(notice.noticeCompletionDate),
+      status: notice.status,
+      waiverReason: notice.waiverReason,
+      modificationRequestedAt: notice.modificationRequestedAt?.toISOString() ?? null,
+      modificationReason: notice.modificationReason,
+      modifiedDepartureDate: notice.modifiedDepartureDate?.toISOString().slice(0, 10) ?? null,
+      withdrawalRequestedAt: notice.withdrawalRequestedAt?.toISOString() ?? null,
+      withdrawalReason: notice.withdrawalReason,
+    };
+  }
+
+  private async hostelNameOf(tx: Tx, organizationId: string, bookingId: string) {
+    const booking = await tx.booking.findFirst({
+      where: { id: bookingId, organizationId },
+      select: {
+        bed: {
+          select: {
+            room: { select: { floor: { select: { property: { select: { name: true } } } } } },
+          },
+        },
+      },
+    });
+    return booking?.bed.room.floor.property.name ?? '';
+  }
+
   private calculateRemainingDays(noticeCompletionDate: Date): number {
     const today = todayIst();
     const completion = new Date(noticeCompletionDate);
@@ -193,7 +232,9 @@ export class NoticePeriodService {
         status,
       });
 
-      return this.summary(notice);
+      return 'residentId' in ctx
+        ? this.residentView(notice, await this.hostelNameOf(tx, ctx.organizationId, bookingId))
+        : this.summary(notice);
     }, ORDINARY_TX_OPTIONS);
   }
 
@@ -267,7 +308,13 @@ export class NoticePeriodService {
       async (tx) => {
         const notices = await tx.vacatingNotice.findMany({
           where: { organizationId: ctx.organizationId, residentId: ctx.residentId },
-          include: { resident: true, booking: true, checkIn: true },
+          include: {
+            booking: {
+              include: {
+                bed: { include: { room: { include: { floor: { include: { property: true } } } } } },
+              },
+            },
+          },
           orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
         });
 
@@ -283,7 +330,7 @@ export class NoticePeriodService {
           },
         });
         return {
-          items: notices.map((n) => this.summary(n)),
+          items: notices.map((n) => this.residentView(n, n.booking.bed.room.floor.property.name)),
           bookings: bookings.map((b) => ({ id: b.id, hostelName: b.bed.room.floor.property.name })),
         };
       },
@@ -407,10 +454,12 @@ export class NoticePeriodService {
           modificationReason: reason,
           modifiedDepartureDate,
         },
-        include: { resident: true, booking: true },
       });
 
-      return this.summary(updated);
+      return this.residentView(
+        updated,
+        await this.hostelNameOf(tx, ctx.organizationId, updated.bookingId),
+      );
     }, ORDINARY_TX_OPTIONS);
   }
 
@@ -485,10 +534,12 @@ export class NoticePeriodService {
           withdrawalRequestedAt: new Date(),
           withdrawalReason: reason,
         },
-        include: { resident: true, booking: true },
       });
 
-      return this.summary(updated);
+      return this.residentView(
+        updated,
+        await this.hostelNameOf(tx, ctx.organizationId, updated.bookingId),
+      );
     }, ORDINARY_TX_OPTIONS);
   }
 
