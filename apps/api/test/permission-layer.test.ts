@@ -461,7 +461,12 @@ test('resident permission table: a resident holds no staff permission, and only 
     assert.equal(residentHasPermission(bogus), false, bogus);
   assert.deepEqual(
     [...RESIDENT_PERMISSIONS],
-    ['resident.self.read', 'resident.onboarding.write', 'resident.agreement.accept'],
+    [
+      'resident.self.read',
+      'resident.onboarding.write',
+      'resident.agreement.accept',
+      'resident.notice.write',
+    ],
   );
   assert.equal(residentHasPermission('resident.self.read'), true);
   const overlap = (PERMISSIONS as readonly string[]).filter((p) =>

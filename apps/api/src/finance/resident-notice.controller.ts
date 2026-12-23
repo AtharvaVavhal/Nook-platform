@@ -35,7 +35,7 @@ export class ResidentNoticeController {
     return { data: await this.notices.residentRead(req.residentAuth!) };
   }
   @Post(':bookingId')
-  @RequireResidentPermission('resident.self.read')
+  @RequireResidentPermission('resident.notice.write')
   @UseGuards(ResidentOriginGuard, ResidentCsrfGuard)
   async submit(
     @Req() req: ResidentAuthenticatedRequest,
@@ -45,7 +45,7 @@ export class ResidentNoticeController {
     return { data: await this.notices.residentSubmit(req.residentAuth!, id, body) };
   }
   @Put(':noticeId/modification')
-  @RequireResidentPermission('resident.self.read')
+  @RequireResidentPermission('resident.notice.write')
   @UseGuards(ResidentOriginGuard, ResidentCsrfGuard)
   async modify(
     @Req() req: ResidentAuthenticatedRequest,
@@ -55,7 +55,7 @@ export class ResidentNoticeController {
     return { data: await this.notices.residentRequestModification(req.residentAuth!, id, body) };
   }
   @Put(':noticeId/withdrawal')
-  @RequireResidentPermission('resident.self.read')
+  @RequireResidentPermission('resident.notice.write')
   @UseGuards(ResidentOriginGuard, ResidentCsrfGuard)
   async withdraw(
     @Req() req: ResidentAuthenticatedRequest,

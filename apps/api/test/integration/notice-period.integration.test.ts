@@ -491,3 +491,291 @@ test('notice: checkout rent agrees with finance after credits and payments', asy
   assert.equal(settlement.body.outstandingRent, '3000.00');
   assert.equal(settlement.body.outstandingRent, finance.body.balance);
 });
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Resident authorization boundary (resident session, origin, CSRF, ownership, allow-listed view, audit integrity).
+// ---------------------------------------------------------------------------------------------------------------------
+const RESIDENT_ORIGIN = 'http://localhost:5174';
+const RESIDENT_NOTICE_KEYS = [
+  'bookingId',
+  'hostelName',
+  'id',
+  'intendedDepartureDate',
+  'modificationReason',
+  'modificationRequestedAt',
+  'modifiedDepartureDate',
+  'noticeCompletionDate',
+  'noticePeriodDays',
+  'receivedAt',
+  'remainingDays',
+  'status',
+  'submittedAt',
+  'waiverReason',
+  'withdrawalReason',
+  'withdrawalRequestedAt',
+];
+let residentPhoneSeq = 0;
+
+async function residentSession(o: Org, residentId: string) {
+  const phone = `+9198${String(10_000_000 + Math.floor(Math.random() * 8_000_000) + residentPhoneSeq++).slice(-8)}`;
+  const created = await post(o, '/resident-accounts', { residentId, phone });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  // Each test signs residents in from the same address; start every sign-in from a clean OTP throttle.
+  await withMigratorClient((c) => c.query('DELETE FROM resident_auth_throttles'));
+  await server
+    .post('/api/v1/resident-auth/otp/request')
+    .set('Origin', RESIDENT_ORIGIN)
+    .send({ phone })
+    .expect(200);
+  const { SMS_PROVIDER } = await import('../../src/resident-auth/sms/sms.js');
+  const code = app.get(SMS_PROVIDER).lastCodeFor(phone);
+  const res = await server
+    .post('/api/v1/resident-auth/otp/verify')
+    .set('Origin', RESIDENT_ORIGIN)
+    .send({ phone, code })
+    .expect(200);
+  const set = res.headers['set-cookie'] as unknown as string[];
+  const cookies = set.map((c) => c.split(';')[0]!).join('; ');
+  const token = /nook_resident_csrf=([^;]+)/.exec(cookies)![1]!;
+  return {
+    residentId,
+    cookies,
+    token,
+    read: (path: string) => server.get(`/api/v1${path}`).set('Cookie', cookies),
+    write: (
+      method: 'post' | 'put',
+      path: string,
+      body: object,
+      o2: { origin?: string | null; csrf?: string | null; cookie?: string | null } = {},
+    ) => {
+      let req = server[method](`/api/v1${path}`);
+      const cookie = o2.cookie === undefined ? cookies : o2.cookie;
+      if (cookie) req = req.set('Cookie', cookie);
+      const origin = o2.origin === undefined ? RESIDENT_ORIGIN : o2.origin;
+      if (origin) req = req.set('Origin', origin);
+      const csrf = o2.csrf === undefined ? token : o2.csrf;
+      if (csrf) req = req.set('x-csrf-token', csrf);
+      return req.send(body);
+    },
+  };
+}
+
+test('notice: a resident sees only an allow-listed view; staff user ids, offline reasons and resident ids never reach them', async () => {
+  const o = await newOrg(),
+    b = await seedResident(o),
+    me = await residentSession(o, b.resident);
+  // Staff records a short, retrospective notice and the owner waives it: every staff-only column is now populated.
+  const rec = await post(o, `/bookings/${b.booking}/vacating-notice/offline`, {
+    intendedDepartureDate: day(3),
+    receivedAt: day(-2),
+    offlineReason: 'Internal: handed over on paper',
+  });
+  assert.equal(rec.status, 201, JSON.stringify(rec.body));
+  assert.equal(rec.body.status, 'INSUFFICIENT_NOTICE');
+  assert.equal(
+    (await put(o, `/vacating-notices/${rec.body.id}/waive`, { reason: 'Owner discretion' })).status,
+    200,
+  );
+  assert.ok(rec.body.enteredBy, 'the staff view does carry the staff actor');
+
+  const list = await me.read('/me/vacating-notices');
+  assert.equal(list.status, 200, JSON.stringify(list.body));
+  assert.equal(list.body.data.items.length, 1);
+  const item = list.body.data.items[0];
+  assert.deepEqual(Object.keys(item).sort(), RESIDENT_NOTICE_KEYS);
+  assert.equal(item.status, 'WAIVED');
+  assert.equal(item.waiverReason, 'Owner discretion');
+  const text = JSON.stringify(list.body);
+  for (const secret of [o.userId, b.resident, o.orgId, b.checkIn, 'Internal: handed over on paper'])
+    assert.ok(!text.includes(secret), `a resident response must not contain ${secret}`);
+
+  // The same allow-list applies to what a resident's own writes return.
+  const mod = await me.write('put', `/me/vacating-notices/${item.id}/modification`, {
+    modifiedDepartureDate: day(45),
+    reason: 'Plans changed',
+  });
+  assert.equal(mod.status, 200, JSON.stringify(mod.body));
+  assert.deepEqual(Object.keys(mod.body.data).sort(), RESIDENT_NOTICE_KEYS);
+  const wd = await me.write('put', `/me/vacating-notices/${item.id}/withdrawal`, {
+    reason: 'Staying',
+  });
+  assert.equal(wd.status, 200, JSON.stringify(wd.body));
+  assert.deepEqual(Object.keys(wd.body.data).sort(), RESIDENT_NOTICE_KEYS);
+  await put(o, `/vacating-notices/${item.id}/withdrawal/approve`, {}).expect(200);
+  const again = await me.write('post', `/me/vacating-notices/${b.booking}`, {
+    intendedDepartureDate: day(31),
+  });
+  assert.equal(again.status, 201, JSON.stringify(again.body));
+  assert.deepEqual(Object.keys(again.body.data).sort(), RESIDENT_NOTICE_KEYS);
+});
+
+test('notice: resident writes need the resident session, origin and CSRF token; staff and resident sessions never cross', async () => {
+  const o = await newOrg(),
+    b = await seedResident(o),
+    me = await residentSession(o, b.resident);
+  const body = { intendedDepartureDate: day(30) };
+  const path = `/me/vacating-notices/${b.booking}`;
+  assert.equal((await me.write('post', path, body, { csrf: null })).status, 403, 'no CSRF header');
+  assert.equal((await me.write('post', path, body, { csrf: 'wrong-token' })).status, 403);
+  assert.equal((await me.write('post', path, body, { origin: null })).status, 403, 'no origin');
+  assert.equal(
+    (await me.write('post', path, body, { origin: ORIGIN })).status,
+    403,
+    'staff origin',
+  );
+  assert.equal((await me.write('post', path, body, { cookie: null })).status, 401, 'no session');
+  assert.equal((await server.get('/api/v1/me/vacating-notices')).status, 401);
+  assert.equal(
+    (await get(o, '/me/vacating-notices')).status,
+    401,
+    'a staff session is not a resident session',
+  );
+  assert.equal(
+    (await post(o, path, body)).status,
+    401,
+    'a staff session cannot submit as a resident',
+  );
+  assert.equal((await post(o, `/bookings/${b.booking}/vacating-notice`, {})).status, 400);
+  // Nothing was written by any refused call.
+  const rows = await withMigratorClient(
+    async (c) =>
+      (
+        await c.query(`SELECT count(*)::int AS n FROM vacating_notices WHERE booking_id=$1`, [
+          b.booking,
+        ])
+      ).rows[0].n,
+  );
+  assert.equal(rows, 0);
+  // And the other direction: a resident session on a staff route is refused, reads and writes.
+  for (const [method, p] of [
+    ['get', '/vacating-notices'],
+    ['get', '/deposits'],
+    ['get', `/bookings/${b.booking}/checkout-settlement`],
+    ['post', `/bookings/${b.booking}/vacating-notice`],
+    ['post', `/bookings/${b.booking}/vacating-notice/offline`],
+  ] as const) {
+    const res =
+      method === 'get'
+        ? await me.read(p)
+        : await me.write(method, p, { intendedDepartureDate: day(30) }, { origin: ORIGIN });
+    assert.ok([401, 403].includes(res.status), `${method} ${p} -> ${res.status}`);
+  }
+  assert.equal((await me.read('/vacating-notices')).status, 403);
+});
+
+test('notice: another resident or hostel cannot modify or withdraw a notice; refusals look like a missing notice and change nothing', async () => {
+  const o = await newOrg(),
+    other = await newOrg(),
+    a = await seedResident(o),
+    a2 = await seedResident(o),
+    x = await seedResident(other),
+    me = await residentSession(o, a.resident),
+    peer = await residentSession(o, a2.resident),
+    foreign = await residentSession(other, x.resident);
+  const created = await me.write('post', `/me/vacating-notices/${a.booking}`, {
+    intendedDepartureDate: day(30),
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const id = created.body.data.id;
+  const missing = randomUUID();
+  const attempt = (who: typeof me, noticeId: string) =>
+    who.write('put', `/me/vacating-notices/${noticeId}/modification`, {
+      modifiedDepartureDate: day(50),
+      reason: 'Not mine',
+    });
+  const reference = await attempt(peer, missing);
+  assert.equal(reference.status, 404);
+  for (const who of [peer, foreign]) {
+    const res = await attempt(who, id);
+    assert.equal(res.status, 404);
+    assert.equal(
+      res.body.message,
+      reference.body.message,
+      'indistinguishable from a missing notice',
+    );
+    const wd = await who.write('put', `/me/vacating-notices/${id}/withdrawal`, {
+      reason: 'Not mine',
+    });
+    assert.equal(wd.status, 404);
+    assert.equal(
+      (
+        await who.write('post', `/me/vacating-notices/${a.booking}`, {
+          intendedDepartureDate: day(31),
+        })
+      ).status,
+      404,
+      'submitting for a booking that is not theirs',
+    );
+    const listed = await who.read('/me/vacating-notices');
+    assert.ok(!JSON.stringify(listed.body).includes(id), 'never listed to another resident');
+  }
+  const row = await withMigratorClient(
+    async (c) =>
+      (
+        await c.query(
+          `SELECT modification_requested_at, withdrawal_requested_at, (SELECT count(*)::int FROM vacating_notices WHERE booking_id=$2) AS n
+             FROM vacating_notices WHERE id=$1`,
+          [id, a.booking],
+        )
+      ).rows[0],
+  );
+  assert.equal(row.modification_requested_at, null);
+  assert.equal(row.withdrawal_requested_at, null);
+  assert.equal(row.n, 1);
+  // The owner's own resident actions are audited as the resident, with no staff user as the actor.
+  assert.equal((await attempt(me, id)).status, 200);
+  const audit = await withMigratorClient(
+    async (c) =>
+      (
+        await c.query(
+          `SELECT actor_user_id, metadata FROM audit_events WHERE target_id=$1 AND action IN ('notice.submitted','notice.modification_requested') ORDER BY occurred_at, id`,
+          [id],
+        )
+      ).rows,
+  );
+  assert.equal(audit.length, 2);
+  for (const e of audit) {
+    assert.equal(e.actor_user_id, null);
+    assert.equal(e.metadata.actorResidentId, a.resident);
+  }
+});
+
+test('deposit: GET /me/deposits serves only the signed-in resident’s own deposit, never another resident’s or hostel’s', async () => {
+  const o = await newOrg(),
+    other = await newOrg(),
+    a = await seedResident(o),
+    a2 = await seedResident(o),
+    x = await seedResident(other);
+  const open = async (org: Org, booking: string, amount: string) => {
+    const res = await put(
+      org,
+      `/bookings/${booking}/deposit`,
+      { requiredAmount: amount },
+      { 'Idempotency-Key': `cfg-${randomUUID()}` },
+    );
+    assert.ok([200, 201].includes(res.status), JSON.stringify(res.body));
+  };
+  await open(o, a.booking, '5000.00');
+  await open(o, a2.booking, '6000.00');
+  await open(other, x.booking, '7000.00');
+  const sessions = [
+    [await residentSession(o, a.resident), a, '5000.00'],
+    [await residentSession(o, a2.resident), a2, '6000.00'],
+    [await residentSession(other, x.resident), x, '7000.00'],
+  ] as const;
+  for (const [me, own, amount] of sessions) {
+    const res = await me.read('/me/deposits');
+    assert.equal(res.status, 200, JSON.stringify(res.body));
+    assert.equal(res.headers['cache-control'], 'no-store');
+    assert.equal(res.body.data.items.length, 1);
+    assert.equal(res.body.data.items[0].bookingId, own.booking);
+    assert.equal(res.body.data.items[0].requiredAmount, amount);
+    const text = JSON.stringify(res.body);
+    for (const [, foreignOwn] of sessions.filter(([, s]) => s !== own))
+      assert.ok(!text.includes(foreignOwn.booking) && !text.includes(foreignOwn.resident));
+    for (const key of ['organizationId', 'residentId', 'actorUserId', 'idempotencyKey'])
+      assert.ok(!text.includes(`"${key}"`), `a resident response must not carry "${key}"`);
+  }
+  assert.equal((await server.get('/api/v1/me/deposits')).status, 401);
+  assert.equal((await get(o, '/me/deposits')).status, 401);
+});

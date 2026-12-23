@@ -102,6 +102,8 @@ export const RESIDENT_PERMISSIONS = [
   'resident.self.read',
   'resident.onboarding.write',
   'resident.agreement.accept',
+  // Writing a vacating notice is its own capability, so a read-only resident grant can never submit, change or withdraw one.
+  'resident.notice.write',
 ] as const;
 export type ResidentPermission = (typeof RESIDENT_PERMISSIONS)[number];
 /** Resident routes need the Resident portal module (enforced where portal eligibility is decided); this adds the one extra module. */
