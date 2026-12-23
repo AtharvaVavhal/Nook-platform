@@ -27,6 +27,8 @@ export interface Behavior {
   onboardingFailsOnce: boolean;
   /** Photograph storage is down: an upload answers 503 PHOTO_STORAGE_UNAVAILABLE. */
   photoStorageDown?: boolean;
+  /** Refuse to finish while details or contacts are unsaved, as the API does. Off by default: older tests jump straight to the last screens. */
+  strictCompletion?: boolean;
   /** Management has verified the details: replacing an existing photograph needs a correction request. */
   photoReplaceLocked?: boolean;
 }
@@ -476,6 +478,13 @@ export async function startFakeApi(distDir: string) {
           command.termsVersion === onboarding.noticeVersion &&
           command.privacyVersion === onboarding.noticeVersion
         ) {
+          // Same order and shape as the API's completionIssues: details, contacts, then the photograph.
+          const missing: Array<{ field: string; code: string }> = [];
+          if (behavior.strictCompletion && !information.details)
+            missing.push({ field: 'details', code: 'REQUIRED' });
+          if (behavior.strictCompletion && !information.contacts)
+            missing.push({ field: 'contacts', code: 'REQUIRED' });
+          if (missing.length) return send(409, { code: 'ONBOARDING_INCOMPLETE', issues: missing });
           if (information.minor && !information.guardianAcknowledged)
             return send(409, { code: 'ONBOARDING_INCOMPLETE' });
           if (

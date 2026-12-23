@@ -1,9 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { api } from '../../api/index.js';
 import { asApiError } from '../../api/errors.js';
 import type { ContactEntry, Onboarding } from '../../api/types.js';
 import { Banner } from '../../ui/Feedback.js';
-import { Field, describe, issuesFrom, type Issues } from './fields.js';
+import { ErrorSummary, Field, describe, issuesFrom, summaryFrom, type Issues } from './fields.js';
+import type { SummaryItem } from './issueMessages.js';
+import { describeSaveFailure } from './onboardingFlow.js';
 import { CorrectionAsk } from './CorrectionAsk.js';
 
 export const CONTACTS_FORM = 'rp-contacts-form';
@@ -37,6 +39,11 @@ export function ContactsScreen({
   );
   const [extra, setExtra] = useState<ContactEntry>(saved?.extra ?? empty());
   const [same, setSame] = useState(saved?.sameAsGuardian ?? false);
+  const [summary, setSummary] = useState<SummaryItem[]>([]);
+  const [token, setToken] = useState(0);
+  const submitting = useRef(false);
+  /** The exact payload the server last rejected: sending it again can only fail the same way. */
+  const rejected = useRef<string | null>(null);
   const [issues, setIssues] = useState<Issues>({});
   const [failure, setFailure] = useState<string | null>(null);
   const locked = info.contactsVerified;
@@ -84,30 +91,54 @@ export function ContactsScreen({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (locked) return onSaved();
+    // A double tap or Enter-then-click must not send twice.
+    if (submitting.current) return;
+    const payload = {
+      guardian: any(guardian) ? guardian : null,
+      emergency: same ? null : any(emergency) ? emergency : null,
+      sameAsGuardian: same,
+      extra: any(extra) ? extra : null,
+    };
+    const key = JSON.stringify(payload);
+    if (rejected.current === key && summary.length > 0) {
+      // Nothing changed since the server said no: show the same list again instead of asking again.
+      setToken((n) => n + 1);
+      return;
+    }
+    submitting.current = true;
     onBusy(true);
     setFailure(null);
     setIssues({});
+    setSummary([]);
     try {
-      await api.saveContacts(data.state.version, {
-        guardian: any(guardian) ? guardian : null,
-        emergency: same ? null : any(emergency) ? emergency : null,
-        sameAsGuardian: same,
-        extra: any(extra) ? extra : null,
-      });
+      await api.saveContacts(data.state.version, payload);
+      rejected.current = null;
       await onSaved();
     } catch (error) {
       const err = asApiError(error);
-      if (err.kind === 'badRequest' && err.issues.length) setIssues(issuesFrom(err));
-      else if (err.code === 'SECTION_VERIFIED')
+      if (err.kind === 'badRequest' && err.issues.length) {
+        rejected.current = key;
+        setIssues(issuesFrom(err));
+        setSummary(summaryFrom(err));
+        setToken((n) => n + 1);
+      } else if (err.code === 'SECTION_VERIFIED') {
         setFailure('Your hostel has already verified these contacts.');
-      else setFailure('We couldn’t save this. Your earlier progress is safe. Please try again.');
+        await onRefresh().catch(() => undefined);
+      } else {
+        const outcome = describeSaveFailure(err);
+        // A stale version: reload the saved place, keep what was typed here, and let the resident press Continue again.
+        if (outcome.kind === 'stale') await onRefresh().catch(() => undefined);
+        setFailure(outcome.message);
+      }
     } finally {
+      submitting.current = false;
       onBusy(false);
     }
   }
 
   return (
     <form id={CONTACTS_FORM} className="rp-ob-form" onSubmit={(e) => void submit(e)} noValidate>
+      <ErrorSummary items={summary} token={token} />
       {locked ? (
         <Banner tone="info" role="status">
           Your hostel has verified these contacts. To change one, ask for a correction.
@@ -124,7 +155,7 @@ export function ContactsScreen({
             : 'You’re an adult, so you don’t have to share this. Add it only if you’d like your hostel to have it.'}
         </p>
         {issues.guardian ? (
-          <small className="rp-ob-field__err" role="alert">
+          <small id="c-guardian-group-err" className="rp-ob-field__err">
             {issues.guardian}
           </small>
         ) : null}
@@ -134,6 +165,7 @@ export function ContactsScreen({
         <legend>Emergency contact</legend>
         <label className="rp-onboarding__consent">
           <input
+            id="c-same-as-guardian"
             type="checkbox"
             checked={same}
             onChange={(e) => setSame(e.target.checked)}
@@ -150,7 +182,7 @@ export function ContactsScreen({
               </p>
             ) : null}
             {issues.emergency ? (
-              <small className="rp-ob-field__err" role="alert">
+              <small id="c-emergency-group-err" className="rp-ob-field__err">
                 {issues.emergency}
               </small>
             ) : null}

@@ -1,24 +1,64 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { ApiError } from '../../api/errors.js';
+import { issueText, summaryOf, summaryTitle, type SummaryItem } from './issueMessages.js';
 
 export type Issues = Record<string, string>;
 
-const MESSAGES: Record<string, string> = {
-  REQUIRED: 'This is needed.',
-  INVALID: 'This doesn’t look right.',
-  TOO_LONG: 'This is too long.',
-  NOT_APPLICABLE: 'Remove this for the occupation you chose.',
-  CONTACT_IS_SELF: 'This is your own number. Please give someone else’s.',
-  CONTACT_DUPLICATE: 'This number is already used for another contact.',
-  GUARDIAN_REQUIRED_FOR_MINOR: 'A parent or guardian is needed.',
-  LOCKED_BY_MANAGEMENT: 'Your hostel has already verified this. Use “Ask for a correction”.',
-};
-
-/** Turns the API's field issues into one message per field. */
+/** Turns the API's field issues into one specific message per field (wording lives in issueMessages.ts). */
 export function issuesFrom(error: ApiError): Issues {
   const out: Issues = {};
-  for (const i of error.issues) out[i.field] ??= MESSAGES[i.code] ?? 'Please check this.';
+  for (const i of error.issues) out[i.field] ??= issueText(i.field, i.code);
   return out;
+}
+
+/** The server's problems as a list, for the summary above the form. */
+export const summaryFrom = (error: ApiError): SummaryItem[] => summaryOf(error.issues);
+
+/** Moves keyboard focus to the input a message is about (radio groups have no single id, so fall back to the first one by name). */
+const scrollBehavior = (): ScrollBehavior =>
+  window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+
+export function focusField(item: SummaryItem) {
+  const el =
+    document.getElementById(item.target) ??
+    document.querySelector<HTMLElement>(`[name="${item.field}"]`);
+  el?.focus();
+  el?.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+}
+
+/**
+ * What needs fixing, in one place at the top of the form. It takes focus when `token` changes (a new failed submit), so
+ * keyboard and screen-reader users hear the list first and can jump to each field. Buttons, not links: the portal uses hash routing.
+ */
+export function ErrorSummary({ items, token }: { items: SummaryItem[]; token: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (items.length === 0) return;
+    ref.current?.focus({ preventScroll: true });
+    ref.current?.scrollIntoView({ block: 'start', behavior: scrollBehavior() });
+    // Only a new failed submit should steal focus, not every re-render.
+  }, [token]);
+  if (items.length === 0) return null;
+  return (
+    <div
+      ref={ref}
+      className="rp-ob-summary"
+      tabIndex={-1}
+      role="group"
+      aria-labelledby="rp-ob-summary-title"
+    >
+      <strong id="rp-ob-summary-title">{summaryTitle(items.length)}</strong>
+      <ul>
+        {items.map((item) => (
+          <li key={item.field}>
+            <button type="button" onClick={() => focusField(item)}>
+              {item.message}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
 }
 
 export function Field({
@@ -45,7 +85,7 @@ export function Field({
       {children}
       {hint && !error ? <small id={`${id}-hint`}>{hint}</small> : null}
       {error ? (
-        <small id={`${id}-err`} className="rp-ob-field__err" role="alert">
+        <small id={`${id}-err`} className="rp-ob-field__err">
           {error}
         </small>
       ) : null}
