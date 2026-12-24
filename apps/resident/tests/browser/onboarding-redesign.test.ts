@@ -226,7 +226,10 @@ for (const step of [0, 1, 2, 3, 4, 5, 6, 7])
       try {
         await page.goto(server.url);
         await ready(page);
-        await page.addStyleTag({ content: 'html { font-size: 200% !important; }' });
+        await page.addStyleTag({
+          // Wider letter-spacing stands in for the wider fonts on other platforms (CI renders with different fonts than a Mac).
+          content: 'html { font-size: 200% !important; } * { letter-spacing: 0.05em !important; }',
+        });
         const m = await page.evaluate(() => ({
           overflow: document.documentElement.scrollWidth - innerWidth,
           wide: [...document.querySelectorAll('body *')]

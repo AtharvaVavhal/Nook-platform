@@ -205,6 +205,8 @@ html:has(.rp-onboarding) {
 
 /* ---------- content column ---------- */
 .rp-onboarding__main {
+  overflow-wrap: break-word;
+  overflow-x: clip; /* the slide-in between screens must never create a sideways scrollbar */
   flex: 1;
   width: 100%;
   max-width: var(--ob-col);
@@ -251,17 +253,17 @@ html:has(.rp-onboarding) {
   font-size: var(--text-sm);
   line-height: 1.55;
 }
-.rp-onboarding__note:has(svg),
 .rp-ob-privacy {
   display: flex;
   gap: 8px;
   align-items: flex-start;
 }
 .rp-onboarding__note > svg {
+  display: inline-block;
   width: 16px;
   height: 16px;
-  flex-shrink: 0;
-  margin-top: 3px;
+  margin-right: 8px;
+  vertical-align: -3px;
 }
 .rp-ob-required {
   font-size: 0.875rem;
@@ -279,6 +281,7 @@ html:has(.rp-onboarding) {
 /* ---------- welcome ---------- */
 .rp-onboarding__welcome {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   padding: 20px;
   border-radius: var(--radius-lg);
@@ -302,6 +305,7 @@ html:has(.rp-onboarding) {
 }
 .rp-onboarding__checklist {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
   margin: 0;
   list-style: none;
@@ -329,6 +333,7 @@ html:has(.rp-onboarding) {
 .rp-onboarding__card {
   padding: 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
 }
 .rp-onboarding__record .rp-deflist__row,
@@ -378,6 +383,7 @@ html:has(.rp-onboarding) {
 }
 .rp-onboarding__rent {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 .rp-onboarding__rent > span {
@@ -404,6 +410,7 @@ html:has(.rp-onboarding) {
   padding: 0;
   margin: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
 }
@@ -565,6 +572,7 @@ html:has(.rp-onboarding) {
 }
 .rp-ob-field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
 }
@@ -791,6 +799,7 @@ html:has(.rp-onboarding) {
 }
 .rp-ob-ask {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   justify-items: start;
 }
@@ -878,10 +887,12 @@ html:has(.rp-onboarding) {
 }
 .rp-ob-version .rp-tag {
   margin-left: 0;
+  white-space: normal;
   font-variant-numeric: tabular-nums;
 }
 .rp-ob-numbered {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   list-style: none;
   margin: 0;
   padding: 0;
@@ -905,6 +916,7 @@ html:has(.rp-onboarding) {
   flex: none;
   margin-top: 2px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   border-radius: 50%;
   background: var(--color-brand-subtle);
@@ -923,6 +935,7 @@ html:has(.rp-onboarding) {
 .rp-ob-photo__avatar {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   flex: none;
   width: 104px;
@@ -954,6 +967,7 @@ html:has(.rp-onboarding) {
   width: 32px;
   height: 32px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   border-radius: 50%;
   background: var(--color-success-solid);
@@ -1055,6 +1069,7 @@ fieldset.rp-ob-photo[disabled] label.rp-btn {
   max-height: 94dvh;
   overflow: auto;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 14px;
   padding: 10px 16px max(16px, env(safe-area-inset-bottom));
   background: var(--color-surface);
@@ -1087,6 +1102,7 @@ fieldset.rp-ob-photo[disabled] label.rp-btn {
 }
 .rp-ob-photo__crop {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   justify-items: center;
 }
@@ -1151,6 +1167,7 @@ fieldset.rp-ob-photo[disabled] label.rp-btn {
   background: var(--color-danger-tint);
   padding: 12px 14px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   min-width: 0;
 }
@@ -1201,6 +1218,7 @@ fieldset.rp-ob-photo[disabled] label.rp-btn {
   bottom: 0;
   z-index: 20;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
   padding: 12px var(--ob-pad-r) max(12px, env(safe-area-inset-bottom)) var(--ob-pad);
   background: var(--color-surface);
@@ -1209,6 +1227,7 @@ fieldset.rp-ob-photo[disabled] label.rp-btn {
 }
 .rp-onboarding__alerts {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 .rp-onboarding__alerts .rp-banner {
@@ -1248,6 +1267,7 @@ fieldset.rp-ob-photo[disabled] label.rp-btn {
 /* ---------- completion ---------- */
 .rp-ob-done {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
   text-align: center;
   gap: 14px;
