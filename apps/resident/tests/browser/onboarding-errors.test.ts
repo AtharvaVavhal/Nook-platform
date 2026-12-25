@@ -74,9 +74,11 @@ async function at(page: Page, title: string) {
 const INFO = 'Complete your information.';
 const CONTACTS = 'Parent, guardian and emergency contacts.';
 const RULES = 'Hostel rules and privacy notice.';
-const HOME = 'Welcome home.';
+const HOME = 'Welcome home, Asha.';
 const next = (page: Page) => page.locator('.rp-onboarding__actions .rp-btn--primary').click();
 async function typeInto(page: Page, selector: string, value: string) {
+  // The action area is sticky, so a field at the bottom edge can sit under it. A person scrolls it clear first; so does the test.
+  await page.$eval(selector, (e) => e.scrollIntoView({ block: 'center' }));
   await page.click(selector, { count: 3 });
   await page.type(selector, value);
 }
@@ -120,7 +122,7 @@ async function addPhoto(page: Page) {
   const gallery = await page.$('.rp-ob-photo input[type=file]:not([capture])');
   await gallery!.uploadFile(await photoFile());
   await page.waitForSelector('.rp-ob-photo__crop canvas');
-  await page.click('.rp-ob-photo__row .rp-btn--primary');
+  await page.click('.rp-sheet .rp-btn--primary');
 }
 const SAVED_INFO = {
   addressLine1: '12 MG Road',
@@ -458,7 +460,8 @@ for (const width of [320, 360, 390, 430])
         let m = await measure();
         assert.ok(m.overflow <= 0, `no sideways scroll on the form (${m.overflow}px)`);
         assert.ok(m.primaryInside, 'Continue is inside the screen');
-        assert.ok(m.primaryWidth >= m.w - 80, `Continue is full width (${m.primaryWidth})`);
+        // Back is now a 52px icon beside Continue, so Continue fills the rest of the row.
+        assert.ok(m.primaryWidth >= m.w - 130, `Continue fills the row (${m.primaryWidth})`);
         assert.ok(m.minFont >= 16, `inputs are 16px+, so iOS does not zoom (${m.minFont})`);
         assert.deepEqual(m.small, [], 'every tappable control is at least 44px tall');
         await next(page);

@@ -1,6 +1,13 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import type { ApiError } from '../../api/errors.js';
-import { issueText, summaryOf, summaryTitle, type SummaryItem } from './issueMessages.js';
+import { Icon } from '../../ui/Icon.js';
+import {
+  fieldLabel,
+  issueText,
+  summaryOf,
+  summaryTitle,
+  type SummaryItem,
+} from './issueMessages.js';
 
 export type Issues = Record<string, string>;
 
@@ -47,12 +54,16 @@ export function ErrorSummary({ items, token }: { items: SummaryItem[]; token: nu
       role="group"
       aria-labelledby="rp-ob-summary-title"
     >
-      <strong id="rp-ob-summary-title">{summaryTitle(items.length)}</strong>
+      <strong id="rp-ob-summary-title">
+        <Icon name="alert" />
+        {summaryTitle(items.length)}
+      </strong>
       <ul>
         {items.map((item) => (
           <li key={item.field}>
             <button type="button" onClick={() => focusField(item)}>
-              {item.message}
+              {fieldLabel(item.field)}
+              <span className="rp-visually-hidden"> — {item.message}</span>
             </button>
           </li>
         ))}
@@ -79,14 +90,22 @@ export function Field({
   return (
     <div className="rp-ob-field" data-invalid={error ? true : undefined}>
       <label htmlFor={id}>
-        {label}
-        {optional ? <span className="rp-ob-field__opt"> · optional</span> : null}
+        <span>
+          {label}
+          {optional ? null : (
+            <span className="rp-ob-field__star" aria-hidden="true">
+              *
+            </span>
+          )}
+        </span>
+        {optional ? <span className="rp-ob-field__opt">Optional</span> : null}
       </label>
       {children}
       {hint && !error ? <small id={`${id}-hint`}>{hint}</small> : null}
       {error ? (
         <small id={`${id}-err`} className="rp-ob-field__err">
-          {error}
+          <Icon name="alert" />
+          <span>{error}</span>
         </small>
       ) : null}
     </div>

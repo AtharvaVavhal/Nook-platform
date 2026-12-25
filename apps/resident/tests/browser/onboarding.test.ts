@@ -63,6 +63,8 @@ async function next(page: Page) {
   await page.locator('.rp-onboarding__actions .rp-btn--primary').click();
 }
 async function typeInto(page: Page, selector: string, value: string) {
+  // The action area is sticky, so a field at the bottom edge can sit under it. A person scrolls it clear first; so does the test.
+  await page.$eval(selector, (e) => e.scrollIntoView({ block: 'center' }));
   await page.click(selector, { count: 3 });
   await page.type(selector, value);
 }
@@ -114,7 +116,7 @@ for (const width of [320, 390, 768, 1440])
           'Your accommodation.',
           'Financial information.',
           'Hostel rules and privacy notice.',
-          'Welcome home.',
+          'Welcome home, Asha.',
         ].entries()) {
           await at(page, title);
           assert.equal(await page.evaluate(() => document.activeElement?.id), 'onboarding-title');
@@ -159,11 +161,10 @@ for (const width of [320, 390, 768, 1440])
           }
           if (index === 6) {
             assert.equal(
-              await page.$eval(
-                '.rp-onboarding__actions .rp-btn--primary',
-                (e) => (e as HTMLButtonElement).disabled,
+              await page.$eval('.rp-onboarding__actions .rp-btn--primary', (e) =>
+                e.getAttribute('aria-disabled'),
               ),
-              true,
+              'true',
             );
             await page.click('input[type=checkbox]');
           }
@@ -335,6 +336,13 @@ test(
       await at(page, 'Complete your information.');
       assert.equal(await page.$('#i-institution'), null);
       assert.equal(await page.$('#i-employer'), null);
+      assert.equal(
+        await page.$('#i-country'),
+        null,
+        'country is shown as text until Change is used',
+      );
+      assert.match(await text(page, '.rp-ob-country'), /India/);
+      await page.click('.rp-ob-country .rp-ob-link');
       assert.equal(await page.$eval('#i-country', (e) => (e as HTMLInputElement).value), 'India');
       await page.click('input[name=occupation][value=STUDENT]');
       assert.ok(await page.$('#i-institution'));
@@ -407,6 +415,9 @@ test(
         await page.$eval('.rp-ob-form', (e) => e.textContent ?? ''),
         /don’t have to share this/,
       );
+      // For an adult the guardian block is folded away until asked for (a minor's is always open).
+      assert.equal(await page.$('#c-guardian-name'), null);
+      await page.click('#c-guardian-open');
       await typeInto(page, '#c-guardian-name', 'Ravi Patil');
       await typeInto(page, '#c-guardian-relation', 'Father');
       await typeInto(page, '#c-guardian-phone', '98 7654 3210'); // the resident's own sign-in number
@@ -473,16 +484,15 @@ test(
       assert.equal(boxes.length, 2, 'resident and guardian acknowledgements');
       await boxes[0]!.click();
       assert.equal(
-        await page.$eval(
-          '.rp-onboarding__actions .rp-btn--primary',
-          (e) => (e as HTMLButtonElement).disabled,
+        await page.$eval('.rp-onboarding__actions .rp-btn--primary', (e) =>
+          e.getAttribute('aria-disabled'),
         ),
-        true,
+        'true',
       );
       await boxes[1]!.click();
       await next(page);
       await page.waitForFunction(
-        () => document.querySelector('#onboarding-title')?.textContent === 'Welcome home.',
+        () => document.querySelector('#onboarding-title')?.textContent === 'Welcome home, Asha.',
       );
       assert.equal(server.information.guardianAcknowledged, true);
     } finally {
@@ -510,11 +520,11 @@ test(
       await page.goto(server.url);
       await at(page, 'Complete your information.');
       const text = await page.$eval('.rp-ob-photo', (e) => e.textContent ?? '');
-      assert.match(text, /optional/);
+      assert.match(text, /optional/i);
       assert.match(text, /Other residents never can/);
       assert.ok(await page.$('.rp-ob-photo input[capture]'), 'a camera control exists');
       await choosePhoto(page, png);
-      await page.click('.rp-ob-photo__row .rp-btn--primary');
+      await page.click('.rp-sheet .rp-btn--primary');
       await page.waitForSelector('.rp-ob-photo__avatar img');
       assert.equal(server.photoRequests.length, 1);
       await page.reload();
@@ -544,7 +554,7 @@ test(
       await at(page, 'Complete your information.');
       assert.equal(await page.$('.rp-ob-photo input[type=checkbox]'), null);
       await choosePhoto(page, png);
-      await page.click('.rp-ob-photo__row .rp-btn--primary');
+      await page.click('.rp-sheet .rp-btn--primary');
       await page.waitForSelector('.rp-ob-photo__avatar img');
       assert.equal(server.photoRequests.length, 2);
     } finally {
@@ -631,23 +641,23 @@ test(
 );
 
 test(
-  'every screen carries the Powered by Nook footer and progress reads 8 steps',
+  'no screen repeats a Powered-by footer, and the header reads Step 1 of 8',
   { skip },
   async () => {
     const { page, ctx } = await openAt(0, 320);
     try {
       await page.goto(server.url);
       await at(page, 'Welcome to Nook.');
-      const footer = await page.$eval(
-        '.rp-onboarding__powered',
-        (e) => (e as HTMLElement).innerText,
+      assert.equal(await page.$('.rp-onboarding__powered'), null);
+      const body = await page.evaluate(() => document.body.innerText);
+      assert.doesNotMatch(
+        body,
+        /Powered by Nook|FORGE/,
+        'branding is on login and completion only',
       );
-      assert.match(footer, /Powered by Nook/);
-      assert.match(footer, /Your hostel, simplified\./);
-      assert.match(footer, /A product of FORGE Technologies/);
       assert.match(
-        await page.$eval('.rp-onboarding__progress', (e) => (e as HTMLElement).innerText),
-        /01 \/ 08/,
+        await page.$eval('.rp-ob-bar', (e) => (e as HTMLElement).innerText),
+        /Step 1 of 8/,
       );
       assert.equal(
         await page.$eval('[role=progressbar]', (e) => e.getAttribute('aria-valuemax')),
@@ -737,7 +747,7 @@ const replacePhoto = async (page: Page, file: string) => {
         seen.push(!!document.querySelector('.rp-ob-photo__actions .rp-btn--ghost'));
     }).observe(document.body, { childList: true, subtree: true });
   });
-  await page.click('.rp-ob-photo__row .rp-btn--primary');
+  await page.click('.rp-sheet .rp-btn--primary');
   await page.waitForFunction(
     (old) => {
       const src = document.querySelector('.rp-ob-photo__avatar img')?.getAttribute('src');
@@ -756,7 +766,7 @@ const replacePhoto = async (page: Page, file: string) => {
 
 const upload = async (page: Page, file: string) => {
   await choosePhoto(page, file);
-  await page.click('.rp-ob-photo__row .rp-btn--primary');
+  await page.click('.rp-sheet .rp-btn--primary');
 };
 
 test(
@@ -788,7 +798,7 @@ test(
       // Replacement is offered, removal is not.
       await page.goto(server.url + '/#/profile');
       await page.waitForSelector('.rp-ob-photo__avatar img');
-      assert.match(await text(page, '.rp-ob-photo'), /Choose a different one/);
+      assert.match(await text(page, '.rp-ob-photo'), /Replace/);
       assert.equal(await page.$('.rp-ob-photo__actions .rp-btn--ghost'), null);
       assert.equal(server.information.photo.present, true);
     } finally {
@@ -808,7 +818,7 @@ test(
       assert.equal(await page.$('.rp-banner--warning'), null, 'no dashboard action when optional');
       await page.goto(server.url + '/#/profile');
       await page.waitForSelector('.rp-ob-photo');
-      assert.match(await text(page, '.rp-ob-photo legend'), /optional/);
+      assert.match(await text(page, '.rp-ob-photo legend'), /optional/i);
       await upload(page, png);
       await page.waitForSelector('.rp-ob-photo__avatar img');
       await replacePhoto(page, png);
