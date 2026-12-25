@@ -1457,3 +1457,18 @@ h1 {
   margin-left: 8px;
   vertical-align: middle;
 }
+
+/* Recovery screen shown when a screen fails to render. */
+.error-recovery {
+  max-width: 560px;
+  margin: 32px auto;
+}
+.error-recovery h1 {
+  font-size: 22px;
+}
+.error-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}

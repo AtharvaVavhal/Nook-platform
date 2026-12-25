@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Icon } from './components/BrandIllustration';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { InventoryOverview } from './components/InventoryOverview';
 import { FinanceShell } from './finance/FinanceShell';
 import { isFinanceHash } from './finance/financeRoute';
@@ -276,19 +277,21 @@ export function App() {
             <UserMenu />
           </div>
         </header>
-        {adminView ? (
-          <AdminShell />
-        ) : financeView ? (
-          <FinanceShell />
-        ) : opsView ? (
-          <OpsShell />
-        ) : (
-          <>
-            <OwnerDashboard hash={hash} />
-            <InventoryOverview />
-            <AdmissionPanel />
-          </>
-        )}
+        <ErrorBoundary resetKey={hash}>
+          {adminView ? (
+            <AdminShell />
+          ) : financeView ? (
+            <FinanceShell />
+          ) : opsView ? (
+            <OpsShell />
+          ) : (
+            <>
+              <OwnerDashboard hash={hash} />
+              <InventoryOverview />
+              <AdmissionPanel />
+            </>
+          )}
+        </ErrorBoundary>
         <footer className="footer-note">
           <span>Thoughtfully organised. Simply nook.</span>
         </footer>
