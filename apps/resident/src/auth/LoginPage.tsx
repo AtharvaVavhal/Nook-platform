@@ -51,6 +51,7 @@ export function LoginPage({
   const [message, setMessage] = useState<Message | null>(null);
   const [info, setInfo] = useState<string | null>(null);
   const [resendAt, setResendAt] = useState<number | null>(null);
+  const [resendTotal, setResendTotal] = useState(30);
   const [limited, setLimited] = useState(false);
   const [refocus, setRefocus] = useState<'phone' | 'code' | null>(null);
   // The "could not finish signing you in" notice belongs to the attempt that failed: it goes away when a new attempt begins.
@@ -106,6 +107,7 @@ export function LoginPage({
     try {
       const result = await api.requestOtp(toE164(digits));
       setLimited(false);
+      setResendTotal(Math.max(1, result.resendAfterSeconds));
       setResendAt(Date.now() + Math.max(1, result.resendAfterSeconds) * 1000);
       setCode('');
       submittedCode.current = null;
@@ -194,19 +196,21 @@ export function LoginPage({
 
   return (
     <div className="rp-auth">
-      <div className="rp-auth__brand">
-        <Logo height={34} />
-      </div>
       <main className="rp-auth__panel">
-        <div className="rp-auth__inner">
-          <div>
-            <h1 className="rp-auth__title">Welcome home.</h1>
-            {hostelName ? <p className="rp-auth__hostel">{hostelName}</p> : null}
-            <p className="rp-auth__lead">
-              Your stay, invoices and payment records — all in one place.
+        <header className="rp-auth__hero">
+          <Logo height={26} />
+          <h1 className="rp-auth__title">Welcome home.</h1>
+          {hostelName ? (
+            <p className="rp-auth__hostel">
+              <Icon name="building" />
+              <span>{hostelName}</span>
             </p>
-          </div>
-
+          ) : null}
+          <p className="rp-auth__lead">
+            Your stay, invoices and payment records, all in one place.
+          </p>
+        </header>
+        <div className="rp-auth__inner">
           {notice === 'session-ended' ? (
             <Banner tone="warning" role="status">
               <strong>You have been signed out.</strong> Your session ended or portal access is not
@@ -243,6 +247,7 @@ export function LoginPage({
                     inputMode="numeric"
                     autoComplete="tel-national"
                     placeholder="98765 43210"
+                    enterKeyHint="go"
                     value={rawPhone}
                     onChange={(e) => {
                       setRawPhone(e.target.value.replace(/[^\d\s+\-().]/g, '').slice(0, 20));
@@ -260,8 +265,7 @@ export function LoginPage({
                   />
                 </div>
                 <p id="phone-help" className="rp-field__hint">
-                  Country code +91 (India). Use the mobile number your hostel enabled for portal
-                  access.
+                  Use the number your hostel registered for you. Country code +91 (India).
                 </p>
                 {phoneInvalid ? (
                   <p id="phone-error" className="rp-field__error" role="alert">
@@ -295,22 +299,30 @@ export function LoginPage({
                   Request received for +91 {formatNational(digits)}. If a code arrives, enter it
                   here. Codes expire 5 minutes after the request.
                 </p>
-                <input
-                  id="otp"
-                  ref={codeRef}
-                  className="rp-otp"
-                  type="text"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  pattern="[0-9]*"
-                  maxLength={6}
-                  placeholder="······"
-                  value={code}
-                  onChange={(e) => onCodeChange(e.target.value)}
-                  aria-describedby={message ? 'otp-help otp-error' : 'otp-help'}
-                  aria-invalid={message ? true : undefined}
-                  readOnly={busy}
-                />
+                <div className="rp-otp-wrap" data-invalid={message ? 'true' : 'false'}>
+                  <div className="rp-otp-boxes" aria-hidden="true">
+                    {[0, 1, 2, 3, 4, 5].map((i) => (
+                      <span key={i} data-filled={i < code.length} data-active={i === code.length}>
+                        {code[i] ?? ''}
+                      </span>
+                    ))}
+                  </div>
+                  <input
+                    id="otp"
+                    ref={codeRef}
+                    className="rp-otp"
+                    type="text"
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]*"
+                    maxLength={6}
+                    value={code}
+                    onChange={(e) => onCodeChange(e.target.value)}
+                    aria-describedby={message ? 'otp-help otp-error' : 'otp-help'}
+                    aria-invalid={message ? true : undefined}
+                    readOnly={busy}
+                  />
+                </div>
               </div>
               <div aria-live="polite">
                 {message ? (
@@ -345,7 +357,25 @@ export function LoginPage({
                   onClick={() => void requestCode(true)}
                   disabled={busy || wait > 0}
                 >
-                  {wait > 0 ? `Resend code in ${formatDuration(wait)}` : 'Resend code'}
+                  {wait > 0 ? (
+                    <>
+                      <svg className="rp-ring" viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9" />
+                        <circle
+                          cx="12"
+                          cy="12"
+                          r="9"
+                          pathLength={100}
+                          strokeDasharray="100"
+                          strokeDashoffset={100 - Math.min(100, (wait / resendTotal) * 100)}
+                          transform="rotate(-90 12 12)"
+                        />
+                      </svg>
+                      {`Resend code in ${formatDuration(wait)}`}
+                    </>
+                  ) : (
+                    'Resend code'
+                  )}
                 </Button>
               </div>
             </form>
@@ -367,6 +397,7 @@ export function LoginPage({
               {joining === 'OPEN' ? 'New here? Register' : 'Check your registration'}
             </Button>
           ) : null}
+          <p className="rp-auth__forge">A product of FORGE Technologies</p>
         </div>
       </main>
     </div>

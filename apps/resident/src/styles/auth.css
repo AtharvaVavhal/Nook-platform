@@ -1,71 +1,64 @@
 .rp-auth {
   min-height: 100vh;
   min-height: 100dvh;
-  display: grid;
-  grid-template-rows: auto 1fr;
-  background: var(--color-surface);
-}
-.rp-auth__brand {
-  background: var(--color-brand-primary);
-  padding: calc(var(--space-6) + env(safe-area-inset-top)) var(--space-6) var(--space-8);
-  position: relative;
-  overflow: hidden;
-}
-.rp-auth__brand img {
-  height: 34px;
-  width: auto;
-  position: relative;
-  z-index: 1;
-}
-.rp-auth__brand::before,
-.rp-auth__brand::after {
-  content: '';
-  position: absolute;
-  border-radius: 50%;
-  border: 18px solid rgba(118, 87, 246, 0.22);
-  pointer-events: none;
-}
-.rp-auth__brand::before {
-  width: 220px;
-  height: 220px;
-  right: -70px;
-  top: -90px;
-}
-.rp-auth__brand::after {
-  width: 150px;
-  height: 150px;
-  right: 70px;
-  bottom: -110px;
-  border-width: 14px;
+  background: var(--color-background);
 }
 .rp-auth__panel {
-  margin-top: -20px;
-  background: var(--color-surface);
-  border-radius: 24px 24px 0 0;
-  position: relative;
-  z-index: 2;
-  padding: var(--space-8) var(--space-6) calc(var(--space-8) + env(safe-area-inset-bottom));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+/* Navy hero: logo, headline, and (when opened from a hostel's QR code) which hostel this is. Flat, no decorative shapes. */
+.rp-auth__hero {
+  background: var(--color-brand-primary);
+  color: var(--color-text-on-dark);
+  padding: max(24px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) 32px
+    max(20px, env(safe-area-inset-left));
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.rp-auth__hero img {
+  height: 26px;
+  width: auto;
+  margin-bottom: 14px;
 }
 .rp-auth__inner {
-  max-width: 420px;
+  width: 100%;
+  max-width: 440px;
   margin: 0 auto;
   display: grid;
-  gap: var(--space-6);
+  gap: var(--space-5);
+  padding: 24px max(20px, env(safe-area-inset-right)) calc(28px + env(safe-area-inset-bottom))
+    max(20px, env(safe-area-inset-left));
 }
 .rp-auth__title {
   font-size: 2rem;
   font-weight: 800;
   letter-spacing: -0.02em;
+  line-height: 1.1;
+  color: #fff;
 }
 .rp-auth__hostel {
-  color: var(--color-primary);
-  margin-top: var(--space-2);
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+.rp-auth__hostel svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
 }
 .rp-auth__lead {
-  color: var(--color-text-secondary);
-  margin-top: var(--space-2);
-  font-size: var(--text-lg);
+  color: #dcd5f7;
+  font-size: var(--text-md);
   line-height: 1.5;
 }
 .rp-form {
@@ -133,7 +126,7 @@
   width: 100%;
   font-size: 1.125rem;
   padding: 0 var(--space-4);
-  min-height: 54px;
+  min-height: 56px;
   outline: none;
   font-variant-numeric: tabular-nums;
 }
@@ -145,25 +138,94 @@
   color: var(--color-placeholder);
   letter-spacing: 0.04em;
 }
-.rp-otp {
+.rp-otp-wrap {
+  position: relative;
+  height: 60px;
+}
+.rp-otp-boxes {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
+  height: 100%;
+}
+.rp-otp-boxes span {
+  display: grid;
+  place-items: center;
   border: 1.5px solid var(--color-border-strong);
   border-radius: var(--radius-md);
-  text-align: center;
-  font-size: 1.75rem;
+  background: var(--color-surface);
+  font-size: 1.5rem;
   font-weight: 700;
-  letter-spacing: 0.5em;
-  padding-left: calc(var(--space-4) + 0.5em);
-  min-height: 64px;
-  transition:
-    box-shadow 0.18s var(--ease),
-    border-color 0.18s var(--ease);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-brand-primary);
 }
-.rp-otp:focus {
+.rp-otp-boxes span[data-filled='true'] {
+  border-color: var(--color-brand-primary);
+}
+.rp-otp-wrap:focus-within .rp-otp-boxes span[data-active='true'] {
   border-color: var(--color-brand-accent);
   box-shadow: 0 0 0 4px rgba(118, 87, 246, 0.18);
 }
-.rp-otp[aria-invalid='true'] {
+.rp-otp-wrap[data-invalid='true'] .rp-otp-boxes span {
   border-color: var(--color-danger-solid);
+  animation: rp-shake 0.32s;
+}
+/* The one real input sits over the boxes, so typing, pasting and one-time-code autofill all work as in any single field. */
+.rp-otp {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  border: 0;
+  background: transparent;
+  font-size: 1rem;
+  cursor: text;
+}
+.rp-otp-wrap:has(.rp-otp:focus-visible) {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+  border-radius: var(--radius-md);
+}
+@keyframes rp-shake {
+  25% {
+    transform: translateX(-3px);
+  }
+  75% {
+    transform: translateX(3px);
+  }
+}
+.rp-auth__actions .rp-btn > span {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.rp-auth__actions .rp-btn {
+  min-height: 44px;
+}
+.rp-ring {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke-width: 3;
+}
+.rp-ring circle:first-child {
+  stroke: var(--color-border-subtle);
+}
+.rp-ring circle:last-child {
+  stroke: var(--color-brand-accent);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .rp-otp-wrap[data-invalid='true'] .rp-otp-boxes span {
+    animation: none;
+  }
+  .rp-ring circle:last-child {
+    transition: none;
+  }
 }
 .rp-auth__actions {
   display: flex;
@@ -194,6 +256,11 @@
   font-size: var(--text-sm);
   text-align: center;
 }
+.rp-auth__forge {
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  text-align: center;
+}
 .rp-splash {
   min-height: 100vh;
   min-height: 100dvh;
@@ -212,39 +279,9 @@
   }
 }
 
-@media (min-width: 900px) {
-  .rp-auth {
-    grid-template-rows: none;
-    grid-template-columns: minmax(360px, 5fr) 6fr;
-  }
-  .rp-auth__brand {
-    padding: var(--space-10);
-    display: flex;
-    align-items: flex-start;
-  }
-  .rp-auth__brand img {
-    height: 40px;
-  }
-  .rp-auth__brand::before {
-    width: 480px;
-    height: 480px;
-    right: -160px;
-    top: auto;
-    bottom: -180px;
-    border-width: 36px;
-  }
-  .rp-auth__brand::after {
-    width: 300px;
-    height: 300px;
-    right: 180px;
-    bottom: 120px;
-    border-width: 24px;
-  }
-  .rp-auth__panel {
-    margin: 0;
-    border-radius: 0;
-    display: grid;
-    align-items: center;
-    padding: var(--space-10);
+@media (min-width: 768px) {
+  .rp-auth__hero {
+    padding-left: max(20px, calc((100% - 440px) / 2));
+    padding-right: max(20px, calc((100% - 440px) / 2));
   }
 }

@@ -1,12 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { api } from '../../api/index.js';
 import { asApiError } from '../../api/errors.js';
 import { Button } from '../../ui/Button.js';
 import { Icon } from '../../ui/Icon.js';
+import { Sheet } from './Sheet.js';
 
 const OUT = 512;
 const MAX_IN = 5 * 1024 * 1024;
-const FRAME = 260;
+const FRAME = 280;
+const NUDGE = 16;
 
 const ERRORS: Record<string, string> = {
   PHOTO_TOO_LARGE: 'That picture is larger than 5 MB. Please choose a smaller one.',
@@ -22,8 +24,9 @@ const ERRORS: Record<string, string> = {
 };
 
 /**
- * Photograph control inside "Complete your information". Take a picture or choose one, drag and zoom to crop a square, then
- * upload. The picture is shrunk and re-encoded on the phone first; the server checks and re-encodes it again.
+ * Photograph control inside "Complete your information". A large circular preview, "Take photo" and "Gallery" actions, and a bottom
+ * sheet to position and zoom a square crop (drag, arrow keys, or the on-screen move and zoom buttons: nothing needs a drag). The
+ * picture is shrunk and re-encoded on the phone first; the server checks and re-encodes it again. Held in memory only.
  */
 export function PhotoPicker({
   policy,
@@ -32,6 +35,7 @@ export function PhotoPicker({
   consentRecorded,
   disabled,
   onChanged,
+  onSaved,
   onDefer,
 }: {
   policy: 'OPTIONAL' | 'REQUIRED';
@@ -41,9 +45,12 @@ export function PhotoPicker({
   consentRecorded: boolean;
   disabled: boolean;
   onChanged: () => Promise<void> | void;
+  /** Called once the server has confirmed the photograph was stored (drives the header's "Saved"). */
+  onSaved?: () => void;
   /** Shown beside the retry advice when storage is unavailable, so the resident can leave this for later without being stuck. */
   onDefer?: () => void;
 }) {
+  const titleId = useId();
   const [current, setCurrent] = useState<string | null>(null);
   // A replacement leaves `present` true, so count uploads to fetch the new photograph.
   const [uploads, setUploads] = useState(0);
@@ -92,13 +99,15 @@ export function PhotoPicker({
     const ctx = c.getContext('2d');
     if (!ctx) return;
     const o = clamp(offset);
-    ctx.clearRect(0, 0, FRAME, FRAME);
+    const k = c.width / FRAME;
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, c.width, c.height);
     ctx.drawImage(
       bitmap,
-      FRAME / 2 - (bitmap.width * scale) / 2 + o.x,
-      FRAME / 2 - (bitmap.height * scale) / 2 + o.y,
-      bitmap.width * scale,
-      bitmap.height * scale,
+      (FRAME / 2 - (bitmap.width * scale) / 2 + o.x) * k,
+      (FRAME / 2 - (bitmap.height * scale) / 2 + o.y) * k,
+      bitmap.width * scale * k,
+      bitmap.height * scale * k,
     );
   }, [bitmap, zoom, offset]);
 
@@ -116,6 +125,13 @@ export function PhotoPicker({
     } catch {
       setError(ERRORS.PHOTO_CORRUPT!);
     }
+  }
+
+  function closeSheet() {
+    if (busy) return;
+    setBitmap(null);
+    setError(null);
+    setStorageDown(false);
   }
 
   async function upload() {
@@ -144,6 +160,7 @@ export function PhotoPicker({
       setStorageDown(false);
       setBitmap(null);
       setUploads((n) => n + 1);
+      onSaved?.();
       await onChanged();
     } catch (failure) {
       const e = asApiError(failure);
@@ -176,145 +193,274 @@ export function PhotoPicker({
     }
   }
 
+  const move = (dx: number, dy: number) => setOffset((o) => clamp({ x: o.x + dx, y: o.y + dy }));
+  const dpr = typeof window === 'undefined' ? 1 : Math.min(2, window.devicePixelRatio || 1);
+  const pick = (e: React.ChangeEvent<HTMLInputElement>) => {
+    void choose(e.target.files?.[0]);
+    e.target.value = '';
+  };
+
   return (
     <fieldset className="rp-ob-photo" disabled={disabled || blocked}>
       <legend>
-        Your photo
-        {policy === 'REQUIRED' ? null : <span className="rp-ob-field__opt"> · optional</span>}
+        <span className="rp-ob-photo__title">
+          <span className="rp-ob-icon">
+            <Icon name="camera" />
+          </span>
+          Your photo
+        </span>
+        {present ? (
+          <span className="rp-tag rp-tag--ok">
+            <Icon name="check" />
+            Added
+          </span>
+        ) : blocked ? (
+          <span className="rp-tag">Waiting for consent</span>
+        ) : policy === 'REQUIRED' ? (
+          <span className="rp-tag rp-tag--req">Required</span>
+        ) : (
+          <span className="rp-tag">Optional</span>
+        )}
       </legend>
-      <p className="rp-onboarding__note">
-        Only your hostel’s team can see it. Other residents never can. It’s used to recognise you,
-        and nothing else.
-      </p>
+      <div className="rp-ob-photo__row">
+        <div className="rp-ob-photo__avatar" data-has={current ? true : undefined}>
+          {current ? <img src={current} alt="Your saved photo" /> : <Icon name="user" />}
+          {current ? (
+            <span className="rp-ob-photo__badge" aria-hidden="true">
+              <Icon name="check" />
+            </span>
+          ) : null}
+        </div>
+        <p className="rp-ob-photo__privacy">
+          <Icon name="lock" />
+          <span>Only your hostel’s team can see it. Other residents never can.</span>
+        </p>
+      </div>
       {blocked ? (
-        <p className="rp-onboarding__note" role="status">
-          Because you are under 18, your hostel needs to record your parent or guardian’s consent
+        <ConsentNote>
+          Because you’re under 18, your hostel needs to record your parent or guardian’s consent
           before a photo can be added. Please ask your hostel. You can carry on without a photo.
+        </ConsentNote>
+      ) : null}
+      <div className="rp-ob-photo__actions">
+        <label className="rp-btn rp-btn--secondary">
+          <input
+            type="file"
+            accept="image/*"
+            capture="user"
+            className="rp-ob-file"
+            onChange={pick}
+          />
+          <span>
+            <Icon name="camera" />
+            {present ? 'Retake' : 'Take photo'}
+            {present ? <span className="rp-visually-hidden"> photo with camera</span> : null}
+          </span>
+        </label>
+        <label className="rp-btn rp-btn--secondary">
+          <input
+            type="file"
+            accept="image/jpeg,image/png,image/webp"
+            className="rp-ob-file"
+            onChange={pick}
+          />
+          <span>
+            <Icon name="image" />
+            {present ? 'Replace' : 'Gallery'}
+            <span className="rp-visually-hidden">
+              {present ? ' photo from gallery' : ' — choose a photo from your gallery'}
+            </span>
+          </span>
+        </label>
+        {present && policy !== 'REQUIRED' ? (
+          <Button
+            variant="ghost"
+            size="small"
+            onClick={() => void remove()}
+            loading={busy === 'remove'}
+            loadingLabel="Removing…"
+          >
+            <Icon name="trash" />
+            Remove photo
+          </Button>
+        ) : null}
+      </div>
+      {error && !bitmap ? (
+        <p className="rp-ob-field__err" role="alert">
+          <Icon name="alert" />
+          <span>{error}</span>
         </p>
       ) : null}
       {bitmap ? (
-        <div className="rp-ob-photo__crop">
-          <canvas
-            ref={canvas}
-            width={FRAME}
-            height={FRAME}
-            role="img"
-            aria-label="Drag to position your photo"
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId);
-              drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
-            }}
-            onPointerMove={(e) => {
-              if (drag.current)
-                setOffset(
-                  clamp({
-                    x: drag.current.ox + e.clientX - drag.current.x,
-                    y: drag.current.oy + e.clientY - drag.current.y,
-                  }),
-                );
-            }}
-            onPointerUp={() => (drag.current = null)}
-          />
-          <label className="rp-ob-photo__zoom">
-            Zoom
-            <input
-              type="range"
-              min={1}
-              max={3}
-              step={0.05}
-              value={zoom}
-              onChange={(e) => setZoom(Number(e.target.value))}
-            />
-          </label>
-          <div className="rp-ob-photo__row">
-            <Button variant="ghost" size="small" onClick={() => setBitmap(null)} disabled={!!busy}>
+        <Sheet titleId={titleId} onClose={closeSheet}>
+          <div className="rp-sheet__head">
+            <h2 id={titleId} tabIndex={-1}>
+              Adjust your photo
+            </h2>
+            <button
+              type="button"
+              className="rp-iconbtn rp-iconbtn--plain"
+              aria-label="Close"
+              onClick={closeSheet}
+              disabled={!!busy}
+            >
+              <Icon name="close" />
+            </button>
+          </div>
+          <div className="rp-ob-photo__crop">
+            <div
+              className="rp-ob-photo__frame"
+              tabIndex={0}
+              role="group"
+              aria-label="Photo position. Use the arrow keys to move the picture, plus and minus to zoom."
+              onKeyDown={(e) => {
+                const step = {
+                  ArrowLeft: [-12, 0],
+                  ArrowRight: [12, 0],
+                  ArrowUp: [0, -12],
+                  ArrowDown: [0, 12],
+                }[e.key];
+                if (step) {
+                  e.preventDefault();
+                  move(step[0]!, step[1]!);
+                } else if (e.key === '+' || e.key === '=') setZoom((z) => Math.min(3, z + 0.1));
+                else if (e.key === '-') setZoom((z) => Math.max(1, z - 0.1));
+              }}
+            >
+              <canvas
+                ref={canvas}
+                width={FRAME * dpr}
+                height={FRAME * dpr}
+                role="img"
+                aria-label="Your picture, drag to position"
+                onPointerDown={(e) => {
+                  e.currentTarget.setPointerCapture(e.pointerId);
+                  drag.current = { x: e.clientX, y: e.clientY, ox: offset.x, oy: offset.y };
+                }}
+                onPointerMove={(e) => {
+                  if (drag.current)
+                    setOffset(
+                      clamp({
+                        x: drag.current.ox + e.clientX - drag.current.x,
+                        y: drag.current.oy + e.clientY - drag.current.y,
+                      }),
+                    );
+                }}
+                onPointerUp={() => (drag.current = null)}
+                onPointerCancel={() => (drag.current = null)}
+              />
+              <span className="rp-ob-photo__mask" aria-hidden="true" />
+              <span className="rp-ob-photo__ring" aria-hidden="true" />
+            </div>
+            <div className="rp-ob-photo__zoom">
+              <button
+                type="button"
+                className="rp-iconbtn"
+                aria-label="Zoom out"
+                onClick={() => setZoom((z) => Math.max(1, +(z - 0.2).toFixed(2)))}
+              >
+                <Icon name="minus" />
+              </button>
+              <input
+                type="range"
+                aria-label="Zoom"
+                min={1}
+                max={3}
+                step={0.05}
+                value={zoom}
+                onChange={(e) => setZoom(Number(e.target.value))}
+              />
+              <button
+                type="button"
+                className="rp-iconbtn"
+                aria-label="Zoom in"
+                onClick={() => setZoom((z) => Math.min(3, +(z + 0.2).toFixed(2)))}
+              >
+                <Icon name="plus" />
+              </button>
+            </div>
+            <div className="rp-ob-photo__nudge" role="group" aria-label="Move picture">
+              <button
+                type="button"
+                className="rp-iconbtn"
+                aria-label="Move left"
+                onClick={() => move(-NUDGE, 0)}
+              >
+                <Icon name="left" />
+              </button>
+              <button
+                type="button"
+                className="rp-iconbtn"
+                aria-label="Move up"
+                onClick={() => move(0, -NUDGE)}
+              >
+                <Icon name="up" />
+              </button>
+              <button
+                type="button"
+                className="rp-iconbtn"
+                aria-label="Move down"
+                onClick={() => move(0, NUDGE)}
+              >
+                <Icon name="down" />
+              </button>
+              <button
+                type="button"
+                className="rp-iconbtn"
+                aria-label="Move right"
+                onClick={() => move(NUDGE, 0)}
+              >
+                <Icon name="chevron" />
+              </button>
+            </div>
+          </div>
+          {error ? (
+            <p className="rp-ob-field__err" role="alert">
+              <Icon name="alert" />
+              <span>
+                {error}
+                {storageDown ? (
+                  <>
+                    {' '}
+                    <button
+                      type="button"
+                      className="rp-ob-link"
+                      onClick={() => {
+                        closeSheet();
+                        onDefer?.();
+                      }}
+                      disabled={!!busy}
+                    >
+                      Not now
+                    </button>
+                  </>
+                ) : null}
+              </span>
+            </p>
+          ) : null}
+          <div className="rp-sheet__actions">
+            <Button variant="secondary" onClick={closeSheet} disabled={!!busy}>
               Cancel
             </Button>
             <Button
-              size="small"
               onClick={() => void upload()}
               loading={busy === 'upload'}
-              loadingLabel="Uploading…"
+              loadingLabel="Saving…"
             >
-              Use this photo
+              {error ? 'Try again' : 'Use this photo'}
             </Button>
           </div>
-        </div>
-      ) : (
-        <div className="rp-ob-photo__row">
-          <div className="rp-ob-photo__avatar" aria-hidden={current ? undefined : true}>
-            {current ? <img src={current} alt="Your saved photo" /> : <Icon name="user" />}
-          </div>
-          <div className="rp-ob-photo__actions">
-            <label className="rp-btn rp-btn--secondary rp-btn--small">
-              <input
-                type="file"
-                accept="image/*"
-                capture="user"
-                className="rp-ob-file"
-                onChange={(e) => {
-                  void choose(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-              <span>Take a photo</span>
-            </label>
-            <label className="rp-btn rp-btn--secondary rp-btn--small">
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="rp-ob-file"
-                onChange={(e) => {
-                  void choose(e.target.files?.[0]);
-                  e.target.value = '';
-                }}
-              />
-              <span>{present ? 'Choose a different one' : 'Choose from gallery'}</span>
-            </label>
-            {present && policy !== 'REQUIRED' ? (
-              <Button
-                variant="ghost"
-                size="small"
-                onClick={() => void remove()}
-                loading={busy === 'remove'}
-                loadingLabel="Removing…"
-              >
-                Remove
-              </Button>
-            ) : null}
-          </div>
-        </div>
-      )}
-      {error ? (
-        <p className="rp-ob-field__err" role="alert">
-          {error}
-          {!bitmap ? null : (
-            <>
-              {' '}
-              <button type="button" className="rp-ob-link" onClick={() => void upload()}>
-                Try again
-              </button>
-            </>
-          )}
-          {storageDown && onDefer ? (
-            <>
-              {' '}
-              <button
-                type="button"
-                className="rp-ob-link"
-                onClick={() => {
-                  setBitmap(null);
-                  setError(null);
-                  setStorageDown(false);
-                  onDefer();
-                }}
-              >
-                Not now
-              </button>
-            </>
-          ) : null}
-        </p>
+        </Sheet>
       ) : null}
     </fieldset>
+  );
+}
+
+function ConsentNote({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="rp-ob-photo__consent" role="status">
+      <Icon name="info" />
+      <span>{children}</span>
+    </p>
   );
 }

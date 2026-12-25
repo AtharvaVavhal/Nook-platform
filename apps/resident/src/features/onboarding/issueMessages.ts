@@ -109,3 +109,35 @@ export function summaryOf(issues: ReadonlyArray<{ field: string; code: string }>
 
 export const summaryTitle = (n: number) =>
   n === 1 ? '1 thing needs your attention' : `${n} things need your attention`;
+
+/** Short name for a field, used on the compact summary chips ("City"). The full sentence stays on the field and in the chip's hidden text. */
+const LABELS: Record<string, string> = {
+  addressLine1: 'Address',
+  addressLine2: 'Address line 2',
+  city: 'City',
+  district: 'District',
+  state: 'State',
+  country: 'Country',
+  pinCode: 'PIN code',
+  occupation: 'Occupation',
+  institution: 'College',
+  course: 'Course',
+  academicYear: 'Year of study',
+  employer: 'Company',
+  designation: 'Designation',
+  guardian: 'Parent or guardian',
+  emergency: 'Emergency contact',
+  extra: 'Additional contact',
+  sameAsGuardian: 'Same as guardian',
+};
+const PART: Record<string, string> = { name: 'name', relation: 'relationship', phone: 'mobile' };
+const GROUP: Record<string, string> = {
+  guardian: 'Guardian',
+  emergency: 'Emergency',
+  extra: 'Extra contact',
+};
+export function fieldLabel(field: string): string {
+  const [group, part] = split(field);
+  if (group in GROUP && part) return `${GROUP[group]} ${PART[part] ?? part}`;
+  return LABELS[field] ?? 'This field';
+}
