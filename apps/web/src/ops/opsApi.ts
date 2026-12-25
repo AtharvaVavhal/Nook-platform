@@ -148,7 +148,8 @@ export interface StaySummaryActiveCheckIn {
   bedLabel: string;
   roomLabel: string;
   isOverstay: boolean;
-  bookingEndDate: string;
+  /** null for an open-ended booking. */
+  bookingEndDate: string | null;
 }
 
 export interface StaySummaryCurrentStay {
@@ -687,7 +688,7 @@ export interface CheckIn {
   bed?: { label: string; room?: { label: string } | null };
   /** Reconciled current/final physical bed; bedId remains the immutable check-in identity. */
   physicalBed?: { label: string; room?: { label: string } | null };
-  booking?: { id: string; startDate: string; endDate: string; status: string };
+  booking?: { id: string; startDate: string; endDate: string | null; status: string };
   admission?: { id: string; status: string; admissionDate: string };
   /** Present once the resident has checked out; the history of the stay is never overwritten. */
   checkOut?: CheckOut | null;

@@ -71,6 +71,8 @@ jobs:
           if (!findChrome()) throw new Error('Chrome is required; browser checks must not silently skip');"
       - name: Resident browser regressions (synthetic local API)
         run: npm run test:browser --workspace @nook/resident
+      - name: Web browser regressions (synthetic local API)
+        run: npm run test:browser --workspace @nook/web
       - name: Static CI contract
         run: node scripts/ci/check.js
       - name: Offline G6A migration-path tests

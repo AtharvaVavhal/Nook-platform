@@ -14,7 +14,7 @@ import {
 } from './opsApi';
 import { opsLinks } from './opsRoute';
 import { ResidentDepositsCard } from './Deposit';
-import { dateOnly, label as formatLabel } from './opsFormat';
+import { dateOnly, label as formatLabel, bookingPeriodText } from './opsFormat';
 import { Icon } from '../components/BrandIllustration';
 import { CorrectionHistory } from './Corrections';
 import { TransferWorkflow, TransferHistory } from './Transfers';
@@ -103,7 +103,7 @@ function getEventDescription(event: HistoryEventResponse): string {
   const meta = metadata as EventMetadata;
   switch (action) {
     case 'booking.created':
-      return `Bed ${(meta.bedId as string)?.slice(0, 8)} · ${meta.startDate} to ${meta.endDate}`;
+      return `Bed ${(meta.bedId as string)?.slice(0, 8)} · ${bookingPeriodText(meta.startDate, meta.endDate)}`;
     case 'booking.updated':
       return `Changed: ${(meta.changedFields as string[])?.join(', ') || '—'}`;
     case 'booking.cancelled':
