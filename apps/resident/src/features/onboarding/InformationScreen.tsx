@@ -1,9 +1,11 @@
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 import { api } from '../../api/index.js';
 import { asApiError } from '../../api/errors.js';
 import type { Onboarding, ProfileDetails } from '../../api/types.js';
 import { Banner } from '../../ui/Feedback.js';
-import { Field, describe, issuesFrom, type Issues } from './fields.js';
+import { ErrorSummary, Field, describe, issuesFrom, summaryFrom, type Issues } from './fields.js';
+import type { SummaryItem } from './issueMessages.js';
+import { describeSaveFailure } from './onboardingFlow.js';
 import { PhotoPicker } from './PhotoPicker.js';
 import { CorrectionAsk } from './CorrectionAsk.js';
 
@@ -43,6 +45,11 @@ export function InformationScreen({
     designation: blank(d?.designation),
   });
   const [issues, setIssues] = useState<Issues>({});
+  const [summary, setSummary] = useState<SummaryItem[]>([]);
+  const [token, setToken] = useState(0);
+  const submitting = useRef(false);
+  /** The exact payload the server last rejected: sending it again can only fail the same way. */
+  const rejected = useRef<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const locked = info.detailsVerified;
   const set = (k: keyof ProfileDetails, value: string) => setV((x) => ({ ...x, [k]: value }));
@@ -72,35 +79,59 @@ export function InformationScreen({
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (locked) return onSaved();
+    // A double tap or Enter-then-click must not send twice.
+    if (submitting.current) return;
+    // Fields that do not apply to the chosen occupation are not sent.
+    const student = v.occupation === 'STUDENT';
+    const working = v.occupation === 'WORKING';
+    const payload = {
+      ...v,
+      institution: student ? v.institution : '',
+      course: student ? v.course : '',
+      academicYear: student ? v.academicYear : '',
+      employer: working ? v.employer : '',
+      designation: working ? v.designation : '',
+    };
+    const key = JSON.stringify(payload);
+    if (rejected.current === key && summary.length > 0) {
+      // Nothing changed since the server said no: show the same list again instead of asking again.
+      setToken((n) => n + 1);
+      return;
+    }
+    submitting.current = true;
     onBusy(true);
     setFailure(null);
     setIssues({});
+    setSummary([]);
     try {
-      // Fields that do not apply to the chosen occupation are not sent.
-      const student = v.occupation === 'STUDENT';
-      const working = v.occupation === 'WORKING';
-      await api.saveDetails(data.state.version, {
-        ...v,
-        institution: student ? v.institution : '',
-        course: student ? v.course : '',
-        academicYear: student ? v.academicYear : '',
-        employer: working ? v.employer : '',
-        designation: working ? v.designation : '',
-      });
+      await api.saveDetails(data.state.version, payload);
+      rejected.current = null;
       await onSaved();
     } catch (error) {
       const err = asApiError(error);
-      if (err.kind === 'badRequest' && err.issues.length) setIssues(issuesFrom(err));
-      else if (err.code === 'SECTION_VERIFIED')
+      if (err.kind === 'badRequest' && err.issues.length) {
+        rejected.current = key;
+        setIssues(issuesFrom(err));
+        setSummary(summaryFrom(err));
+        setToken((n) => n + 1);
+      } else if (err.code === 'SECTION_VERIFIED') {
         setFailure('Your hostel has already verified these details.');
-      else setFailure('We couldn’t save this. Your earlier progress is safe. Please try again.');
+        await onRefresh().catch(() => undefined);
+      } else {
+        const outcome = describeSaveFailure(err);
+        // A stale version: reload the saved place, keep what was typed here, and let the resident press Continue again.
+        if (outcome.kind === 'stale') await onRefresh().catch(() => undefined);
+        setFailure(outcome.message);
+      }
     } finally {
+      submitting.current = false;
       onBusy(false);
     }
   }
 
   return (
     <form id={INFO_FORM} className="rp-ob-form" onSubmit={(e) => void submit(e)} noValidate>
+      <ErrorSummary items={summary} token={token} />
       {locked ? (
         <Banner tone="info" role="status">
           Your hostel has verified these details. To change something, ask for a correction.
@@ -126,7 +157,13 @@ export function InformationScreen({
       </fieldset>
       <fieldset className="rp-ob-group" disabled={locked}>
         <legend>What do you do?</legend>
-        <div className="rp-ob-choices" role="radiogroup" aria-label="Occupation">
+        <div
+          className="rp-ob-choices"
+          role="radiogroup"
+          aria-label="Occupation"
+          aria-invalid={issues.occupation ? true : undefined}
+          aria-describedby={issues.occupation ? 'i-occupation-err' : undefined}
+        >
           {(
             [
               ['STUDENT', 'Student'],
@@ -148,7 +185,7 @@ export function InformationScreen({
           ))}
         </div>
         {issues.occupation ? (
-          <small className="rp-ob-field__err" role="alert">
+          <small id="i-occupation-err" className="rp-ob-field__err">
             {issues.occupation}
           </small>
         ) : null}

@@ -770,3 +770,78 @@ label.rp-btn:focus-within {
     padding: 16px 12px;
   }
 }
+
+/* ---- What needs fixing: one list at the top of the form, focused after a failed save ---- */
+.rp-ob-summary {
+  border: 1px solid var(--color-danger-solid);
+  border-left-width: 4px;
+  border-radius: 10px;
+  background: var(--color-surface-raised, #fff);
+  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  scroll-margin-top: 16px;
+}
+.rp-ob-summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.rp-ob-summary > strong {
+  color: var(--color-danger-text);
+  font-size: var(--text-sm);
+}
+.rp-ob-summary ul {
+  margin: 0;
+  padding-left: 18px;
+  display: grid;
+  gap: 2px;
+}
+.rp-ob-summary button {
+  min-height: 44px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  color: var(--color-text-primary);
+  text-decoration: underline;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.rp-ob-summary button:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.rp-ob-field[data-invalid] input {
+  border-color: var(--color-danger-solid);
+}
+.rp-ob-field__err {
+  overflow-wrap: anywhere;
+}
+.rp-banner .rp-ob-link {
+  display: inline;
+  padding: 0;
+  min-height: 44px;
+}
+
+/* Narrow phones (320–430px): the footer's two buttons stack, full width, so neither is squeezed or pushed off-screen. */
+@media (max-width: 430px) {
+  .rp-onboarding__actions {
+    flex-direction: column-reverse;
+    align-items: stretch;
+  }
+  .rp-onboarding__actions > .rp-btn,
+  .rp-onboarding__actions > .rp-btn--primary {
+    width: 100%;
+    margin-left: 0;
+    min-height: 48px;
+    justify-content: center;
+  }
+}
+
+/* Photo buttons are tapped with a thumb: same 44px floor as every other control. */
+.rp-ob-photo .rp-btn {
+  min-height: 44px;
+}

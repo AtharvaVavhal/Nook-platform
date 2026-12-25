@@ -17,6 +17,14 @@ import {
 } from '../registration/content.js';
 import { CONTACTS_FORM, ContactsScreen } from './ContactsScreen.js';
 import { INFO_FORM, InformationScreen } from './InformationScreen.js';
+import {
+  BLOCKERS,
+  knownBlockers,
+  describeSaveFailure,
+  photoBlocksFinishing,
+  STEP_INFORMATION,
+  STEP_RULES,
+} from './onboardingFlow.js';
 import type { useInstall } from './useInstall.js';
 import './onboarding.css';
 
@@ -55,6 +63,8 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
   const [busy, setBusy] = useState(false);
   const inFlight = useRef(false);
   const [message, setMessage] = useState<string | null>(null);
+  /** Where to go back to once what was missing has been supplied (the rules screen, after a photo or a saved form). */
+  const [returnTo, setReturnTo] = useState<number | null>(null);
   const [review, setReview] = useState<'CONFIRMED' | 'REPORTED' | ''>('');
   const [issue, setIssue] = useState('');
   const [accepted, setAccepted] = useState(false);
@@ -108,17 +118,13 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
       setData({ ...data, state });
       setStep(state.step);
     } catch (failure) {
-      const error = asApiError(failure);
-      if (
-        error.status === 409 &&
-        error.code === 'ONBOARDING_INCOMPLETE' &&
-        error.issues.some((i) => i.field === 'photo')
-      ) {
-        setStep(2);
-        setMessage(
-          'Your hostel needs a photo before you finish. Please add it here. If it won’t save, you can carry on without it.',
-        );
-      } else if (error.status === 409) {
+      const outcome = describeSaveFailure(asApiError(failure));
+      if (outcome.kind === 'incomplete') {
+        // Finishing was refused for something specific: take the resident to the screen that fixes it, and back afterwards.
+        setReturnTo(step === STEP_RULES ? STEP_RULES : null);
+        setStep(outcome.step);
+        setMessage(outcome.message);
+      } else if (outcome.kind === 'stale') {
         try {
           const saved = await api.onboarding();
           if (saved.state.completedAt) {
@@ -127,14 +133,11 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
           }
           setData(saved);
           setStep(saved.state.step);
-          setMessage(
-            'Your saved progress changed. We’ve loaded your latest place; please review before continuing.',
-          );
+          setMessage(outcome.message);
         } catch {
           setMessage('We couldn’t reload your progress. Please try again when you’re connected.');
         }
-      } else
-        setMessage('We couldn’t save this step. Your earlier progress is safe. Please try again.');
+      } else setMessage(outcome.message);
     } finally {
       inFlight.current = false;
       setBusy(false);
@@ -207,16 +210,37 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
     await save({ action: 'advance', version: data.state.version, step: step + 1 });
   }
 
-  /** Reloads the saved information (and progress) after a form or photo change, staying on the same screen. */
+  /**
+   * After a fix made on the way back from a refused finish: if nothing is missing now, return to where the resident was;
+   * if something else still is, say what and where, instead of leaving them to find it.
+   */
+  function resumeAfterFix(saved: Onboarding): boolean {
+    if (returnTo === null) return false;
+    const [still] = knownBlockers(saved.information);
+    if (still === undefined) {
+      setStep(returnTo);
+      setReturnTo(null);
+      setMessage(null);
+      return true;
+    }
+    setStep(BLOCKERS[still].step);
+    setMessage(BLOCKERS[still].message);
+    return true;
+  }
+
+  /** Reloads the saved information (and progress) after a form or photo change, staying on the same screen unless a photo was the last thing missing. */
   async function reloadInformation() {
     const saved = await api.onboarding();
     setData(saved);
+    if (returnTo !== null && step === STEP_INFORMATION && !photoBlocksFinishing(saved.information))
+      resumeAfterFix(saved);
   }
 
   /** After the information or contacts are saved, move on; re-saving an earlier screen just steps forward. */
   async function afterFormSave() {
     const saved = await api.onboarding();
     setData(saved);
+    if (resumeAfterFix(saved)) return;
     setMessage(null);
     setStep((current) => Math.min(current + 1, LAST));
   }
@@ -549,6 +573,22 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
                         <Banner tone="warning" role="alert">
                           The published notice has changed. Reload the portal to read the current
                           version before acknowledging it.
+                        </Banner>
+                      ) : null}
+                      {photoBlocksFinishing(data.information) ? (
+                        <Banner tone="warning" role="status">
+                          <span>Your hostel needs a photo of you before you can finish. </span>
+                          <button
+                            type="button"
+                            className="rp-ob-link"
+                            onClick={() => {
+                              setReturnTo(STEP_RULES);
+                              setStep(STEP_INFORMATION);
+                              setMessage(BLOCKERS.photo.message);
+                            }}
+                          >
+                            Add my photo
+                          </button>
                         </Banner>
                       ) : null}
                       <p className="rp-onboarding__note">
