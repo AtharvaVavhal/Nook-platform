@@ -134,3 +134,42 @@ export function describeSaveFailure(error: ApiError): SaveFailure {
 export function remainingBlockers(info: OnboardingInformation): Blocker[] {
   return knownBlockers(info);
 }
+
+/**
+ * The closing title: "Welcome home, Asha." with the first name, or plain "Welcome home." when the resident has none on file.
+ * Never invents a name: whitespace-only counts as missing.
+ */
+export function welcomeTitle(firstName: string | null | undefined): string {
+  const name = (firstName ?? '').trim();
+  return name ? `Welcome home, ${name}.` : 'Welcome home.';
+}
+
+/**
+ * Is the optional "parent or guardian" block shown open? A resident under 18 must give guardian details, so for them it is
+ * ALWAYS open. For an adult it starts folded away only when there is nothing in it to lose: anything already saved, anything
+ * typed, anything the server flagged, and a section the hostel has verified all keep it open. Mandatory or entered
+ * information is never hidden behind a control.
+ */
+export function guardianSectionOpen(state: {
+  minor: boolean;
+  locked: boolean;
+  hasSaved: boolean;
+  hasTyped: boolean;
+  hasIssue: boolean;
+  userOpened: boolean;
+}): boolean {
+  if (state.minor || state.locked || state.hasSaved || state.hasTyped || state.hasIssue)
+    return true;
+  return state.userOpened;
+}
+
+/** What the header's save chip says. It shows only what the server has confirmed: nothing at all until the first save. */
+export type SaveState = 'idle' | 'saving' | 'saved' | 'review' | 'failed';
+export const SAVE_LABEL: Record<Exclude<SaveState, 'idle'>, string> = {
+  saving: 'Saving…',
+  saved: 'Saved',
+  /** The server answered but something the resident entered needs fixing: nothing is wrong with saving itself. */
+  review: 'Review required',
+  /** Reserved for a real failure to save: offline, a stale version, a server error. */
+  failed: 'Couldn’t save',
+};

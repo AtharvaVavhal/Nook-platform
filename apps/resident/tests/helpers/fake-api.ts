@@ -349,7 +349,9 @@ export async function startFakeApi(distDir: string) {
         entry.status = 200;
         log.push(entry);
         res.writeHead(200, { 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' });
-        return void res.end(TINY_JPEG);
+        // Test fixture only: screenshots can serve a synthetic portrait instead of the 1-pixel image. The app's photo handling is not involved.
+        const fixture = process.env.NOOK_RESIDENT_FIXTURE_PHOTO;
+        return void res.end(fixture && existsSync(fixture) ? readFileSync(fixture) : TINY_JPEG);
       }
       if (p.startsWith('/me/onboarding/') && req.method !== 'GET') {
         if (!entry.csrfMatchesCookie) return send(403, { code: 'INVALID_CSRF_TOKEN' });
