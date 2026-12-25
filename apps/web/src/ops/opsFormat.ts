@@ -89,9 +89,14 @@ export const istDateString = (v: string | Date) =>
 /**
  * A checked-in resident is past their booking when today (India) is on or after the booking end date.
  * The end date is exclusive, so that day is already outside the booked period.
+ * An open-ended booking has no end date, so its stay is never past it.
  */
-export const isPastBookingEnd = (bookingEnd: string, now: Date = new Date()) =>
-  istDateString(bookingEnd) <= istDateString(now);
+export const isPastBookingEnd = (bookingEnd: string | null | undefined, now: Date = new Date()) =>
+  Boolean(bookingEnd) && istDateString(bookingEnd!) <= istDateString(now);
+
+/** The booked period as recorded in history. No end date means the booking is open-ended. */
+export const bookingPeriodText = (start: unknown, end: unknown) =>
+  `${String(start)} to ${end ? String(end) : 'Open-ended'}`;
 
 /**
  * The admission date to offer for a booking: today when today falls inside the booked period (the end is

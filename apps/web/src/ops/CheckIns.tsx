@@ -330,7 +330,7 @@ export function CheckInDetail({ id }: { id: string }) {
         <dt>Booking</dt>
         <dd>
           {c.booking
-            ? `${label(c.booking.status)} · ${dateOnly(c.booking.startDate)} to ${dateOnly(c.booking.endDate)}`
+            ? `${label(c.booking.status)} · ${dateOnly(c.booking.startDate)} to ${c.booking.endDate ? dateOnly(c.booking.endDate) : 'Open-ended'}`
             : '—'}
         </dd>
         <dt>Checked in</dt>
@@ -349,7 +349,7 @@ export function CheckInDetail({ id }: { id: string }) {
         <dd>{c.notes ?? '—'}</dd>
       </dl>
 
-      {c.status === 'ACTIVE' && c.booking && isPastBookingEnd(c.booking.endDate) ? (
+      {c.status === 'ACTIVE' && c.booking?.endDate && isPastBookingEnd(c.booking.endDate) ? (
         <ExtendBookingForm
           bookingId={c.booking.id}
           currentEnd={c.booking.endDate}
