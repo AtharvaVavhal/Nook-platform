@@ -73,6 +73,7 @@ html:has(.rp-onboarding) {
 .rp-ob-save[data-state='saved'] {
   color: #9be3c3;
 }
+.rp-ob-save[data-state='review'],
 .rp-ob-save[data-state='failed'] {
   color: #ffd29a;
 }

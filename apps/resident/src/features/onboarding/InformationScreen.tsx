@@ -127,7 +127,7 @@ export function InformationScreen({
       await onSaved();
     } catch (error) {
       const err = asApiError(error);
-      onSaveState('failed');
+      onSaveState(err.kind === 'badRequest' && err.issues.length ? 'review' : 'failed');
       if (err.kind === 'badRequest' && err.issues.length) {
         rejected.current = key;
         setIssues(issuesFrom(err));

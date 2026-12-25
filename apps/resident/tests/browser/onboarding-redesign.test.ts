@@ -346,3 +346,111 @@ test('no resident data reaches browser storage while onboarding', { skip }, asyn
     await ctx.close();
   }
 });
+
+async function typeInto(page: Page, selector: string, value: string) {
+  await page.$eval(selector, (e) => e.scrollIntoView({ block: 'center' }));
+  await page.click(selector, { count: 3 });
+  await page.type(selector, value);
+}
+async function fillDetails(page: Page) {
+  await typeInto(page, '#i-addressLine1', '12 MG Road');
+  await typeInto(page, '#i-city', 'Pune');
+  await typeInto(page, '#i-district', 'Pune');
+  await typeInto(page, '#i-state', 'Maharashtra');
+  await typeInto(page, '#i-pinCode', '411004');
+  await page.click('input[name=occupation][value=OTHER]');
+}
+const chip = (page: Page) =>
+  page.$eval('.rp-ob-save', (e) => (e as HTMLElement).innerText.trim()).catch(() => '');
+const waitChip = (page: Page, pattern: RegExp) =>
+  page.waitForFunction(
+    (source) =>
+      new RegExp(source).test(
+        (document.querySelector('.rp-ob-save') as HTMLElement | null)?.innerText ?? '',
+      ),
+    {},
+    pattern.source,
+  );
+
+test(
+  'save status: Review required for validation, Couldn’t save for a real failure, Saved only after the server confirms',
+  { skip },
+  async () => {
+    openStep(2);
+    const { page, ctx } = await open(390);
+    try {
+      await page.goto(server.url);
+      await ready(page);
+      assert.equal(await chip(page), '', 'nothing is claimed before the first save');
+      assert.equal(
+        await page.$eval('.rp-ob-save', (e) => e.getAttribute('role')),
+        'status',
+        'announced politely to screen readers',
+      );
+      await page.locator('.rp-onboarding__actions .rp-btn--primary').click();
+      await waitChip(page, /Review required/);
+      assert.doesNotMatch(await chip(page), /Not saved|Couldn/);
+      await fillDetails(page);
+      server.behavior.onboardingFailsOnce = true;
+      await page.locator('.rp-onboarding__actions .rp-btn--primary').click();
+      await waitChip(page, /Couldn’t save/);
+      assert.doesNotMatch(await chip(page), /Review required/);
+      await page.locator('.rp-onboarding__actions .rp-btn--primary').click();
+      await waitChip(page, /Saved/);
+      assert.equal(await chip(page), 'Saved');
+    } finally {
+      server.behavior.onboardingFailsOnce = false;
+      await ctx.close();
+    }
+  },
+);
+
+for (const width of [320, 360, 390, 430])
+  test(
+    `resend countdown at ${width}px: ring and text share one row, timing comes from the server`,
+    { skip },
+    async () => {
+      const previous = server.behavior.resendAfterSeconds;
+      server.behavior.resendAfterSeconds = 60;
+      const ctx = await browser.createBrowserContext();
+      const page = await ctx.newPage();
+      try {
+        await page.evaluateOnNewDocument('window.__name = (f) => f');
+        await page.setViewport({ width, height: 844 });
+        await page.goto(server.url);
+        await page.waitForSelector('#phone');
+        await page.type('#phone', '9876543210');
+        await page.click('button[type=submit]');
+        await page.waitForSelector('#otp');
+        await page.waitForSelector('.rp-auth__actions .rp-ring');
+        const m = await page.evaluate(() => {
+          const button = document.querySelector('.rp-auth__actions .rp-ring')!.closest('button')!;
+          const ring = button.querySelector('.rp-ring')!.getBoundingClientRect();
+          const walker = document.createTreeWalker(button, NodeFilter.SHOW_TEXT);
+          let node = walker.nextNode();
+          while (node && !node.textContent?.trim()) node = walker.nextNode();
+          const range = document.createRange();
+          range.selectNodeContents(node!);
+          const text = range.getBoundingClientRect();
+          const b = button.getBoundingClientRect();
+          return {
+            label: button.innerText.trim(),
+            dy: Math.abs(ring.top + ring.height / 2 - (text.top + text.height / 2)),
+            ringBeforeText: ring.right <= text.left + 1,
+            height: b.height,
+            inside: b.left >= 0 && b.right <= innerWidth,
+            overflow: document.documentElement.scrollWidth - innerWidth,
+          };
+        });
+        assert.ok(m.dy <= 3, `ring and text centred on one line (off by ${m.dy}px)`);
+        assert.ok(m.ringBeforeText, 'ring sits to the left of the text, not above it');
+        assert.ok(m.height >= 44 && m.height < 70, `one-line button (${m.height}px)`);
+        assert.ok(m.inside && m.overflow <= 0, 'fits the screen');
+        assert.match(m.label, /Resend code in (1:00|0:5\d)/, `server said 60s: "${m.label}"`);
+        await capture(page, `redesign-otp-resend-${width}`);
+      } finally {
+        server.behavior.resendAfterSeconds = previous;
+        await ctx.close();
+      }
+    },
+  );

@@ -164,9 +164,12 @@ export function guardianSectionOpen(state: {
 }
 
 /** What the header's save chip says. It shows only what the server has confirmed: nothing at all until the first save. */
-export type SaveState = 'idle' | 'saving' | 'saved' | 'failed';
+export type SaveState = 'idle' | 'saving' | 'saved' | 'review' | 'failed';
 export const SAVE_LABEL: Record<Exclude<SaveState, 'idle'>, string> = {
   saving: 'Saving…',
   saved: 'Saved',
-  failed: 'Not saved',
+  /** The server answered but something the resident entered needs fixing: nothing is wrong with saving itself. */
+  review: 'Review required',
+  /** Reserved for a real failure to save: offline, a stale version, a server error. */
+  failed: 'Couldn’t save',
 };

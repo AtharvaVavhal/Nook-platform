@@ -195,14 +195,21 @@
     transform: translateX(3px);
   }
 }
+.rp-auth__actions .rp-btn > span {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.rp-auth__actions .rp-btn {
+  min-height: 44px;
+}
 .rp-ring {
   width: 20px;
   height: 20px;
   flex: none;
   fill: none;
   stroke-width: 3;
-  margin-right: 6px;
-  vertical-align: -4px;
 }
 .rp-ring circle:first-child {
   stroke: var(--color-border-subtle);

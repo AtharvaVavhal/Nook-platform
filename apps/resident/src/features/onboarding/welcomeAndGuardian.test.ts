@@ -34,6 +34,9 @@ test('guardian block: an adult with nothing in it sees it folded until they ask 
 });
 
 test('save chip wording covers every confirmed state and nothing else', () => {
-  assert.deepEqual(Object.keys(SAVE_LABEL).sort(), ['failed', 'saved', 'saving']);
+  assert.deepEqual(Object.keys(SAVE_LABEL).sort(), ['failed', 'review', 'saved', 'saving']);
   assert.equal(SAVE_LABEL.saved, 'Saved');
+  assert.equal(SAVE_LABEL.review, 'Review required', 'validation problems are not a failed save');
+  assert.equal(SAVE_LABEL.failed, 'Couldn’t save');
+  assert.equal(JSON.stringify(SAVE_LABEL).includes('Not saved'), false);
 });

@@ -121,8 +121,9 @@ export function OnboardingWizard({ install }: { install: ReturnType<typeof useIn
       setData({ ...data, state });
       setStep(state.step);
     } catch (failure) {
-      setSaveState('failed');
       const outcome = describeSaveFailure(asApiError(failure));
+      // Finishing refused because something is missing is for the resident to review; anything else is a real failure to save.
+      setSaveState(outcome.kind === 'incomplete' ? 'review' : 'failed');
       if (outcome.kind === 'incomplete') {
         // Finishing was refused for something specific: take the resident to the screen that fixes it, and back afterwards.
         setReturnTo(step === STEP_RULES ? STEP_RULES : null);
