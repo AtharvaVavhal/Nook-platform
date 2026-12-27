@@ -54,6 +54,12 @@
   gap: var(--space-3);
   flex-wrap: wrap;
 }
+/* Headings inside the dark hero must be light: the global h1-h3 colour is Midnight Indigo, which vanished on the hero. */
+.rp-hero h2,
+.rp-hero h3 {
+  color: #fff;
+  font-size: var(--text-xl);
+}
 .rp-hero--calm .rp-hero__amount {
   font-size: clamp(1.5rem, 6vw, 2rem);
 }

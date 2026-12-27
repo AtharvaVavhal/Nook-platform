@@ -55,7 +55,7 @@
   width: 100%;
 }
 .rp-btn--small {
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 var(--space-4);
   font-size: var(--text-sm);
 }
@@ -117,9 +117,20 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
+  min-height: 44px; /* a standalone link is a touch target: 44px tall like every other control */
   font-weight: 600;
   font-size: var(--text-sm);
   text-decoration: none;
+}
+/* A link inside a sentence (a banner) must not stretch the line, so its 44px target is an invisible hit area around it. */
+.rp-banner .rp-link {
+  position: relative;
+  min-height: 0;
+}
+.rp-banner .rp-link::after {
+  content: '';
+  position: absolute;
+  inset: -12px -6px;
 }
 .rp-link:hover {
   text-decoration: underline;
@@ -375,7 +386,8 @@ a.rp-row:hover {
   font-weight: 600;
   text-decoration: none;
   font-size: var(--text-sm);
-  margin-bottom: var(--space-3);
+  min-height: 44px; /* the back link is a touch target */
+  margin-bottom: var(--space-1);
 }
 .rp-back svg {
   width: 18px;
