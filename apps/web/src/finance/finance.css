@@ -668,7 +668,7 @@
 }
 
 /* A long property name wraps rather than pushing past the screen. */
-.money-link {
+.outline-button.money-link {
   max-width: 100%;
   white-space: normal;
   text-align: center;

@@ -919,3 +919,22 @@ browserTest('financial setup keeps two summary cards to a row on a phone', async
   assert.equal(tops[0], tops[1], String(tops));
   await page.close();
 });
+
+// Font widths differ between machines, so this uses a name long enough to overflow with any of them.
+browserTest('a long property name wraps inside the drill-down link on a narrow phone', async () => {
+  const { page } = await open(`#overview/${LAKE}`, {
+    name: '320',
+    width: 320,
+    height: 800,
+  } as (typeof VIEWPORTS)[number]);
+  const fit = await page.$eval('.money-link', (el) => {
+    el.textContent = 'View outstanding invoices for Sunrise Lakeview Residency for Working Women';
+    const box = el.getBoundingClientRect();
+    return {
+      overflow: el.scrollWidth - el.clientWidth,
+      past: box.right - document.documentElement.clientWidth,
+    };
+  });
+  assert.ok(fit.overflow <= 1 && fit.past <= 0, JSON.stringify(fit));
+  await page.close();
+});
