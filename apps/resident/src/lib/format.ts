@@ -127,15 +127,29 @@ export function methodLabel(method: string | null | undefined): string {
   return METHODS[method] ?? method.charAt(0) + method.slice(1).toLowerCase().replace(/_/g, ' ');
 }
 
-/** One row per scheduled rent change: "Rent from March 2027" and the amount. */
+const RENT_MONTH = /^(\d{4})-(0[1-9]|1[0-2])$/;
+
+/** "March 2027" for a readable YYYY-MM, otherwise null. A malformed month never becomes "Invalid Date". */
+export function monthLabel(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const m = RENT_MONTH.exec(value);
+  if (!m) return null;
+  return new Date(`${value}-01T00:00:00Z`).toLocaleDateString('en-IN', {
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+/** One row per scheduled rent change: "Rent from March 2027" and the amount; an unreadable month gets a neutral label. */
 export function upcomingRentRows(
   changes: ReadonlyArray<{ effectiveMonth: string; amount: string }> | undefined,
 ): Array<{ label: string; value: string }> {
-  return (changes ?? []).map((change) => ({
-    label: `Rent from ${new Date(`${change.effectiveMonth}-01T00:00:00Z`).toLocaleDateString(
-      'en-IN',
-      { month: 'long', year: 'numeric', timeZone: 'UTC' },
-    )}`,
-    value: formatInr(change.amount),
-  }));
+  return (changes ?? []).map((change) => {
+    const month = monthLabel(change.effectiveMonth);
+    return {
+      label: month ? `Rent from ${month}` : 'Scheduled rent change',
+      value: formatInr(change.amount),
+    };
+  });
 }

@@ -23,7 +23,7 @@ test('the open agreement is the one waiting for acceptance', () => {
   );
 });
 
-test('agreement routes parse, reject malformed ids and sit under My Stay', () => {
+test('agreement routes parse, reject malformed ids and sit under Stay', () => {
   const id = '11111111-1111-4111-8111-111111111111';
   assert.deepEqual(parseRoute('#/agreement'), { name: 'agreement' });
   assert.deepEqual(parseRoute(`#/agreement/${id}`), { name: 'agreement-detail', id });

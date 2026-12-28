@@ -24,7 +24,7 @@ export function AgreementListPage() {
         subtitle="Your hostel stay agreement and its earlier versions."
       />
       <a className="rp-link" href={hrefs.stay}>
-        Back to My Stay
+        Back to Stay
       </a>
       {state.status === 'loading' && (
         <Card>
