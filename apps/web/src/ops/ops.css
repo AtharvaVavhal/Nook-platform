@@ -571,8 +571,8 @@
   font-size: 13px;
 }
 @media (max-width: 720px) {
-  .fin-stats.res-stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .res-stats .fin-stat {
+    flex-basis: 40%;
   }
   .res-col-contact {
     display: none;

@@ -1,4 +1,8 @@
 import { useState } from 'react';
+import { useAuth } from '../auth/AuthContext';
+import { financeApi } from './financeApi';
+import { CoverageNote } from './MoneyStates';
+import { setupCoverageFor } from './moneyState';
 import { Field, Tag } from '../ops/ui';
 import { opsLinks } from '../ops/opsRoute';
 import { depositApi, depositStatusLabels } from './depositApi';
@@ -13,12 +17,26 @@ export function DepositDashboard() {
     [status, setStatus] = useState(''),
     [page, setPage] = useState(1);
   const [selected, setSelected] = useState<string | null>(null);
+  const { state: auth } = useAuth();
+  const owner = auth.status === 'authenticated' && auth.user.role === 'OWNER';
+  // Residents still waiting for setup have no deposit account yet, so the totals leave them out.
+  const setup = useAsync(
+    async () => (owner ? (await financeApi.report({ months: 1 })).setupCoverage : null),
+    [owner],
+  );
+  const { coverage, unknown } = setupCoverageFor(owner, setup.data);
   const q = useAsync(
     () => depositApi.report({ search, status, page, limit: 20 }),
     [search, status, page],
   );
-  const totals = q.data?.totals,
-    movements = q.data?.movements;
+  // With no deposit account at all, a row of ₹0 totals would read as money checked and found to be nothing.
+  const none = Boolean(
+    q.data &&
+      q.data.total === 0 &&
+      Object.values(q.data.totals).every((value) => /^0+(\.0+)?$/.test(String(value))),
+  );
+  const totals = none ? undefined : q.data?.totals,
+    movements = none ? undefined : q.data?.movements;
   return (
     <section aria-label="Security deposit dashboard">
       <h2>Security deposits</h2>
@@ -29,8 +47,14 @@ export function DepositDashboard() {
         Summary totals cover all configured deposit accounts in your organization. Filters apply to
         resident records below. Deposits are separate from rent revenue.
       </p>
+      <CoverageNote coverage={coverage} unknown={!setup.loading && unknown} />
       {q.loading && <LoadingState label="Loading deposit report…" />}
       {q.error && <ErrorState message={q.error} onRetry={q.reload} />}
+      {none && !search && !status ? (
+        <p className="money-empty" role="status">
+          No deposits are recorded yet, so no totals are shown.
+        </p>
+      ) : null}
       {totals && (
         <div className="deposit-stats">
           {(
@@ -124,10 +148,12 @@ export function DepositDashboard() {
       </form>
       {q.data && (
         <>
-          <p className="fin-note">
-            {q.data.total} matching deposit account{q.data.total === 1 ? '' : 's'} ·{' '}
-            {totals?.pendingRefundCount} pending refunds across the organization.
-          </p>
+          {none ? null : (
+            <p className="fin-note">
+              {q.data.total} matching deposit account{q.data.total === 1 ? '' : 's'} ·{' '}
+              {totals?.pendingRefundCount} pending refunds across the organization.
+            </p>
+          )}
           {q.data.items.length === 0 ? (
             <EmptyState
               title="No matching deposits"

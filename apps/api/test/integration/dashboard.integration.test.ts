@@ -1893,10 +1893,13 @@ test('HTTP: the response has the frozen shape, with real session authentication'
     'asOf',
     'bookings',
     'days',
+    'departures',
     'finance',
     'inventory',
     'month',
+    'noticesToDecide',
     'property',
+    'setupCoverage',
     'tenants',
     'today',
     'windows',
@@ -1919,6 +1922,7 @@ test('HTTP: the response has the frozen shape, with real session authentication'
     'anomalies',
     'availableBeds',
     'beds',
+    'bookableBeds',
     'byFloor',
     'occupancyPercent',
     'occupiedBeds',
@@ -1940,6 +1944,7 @@ test('HTTP: the response has the frozen shape, with real session authentication'
   ]);
   assert.deepEqual(Object.keys(d.finance!).sort(), [
     'collected',
+    'invoiceCount',
     'invoiced',
     'monthUnpaid',
     'outstanding',
@@ -2630,4 +2635,350 @@ test('a realistic 100-bed hostel: correct figures, one request, timing printed a
   assert.deepEqual(d.finance!.pendingPayments, { count: 35, amount: '210000.00' });
   assert.deepEqual(d.finance!.overdue, { count: 0, amount: '0.00' });
   console.log(JSON.stringify({ probe: 'dashboard-100-beds', httpMs: ms, bytes: res.text.length }));
+});
+
+// ------------------------------------------------------------------------------- Phase 1B: notices, coverage, bookable
+
+/** A notice submitted `submittedDaysAgo` days ago, so approved ones can leave soon (30-day rule). */
+async function seedNotice(
+  org: Org,
+  spec: {
+    bookingId: string;
+    resident: string;
+    leaveInDays: number;
+    status: 'PENDING' | 'APPROVED' | 'INSUFFICIENT_NOTICE' | 'WAIVED' | 'WITHDRAWN' | 'COMPLETED';
+    submittedDaysAgo?: number;
+    changeTo?: number;
+    withdrawalRequested?: boolean;
+  },
+): Promise<string> {
+  const id = randomUUID();
+  const submitted = dateKey(addDays(realToday(), -(spec.submittedDaysAgo ?? 40)));
+  const waived = spec.status === 'WAIVED';
+  await withMigratorClient((c) =>
+    c.query(
+      `INSERT INTO vacating_notices (id, organization_id, resident_id, booking_id, submitted_at, intended_departure_date,
+         notice_completion_date, status, waiver_reason, waived_by, waived_at, modification_requested_at,
+         modified_departure_date, withdrawal_requested_at)
+       VALUES ($1,$2,$3,$4,$5::date + interval '6 hours',$6,$5::date + 30,$7::"VacatingNoticeStatus",$8,$9,$10,$11,$12,$13)`,
+      [
+        id,
+        org.orgId,
+        spec.resident,
+        spec.bookingId,
+        submitted,
+        dateKey(addDays(realToday(), spec.leaveInDays)),
+        spec.status,
+        waived ? 'fixture waiver' : null,
+        waived ? org.userId : null,
+        waived ? new Date() : null,
+        spec.changeTo === undefined ? null : new Date(),
+        spec.changeTo === undefined ? null : dateKey(addDays(realToday(), spec.changeTo)),
+        spec.withdrawalRequested ? new Date() : null,
+      ],
+    ),
+  );
+  return id;
+}
+
+const iso = (days: number) => dateKey(addDays(realToday(), days));
+
+/** Two properties and a second organization, all dated around the REAL today so the HTTP routes can be used. */
+async function noticeWorld(role: 'OWNER' | 'PROPERTY_MANAGER' = 'OWNER') {
+  const org = await seedOrg(role);
+  const main = await seedProperty(org, 'Notices', gridSpec(1, 1, 8));
+  const other = await seedProperty(org, 'Elsewhere', gridSpec(1, 1, 2));
+  const stay = async (prop: Prop, bed: string, first: string) => {
+    const resident = await seedResident(org, first);
+    const ids = await seedStay(org, {
+      bed: prop.bed[bed]!,
+      resident,
+      start: iso(-100),
+      end: iso(400),
+    });
+    return { resident, bookingId: ids.booking, checkInId: ids.checkIn };
+  };
+  const s = {
+    approved: await stay(main, 'F0R0B0', 'Approved'),
+    waived: await stay(main, 'F0R0B1', 'Waived'),
+    short: await stay(main, 'F0R0B2', 'Short'),
+    withdrawn: await stay(main, 'F0R0B3', 'Withdrawn'),
+    later: await stay(main, 'F0R0B4', 'Later'),
+    changing: await stay(main, 'F0R0B5', 'Changing'),
+    gone: await stay(main, 'F0R0B6', 'Gone'),
+    elsewhere: await stay(other, 'F0R0B0', 'Elsewhere'),
+  };
+  const notice = (
+    who: { resident: string; bookingId: string },
+    leaveInDays: number,
+    status: Parameters<typeof seedNotice>[1]['status'],
+    extra: Partial<Parameters<typeof seedNotice>[1]> = {},
+  ) => seedNotice(org, { ...who, leaveInDays, status, ...extra });
+  await notice(s.approved, 5, 'APPROVED');
+  await notice(s.waived, 6, 'WAIVED', { submittedDaysAgo: 1 });
+  await notice(s.short, 7, 'INSUFFICIENT_NOTICE', { submittedDaysAgo: 1 });
+  await notice(s.withdrawn, 8, 'WITHDRAWN');
+  await notice(s.later, 14, 'APPROVED'); // today + days is outside the window
+  await notice(s.changing, 9, 'APPROVED', { changeTo: 20, withdrawalRequested: true });
+  await notice(s.gone, 3, 'APPROVED');
+  await notice(s.elsewhere, 4, 'APPROVED');
+  // Check-out completes the notice (database trigger).
+  await withMigratorClient((c) =>
+    c.query(
+      `INSERT INTO check_outs (id, organization_id, check_in_id, resident_id, bed_id, booking_id, check_out_at, reason, updated_at)
+       VALUES ($1,$2,$3,$4,$5,$6,now(),'fixture',now())`,
+      [
+        randomUUID(),
+        org.orgId,
+        s.gone.checkInId,
+        s.gone.resident,
+        main.bed.F0R0B6,
+        s.gone.bookingId,
+      ],
+    ),
+  );
+  await withMigratorClient((c) =>
+    c.query(`UPDATE check_ins SET status = 'CHECKED_OUT' WHERE id = $1`, [s.gone.checkInId]),
+  );
+  return { org, main, other, s };
+}
+
+test('notices: approved and waived are planned departures; short notice and requested changes need a decision', async () => {
+  const { org, main, other } = await noticeWorld();
+  const d = await dash(org, main.id, { now: new Date(), month: thisMonth() });
+  assert.deepEqual(
+    d.departures!.items.map((n) => [n.residentName, n.status, n.departureDate]),
+    [
+      ['Approved Tester', 'APPROVED', iso(5)],
+      ['Waived Tester', 'WAIVED', iso(6)],
+      ['Changing Tester', 'APPROVED', iso(9)],
+    ],
+    'withdrawn, short notice, checked-out, outside-window and other-property notices are not departures',
+  );
+  assert.equal(d.departures!.count, 3);
+  assert.deepEqual(
+    d.noticesToDecide!.items.map((n) => [n.residentName, n.reasons, n.requestedDepartureDate]),
+    [
+      ['Short Tester', ['SHORT_NOTICE'], null],
+      ['Changing Tester', ['CHANGE_REQUESTED', 'WITHDRAWAL_REQUESTED'], iso(20)],
+    ],
+  );
+  assert.deepEqual(
+    [d.departures!.items[0]!.roomLabel, d.departures!.items[0]!.bedLabel],
+    ['F0R0', 'F0R0B0'],
+  );
+  const elsewhere = await dash(org, other.id, { now: new Date(), month: thisMonth() });
+  assert.deepEqual(
+    elsewhere.departures!.items.map((n) => n.residentName),
+    ['Elsewhere Tester'],
+  );
+});
+
+test('setup coverage: owner-only counts that match the owner-only tracker', async () => {
+  const { org, main, s } = await noticeWorld();
+  await withMigratorClient((c) =>
+    c.query(
+      `UPDATE bookings SET financial_setup_pending = true, monthly_price = NULL WHERE id = ANY($1::uuid[])`,
+      [[s.approved.bookingId, s.waived.bookingId]],
+    ),
+  );
+  const headers = await login(org);
+  const d = (await server.get(`/api/v1/properties/${main.id}/dashboard`).set(headers).expect(200))
+    .body.data as Dashboard;
+  const tracker = (
+    await server
+      .get(`/api/v1/residents/financial-setup?propertyId=${main.id}&limit=1`)
+      .set(headers)
+      .expect(200)
+  ).body.summary;
+  assert.deepEqual(d.setupCoverage, { eligible: 6, completed: 4, pending: 2 });
+  assert.deepEqual(
+    [tracker.eligible, tracker.completed, tracker.pending],
+    [d.setupCoverage!.eligible, d.setupCoverage!.completed, d.setupCoverage!.pending],
+  );
+  const report = (await server.get('/api/v1/finance/reports/monthly').set(headers).expect(200))
+    .body;
+  assert.deepEqual(report.setupCoverage, { eligible: 7, completed: 5, pending: 2 });
+});
+
+test('setup coverage: a PROPERTY_MANAGER gets none of it, and keeps the access they already had', async () => {
+  const { org, main } = await noticeWorld('PROPERTY_MANAGER');
+  const headers = await login(org);
+  const res = await server.get(`/api/v1/properties/${main.id}/dashboard`).set(headers).expect(200);
+  assert.equal(res.body.data.setupCoverage, null);
+  assert.equal(res.body.data.departures.count, 3);
+  assert.equal(res.body.data.finance.invoiceCount, 0);
+  const report = (await server.get('/api/v1/finance/reports/monthly').set(headers).expect(200))
+    .body;
+  assert.equal(report.setupCoverage, null);
+  assert.equal(report.issuedInvoiceCount, 0);
+  await server.get('/api/v1/residents/financial-setup').set(headers).expect(403);
+});
+
+test('phase 1B gating: notices need tenant permissions and bookable beds need booking.read', async () => {
+  const { org, main } = await noticeWorld();
+  const only = (...granted: string[]) => computeGates((p) => granted.includes(p));
+  const d = await dash(org, main.id, { gates: only('inventory.read'), month: thisMonth() });
+  assert.deepEqual(
+    [d.departures, d.noticesToDecide, d.inventory.bookableBeds, d.setupCoverage],
+    [null, null, null, null],
+  );
+  for (const name of ['Approved', 'Short', 'Changing'])
+    assert.ok(!JSON.stringify(d).includes(name), `${name} must not leak`);
+});
+
+test('notices list: items carry the property, room and bed; another organization sees none of them', async () => {
+  const { org, main } = await noticeWorld();
+  const list = (
+    await server
+      .get('/api/v1/vacating-notices?limit=50')
+      .set(await login(org))
+      .expect(200)
+  ).body;
+  const row = list.items.find((n: any) => n.residentName === 'Approved Tester');
+  assert.deepEqual(
+    [row.propertyName, row.floorLabel, row.roomLabel, row.bedLabel],
+    [main.name, 'Floor 0', 'F0R0', 'F0R0B0'],
+  );
+  const stranger = await seedOrg();
+  const headers = await login(stranger);
+  assert.equal(
+    (await server.get('/api/v1/vacating-notices').set(headers).expect(200)).body.total,
+    0,
+  );
+  await server.get(`/api/v1/properties/${main.id}/dashboard`).set(headers).expect(404);
+  await server.get(`/api/v1/finance/outstanding?propertyId=${main.id}`).set(headers).expect(404);
+});
+
+test('invoices: the count tells "nothing billed" from "all paid"; outstanding filters by property like the dashboard', async () => {
+  const { org, main, other, s } = await noticeWorld();
+  const headers = await login(org);
+  const read = async (path: string) => (await server.get(path).set(headers).expect(200)).body;
+  const dashboardOf = async (id: string) =>
+    (await read(`/api/v1/properties/${id}/dashboard`)).data as Dashboard;
+  assert.equal((await dashboardOf(main.id)).finance!.invoiceCount, 0);
+
+  const period = `${thisMonth()}-01`;
+  const invoice = (
+    who: { resident: string; bookingId: string },
+    amount: string,
+    status: NonNullable<InvoiceSpec['status']>,
+    paid = '0.00',
+  ) =>
+    seedInvoice(org, {
+      resident: who.resident,
+      bookingId: who.bookingId,
+      period,
+      amount,
+      paid,
+      status,
+      due: iso(10),
+    });
+  await invoice(s.approved, '5000.00', 'PAID', '5000.00');
+  await invoice(s.elsewhere, '7000.00', 'ISSUED');
+  await invoice(s.waived, '100.00', 'DRAFT');
+  await invoice(s.short, '100.00', 'CANCELLED');
+
+  const paid = await dashboardOf(main.id);
+  assert.deepEqual([paid.finance!.invoiceCount, paid.finance!.outstanding], [1, '0.00']);
+  const whole = await read('/api/v1/finance/outstanding');
+  const mine = await read(`/api/v1/finance/outstanding?propertyId=${main.id}`);
+  const theirs = await read(`/api/v1/finance/outstanding?propertyId=${other.id}`);
+  assert.equal(whole.totals.outstandingAmount, '7000.00');
+  assert.deepEqual([mine.totals.outstandingAmount, mine.items.length], ['0.00', 0]);
+  assert.deepEqual([theirs.totals.outstandingAmount, theirs.items.length], ['7000.00', 1]);
+  assert.equal((await read('/api/v1/finance/reports/monthly')).issuedInvoiceCount, 2);
+  await server.get('/api/v1/finance/outstanding?propertyId=nope').set(headers).expect(400);
+});
+
+test('bookable beds: equals the availability list for an open-ended booking from today', async () => {
+  const org = await seedOrg();
+  const prop = await seedProperty(org, 'Bookable', [
+    {
+      label: 'G',
+      ordinal: 0,
+      rooms: [
+        {
+          label: 'R',
+          beds: [
+            { label: 'free' },
+            { label: 'oos', oos: true },
+            { label: 'archived', archived: true },
+            { label: 'occupied' },
+            { label: 'overstay' },
+            { label: 'future' },
+            { label: 'ended' },
+            { label: 'cancelled' },
+            { label: 'transferFrom' },
+            { label: 'transferTo' },
+            { label: 'left' },
+            { label: 'leftOpenEnded' },
+            { label: 'openEnded' },
+          ],
+        },
+      ],
+    },
+  ]);
+  const room = prop.room.R!;
+  const who = (name: string) => seedResident(org, name);
+  const stay = async (bed: string, extra: Partial<StaySpec> = {}) =>
+    seedStay(org, {
+      bed: prop.bed[bed]!,
+      resident: await who(bed),
+      start: iso(-60),
+      end: iso(60),
+      ...extra,
+    });
+  const booking = async (
+    bed: string,
+    start: string,
+    end: string,
+    status?: 'CANCELLED',
+  ): Promise<string> =>
+    seedBooking(org, {
+      resident: await who(`b-${bed}`),
+      bedId: prop.bed[bed]!,
+      start,
+      end,
+      status: status ?? 'CONFIRMED',
+    });
+  await stay('occupied');
+  await stay('overstay', { end: iso(-5) });
+  await booking('future', iso(90), iso(120));
+  await booking('ended', iso(-90), iso(0)); // ends today: exclusive, so bookable today
+  await booking('cancelled', iso(1), iso(30), 'CANCELLED');
+  await stay('transferFrom', {
+    segments: 'transferred',
+    transfer: {
+      destBedId: prop.bed.transferTo!,
+      sourceRoomId: room,
+      destRoomId: room,
+      sourcePropertyId: prop.id,
+      destPropertyId: prop.id,
+    },
+  });
+  await stay('left', { checkedOutAt: `${iso(-2)}T06:00:00Z` });
+  await stay('leftOpenEnded', {
+    end: null as unknown as string,
+    checkedOutAt: `${iso(-2)}T06:00:00Z`,
+  });
+  await seedBooking(org, {
+    resident: await who('open'),
+    bedId: prop.bed.openEnded!,
+    start: iso(20),
+    end: null as unknown as string,
+  });
+
+  const headers = await login(org);
+  const available = (
+    await server
+      .get(`/api/v1/bookings/beds/available?startDate=${iso(0)}&propertyId=${prop.id}`)
+      .set(headers)
+      .expect(200)
+  ).body.map((bed: any) => bed.label);
+  const d = await dash(org, prop.id, { now: new Date(), month: thisMonth() });
+  assert.equal(d.inventory.bookableBeds, available.length);
+  // Existing rules, unchanged here: a fixed-end booking holds its bed until that date even after check-out, and a
+  // transferred booking keeps its original bed held. Only an open-ended booking frees the bed at check-out.
+  assert.deepEqual(available.sort(), ['cancelled', 'ended', 'free', 'leftOpenEnded']);
 });

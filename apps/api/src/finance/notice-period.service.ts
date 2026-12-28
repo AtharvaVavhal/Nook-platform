@@ -377,6 +377,7 @@ export class NoticePeriodService {
                   bed: {
                     include: { room: { include: { floor: { include: { property: true } } } } },
                   },
+                  effectiveAssignments: { select: { bedId: true, status: true, endAt: true } },
                 },
               },
             },
@@ -387,8 +388,40 @@ export class NoticePeriodService {
           tx.vacatingNotice.count({ where }),
         ]);
 
+        // A transferred resident is shown in the bed they sleep in now, read in one query for the page.
+        const current = items.map((n) => {
+          const open = n.booking.effectiveAssignments.filter(
+            (a) => a.status === 'ACTIVE' && a.endAt === null,
+          );
+          return open.length === 1 ? open[0]!.bedId : n.booking.bedId;
+        });
+        const moved = current.filter((bedId, i) => bedId !== items[i]!.booking.bedId);
+        const beds = new Map(
+          items
+            .map((n) => [n.booking.bedId, n.booking.bed] as const)
+            .concat(
+              moved.length
+                ? (
+                    await tx.bed.findMany({
+                      where: { organizationId: ctx.organizationId, id: { in: moved } },
+                      include: { room: { include: { floor: { include: { property: true } } } } },
+                    })
+                  ).map((bed) => [bed.id, bed] as const)
+                : [],
+            ),
+        );
+
         return {
-          items: items.map((n) => this.summary(n)),
+          items: items.map((n, i) => {
+            const bed = beds.get(current[i]!)!;
+            return {
+              ...this.summary(n),
+              propertyName: bed.room.floor.property.name,
+              floorLabel: bed.room.floor.label,
+              roomLabel: bed.room.label,
+              bedLabel: bed.label,
+            };
+          }),
           total,
           page,
           limit,

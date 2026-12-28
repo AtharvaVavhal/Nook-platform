@@ -1,3 +1,5 @@
+import { MoneyBadges } from '../finance/MoneyStates';
+import { useAuth } from '../auth/AuthContext';
 import { useState, useCallback, useEffect } from 'react';
 import { photoTag } from './photoStatus';
 import { LoadingState, ErrorState, EmptyState, Pager, Stat } from '../finance/shared';
@@ -378,7 +380,9 @@ export function ResidentProfile({ id }: ResidentProfileProps) {
               reload={historyQuery.reload}
             />
           )}
-          {activeTab === 'finance' && financeBalance && <FinanceTab residentId={id} />}
+          {activeTab === 'finance' && financeBalance && (
+            <FinanceTab residentId={id} setupPending={currentStay?.booking.monthlyPrice === null} />
+          )}
           {activeTab === 'corrections' && (
             <>
               <CorrectionHistory targetType="RESIDENT" targetId={id} />
@@ -834,8 +838,22 @@ function ResidentRecordCards({
   );
 }
 
-function FinanceTab({ residentId }: { residentId: string }) {
+function FinanceTab({
+  residentId,
+  setupPending,
+}: {
+  residentId: string;
+  /** A current booking has no monthly rent only while its financial setup is pending. */
+  setupPending: boolean;
+}) {
   const [page, setPage] = useState(1);
+  const { state: auth } = useAuth();
+  const owner = auth.status === 'authenticated' && auth.user.role === 'OWNER';
+  // Whether anything was ever issued: drafts and cancelled invoices are not billing.
+  const billing = useAsync(
+    () => financeApi.listInvoices({ residentId, page: 1, limit: 100 }),
+    [residentId],
+  );
   const query = useAsync(
     () => financeApi.outstanding({ residentId, page, limit: 20 }),
     [residentId, page],
@@ -846,9 +864,48 @@ function FinanceTab({ residentId }: { residentId: string }) {
   if (!financeBalance) return null;
 
   const { totals, items } = financeBalance;
+  const open = totals.outstandingCount > 0;
+  if (!open && billing.loading) return <LoadingState label="Loading financial summary…" />;
+  if (!open && billing.error)
+    return <ErrorState message={billing.error} onRetry={billing.reload} />;
+  const billed =
+    open ||
+    Boolean(
+      billing.data &&
+        (billing.data.total > billing.data.items.length ||
+          billing.data.items.some((i) => i.status !== 'DRAFT' && i.status !== 'CANCELLED')),
+    );
+  // Setup status is owner-only: a manager sees that nothing was issued, without being told why.
+  const pending = owner && setupPending;
+
+  if (!billed) {
+    return (
+      <div className="profile-finance">
+        <div className="money-empty">
+          <span className={`money-pill ${pending ? '' : 'money-pill-plain'}`}>
+            {pending ? 'Financial setup pending' : 'No invoices issued'}
+          </span>
+          <p>Nothing has been billed to this resident, so no amounts are shown.</p>
+        </div>
+        <InvoiceHistory residentId={residentId} />
+      </div>
+    );
+  }
 
   return (
     <div className="profile-finance">
+      {pending ? (
+        <div className="money-cover" role="note">
+          <span>
+            <strong>Financial setup pending</strong> for the current stay. These figures are from
+            earlier billing.
+          </span>
+        </div>
+      ) : null}
+      <MoneyBadges
+        state={!open ? 'paid' : totals.overdueCount > 0 ? 'overdue' : 'outstanding'}
+        partial={false}
+      />
       {/* Financial Summary Stats */}
       <div className="finance-stats">
         <Stat

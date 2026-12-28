@@ -150,6 +150,6 @@ export class FinanceController {
   @Get('reports/monthly')
   @ApiOperation({ summary: 'Monthly financial report' })
   monthlyReport(@Req() req: AuthenticatedRequest, @Query() query: Record<string, unknown>) {
-    return this.finance.monthlyReport(req.auth!.organizationId, query);
+    return this.finance.monthlyReport(req.auth!.organizationId, query, req.auth!.role);
   }
 }

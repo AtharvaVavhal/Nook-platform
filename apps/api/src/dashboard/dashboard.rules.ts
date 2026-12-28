@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import type { Permission } from '../auth/permissions.js';
 import { istDateOf, istStartOfDay, todayIst } from '../common/time.js';
 import { parseBillingMonth, shiftMonth } from '../finance/finance.util.js';
+import { ACTIVE_NOTICE_STATUSES } from '../finance/notice-period.rules.js';
 import type { ActivityItem, DashboardAccessView, FloorInventory } from './dashboard.types.js';
 
 /**
@@ -304,6 +305,37 @@ export function mergeActivity(
         a.refId.localeCompare(b.refId),
     )
     .slice(0, cap);
+}
+
+export type NoticeDecisionReason =
+  | 'SHORT_NOTICE'
+  | 'PENDING_REVIEW'
+  | 'CHANGE_REQUESTED'
+  | 'WITHDRAWAL_REQUESTED';
+
+export interface NoticeFacts {
+  status: string;
+  modificationRequestedAt: Date | null;
+  withdrawalRequestedAt: Date | null;
+}
+
+/** What still needs a decision on an ACTIVE notice. Empty for a withdrawn or completed one. */
+export function noticeDecisionReasons(notice: NoticeFacts): NoticeDecisionReason[] {
+  if (!(ACTIVE_NOTICE_STATUSES as readonly string[]).includes(notice.status)) return [];
+  const reasons: NoticeDecisionReason[] = [];
+  if (notice.status === 'INSUFFICIENT_NOTICE') reasons.push('SHORT_NOTICE');
+  if (notice.status === 'PENDING') reasons.push('PENDING_REVIEW');
+  if (notice.modificationRequestedAt) reasons.push('CHANGE_REQUESTED');
+  if (notice.withdrawalRequestedAt) reasons.push('WITHDRAWAL_REQUESTED');
+  return reasons;
+}
+
+/**
+ * A planned departure is an approved or waived notice. A change or withdrawal that has only been requested does not
+ * remove it: the approved date stands until the request is decided.
+ */
+export function isPlannedDeparture(status: string): status is 'APPROVED' | 'WAIVED' {
+  return status === 'APPROVED' || status === 'WAIVED';
 }
 
 export function fullName(person: { firstName: string; lastName: string }): string {
