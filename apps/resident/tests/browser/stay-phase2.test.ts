@@ -672,7 +672,11 @@ for (const scenario of Object.keys(SCENARIOS)) {
               };
             });
             const where = `${scenario} @${width}${zoom ? ' 200%' : ''}`;
-            assert.equal(r.overflow, false, `${where}: no horizontal scroll`);
+            assert.equal(
+              r.overflow,
+              false,
+              `${where}: no horizontal scroll ${JSON.stringify(r.culprits)}`,
+            );
             assert.equal(r.wide, 0, `${where}: nothing past the edge`);
             assert.deepEqual(r.small, [], `${where}: 44px targets`);
             assert.equal(r.bad, false, `${where}: no broken values`);
