@@ -37,7 +37,7 @@ async function ready(page: Page, hash: string) {
 
 const routes = [
   ['home', '#/', /Good (morning|afternoon|evening),/],
-  ['stay', '#/stay', /My Stay/],
+  ['stay', '#/stay', /^Stay$/],
   ['rent', '#/rent', /Rent & Invoices/],
   ['invoice', `#/rent/invoice/${IDS.invoice}`, /Invoice/],
   ['payments', '#/payments', /Payments/],
@@ -188,7 +188,7 @@ test(
         location.hash = '#/stay';
       });
       await page.waitForFunction(() => document.activeElement?.id === 'page-title');
-      assert.match(await page.$eval('#page-title', (el) => el.textContent ?? ''), /My Stay/);
+      assert.match(await page.$eval('#page-title', (el) => el.textContent ?? ''), /^Stay$/);
       assert.ok(await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches));
       assert.ok(
         await page.$eval('.rp-avatar-btn', (element) =>

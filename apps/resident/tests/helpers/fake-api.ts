@@ -36,6 +36,8 @@ export interface Behavior {
    * inconsistent pair of answers) without a bespoke server. `status` defaults to 200; `data` is the response body's data.
    */
   overrides?: Record<string, { status?: number; data?: unknown }>;
+  /** Hold a path's answer for this many milliseconds, so a test can look at the loading state. */
+  delays?: Record<string, number>;
 }
 const MIME: Record<string, string> = {
   '.html': 'text/html',
@@ -278,6 +280,8 @@ export async function startFakeApi(distDir: string) {
     }
     if (p.startsWith('/me')) {
       if (cookies.nook_resident_session !== 'fake') return send(401, { code: 'UNAUTHENTICATED' });
+      const delay = behavior.delays?.[p];
+      if (delay) await new Promise((r) => setTimeout(r, delay));
       const override = behavior.overrides?.[p];
       if (override && req.method === 'GET')
         return override.status && override.status !== 200

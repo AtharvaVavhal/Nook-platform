@@ -83,7 +83,7 @@ export function titleOf(route: Route): string {
     case 'vacating-notice':
       return 'Vacating Notice';
     case 'stay':
-      return 'My Stay';
+      return 'Stay';
     case 'rent':
       return 'Rent & Invoices';
     case 'invoice':
