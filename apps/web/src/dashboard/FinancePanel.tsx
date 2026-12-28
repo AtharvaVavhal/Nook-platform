@@ -96,7 +96,10 @@ export function FinancePanel({
       </div>
       {state === 'paid' ? null : (
         <p>
-          <a className="outline-button" href={financeLinks.propertyOutstanding(property.id)}>
+          <a
+            className="outline-button money-link"
+            href={financeLinks.propertyOutstanding(property.id)}
+          >
             View outstanding invoices for {property.name}
           </a>
         </p>

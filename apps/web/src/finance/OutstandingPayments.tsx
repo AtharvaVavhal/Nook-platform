@@ -99,7 +99,21 @@ export function OutstandingPayments({ propertyId }: { propertyId?: string | unde
       ) : null}
       {data && (open || money === 'paid') ? (
         <>
-          <CoverageNote coverage={coverage} unknown={!scope.loading && unknown} />
+          {scope.error && (propertyId || owner) ? (
+            <div className="money-cover" role="note">
+              <span>
+                {propertyId
+                  ? 'This property’s name could not be loaded.'
+                  : 'Setup coverage could not be checked.'}
+                {owner ? ' These figures may be partial.' : null}
+              </span>
+              <button type="button" className="outline-button" onClick={scope.reload}>
+                Try again
+              </button>
+            </div>
+          ) : (
+            <CoverageNote coverage={coverage} unknown={!scope.loading && unknown} />
+          )}
           {money ? <MoneyBadges state={money} partial={Boolean(coverage?.pending)} /> : null}
           <div className="fin-stats">
             <Stat

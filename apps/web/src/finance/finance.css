@@ -77,13 +77,15 @@
   gap: 10px;
   flex-wrap: wrap;
 }
+/* Cards wrap by content, so a long amount moves to a new row instead of running out of its card. */
 .fin-stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  display: flex;
+  flex-wrap: wrap;
   gap: 14px;
   margin-bottom: 14px;
 }
 .fin-stat {
+  flex: 1 1 190px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -663,4 +665,11 @@
   display: inline-flex;
   align-items: center;
   min-height: 44px;
+}
+
+/* A long property name wraps rather than pushing past the screen. */
+.money-link {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
 }
