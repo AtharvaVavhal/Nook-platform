@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useAuth } from '../auth/AuthContext';
 import { currentMonth } from '../finance/financeFormat';
 import { EmptyState, ErrorState, useAsync } from '../finance/shared';
 import { opsApi, OpsApiError, type Property } from '../ops/opsApi';
@@ -90,6 +91,8 @@ function DashboardSkeleton() {
  */
 export function OwnerDashboard({ hash }: { hash: string }) {
   const route = parseOverviewHash(hash);
+  const { state: auth } = useAuth();
+  const owner = auth.status === 'authenticated' && auth.user.role === 'OWNER';
   const [selected, setSelected] = useState<string | null>(route.propertyId);
   const [month, setMonth] = useState(() => currentMonth());
   const properties = useAsync<Property[]>(() => opsApi.inventory.properties.list(), []);
@@ -168,7 +171,13 @@ export function OwnerDashboard({ hash }: { hash: string }) {
     body = (
       <div className="dash-grid">
         <OccupancyPanel inventory={d.inventory} />
-        <FinancePanel finance={d.finance} month={d.month} />
+        <FinancePanel
+          finance={d.finance}
+          month={d.month}
+          property={d.property}
+          setupCoverage={d.setupCoverage}
+          owner={owner}
+        />
         <BookingsPanel bookings={d.bookings} windows={d.windows} />
         <MovementsPanel tenants={d.tenants} windows={d.windows} />
         <PaymentsPanel finance={d.finance} windows={d.windows} />
