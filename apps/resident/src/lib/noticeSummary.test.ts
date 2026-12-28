@@ -9,7 +9,7 @@ const n = (...statuses: NoticeStatus[]) => statuses.map((status) => ({ status })
 test('no notices, one open notice, and only finished notices', () => {
   assert.equal(noticeShortcutHint([], label), 'None submitted');
   assert.equal(noticeShortcutHint(n('PENDING'), label), 'L:PENDING');
-  assert.equal(noticeShortcutHint(n('COMPLETED', 'WITHDRAWN'), label), 'View');
+  assert.equal(noticeShortcutHint(n('COMPLETED', 'WITHDRAWN'), label), 'No open notices');
   assert.equal(noticeShortcutHint(n('WITHDRAWN', 'APPROVED'), label), 'L:APPROVED');
 });
 

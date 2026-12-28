@@ -21,6 +21,8 @@ import {
 } from '../../lib/format.js';
 import {
   assessHome,
+  invoicesVerifiedPaid,
+  rentBadge,
   REASON_TEXT,
   type HomeAction,
   type HomeAssessment,
@@ -257,20 +259,22 @@ function RentHero({
   // The two strings are only compared for equality; nothing is added or subtracted.
   const showOverdue = !isZeroAmount(rent.overdue) && rent.overdue !== rent.outstanding;
   // "All paid up" is a statement about invoices, so it is only said when the figures are known zero and nothing else is unresolved.
-  const paidUp =
-    rent.status === 'PAID_UP' &&
-    isZeroAmount(rent.outstanding) &&
-    isZeroAmount(rent.overdue) &&
-    !assessment.historical;
+  const paidUp = invoicesVerifiedPaid(rent);
   return (
     <section className="rp-hero rp-hero--compact" aria-label="Rent balance">
       <div className="rp-hero__top">
         <span className="rp-eyebrow">Outstanding balance</span>
-        <StatusBadge status={rentStatus(rent.status)} />
+        <StatusBadge status={rentBadge(rent)} />
       </div>
       <p className="rp-hero__amount rp-num">{formatInr(rent.outstanding)}</p>
       <div className="rp-hero__meta">
-        {paidUp ? <span>You're all paid up. Thank you.</span> : null}
+        {paidUp ? (
+          <span>
+            {assessment.historical
+              ? 'All issued invoices are paid.'
+              : "You're all paid up. Thank you."}
+          </span>
+        ) : null}
         {rent.nextDueDate && !paidUp ? (
           <span>
             Next due <strong>{formatDate(rent.nextDueDate)}</strong>

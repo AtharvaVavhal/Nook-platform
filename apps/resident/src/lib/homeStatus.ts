@@ -5,6 +5,7 @@ import type {
   ResidentDepositList,
 } from '../api/types.js';
 import { DASH, formatInr, isZeroAmount } from './format.js';
+import { rentStatus, type StatusView } from './status.js';
 
 /**
  * The dashboard's financial reassurance rules, in one pure place so they can be tested without a browser.
@@ -197,5 +198,42 @@ export function isOverdue(rent: Load<RentSummary>): boolean {
     !rent.data.financialSetupPending &&
     known(rent.data.overdue) &&
     !isZeroAmount(rent.data.overdue)
+  );
+}
+
+/**
+ * The badge beside a rent balance. It is the server's own status word, except where that word would reassure without proof:
+ *  - an amount that is missing or unreadable is "Not available", never "Paid up";
+ *  - a status that contradicts the figures (paid up with money outstanding, zeros labelled overdue) is "Not confirmed";
+ *  - when historical rent is recorded, a verified zero is worded about invoices only ("Invoices paid", neutral), because the
+ *    historical amount is tracked separately and is still unresolved.
+ */
+export function rentBadge(rent: RentSummary): StatusView {
+  if (!known(rent.outstanding) || !known(rent.overdue))
+    return { label: 'Not available', tone: 'neutral' };
+  const outstandingZero = isZeroAmount(rent.outstanding);
+  const overdueZero = isZeroAmount(rent.overdue);
+  const contradicts =
+    (outstandingZero && !overdueZero) ||
+    (outstandingZero && overdueZero && rent.status !== 'PAID_UP') ||
+    (!outstandingZero && rent.status === 'PAID_UP');
+  if (contradicts) return { label: 'Not confirmed', tone: 'neutral' };
+  if (
+    rent.status === 'PAID_UP' &&
+    rent.historicalOutstanding !== undefined &&
+    !isZeroAmount(rent.historicalOutstanding)
+  )
+    return { label: 'Invoices paid', tone: 'neutral' };
+  return rentStatus(rent.status);
+}
+
+/** True when every issued invoice is verified paid: known zero figures and a paid-up status. This says nothing about historical rent. */
+export function invoicesVerifiedPaid(rent: RentSummary): boolean {
+  return (
+    rent.status === 'PAID_UP' &&
+    known(rent.outstanding) &&
+    known(rent.overdue) &&
+    isZeroAmount(rent.outstanding) &&
+    isZeroAmount(rent.overdue)
   );
 }

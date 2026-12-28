@@ -7,7 +7,14 @@ import type {
   ResidentDeposit,
   ResidentDepositList,
 } from '../api/types.js';
-import { assessHome, isOverdue, type HomeInputs, type Load } from './homeStatus.js';
+import {
+  assessHome,
+  invoicesVerifiedPaid,
+  isOverdue,
+  rentBadge,
+  type HomeInputs,
+  type Load,
+} from './homeStatus.js';
 
 const ready = <T>(data: T): Load<T> => ({ status: 'ready', data });
 const rent = (over: Partial<RentSummary> = {}): RentSummary => ({
@@ -296,4 +303,44 @@ test('the rules never produce or consume a computed amount: figures pass through
     }),
   );
   assert.equal(a.actions[0]?.amount, '1234.50');
+});
+
+test('the balance badge never says Paid up when an amount is unknown, unreadable or contradicted', () => {
+  const label = (over: Partial<RentSummary>) => rentBadge(rent(over)).label;
+  assert.equal(label({}), 'Paid up');
+  for (const over of [
+    { outstanding: null },
+    { overdue: null },
+    { outstanding: null, overdue: null },
+    { outstanding: 'abc' },
+    { overdue: '' },
+  ] as Array<Partial<RentSummary>>) {
+    const badge = rentBadge(rent(over));
+    assert.equal(badge.label, 'Not available', JSON.stringify(over));
+    assert.equal(badge.tone, 'neutral');
+  }
+  for (const over of [
+    { outstanding: '500.00' }, // a balance labelled paid up
+    { overdue: '500.00' }, // overdue with nothing outstanding
+    { status: 'OVERDUE' }, // zeros labelled overdue
+  ] as Array<Partial<RentSummary>>) {
+    assert.equal(rentBadge(rent(over)).label, 'Not confirmed', JSON.stringify(over));
+  }
+  // a real balance keeps the server's own word
+  assert.equal(
+    rentBadge(rent({ outstanding: '5500.00', overdue: '5500.00', status: 'OVERDUE' })).label,
+    'Overdue',
+  );
+});
+
+test('with historical rent recorded, a verified zero is worded about invoices only and is not green', () => {
+  const badge = rentBadge(rent({ historicalOutstanding: '12000.00' }));
+  assert.equal(badge.label, 'Invoices paid');
+  assert.equal(badge.tone, 'neutral');
+  assert.equal(rentBadge(rent({ historicalOutstanding: '0.00' })).label, 'Paid up');
+  // the historical figure never changes what is said about the balance
+  assert.equal(invoicesVerifiedPaid(rent({ historicalOutstanding: '12000.00' })), true);
+  assert.equal(invoicesVerifiedPaid(rent({ outstanding: null })), false);
+  assert.equal(invoicesVerifiedPaid(rent({ outstanding: '1.00' })), false);
+  assert.equal(invoicesVerifiedPaid(rent({ status: 'DUE' })), false);
 });

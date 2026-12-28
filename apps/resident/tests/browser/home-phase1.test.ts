@@ -666,6 +666,7 @@ test('several open vacating notices are counted, not reduced to one', { skip }, 
   };
   assert.equal(await hint([]), 'None submitted');
   assert.equal(await hint([notice('a', 'PENDING')]), 'Pending review');
+  assert.equal(await hint([notice('a', 'COMPLETED'), notice('b', 'WITHDRAWN')]), 'No open notices');
   assert.equal(await hint([notice('a', 'PENDING'), notice('b', 'APPROVED')]), '2 open notices');
   assert.equal(
     await hint([notice('a', 'COMPLETED'), notice('b', 'APPROVED'), notice('c', 'WITHDRAWN')]),
@@ -703,3 +704,177 @@ test(
     }
   },
 );
+
+test(
+  'an unknown balance never carries a Paid up badge, on Home or on Rent',
+  { skip },
+  async (t) => {
+    const cases: Array<[string, Record<string, unknown>]> = [
+      ['outstanding unknown', { outstanding: null }],
+      ['overdue unknown', { overdue: null }],
+      ['both unknown', { outstanding: null, overdue: null }],
+      ['unreadable amount', { outstanding: 'abc' }],
+    ];
+    for (const [name, over] of cases)
+      for (const hash of ['/', '/rent'])
+        await t.test(`${name} at ${hash}`, async () => {
+          stage({ '/me/rent-summary': rent({ ...over, status: 'PAID_UP' }) });
+          const { page, close } = await openAt(hash);
+          try {
+            const text = await homeText(page);
+            assert.doesNotMatch(text, /Paid up|Fully paid|all paid up/i, name);
+            assert.match(text, /Not available/);
+            assert.equal(await caughtUp(page), false);
+          } finally {
+            await close();
+          }
+        });
+    await t.test('a contradiction is "Not confirmed", never green', async () => {
+      stage({ '/me/rent-summary': rent({ outstanding: '500.00', status: 'PAID_UP' }) });
+      const { page, close } = await openAt('/');
+      try {
+        const text = await homeText(page);
+        assert.doesNotMatch(text, /Paid up|all paid up/i);
+        assert.match(text, /Not confirmed/);
+      } finally {
+        await close();
+      }
+    });
+  },
+);
+
+test(
+  'historical dues are never described as paid up; the invoice statement is invoice-specific',
+  { skip },
+  async () => {
+    stage({
+      '/me/rent-summary': rent({
+        historicalOutstanding: '12000.00',
+        historicalOutstandingAsOf: '2026-11-30',
+        historicalOutstandingScope: 'EXTERNAL_LEDGER',
+      }),
+    });
+    for (const hash of ['/', '/rent']) {
+      const { page, close } = await openAt(hash);
+      try {
+        const text = await homeText(page);
+        assert.doesNotMatch(text, /all paid up|Thank you|Paid up/i, hash);
+        assert.match(text, /₹12,000\.00/);
+        assert.match(text, /tracked separately from Nook\s+invoices/);
+        if (hash === '/') {
+          assert.match(text, /All issued invoices are paid\./);
+          assert.match(text, /Invoices paid/);
+          assert.equal(await page.$eval('.rp-hero__amount', (e) => e.textContent), '₹0.00');
+        }
+      } finally {
+        await close();
+      }
+    }
+    // without historical dues the existing wording is unchanged
+    stage({ '/me/rent-summary': rent() });
+    const plain = await openAt('/');
+    try {
+      assert.match(await homeText(plain.page), /You're all paid up\. Thank you\./);
+    } finally {
+      await plain.close();
+    }
+  },
+);
+
+test(
+  'a stale figure is refreshed on the next screen change, even when the resident goes straight to Rent',
+  { skip },
+  async () => {
+    stage({
+      '/me/rent-summary': rent({ outstanding: '5500.00', overdue: '5500.00', status: 'OVERDUE' }),
+    });
+    const calls = () => api.log.filter((e) => e.path.startsWith('/me/rent-summary')).length;
+    const ctx = await browser.createBrowserContext();
+    const page = await ctx.newPage();
+    await page.evaluateOnNewDocument(() => {
+      const real = Date.now.bind(Date);
+      (window as unknown as { __skew: number }).__skew = 0;
+      Date.now = () => real() + (window as unknown as { __skew: number }).__skew;
+      (window as unknown as { __name: (f: unknown) => unknown }).__name = (f) => f;
+    });
+    await page.setViewport({ width: 390, height: 800, hasTouch: true });
+    await page.setCookie({ name: 'nook_resident_session', value: 'fake', url: api.url });
+    try {
+      const before = calls();
+      await page.goto(`${api.url}/#/profile`, { waitUntil: 'networkidle0' });
+      assert.equal(calls() - before, 1);
+      // the resident clears the dues elsewhere; the server now says paid up
+      stage({ '/me/rent-summary': rent() });
+      await page.evaluate(() => {
+        location.hash = '#/stay';
+      });
+      await new Promise((r) => setTimeout(r, 300));
+      assert.equal(calls() - before, 1, 'inside 30 seconds: no new request');
+      assert.equal(
+        await page.$eval('.rp-bottomnav a[href="#/rent"]', (a) => a.getAttribute('aria-label')),
+        'Rent, payment overdue',
+      );
+      await page.evaluate(() => {
+        (window as unknown as { __skew: number }).__skew = 31_000;
+        location.hash = '#/rent';
+      });
+      await page.waitForFunction(
+        () =>
+          document.querySelector('.rp-bottomnav a[href="#/rent"]')?.getAttribute('aria-label') ===
+          'Rent',
+      );
+      assert.ok(calls() - before >= 2, 'a stale figure was refreshed on the move to Rent');
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test('the header avatar and navigation stay usable at 200% text', { skip }, async () => {
+  stage({
+    '/me/rent-summary': rent({ outstanding: '5500.00', overdue: '5500.00', status: 'OVERDUE' }),
+  });
+  for (const width of [320, 390]) {
+    const { page, close } = await openAt('/', width, true);
+    try {
+      const r = await page.evaluate(() => {
+        const box = (sel: string) => {
+          const el = document.querySelector(sel) as HTMLElement | null;
+          const b = el?.getBoundingClientRect();
+          return b ? { w: b.width, h: b.height, left: b.left, right: b.right } : null;
+        };
+        const avatar = box('.rp-avatar-btn');
+        const initials = document.querySelector('.rp-avatar') as HTMLElement | null;
+        const cut = initials ? initials.scrollWidth > initials.clientWidth + 0.5 : true;
+        const links = Array.from(document.querySelectorAll('.rp-bottomnav__link')).map((a) => {
+          const b = a.getBoundingClientRect();
+          const label = a.querySelector('span:not(.rp-bottomnav__icon)') as HTMLElement | null;
+          return {
+            h: b.height,
+            left: b.left,
+            right: b.right,
+            clipped: label ? label.scrollWidth > label.clientWidth : false,
+          };
+        });
+        return { avatar, cut, links, vw: innerWidth };
+      });
+      assert.ok(
+        r.avatar && r.avatar.w >= 44 && r.avatar.h >= 44,
+        `avatar target ${JSON.stringify(r.avatar)} at ${width}px`,
+      );
+      assert.ok(
+        r.avatar && r.avatar.right <= r.vw + 0.5 && r.avatar.left >= 0,
+        'avatar inside the screen',
+      );
+      assert.equal(r.cut, false, 'the initials fit inside the avatar');
+      assert.equal(r.links.length, 4);
+      for (const l of r.links) {
+        assert.ok(l.h >= 44, `nav target ${l.h}`);
+        assert.ok(l.left >= -0.5 && l.right <= r.vw + 0.5, 'nav item inside the screen');
+        assert.equal(l.clipped, false, 'nav label is not cut off');
+      }
+    } finally {
+      await close();
+    }
+  }
+});

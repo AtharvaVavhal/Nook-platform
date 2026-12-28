@@ -3,7 +3,7 @@ import { api } from '../../api/index.js';
 import type { RentSummary } from '../../api/types.js';
 import { formatDate, formatInr, isZeroAmount } from '../../lib/format.js';
 import { hrefs } from '../../lib/route.js';
-import { rentStatus } from '../../lib/status.js';
+import { rentBadge } from '../../lib/homeStatus.js';
 import { useResource } from '../../lib/useResource.js';
 import { StatusBadge } from '../../ui/Badge.js';
 import { EmptyState, ErrorState, SkeletonCard, SkeletonRows } from '../../ui/Feedback.js';
@@ -121,7 +121,7 @@ function Summary({ data }: { data: RentSummary }) {
           <div className="rp-stat__label">Outstanding balance</div>
           <div className="rp-stat__value rp-num">{formatInr(data.outstanding)}</div>
           <div style={{ marginTop: 8 }}>
-            <StatusBadge status={rentStatus(data.status)} />
+            <StatusBadge status={rentBadge(data)} />
           </div>
         </div>
         <div className={`rp-stat${overdue ? ' rp-stat--danger' : ''}`}>

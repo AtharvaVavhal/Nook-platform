@@ -16,5 +16,5 @@ export function noticeShortcutHint(
   if (open.length > 1) return `${open.length} open notices`;
   const [only] = open;
   if (only) return label(only.status);
-  return items.length === 0 ? 'None submitted' : 'View';
+  return items.length === 0 ? 'None submitted' : 'No open notices';
 }
