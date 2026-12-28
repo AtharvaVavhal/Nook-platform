@@ -231,12 +231,14 @@
   text-decoration: none;
   color: inherit;
   min-width: 0;
+  /* At large text sizes the amount and status drop below the description instead of squeezing it into broken words. */
+  flex-wrap: wrap;
 }
 a.rp-row:hover {
   background: var(--color-brand-subtle);
 }
 .rp-row__main {
-  flex: 1;
+  flex: 1 1 9rem;
   min-width: 0;
 }
 .rp-row__title {

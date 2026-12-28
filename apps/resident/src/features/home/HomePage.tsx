@@ -27,6 +27,7 @@ import {
   type ReasonCode,
 } from '../../lib/homeStatus.js';
 import { mergeActivity, type Activity } from '../../lib/activity.js';
+import { noticeShortcutHint } from '../../lib/noticeSummary.js';
 import { hrefs } from '../../lib/route.js';
 import { invoiceStatus, paymentStatus, rentStatus, stayStatus } from '../../lib/status.js';
 import { useResource, type Resource } from '../../lib/useResource.js';
@@ -344,9 +345,7 @@ function depositHint(r: Resource<ResidentDepositList>): string {
 function noticeHint(r: Resource<VacatingNoticeList>): string {
   if (r.status === 'loading') return 'Loading';
   if (r.status === 'error') return 'Not available';
-  const open = r.data.items.find((n) => n.status !== 'WITHDRAWN' && n.status !== 'COMPLETED');
-  if (open) return noticeStatusLabel[open.status] ?? 'View';
-  return r.data.items.length === 0 ? 'None submitted' : 'View';
+  return noticeShortcutHint(r.data.items, (s) => noticeStatusLabel[s] ?? 'View');
 }
 
 function Shortcuts({

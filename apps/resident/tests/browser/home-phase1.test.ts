@@ -630,3 +630,76 @@ function depositItem(over: Record<string, unknown> = {}) {
     ...over,
   };
 }
+
+test('several open vacating notices are counted, not reduced to one', { skip }, async () => {
+  const notice = (id: string, status: string) => ({
+    id,
+    bookingId: id,
+    hostelName: 'Example Hostel Co',
+    submittedAt: '2026-12-10T05:00:00.000Z',
+    receivedAt: null,
+    intendedDepartureDate: '2027-01-31',
+    noticePeriodDays: 30,
+    noticeCompletionDate: '2027-01-09',
+    remainingDays: 12,
+    status,
+    waiverReason: null,
+    modificationRequestedAt: null,
+    modificationReason: null,
+    modifiedDepartureDate: null,
+    withdrawalRequestedAt: null,
+    withdrawalReason: null,
+  });
+  const hint = async (items: unknown[]) => {
+    stage({ '/me/vacating-notices': { data: { bookings: [], items } } });
+    const { page, close } = await openAt('/');
+    try {
+      return await page.evaluate(
+        () =>
+          Array.from(document.querySelectorAll('.rp-tile'))
+            .find((a) => a.textContent?.includes('Vacating notice'))
+            ?.querySelector('span')?.textContent ?? '',
+      );
+    } finally {
+      await close();
+    }
+  };
+  assert.equal(await hint([]), 'None submitted');
+  assert.equal(await hint([notice('a', 'PENDING')]), 'Pending review');
+  assert.equal(await hint([notice('a', 'PENDING'), notice('b', 'APPROVED')]), '2 open notices');
+  assert.equal(
+    await hint([notice('a', 'COMPLETED'), notice('b', 'APPROVED'), notice('c', 'WITHDRAWN')]),
+    'Approved',
+  );
+});
+
+test(
+  'the rent summary is requested once, not on every navigation, and never stored',
+  { skip },
+  async () => {
+    stage();
+    const before = api.log.filter((e) => e.path.startsWith('/me/rent-summary')).length;
+    const calls = () =>
+      api.log.filter((e) => e.path.startsWith('/me/rent-summary')).length - before;
+    const { page, close } = await openAt('/');
+    try {
+      const afterLoad = calls();
+      assert.equal(afterLoad, 1, 'one request for the dashboard and the navigation together');
+      for (const hash of ['#/stay', '#/', '#/profile', '#/']) {
+        await page.evaluate((h) => {
+          location.hash = h;
+        }, hash);
+        await new Promise((r) => setTimeout(r, 250));
+      }
+      assert.equal(
+        calls(),
+        afterLoad,
+        'moving between screens within 30 seconds makes no extra request',
+      );
+      const stored = await page.evaluate(() => localStorage.length + sessionStorage.length);
+      assert.equal(stored, 0);
+    } finally {
+      await close();
+    }
+  },
+);
