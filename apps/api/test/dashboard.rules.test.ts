@@ -14,11 +14,14 @@ import {
   dateKey,
   fullName,
   istDateKey,
+  isPlannedDeparture,
   mergeActivity,
+  noticeDecisionReasons,
   occupancyPercent,
   summarizeInventory,
   validateDashboardRequest,
 } from '../src/dashboard/dashboard.rules.js';
+import { summarizeSetupCoverage } from '../src/finance/setup-coverage.js';
 import type { ActivityItem } from '../src/dashboard/dashboard.types.js';
 
 const PROPERTY = '11111111-1111-4111-8111-111111111111';
@@ -452,4 +455,37 @@ test('helpers: full names and IST date keys', () => {
   assert.equal(fullName({ firstName: 'Asha', lastName: '' }), 'Asha');
   assert.equal(istDateKey(new Date('2026-11-14T18:30:00Z')), '2026-11-15');
   assert.equal(istDateKey(new Date('2026-11-14T18:29:59Z')), '2026-11-14');
+});
+
+test('notices: only approved and waived are planned departures', () => {
+  for (const status of ['APPROVED', 'WAIVED']) assert.equal(isPlannedDeparture(status), true);
+  for (const status of ['PENDING', 'INSUFFICIENT_NOTICE', 'WITHDRAWN', 'COMPLETED'])
+    assert.equal(isPlannedDeparture(status), false);
+});
+
+test('notices: short notice, pending review and requests need a decision; closed notices never do', () => {
+  const facts = (status: string, requested = false) => ({
+    status,
+    modificationRequestedAt: requested ? NOW : null,
+    withdrawalRequestedAt: requested ? NOW : null,
+  });
+  assert.deepEqual(noticeDecisionReasons(facts('APPROVED')), []);
+  assert.deepEqual(noticeDecisionReasons(facts('WAIVED')), []);
+  assert.deepEqual(noticeDecisionReasons(facts('PENDING')), ['PENDING_REVIEW']);
+  assert.deepEqual(noticeDecisionReasons(facts('INSUFFICIENT_NOTICE')), ['SHORT_NOTICE']);
+  assert.deepEqual(noticeDecisionReasons(facts('APPROVED', true)), [
+    'CHANGE_REQUESTED',
+    'WITHDRAWAL_REQUESTED',
+  ]);
+  for (const status of ['WITHDRAWN', 'COMPLETED'])
+    assert.deepEqual(noticeDecisionReasons(facts(status, true)), []);
+});
+
+test('setup coverage: counts only, and an empty hostel is zeros', () => {
+  assert.deepEqual(summarizeSetupCoverage([true, false, false]), {
+    eligible: 3,
+    completed: 2,
+    pending: 1,
+  });
+  assert.deepEqual(summarizeSetupCoverage([]), { eligible: 0, completed: 0, pending: 0 });
 });

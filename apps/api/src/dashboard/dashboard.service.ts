@@ -4,7 +4,10 @@ import type { AuthenticatedContext } from '../auth/auth.types.js';
 import { physicalBedId } from '../common/stay-occupancy.js';
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/client.js';
+import { findBedsWithOverlappingBooking } from '../booking/booking.rules.js';
 import { formatMoney, monthRangeIst, parseBillingMonth } from '../finance/finance.util.js';
+import { ACTIVE_NOTICE_STATUSES } from '../finance/notice-period.rules.js';
+import { summarizeSetupCoverage } from '../finance/setup-coverage.js';
 import {
   DASHBOARD_LIST_CAP,
   classifyStayEnd,
@@ -12,8 +15,10 @@ import {
   dateKey,
   daysPastEnd,
   fullName,
+  isPlannedDeparture,
   istDateKey,
   mergeActivity,
+  noticeDecisionReasons,
   summarizeInventory,
   validateDashboardRequest,
   dashboardWindows,
@@ -31,8 +36,10 @@ import type {
   DepartureItem,
   Finance,
   Money,
+  NoticeToDecide,
   PastEndStay,
   PaymentItem,
+  PlannedDeparture,
   StayEnding,
   Tenants,
   Unattributed,
@@ -78,6 +85,8 @@ export interface BuildInput {
   params: DashboardParams;
   gates: DashboardGates;
   now: Date;
+  /** Owner-only setup counts are returned only when this is true. */
+  ownerOnly?: boolean;
 }
 
 @Injectable()
@@ -99,6 +108,7 @@ export class DashboardService {
       params,
       gates,
       now,
+      ownerOnly: context.role === 'OWNER',
     });
     return { data };
   }
@@ -109,7 +119,7 @@ export class DashboardService {
    * and no lock. `now` and `gates` are parameters so the date windows and the gating are testable.
    */
   async build(input: BuildInput): Promise<Dashboard> {
-    const { organizationId, propertyId, params, gates, now } = input;
+    const { organizationId, propertyId, params, gates, now, ownerOnly = false } = input;
     const { access, sources } = gates;
     const windows = dashboardWindows(now, params.days);
     const period = parseBillingMonth(params.month);
@@ -183,6 +193,8 @@ export class DashboardService {
             booking: {
               select: {
                 endDate: true,
+                status: true,
+                financialSetupPending: true,
                 effectiveAssignments: {
                   where: { organizationId },
                   select: { bedId: true, status: true, endAt: true },
@@ -326,6 +338,99 @@ export class DashboardService {
             status: row.status,
             createdAt: row.createdAt.toISOString(),
           }));
+        }
+
+        // ------------------------------------------------------------------ bookable beds
+        // The rule of GET /bookings/beds/available for an open-ended booking from today, in one statement.
+        let bookableBeds: number | null = null;
+        if (access.bookings) {
+          const free = beds.filter(
+            (bed) => bed.operationalStatus === 'IN_SERVICE' && !occupiedBedIds.has(bed.id),
+          );
+          const taken = await findBedsWithOverlappingBooking(tx, {
+            organizationId,
+            bedIds: free.map((bed) => bed.id),
+            start: windows.today,
+            end: null,
+          });
+          bookableBeds = free.filter((bed) => !taken.has(bed.id)).length;
+        }
+
+        // ------------------------------------------------------------------ vacating notices
+        let departures: { count: number; items: PlannedDeparture[] } | null = null;
+        let noticesToDecide: { count: number; items: NoticeToDecide[] } | null = null;
+        if (access.tenants) {
+          const stayByBooking = new Map(stays.map((stay) => [stay.row.bookingId, stay]));
+          // Residents staying here now, plus bookings of this property that never checked in (a check-out completes
+          // the notice in the database).
+          const notices = await tx.vacatingNotice.findMany({
+            where: {
+              organizationId,
+              status: { in: [...ACTIVE_NOTICE_STATUSES] },
+              booking: { status: 'CONFIRMED' },
+              OR: [
+                { bookingId: { in: [...stayByBooking.keys()] } },
+                { booking: { bed: { propertyId }, checkIns: { none: {} } } },
+              ],
+            },
+            orderBy: [{ intendedDepartureDate: 'asc' }, { id: 'asc' }],
+            select: {
+              id: true,
+              bookingId: true,
+              status: true,
+              intendedDepartureDate: true,
+              modificationRequestedAt: true,
+              modifiedDepartureDate: true,
+              withdrawalRequestedAt: true,
+              resident: residentSelect,
+              booking: { select: { bed: bedPlace } },
+            },
+          });
+          const from = dateKey(windows.upcomingFrom);
+          const toExclusive = dateKey(windows.upcomingToExclusive);
+          const leaving: PlannedDeparture[] = [];
+          const deciding: NoticeToDecide[] = [];
+          for (const notice of notices) {
+            const stay = stayByBooking.get(notice.bookingId);
+            const departureDate = dateKey(notice.intendedDepartureDate);
+            const item = {
+              noticeId: notice.id,
+              bookingId: notice.bookingId,
+              residentId: notice.resident.id,
+              residentName: fullName(notice.resident),
+              ...place(stay ? bedById.get(stay.bedId)! : notice.booking.bed),
+              departureDate,
+            };
+            // Only a resident who is actually staying can be a planned departure.
+            if (
+              stay &&
+              isPlannedDeparture(notice.status) &&
+              departureDate >= from &&
+              departureDate < toExclusive
+            ) {
+              leaving.push({
+                ...item,
+                status: notice.status,
+                changeRequested: notice.modificationRequestedAt !== null,
+                withdrawalRequested: notice.withdrawalRequestedAt !== null,
+              });
+            }
+            const reasons = noticeDecisionReasons(notice);
+            if (reasons.length) {
+              deciding.push({
+                ...item,
+                reasons,
+                requestedDepartureDate: notice.modifiedDepartureDate
+                  ? dateKey(notice.modifiedDepartureDate)
+                  : null,
+              });
+            }
+          }
+          departures = { count: leaving.length, items: leaving.slice(0, DASHBOARD_LIST_CAP) };
+          noticesToDecide = {
+            count: deciding.length,
+            items: deciding.slice(0, DASHBOARD_LIST_CAP),
+          };
         }
 
         // ------------------------------------------------------------------ admissions, departures, check-ins
@@ -515,9 +620,14 @@ export class DashboardService {
                 }
               : null;
 
+          const invoiceCount = await tx.invoice.count({
+            where: { organizationId, status: { in: [...BILLABLE_STATUSES] }, ...attributed },
+          });
+
           const balance = (sum: { amount: Decimal | null; paidAmount: Decimal | null }) =>
             sumOf(sum.amount).minus(sumOf(sum.paidAmount));
           finance = {
+            invoiceCount,
             invoiced: money(billedAgg._sum.amount),
             collected: money(collectedAgg._sum.amount),
             monthUnpaid: money(balance(billedAgg._sum)),
@@ -679,6 +789,7 @@ export class DashboardService {
             occupiedBeds: summary.occupiedBeds,
             availableBeds: summary.availableBeds,
             outOfServiceBeds: summary.outOfServiceBeds,
+            bookableBeds,
             occupancyPercent: summary.occupancyPercent,
             byFloor: summary.byFloor,
             anomalies: { occupiedOutOfService: summary.occupiedOutOfService, stayNeedsReview },
@@ -687,6 +798,15 @@ export class DashboardService {
           bookings,
           finance,
           activity,
+          setupCoverage: ownerOnly
+            ? summarizeSetupCoverage(
+                stays
+                  .filter((stay) => stay.row.booking.status === 'CONFIRMED')
+                  .map((stay) => stay.row.booking.financialSetupPending),
+              )
+            : null,
+          departures,
+          noticesToDecide,
         };
       },
       {
