@@ -67,7 +67,9 @@ export function FinanceShell() {
         {route.name === 'invoices' ? <InvoiceList /> : null}
         {route.name === 'new-invoice' ? <CreateInvoice /> : null}
         {route.name === 'invoice' ? <InvoiceDetail id={route.id} /> : null}
-        {route.name === 'outstanding' ? <OutstandingPayments /> : null}
+        {route.name === 'outstanding' ? (
+          <OutstandingPayments propertyId={route.propertyId} />
+        ) : null}
         {route.name === 'reports' ? <MonthlyReports /> : null}
         {route.name === 'corrections' ? <CorrectionHistory /> : null}
         {route.name === 'receipt' ? (

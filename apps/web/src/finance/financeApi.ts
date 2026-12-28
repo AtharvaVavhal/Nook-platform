@@ -1,3 +1,4 @@
+import type { SetupCoverage } from './moneyState';
 // Finance API client. The organization is never sent from the browser: the server derives it
 // from the session. Money values are decimal strings and are only ever formatted here, never
 // added or compared as JavaScript numbers.
@@ -120,6 +121,15 @@ export interface MonthReport {
   overdue: string;
   invoiceCount: number;
   paymentCount: number;
+}
+
+export interface MonthlyReportData {
+  month: string;
+  months: MonthReport[];
+  /** Issued invoices, all months. */
+  issuedInvoiceCount: number;
+  /** Owner only; null for other roles. */
+  setupCoverage: SetupCoverage | null;
 }
 
 export interface ReceiptData {
@@ -300,16 +310,15 @@ export const financeApi = {
     limit?: number;
     overdueOnly?: boolean;
     residentId?: string;
+    /** Restrict to one property, attributed by the invoice's booking as on the dashboard. */
+    propertyId?: string | undefined;
   }) =>
     request<OutstandingData>(
       'GET',
       `/finance/outstanding${qs({ ...params, overdueOnly: params.overdueOnly ? 'true' : undefined })}`,
     ),
   report: (params: { month?: string; months?: number }) =>
-    request<{ month: string; months: MonthReport[] }>(
-      'GET',
-      `/finance/reports/monthly${qs(params)}`,
-    ),
+    request<MonthlyReportData>('GET', `/finance/reports/monthly${qs(params)}`),
   receipt: (invoiceId: string, paymentId?: string) =>
     request<ReceiptData>('GET', `/finance/invoices/${invoiceId}/receipt${qs({ paymentId })}`),
   searchResidents: (search: string) =>

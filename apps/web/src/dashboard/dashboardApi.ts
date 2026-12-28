@@ -1,3 +1,4 @@
+import type { SetupCoverage } from '../finance/moneyState';
 // Client and response types for GET /properties/:propertyId/dashboard (frozen plan, section 5.4).
 // The organization is never sent from the browser: the server derives it from the session.
 import { qs, request, unwrap, type ApiResponse } from '../ops/opsApi';
@@ -127,6 +128,8 @@ export interface Bookings {
   recent: BookingItem[];
 }
 export interface Finance {
+  /** Issued invoices of this property, all months. */
+  invoiceCount: number;
   invoiced: Money;
   collected: Money;
   monthUnpaid: Money;
@@ -159,6 +162,8 @@ export interface Dashboard {
   bookings: Bookings | null;
   finance: Finance | null;
   activity: ActivityItem[] | null;
+  /** Owner only; null for other roles. */
+  setupCoverage: SetupCoverage | null;
 }
 
 export const dashboardApi = {
