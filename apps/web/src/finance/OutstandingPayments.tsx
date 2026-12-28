@@ -134,7 +134,9 @@ export function OutstandingPayments({ propertyId }: { propertyId?: string | unde
               hint={
                 overdueOnly && open
                   ? 'No open invoice is past its due date.'
-                  : 'Every issued invoice is paid up.'
+                  : money === 'paid'
+                    ? 'All issued invoices paid.'
+                    : 'There are no invoices to show here.'
               }
             />
           ) : (

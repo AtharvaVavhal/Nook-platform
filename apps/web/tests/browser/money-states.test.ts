@@ -68,6 +68,8 @@ let omit: string[];
 let rent: string | null;
 let residentBilled: boolean;
 let history: { status: string }[];
+/** More invoices exist than the first page holds. */
+let historyTotal: number | null;
 /** A manager's API sends no coverage. This sends it anyway, to prove the page does not rely on that. */
 let leakCoverage: boolean;
 
@@ -80,6 +82,7 @@ beforeEach(() => {
   rent = '8000.00';
   residentBilled = true;
   history = [];
+  historyTotal = null;
   leakCoverage = false;
 });
 
@@ -294,7 +297,7 @@ const api: Api = ({ path }) => {
           adjustmentTotal: '0.00',
           ...invoice,
         })),
-        total: history.length,
+        total: historyTotal ?? history.length,
         page: 1,
         limit: 100,
         totalPages: 1,
@@ -380,7 +383,7 @@ browserTest('no financial setup: a label and no amount anywhere', async () => {
     const { page } = await open(hash);
     const text = hash.startsWith('#overview') ? await money(page) : await main(page);
     assert.match(text, /Financial setup pending/, hash);
-    assert.doesNotMatch(text, /Fully paid|paid up/i, hash);
+    assert.doesNotMatch(text, /All issued invoices paid|Fully paid|paid up/i, hash);
     noRupees(text);
     await page.close();
   }
@@ -397,7 +400,7 @@ browserTest('set up but never billed: no invoices, never fully paid', async () =
     const { page } = await open(hash);
     const text = hash.startsWith('#overview') ? await money(page) : await main(page);
     assert.match(text, /No invoices issued/, hash);
-    assert.doesNotMatch(text, /Fully paid|paid up/i, hash);
+    assert.doesNotMatch(text, /All issued invoices paid|Fully paid|paid up/i, hash);
     noRupees(text);
     await page.close();
   }
@@ -408,7 +411,7 @@ browserTest('everything paid: zero is shown, and said to be paid', async () => {
   lake = scope(PAID);
   for (const hash of [`#overview/${LAKE}`, '#finance', '#finance/outstanding']) {
     const { page } = await open(hash);
-    assert.match(await main(page), /Fully paid/, hash);
+    assert.match(await main(page), /All issued invoices paid/, hash);
     assert.equal(await stat(page, 'Outstanding (all months)'), '₹0.00', hash);
     await page.close();
   }
@@ -499,7 +502,7 @@ browserTest('when the scope of a zero cannot be checked, it is not shown as paid
   const { page } = await open('#finance/outstanding');
   const text = await main(page);
   assert.match(text, /could not be confirmed/);
-  assert.doesNotMatch(text, /Fully paid|paid up|₹/i);
+  assert.doesNotMatch(text, /All issued invoices paid|Fully paid|paid up|₹/i);
   await page.close();
 });
 
@@ -558,14 +561,14 @@ browserTest(
     lake = scope(PAID);
     history = [{ status: 'PAID' }];
     const paid = await residentFinance();
-    assert.match(await main(paid.page), /Fully paid/);
+    assert.match(await main(paid.page), /All issued invoices paid/);
     assert.match(await main(paid.page), /Outstanding Amount\s+₹0/);
     await paid.page.close();
 
     history = [{ status: 'CANCELLED' }, { status: 'DRAFT' }];
     const none = await residentFinance();
     assert.match(await main(none.page), /No invoices issued/);
-    assert.doesNotMatch(await main(none.page), /Outstanding Amount|Fully paid/);
+    assert.doesNotMatch(await main(none.page), /Outstanding Amount|All issued invoices paid/);
     await none.page.close();
   },
 );
@@ -590,12 +593,12 @@ browserTest('no invoices this month, older ones unpaid', async () => {
   assert.equal(await stat(overview.page, 'Invoiced'), '₹0.00');
   assert.equal(await stat(overview.page, 'Outstanding (all months)'), '₹61,000.00');
   assert.match(await main(overview.page), /No invoices have been issued for/);
-  assert.doesNotMatch(await main(overview.page), /Fully paid|No invoices issued/);
+  assert.doesNotMatch(await main(overview.page), /All issued invoices paid|No invoices issued/);
   await overview.page.close();
 
   const panel = await open(`#overview/${LAKE}`);
   assert.equal(await stat(panel.page, 'Outstanding (all months)'), '₹61,000.00');
-  assert.doesNotMatch(await money(panel.page), /Fully paid|No invoices issued/);
+  assert.doesNotMatch(await money(panel.page), /All issued invoices paid|No invoices issued/);
   await panel.page.close();
 });
 
@@ -628,7 +631,7 @@ browserTest('this month fully paid, older dues open: never called fully paid', a
     assert.equal(await stat(page, 'Month unpaid'), '₹0.00', hash);
     assert.equal(await stat(page, 'Outstanding (all months)'), '₹61,000.00', hash);
     assert.match(await main(page), /Overdue/);
-    assert.doesNotMatch(await main(page), /Fully paid/, hash);
+    assert.doesNotMatch(await main(page), /All issued invoices paid/, hash);
     await page.close();
   }
 });
@@ -640,7 +643,7 @@ browserTest('partial setup with nothing outstanding: paid, and said to be partia
   for (const hash of [`#overview/${LAKE}`, '#finance', '#finance/outstanding']) {
     const { page } = await open(hash);
     const text = await main(page);
-    assert.match(text, /Fully paid/, hash);
+    assert.match(text, /All issued invoices paid/, hash);
     assert.match(text, /Partial coverage/, hash);
     assert.match(text, /6 of 10 residents are set up/, hash);
     assert.equal(await stat(page, 'Outstanding (all months)'), '₹0.00', hash);
@@ -682,7 +685,7 @@ browserTest(
       const text = await main(page);
       assert.match(text, /One property only/);
       assert.match(text, /property’s name|property's name/);
-      assert.doesNotMatch(text, /Fully paid/);
+      assert.doesNotMatch(text, /All issued invoices paid/);
       fail = null;
       await page.locator('.money-cover button').click();
       await page.waitForFunction(() => document.body.innerText.includes('Lakeview only'));
@@ -693,7 +696,7 @@ browserTest(
     fail = /dashboard/;
     const zero = await open(`#finance/outstanding/${LAKE}`);
     assert.match(await main(zero.page), /could not be confirmed/);
-    assert.doesNotMatch(await main(zero.page), /₹|Fully paid|paid up/);
+    assert.doesNotMatch(await main(zero.page), /₹|All issued invoices paid|Fully paid|paid up/);
     await zero.page.close();
   },
 );
@@ -936,5 +939,94 @@ browserTest('a long property name wraps inside the drill-down link on a narrow p
     };
   });
   assert.ok(fit.overflow <= 1 && fit.past <= 0, JSON.stringify(fit));
+  await page.close();
+});
+
+// -------------------------------------------------------------- the paid label, every state, both roles
+
+const PARTIAL = { eligible: 10, completed: 6, pending: 4 };
+const NONE_SET_UP = { eligible: 10, completed: 0, pending: 10 };
+const PAID_LABEL = /All issued invoices paid/;
+
+interface Case {
+  name: string;
+  paid: boolean;
+  apply: () => void;
+}
+
+const billedAs = (part: Partial<Scope>, invoice: string) => () => {
+  org = scope(part);
+  lake = scope(part);
+  history = [{ status: invoice }];
+};
+const unbilled = (coverage: Scope['coverage']) => () => {
+  org = scope({ ...UNBILLED, coverage });
+  lake = scope({ ...UNBILLED, coverage });
+  residentBilled = false;
+  rent = coverage.completed === 0 ? null : '8000.00';
+};
+
+const CASES: Case[] = [
+  { name: 'nobody set up', paid: false, apply: unbilled(NONE_SET_UP) },
+  { name: 'set up, no invoices', paid: false, apply: unbilled(scope({}).coverage) },
+  { name: 'all paid, everyone set up', paid: true, apply: billedAs(PAID, 'PAID') },
+  {
+    name: 'all paid, partial setup',
+    paid: true,
+    apply: billedAs({ ...PAID, coverage: PARTIAL }, 'PAID'),
+  },
+  {
+    name: 'outstanding, not overdue',
+    paid: false,
+    apply: billedAs({ overdue: '0.00', coverage: PARTIAL }, 'ISSUED'),
+  },
+  { name: 'overdue', paid: false, apply: billedAs({ coverage: PARTIAL }, 'OVERDUE') },
+  {
+    name: 'requests fail',
+    paid: false,
+    apply: () => {
+      fail = /dashboard|reports|outstanding|stay-summary/;
+    },
+  },
+];
+
+const PAID_SCREENS = [
+  `#overview/${LAKE}`,
+  '#finance',
+  '#finance/outstanding',
+  `#finance/outstanding/${LAKE}`,
+  'resident',
+] as const;
+
+for (const as of ['OWNER', 'PROPERTY_MANAGER']) {
+  for (const scenario of CASES) {
+    browserTest(`paid label · ${as} · ${scenario.name}`, async () => {
+      for (const screen of PAID_SCREENS) {
+        role = as;
+        scenario.apply();
+        const { page, errors } =
+          screen === 'resident' ? await residentFinance() : await open(screen);
+        const text = await main(page);
+        const where = `${screen.slice(0, 22)}: ${text.slice(0, 600)}`;
+        assert.doesNotMatch(text, /Fully paid|paid up/i, where);
+        if (scenario.paid) assert.match(text, PAID_LABEL, where);
+        else assert.doesNotMatch(text, PAID_LABEL, where);
+        // The Setup tab and nothing else may use the word for a manager: nothing about who is set up.
+        if (as === 'PROPERTY_MANAGER') noSetupWords(text);
+        else if (scenario.name === 'all paid, partial setup' && screen !== 'resident')
+          assert.match(text, /6 of 10 residents are set up/, where);
+        assert.deepEqual(errors, []);
+        await page.close();
+      }
+    });
+  }
+}
+
+browserTest('resident tab: a paid label needs an issued invoice that was seen', async () => {
+  lake = scope(PAID);
+  history = Array.from({ length: 100 }, () => ({ status: 'DRAFT' }));
+  historyTotal = 140;
+  const { page } = await residentFinance();
+  assert.doesNotMatch(await main(page), PAID_LABEL);
   await page.close();
 });

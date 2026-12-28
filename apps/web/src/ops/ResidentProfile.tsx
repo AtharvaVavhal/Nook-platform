@@ -1,4 +1,5 @@
 import { MoneyBadges } from '../finance/MoneyStates';
+import { moneyState } from '../finance/moneyState';
 import { useAuth } from '../auth/AuthContext';
 import { useState, useCallback, useEffect } from 'react';
 import { photoTag } from './photoStatus';
@@ -868,13 +869,12 @@ function FinanceTab({
   if (!open && billing.loading) return <LoadingState label="Loading financial summary…" />;
   if (!open && billing.error)
     return <ErrorState message={billing.error} onRetry={billing.reload} />;
+  const issuedSeen = Boolean(
+    billing.data?.items.some((i) => i.status !== 'DRAFT' && i.status !== 'CANCELLED'),
+  );
+  // Invoices beyond the first page may have been issued, so amounts are still shown, but nothing is called paid.
   const billed =
-    open ||
-    Boolean(
-      billing.data &&
-        (billing.data.total > billing.data.items.length ||
-          billing.data.items.some((i) => i.status !== 'DRAFT' && i.status !== 'CANCELLED')),
-    );
+    open || issuedSeen || Boolean(billing.data && billing.data.total > billing.data.items.length);
   // Setup status is owner-only: a manager sees that nothing was issued, without being told why.
   const pending = owner && setupPending;
 
@@ -903,7 +903,19 @@ function FinanceTab({
         </div>
       ) : null}
       <MoneyBadges
-        state={!open ? 'paid' : totals.overdueCount > 0 ? 'overdue' : 'outstanding'}
+        state={
+          open
+            ? totals.overdueCount > 0
+              ? 'overdue'
+              : 'outstanding'
+            : // "Paid" needs an issued invoice that was seen and a balance the server confirms as zero.
+              moneyState({
+                invoiceCount: issuedSeen ? 1 : 0,
+                outstanding: totals.outstandingAmount,
+                overdue: totals.overdueAmount,
+                coverage: null,
+              })
+        }
         partial={false}
       />
       {/* Financial Summary Stats */}

@@ -2,7 +2,9 @@ import { financeLinks } from './financeRoute';
 import type { MoneyState, SetupCoverage } from './moneyState';
 
 const BADGES = {
-  paid: ['Fully paid', 'money-pill-ok'],
+  // About invoices only: it must not read as "every resident has paid" while some are not set up, and a manager is
+  // never told whether any are.
+  paid: ['All issued invoices paid', 'money-pill-ok'],
   outstanding: ['Outstanding', ''],
   overdue: ['Overdue', 'money-pill-bad'],
 } as const;
