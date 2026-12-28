@@ -110,6 +110,8 @@ export interface Inventory {
   occupiedBeds: number;
   availableBeds: number;
   outOfServiceBeds: number;
+  /** Beds that can take an open-ended booking from today; null without booking access. */
+  bookableBeds: number | null;
   occupancyPercent: number;
   byFloor: FloorInventory[];
   anomalies: { occupiedOutOfService: number; stayNeedsReview: number };
@@ -139,6 +141,27 @@ export interface Finance {
   recentPayments: PaymentItem[];
   unattributed: Unattributed | null;
 }
+export interface NoticeItem extends BedPlaceView {
+  noticeId: string;
+  bookingId: string;
+  residentId: string;
+  residentName: string;
+  departureDate: string;
+}
+export interface PlannedDeparture extends NoticeItem {
+  status: 'APPROVED' | 'WAIVED';
+  changeRequested: boolean;
+  withdrawalRequested: boolean;
+}
+export type NoticeDecisionReason =
+  | 'SHORT_NOTICE'
+  | 'PENDING_REVIEW'
+  | 'CHANGE_REQUESTED'
+  | 'WITHDRAWAL_REQUESTED';
+export interface NoticeToDecide extends NoticeItem {
+  reasons: NoticeDecisionReason[];
+  requestedDepartureDate: string | null;
+}
 export interface Dashboard {
   property: { id: string; code: string; name: string };
   asOf: string;
@@ -164,6 +187,10 @@ export interface Dashboard {
   activity: ActivityItem[] | null;
   /** Owner only; null for other roles. */
   setupCoverage: SetupCoverage | null;
+  /** Approved or waived notices leaving inside the upcoming window; null without tenant access. */
+  departures: { count: number; items: PlannedDeparture[] } | null;
+  /** Active notices with something left to decide; null without tenant access. */
+  noticesToDecide: { count: number; items: NoticeToDecide[] } | null;
 }
 
 export const dashboardApi = {

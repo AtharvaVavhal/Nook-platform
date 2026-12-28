@@ -61,7 +61,9 @@ export function FinancePanel({
   if (state === 'setup-pending' || state === 'no-invoices') {
     return (
       <Panel id="dash-finance" title="Finance" note={`${property.name} only.`}>
-        {state === 'no-invoices' ? <CoverageNote coverage={coverage} unknown={unknown} /> : null}
+        {state === 'no-invoices' ? (
+          <CoverageNote coverage={coverage} unknown={unknown} propertyId={property.id} />
+        ) : null}
         <NothingBilled state={state} coverage={coverage} />
         {unattributed}
       </Panel>
@@ -73,7 +75,7 @@ export function FinancePanel({
       title="Finance"
       note={`${property.name} only. Invoiced, Collected and Month unpaid are for ${label}. Outstanding, Overdue and Not yet due cover all months. Collected counts payments received in ${label}, including for earlier invoices.`}
     >
-      <CoverageNote coverage={coverage} unknown={unknown} />
+      <CoverageNote coverage={coverage} unknown={unknown} propertyId={property.id} />
       <MoneyBadges state={state} partial={Boolean(coverage?.pending)} />
       <div className="fin-stats">
         <Stat label={`Invoiced (${label})`} value={formatMoney(finance.invoiced)} />
@@ -105,6 +107,25 @@ export function FinancePanel({
         </p>
       )}
       {unattributed}
+      <details className="dash-defs">
+        <summary>How these are counted</summary>
+        <dl>
+          <dt>Invoiced</dt>
+          <dd>Invoices for the month.</dd>
+          <dt>Collected</dt>
+          <dd>
+            Payments received in the month, excluding reversed payments, whichever invoice they pay.
+          </dd>
+          <dt>Month unpaid</dt>
+          <dd>Balance still unpaid on that month’s invoices.</dd>
+          <dt>Outstanding</dt>
+          <dd>Balance on every issued, unpaid invoice, all months.</dd>
+          <dt>Overdue</dt>
+          <dd>The part of Outstanding whose due date has passed.</dd>
+          <dt>Not yet due</dt>
+          <dd>Unpaid invoices whose due date has not passed.</dd>
+        </dl>
+      </details>
     </Panel>
   );
 }

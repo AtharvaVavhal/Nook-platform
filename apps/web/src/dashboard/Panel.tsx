@@ -17,7 +17,9 @@ export function Panel({
 }) {
   return (
     <section className={`fin-card dash-panel${wide ? ' dash-wide' : ''}`} aria-labelledby={id}>
-      <h3 id={id}>{title}</h3>
+      <h2 id={id} tabIndex={-1}>
+        {title}
+      </h2>
       {note ? <p className="fin-hint">{note}</p> : null}
       {children}
     </section>
@@ -66,7 +68,10 @@ export function DataTable({
             {rows.map((row) => (
               <tr key={row.key}>
                 {row.cells.map((cell, index) => (
-                  <td key={index}>{cell}</td>
+                  // The column name labels the value when a narrow screen stacks the row into a card.
+                  <td key={index} data-label={head[index]}>
+                    {cell}
+                  </td>
                 ))}
               </tr>
             ))}

@@ -62,7 +62,9 @@ export function FinanceShell() {
       </nav>
       <div key={window.location.hash}>
         {route.name === 'dashboard' ? <FinanceDashboard /> : null}
-        {route.name === 'setup' ? <SetupTracker /> : null}
+        {route.name === 'setup' ? (
+          <SetupTracker pendingOnly={route.pending} propertyId={route.propertyId} />
+        ) : null}
         {route.name === 'deposits' ? <DepositDashboard /> : null}
         {route.name === 'invoices' ? <InvoiceList /> : null}
         {route.name === 'new-invoice' ? <CreateInvoice /> : null}

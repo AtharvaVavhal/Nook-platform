@@ -119,6 +119,7 @@ const dashboard = (propertyId: string) => {
       occupiedBeds: 1,
       availableBeds: 1,
       outOfServiceBeds: 0,
+      bookableBeds: 1,
       occupancyPercent: 50,
       byFloor: [],
       anomalies: { occupiedOutOfService: 0, stayNeedsReview: 0 },
@@ -127,6 +128,8 @@ const dashboard = (propertyId: string) => {
     bookings: null,
     activity: null,
     setupCoverage: coverage(s),
+    departures: { count: 0, items: [] },
+    noticesToDecide: { count: 0, items: [] },
     finance: without({
       invoiceCount: s.invoices,
       invoiced: s.invoiced,

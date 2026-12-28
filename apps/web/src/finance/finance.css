@@ -673,3 +673,19 @@
   white-space: normal;
   text-align: center;
 }
+
+/* Touch targets on a phone: the section tabs and every filter are at least 44px. */
+@media (max-width: 600px) {
+  .fin-tabs a,
+  .fin-toolbar input,
+  .fin-toolbar select,
+  .fin-toolbar button,
+  .fin a.primary-button,
+  .fin .outline-button {
+    min-height: 44px;
+  }
+  .fin-tabs a {
+    display: inline-flex;
+    align-items: center;
+  }
+}

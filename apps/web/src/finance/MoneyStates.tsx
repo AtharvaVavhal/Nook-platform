@@ -61,13 +61,24 @@ export function NothingBilled({
   );
 }
 
-/** Says that figures leave out residents whose setup is not finished. */
+/** The setup counts in words. Owner only: callers have no coverage to pass for anyone else. */
+export function coverageText({ completed, eligible, pending }: SetupCoverage) {
+  return {
+    done: `${completed} of ${eligible} residents are set up.`,
+    pending: `${pending} ${pending === 1 ? 'resident has' : 'residents have'} pending financial setup for their current stay.`,
+    action: `View ${pending} ${pending === 1 ? 'resident' : 'residents'}`,
+  };
+}
+
+/** Says that figures may leave out residents whose setup is not finished, and links to who they are. */
 export function CoverageNote({
   coverage,
   unknown = false,
+  propertyId,
 }: {
   coverage: SetupCoverage | null;
   unknown?: boolean;
+  propertyId?: string | undefined;
 }) {
   if (unknown) {
     return (
@@ -77,13 +88,13 @@ export function CoverageNote({
     );
   }
   if (!coverage || coverage.pending === 0) return null;
+  const text = coverageText(coverage);
   return (
     <div className="money-cover" role="note">
       <span>
-        <strong>Partial figures.</strong> {coverage.completed} of {coverage.eligible} residents are
-        set up. {coverage.pending} are not included.
+        <strong>Partial figures.</strong> {text.done} {text.pending}
       </span>
-      <a href={financeLinks.setup}>Finish setup</a>
+      <a href={financeLinks.setupPending(propertyId)}>{text.action} →</a>
     </div>
   );
 }

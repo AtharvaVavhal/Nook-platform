@@ -38,10 +38,10 @@
   border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   padding: 9px 10px;
-  min-height: 40px;
+  min-height: 44px;
 }
 .dash-controls .outline-button {
-  min-height: 40px;
+  min-height: 44px;
 }
 .dash-asof {
   font-size: 12px;
@@ -66,7 +66,7 @@
   min-width: 0;
   margin-bottom: 0;
 }
-.dash-panel h3 {
+.dash-panel h2 {
   margin: 0;
   font-size: 16px;
   color: var(--color-text-primary);
@@ -225,5 +225,313 @@
 @media (max-width: 480px) {
   .dash-headline strong {
     font-size: 28px;
+  }
+}
+
+/* Summary cards. Columns are sized in em, so enlarged text drops to fewer columns instead of clipping an amount. */
+.dash-kpis {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-kpis li {
+  display: flex;
+  min-width: 0;
+}
+.dash-kpi {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 14px;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+}
+.fin .dash-kpi,
+.fin a.dash-kpi,
+.dash-kpi {
+  color: var(--color-text-primary);
+}
+a.dash-kpi:hover,
+button.dash-kpi:hover {
+  border-color: var(--color-brand-accent);
+  cursor: pointer;
+}
+.dash-kpi:focus-visible,
+.dash [tabindex='-1']:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.dash-kpi-label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.dash-kpi-label svg {
+  flex: none;
+}
+.dash-kpi strong {
+  font-size: 26px;
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+  font-variant-numeric: tabular-nums;
+}
+.dash-kpi .dash-kpi-words {
+  font-size: 18px;
+  letter-spacing: -0.3px;
+  color: var(--color-warning-text);
+}
+.dash-kpi-detail {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.dash-kpi progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--color-brand-accent);
+}
+.dash-kpi-warn {
+  background: var(--color-warning-tint);
+  border-color: var(--color-warning-solid);
+}
+.dash-kpi-danger strong {
+  color: var(--color-danger-text);
+}
+
+/* Needs attention */
+.dash-attention ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-attention li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+.dash-attention-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--color-brand-subtle);
+  color: var(--color-accent-text);
+}
+.dash-attention-text {
+  display: flex;
+  flex: 1 1 14em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.dash-attention-text small {
+  color: var(--color-text-secondary);
+}
+.dash .outline-button,
+.dash .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.dash .money-cover a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Beds: vacant now, reserved, available to book */
+.dash-beds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.dash-beds div {
+  flex: 1 1 9em;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 10px;
+}
+.dash-beds dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.dash-beds dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.dash-beds .dash-beds-note {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.dash-defs {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.dash-defs summary {
+  min-height: 44px;
+  padding-top: 14px;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+.dash-defs dt {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+.dash-defs dd {
+  margin: 0;
+}
+.dash-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dash .fin-stat strong,
+.dash-headline,
+.dash-headline span {
+  overflow-wrap: anywhere;
+}
+
+/* Floor table: five columns while they fit, one block per floor when enlarged text no longer does. */
+.dash-floorwrap {
+  container-type: inline-size;
+}
+.dash .dash-floors {
+  min-width: 0;
+}
+.dash .dash-floors th,
+.dash .dash-floors td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dash-floors abbr {
+  text-decoration: none;
+}
+/* Headings keep whole words: on a phone they are set tighter instead of breaking letter by letter. */
+.dash .dash-floors thead th {
+  overflow-wrap: normal;
+}
+@media (max-width: 600px) {
+  .dash .dash-floors th,
+  .dash .dash-floors td {
+    padding: 9px 6px;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+@container (max-width: 17em) {
+  .dash .dash-floors,
+  .dash .dash-floors tbody,
+  .dash .dash-floors tr,
+  .dash .dash-floors th,
+  .dash .dash-floors td {
+    display: block;
+    width: 100%;
+  }
+  .dash-floors thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dash .dash-floors td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dash-floors td::before {
+    content: attr(data-label);
+  }
+}
+
+/* On a phone each table row becomes a card, so nothing scrolls sideways. */
+@media (max-width: 600px) {
+  .dash-kpis {
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr));
+    gap: 8px;
+  }
+  .dash-kpis li:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+  .dash-kpi {
+    padding: 12px;
+  }
+  .dash-kpi strong {
+    font-size: 22px;
+  }
+  .dash-controls .fin-field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .dash-attention .outline-button {
+    margin-left: 46px;
+  }
+  .dash .fin-table:not(.dash-floors) {
+    display: block;
+    min-width: 0;
+  }
+  .dash .fin-table:not(.dash-floors) tbody,
+  .dash .fin-table:not(.dash-floors) tr,
+  .dash .fin-table:not(.dash-floors) td {
+    display: block;
+    width: 100%;
+  }
+  .dash .fin-table:not(.dash-floors) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dash .fin-table:not(.dash-floors) tr {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .dash .fin-table:not(.dash-floors) td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 4px 0;
+    border: 0;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .dash .fin-table:not(.dash-floors) td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-text-secondary);
   }
 }

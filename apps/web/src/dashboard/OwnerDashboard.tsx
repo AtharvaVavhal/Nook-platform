@@ -13,6 +13,8 @@ import { MovementsPanel } from './MovementsPanel';
 import { OccupancyPanel } from './OccupancyPanel';
 import { PaymentsPanel } from './PaymentsPanel';
 import { dashboardApi, type Dashboard } from './dashboardApi';
+import { needsAttention, summaryCards } from './dashboardSummary';
+import { NeedsAttention, SummaryCards } from './SummaryCards';
 import { DASHBOARD_DAYS, formatInstantIst, monthOptions } from './dashboardRules';
 import { overviewHref, parseOverviewHash } from './overviewRoute';
 
@@ -169,20 +171,29 @@ export function OwnerDashboard({ hash }: { hash: string }) {
   } else {
     const d = dashboard.data;
     body = (
-      <div className="dash-grid">
-        <OccupancyPanel inventory={d.inventory} />
-        <FinancePanel
-          finance={d.finance}
-          month={d.month}
-          property={d.property}
-          setupCoverage={d.setupCoverage}
-          owner={owner}
-        />
-        <BookingsPanel bookings={d.bookings} windows={d.windows} />
-        <MovementsPanel tenants={d.tenants} windows={d.windows} />
-        <PaymentsPanel finance={d.finance} windows={d.windows} />
-        <ActivityPanel activity={d.activity} windows={d.windows} />
-      </div>
+      <>
+        <SummaryCards cards={summaryCards(d, owner)} />
+        <NeedsAttention {...needsAttention(d, owner)} />
+        <div className="dash-grid">
+          <OccupancyPanel
+            inventory={d.inventory}
+            reserved={d.bookings?.committedBeds ?? null}
+            activeTenants={d.tenants?.activeTenants ?? null}
+            days={d.days}
+          />
+          <FinancePanel
+            finance={d.finance}
+            month={d.month}
+            property={d.property}
+            setupCoverage={d.setupCoverage}
+            owner={owner}
+          />
+          <BookingsPanel bookings={d.bookings} windows={d.windows} />
+          <MovementsPanel tenants={d.tenants} departures={d.departures} windows={d.windows} />
+          <PaymentsPanel finance={d.finance} windows={d.windows} />
+          <ActivityPanel activity={d.activity} windows={d.windows} />
+        </div>
+      </>
     );
   }
 

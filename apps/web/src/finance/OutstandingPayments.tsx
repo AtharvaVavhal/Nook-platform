@@ -93,7 +93,9 @@ export function OutstandingPayments({ propertyId }: { propertyId?: string | unde
       ) : null}
       {data && nothingBilled ? (
         <>
-          {money === 'no-invoices' ? <CoverageNote coverage={coverage} unknown={unknown} /> : null}
+          {money === 'no-invoices' ? (
+            <CoverageNote propertyId={propertyId} coverage={coverage} unknown={unknown} />
+          ) : null}
           <NothingBilled state={money as 'setup-pending' | 'no-invoices'} coverage={coverage} />
         </>
       ) : null}
@@ -112,7 +114,11 @@ export function OutstandingPayments({ propertyId }: { propertyId?: string | unde
               </button>
             </div>
           ) : (
-            <CoverageNote coverage={coverage} unknown={!scope.loading && unknown} />
+            <CoverageNote
+              propertyId={propertyId}
+              coverage={coverage}
+              unknown={!scope.loading && unknown}
+            />
           )}
           {money ? <MoneyBadges state={money} partial={Boolean(coverage?.pending)} /> : null}
           <div className="fin-stats">

@@ -7,22 +7,29 @@ import { opsLinks } from '../ops/opsRoute';
 import { Field, Tag, useGuardedAction } from '../ops/ui';
 import { financeApi } from './financeApi';
 import { formatMoney, monthLabel } from './financeFormat';
+import { coverageText } from './MoneyStates';
 import { EmptyState, ErrorState, LoadingState, Pager, Stat, useAsync } from './shared';
 
-export function SetupTracker() {
+interface TrackerProps {
+  /** Opened from a "View N residents" link: only pending residents, of this property if one is named. */
+  pendingOnly?: boolean | undefined;
+  propertyId?: string | undefined;
+}
+
+export function SetupTracker(props: TrackerProps) {
   const { state } = useAuth();
   if (state.status !== 'authenticated') return null;
   if (state.user.role !== 'OWNER')
     return <p className="fin-note">Only the owner can view and manage financial setup.</p>;
-  return <Tracker />;
+  return <Tracker {...props} />;
 }
 
-function Tracker() {
+function Tracker({ pendingOnly, propertyId: initialProperty }: TrackerProps) {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState('');
   const [applied, setApplied] = useState('');
-  const [setupStatus, setSetupStatus] = useState('');
-  const [propertyId, setPropertyId] = useState('');
+  const [setupStatus, setSetupStatus] = useState(pendingOnly ? 'PENDING' : '');
+  const [propertyId, setPropertyId] = useState(initialProperty ?? '');
   const [floorId, setFloorId] = useState('');
   const { data, loading, error, reload } = useAsync(
     () =>
@@ -80,6 +87,11 @@ function Tracker() {
         residents with every amount blank. It contains names: share it only with management.
       </p>
       {download.error ? <ErrorState message={download.error} /> : null}
+      {data && data.summary.pending > 0 && setupStatus === 'PENDING' ? (
+        <p className="res-pending-lede">
+          {coverageText(data.summary).done} {coverageText(data.summary).pending}
+        </p>
+      ) : null}
       {data ? (
         <>
           <div className="fin-stats res-stats" aria-label="Financial setup summary">
@@ -170,41 +182,64 @@ function Tracker() {
       ) : null}
       {data && data.items.length > 0 ? (
         <div className="fin-table-wrap" aria-busy={loading}>
-          <table className="fin-table">
+          <table className="fin-table res-setup">
             <thead>
               <tr>
                 <th>Resident</th>
-                <th>Place</th>
+                <th>Property</th>
+                <th>Room</th>
+                <th>Bed</th>
                 <th>Setup</th>
-                <th className="num res-col-contact">Monthly rent</th>
-                <th className="res-col-contact">Billing from</th>
+                {setupStatus === 'PENDING' ? null : (
+                  <>
+                    <th className="num res-col-contact">Monthly rent</th>
+                    <th className="res-col-contact">Billing from</th>
+                  </>
+                )}
                 <th>
                   <span className="sr-only">Action</span>
                 </th>
               </tr>
             </thead>
             <tbody>
-              {data.items.map((item) => (
-                <tr key={item.bookingId}>
-                  <td>{item.residentName}</td>
-                  <td>
-                    {item.floorLabel ?? '—'} · {item.roomLabel ?? '—'} · {item.bedLabel ?? '—'}
-                  </td>
-                  <td>
-                    <Tag>{item.setupStatus === 'PENDING' ? 'Pending' : 'Completed'}</Tag>
-                  </td>
-                  <td className="num res-col-contact">{formatMoney(item.monthlyRent)}</td>
-                  <td className="res-col-contact">
-                    {item.billingFromMonth ? monthLabel(item.billingFromMonth) : '—'}
-                  </td>
-                  <td>
-                    <a href={opsLinks.booking(item.bookingId)}>
-                      {item.setupStatus === 'PENDING' ? 'Set up' : 'View'}
-                      <span className="sr-only"> {item.residentName}</span>
-                    </a>
-                  </td>
-                </tr>
-              ))}
+              {data.items.map((item) => {
+                const pending = item.setupStatus === 'PENDING';
+                return (
+                  <tr key={item.bookingId}>
+                    <td data-label="Resident">{item.residentName}</td>
+                    <td data-label="Property">{item.propertyName ?? '—'}</td>
+                    <td data-label="Room">
+                      <span>
+                        {item.roomLabel ?? '—'}
+                        {item.floorLabel ? <small> · {item.floorLabel}</small> : null}
+                      </span>
+                    </td>
+                    <td data-label="Bed">{item.bedLabel ?? '—'}</td>
+                    <td data-label="Setup">
+                      <Tag>{pending ? 'Pending' : 'Completed'}</Tag>
+                    </td>
+                    {setupStatus === 'PENDING' ? null : (
+                      <>
+                        <td className="num res-col-contact" data-label="Monthly rent">
+                          {formatMoney(item.monthlyRent)}
+                        </td>
+                        <td className="res-col-contact" data-label="Billing from">
+                          {item.billingFromMonth ? monthLabel(item.billingFromMonth) : '—'}
+                        </td>
+                      </>
+                    )}
+                    <td className="res-action">
+                      <a
+                        className={pending ? 'outline-button' : 'fin-link-button'}
+                        href={opsLinks.booking(item.bookingId)}
+                      >
+                        {pending ? 'Complete setup' : 'View'}
+                        <span className="sr-only"> for {item.residentName}</span>
+                      </a>
+                    </td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

@@ -7,7 +7,7 @@ import { monthLabel } from '../finance/financeFormat';
 import type { ActivityItem, Dashboard, Inventory } from './dashboardApi';
 
 /** The window the screen asks for. The API supports 1 to 31; the first version has no control for it. */
-export const DASHBOARD_DAYS = 14;
+export const DASHBOARD_DAYS = 30;
 /** The current month and this many months before it can be selected (the server enforces the same window). */
 export const MONTHS_BACK = 5;
 
@@ -59,7 +59,7 @@ export function occupancySegments(inventory: Inventory): OccupancySegment[] {
     },
     {
       key: 'available',
-      label: 'Available',
+      label: 'Vacant now',
       count: inventory.availableBeds,
       percent: share(inventory.availableBeds),
     },
@@ -74,7 +74,7 @@ export function occupancySegments(inventory: Inventory): OccupancySegment[] {
 
 /** The text equivalent of the occupancy bar. */
 export function occupancyBarDescription(inventory: Inventory): string {
-  return `${inventory.occupiedBeds} occupied, ${inventory.availableBeds} available and ${inventory.outOfServiceBeds} out of service, of ${plural(inventory.beds, 'bed')}`;
+  return `${inventory.occupiedBeds} occupied, ${inventory.availableBeds} vacant and ${inventory.outOfServiceBeds} out of service, of ${plural(inventory.beds, 'bed')}`;
 }
 
 /** A property with no live rooms and no live beds: the screen explains what to do instead of showing zeros. */

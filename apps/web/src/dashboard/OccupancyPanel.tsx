@@ -10,7 +10,18 @@ import {
 import { Panel } from './Panel';
 
 /** Occupancy from active stays: a count with its denominator, a segmented bar with a text equivalent, and by-floor rows. */
-export function OccupancyPanel({ inventory }: { inventory: Inventory }) {
+export function OccupancyPanel({
+  inventory,
+  reserved,
+  activeTenants,
+  days,
+}: {
+  inventory: Inventory;
+  /** Beds held by confirmed arrivals in the window; null without booking access. */
+  reserved: number | null;
+  activeTenants: number | null;
+  days: number;
+}) {
   if (isEmptyProperty(inventory)) {
     return (
       <Panel id="dash-occupancy" title="Occupancy" wide>
@@ -53,15 +64,37 @@ export function OccupancyPanel({ inventory }: { inventory: Inventory }) {
         <li>
           <span>Rooms</span> <strong>{inventory.rooms}</strong>
         </li>
+        {activeTenants === null ? null : (
+          <li>
+            <span>Active tenants</span> <strong>{activeTenants}</strong>
+          </li>
+        )}
       </ul>
+      <dl className="dash-beds">
+        <div>
+          <dt>Vacant now</dt>
+          <dd>{inventory.availableBeds}</dd>
+          <dd className="dash-beds-note">No one is checked in</dd>
+        </div>
+        <div>
+          <dt>Reserved</dt>
+          <dd>{reserved ?? 'No access'}</dd>
+          <dd className="dash-beds-note">For arrivals in the next {days} days</dd>
+        </div>
+        <div>
+          <dt>Available to book</dt>
+          <dd>{inventory.bookableBeds ?? 'Unavailable'}</dd>
+          <dd className="dash-beds-note">No stay or booking from today on</dd>
+        </div>
+      </dl>
       {anomalyMessages(inventory).map((message) => (
         <p key={message} className="fin-note dash-warning" role="note">
           {message}
         </p>
       ))}
       {inventory.byFloor.length > 0 ? (
-        <div className="fin-table-wrap">
-          <table className="fin-table">
+        <div className="fin-table-wrap dash-floorwrap">
+          <table className="fin-table dash-floors">
             <caption className="sr-only">Beds by floor</caption>
             <thead>
               <tr>
@@ -70,13 +103,13 @@ export function OccupancyPanel({ inventory }: { inventory: Inventory }) {
                   Beds
                 </th>
                 <th scope="col" className="num">
-                  Occupied
+                  <abbr title="Occupied">Occ.</abbr>
                 </th>
                 <th scope="col" className="num">
-                  Available
+                  Vacant
                 </th>
                 <th scope="col" className="num">
-                  Out of service
+                  <abbr title="Out of service">Out</abbr>
                 </th>
               </tr>
             </thead>
@@ -84,10 +117,18 @@ export function OccupancyPanel({ inventory }: { inventory: Inventory }) {
               {inventory.byFloor.map((floor) => (
                 <tr key={floor.floorId}>
                   <th scope="row">{floor.label}</th>
-                  <td className="num">{floor.beds}</td>
-                  <td className="num">{floor.occupiedBeds}</td>
-                  <td className="num">{floor.availableBeds}</td>
-                  <td className="num">{floor.outOfServiceBeds}</td>
+                  <td className="num" data-label="Beds">
+                    {floor.beds}
+                  </td>
+                  <td className="num" data-label="Occupied">
+                    {floor.occupiedBeds}
+                  </td>
+                  <td className="num" data-label="Vacant">
+                    {floor.availableBeds}
+                  </td>
+                  <td className="num" data-label="Out of service">
+                    {floor.outOfServiceBeds}
+                  </td>
                 </tr>
               ))}
             </tbody>
