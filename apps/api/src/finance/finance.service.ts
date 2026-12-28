@@ -40,6 +40,7 @@ import {
   toDecimal,
   type PaymentMethodName,
 } from './finance.util.js';
+import { summarizeSetupCoverage } from './setup-coverage.js';
 import { auditRequestId } from '../observability/request-context.js';
 import { acquireOrgGate } from '../common/org-gate.js';
 import { RENT_CHANGE_SELECT, rentForMonth } from './price.rules.js';
@@ -1770,6 +1771,17 @@ export class FinanceService {
     if (typeof query.residentId === 'string' && query.residentId) {
       where.residentId = requireUuid(query.residentId, 'residentId');
     }
+    if (typeof query.propertyId === 'string' && query.propertyId) {
+      const propertyId = requireUuid(query.propertyId, 'propertyId');
+      // A foreign or unknown property is refused, never answered with a reassuring zero.
+      const property = await client.property.findFirst({
+        where: { id: propertyId, organizationId },
+        select: { id: true },
+      });
+      if (!property) throw new NotFoundException({ code: 'NOT_FOUND' });
+      // The same attribution as the property dashboard: the bed of the invoice's booking.
+      where.booking = { bed: { propertyId } };
+    }
     const overdueWhere: Prisma.InvoiceWhereInput = { ...where, dueDate: { lt: today } };
     const listWhere = query.overdueOnly === 'true' ? overdueWhere : where;
 
@@ -1826,7 +1838,7 @@ export class FinanceService {
    * waived     = discounts and waivers applied to that month's invoices
    * outstanding/overdue = unpaid balance on that month's invoices (overdue: due date passed)
    */
-  async monthlyReport(organizationId: string, query: Record<string, unknown>) {
+  async monthlyReport(organizationId: string, query: Record<string, unknown>, role?: string) {
     const end = query.month
       ? parseBillingMonth(query.month)
       : parseBillingMonth(todayIst().toISOString().slice(0, 7));
@@ -1880,7 +1892,27 @@ export class FinanceService {
         },
       ),
     );
-    return { month: end.month, months };
+    const issuedInvoiceCount = await this.prisma.db.invoice.count({
+      where: { organizationId, status: { in: [...BILLABLE_STATUSES] } },
+    });
+    // Setup counts are owner-only, like the setup tracker they summarize.
+    const setupCoverage =
+      role === 'OWNER'
+        ? summarizeSetupCoverage(
+            (
+              await this.prisma.db.checkIn.findMany({
+                where: {
+                  organizationId,
+                  status: 'ACTIVE',
+                  checkOut: null,
+                  booking: { status: 'CONFIRMED' },
+                },
+                select: { booking: { select: { financialSetupPending: true } } },
+              })
+            ).map((stay) => stay.booking.financialSetupPending),
+          )
+        : null;
+    return { month: end.month, months, issuedInvoiceCount, setupCoverage };
   }
 
   // --------------------------------------------------------------- receipts

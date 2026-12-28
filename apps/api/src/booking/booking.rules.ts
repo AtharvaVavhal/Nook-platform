@@ -63,6 +63,40 @@ export async function findOverlappingBooking(
   return rows[0]?.id ?? null;
 }
 
+/**
+ * Set-based form of `findOverlappingBooking`: which of `bedIds` have a booking or an active assignment overlapping the
+ * period. One statement however many beds there are. The two conditions are those of the function above and must change
+ * together; an integration test compares this with the availability list.
+ */
+export async function findBedsWithOverlappingBooking(
+  db: RawClient,
+  query: { organizationId: string; bedIds: readonly string[]; start: Date; end: Date | null },
+): Promise<Set<string>> {
+  if (!query.bedIds.length) return new Set();
+  const startDay = istDayKey(query.start);
+  const endDay = query.end === null ? null : istDayKey(query.end);
+  const ids = [...query.bedIds];
+  const rows = await db.$queryRaw<{ bed_id: string }[]>`
+    SELECT bed_id::text AS bed_id FROM bookings
+    WHERE organization_id = ${query.organizationId}::uuid
+      AND bed_id = ANY(${ids}::uuid[])
+      AND status <> 'CANCELLED'
+      AND (${endDay}::date IS NULL OR (start_date AT TIME ZONE 'Asia/Kolkata')::date < ${endDay}::date)
+      AND ((end_date AT TIME ZONE 'Asia/Kolkata')::date > ${startDay}::date OR (end_date IS NULL AND NOT EXISTS (
+        SELECT 1 FROM check_ins ci JOIN check_outs co ON co.check_in_id=ci.id AND co.organization_id=ci.organization_id
+        WHERE ci.booking_id=bookings.id AND ci.organization_id=bookings.organization_id
+        AND ci.status='CHECKED_OUT' AND (co.check_out_at AT TIME ZONE 'Asia/Kolkata')::date <= ${startDay}::date)))
+    UNION
+    SELECT s.bed_id::text AS bed_id FROM bookings b
+    JOIN effective_stay_assignments s ON s.booking_id = b.id AND s.organization_id = b.organization_id
+    WHERE b.organization_id = ${query.organizationId}::uuid
+      AND s.bed_id = ANY(${ids}::uuid[])
+      AND b.status <> 'CANCELLED' AND s.status = 'ACTIVE' AND s.end_at IS NULL
+      AND (${endDay}::date IS NULL OR (s.start_at AT TIME ZONE 'Asia/Kolkata')::date < ${endDay}::date)
+      AND (b.end_date IS NULL OR (b.end_date AT TIME ZONE 'Asia/Kolkata')::date > ${startDay}::date)`;
+  return new Set(rows.map((row) => row.bed_id));
+}
+
 export interface BookableBedFacts {
   archivedAt: Date | null;
   operationalStatus: string;

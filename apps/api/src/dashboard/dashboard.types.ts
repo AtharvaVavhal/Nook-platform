@@ -1,3 +1,6 @@
+import type { SetupCoverage } from '../finance/setup-coverage.js';
+import type { NoticeDecisionReason } from './dashboard.rules.js';
+
 /**
  * Response contract of GET /api/v1/properties/:propertyId/dashboard (frozen plan, section 5.4).
  * Dates are IST calendar dates `YYYY-MM-DD`, instants are ISO-8601 UTC strings, `Money` is a 2-decimal string
@@ -38,6 +41,31 @@ export interface Dashboard {
   bookings: Bookings | null;
   finance: Finance | null;
   activity: ActivityItem[] | null;
+  /** OWNER only; null for every other role. Counts of current stays, never names or amounts. */
+  setupCoverage: SetupCoverage | null;
+  /** Approved or waived notices of residents still staying, leaving inside the upcoming window. */
+  departures: { count: number; items: PlannedDeparture[] } | null;
+  /** Active notices with something left to decide, whatever their date. */
+  noticesToDecide: { count: number; items: NoticeToDecide[] } | null;
+}
+
+export interface NoticeItem extends BedPlaceView {
+  noticeId: string;
+  bookingId: string;
+  residentId: string;
+  residentName: string;
+  departureDate: string;
+}
+
+export interface PlannedDeparture extends NoticeItem {
+  status: 'APPROVED' | 'WAIVED';
+  changeRequested: boolean;
+  withdrawalRequested: boolean;
+}
+
+export interface NoticeToDecide extends NoticeItem {
+  reasons: NoticeDecisionReason[];
+  requestedDepartureDate: string | null;
 }
 
 export interface FloorInventory {
@@ -56,6 +84,8 @@ export interface Inventory {
   occupiedBeds: number;
   availableBeds: number;
   outOfServiceBeds: number;
+  /** Beds that can take an open-ended booking from today; null without `booking.read`. */
+  bookableBeds: number | null;
   occupancyPercent: number;
   byFloor: FloorInventory[];
   anomalies: { occupiedOutOfService: number; stayNeedsReview: number };
@@ -77,6 +107,8 @@ export interface Bookings {
 }
 
 export interface Finance {
+  /** Issued invoices of this property, all months: tells "nothing billed" from "all paid". */
+  invoiceCount: number;
   invoiced: Money;
   collected: Money;
   monthUnpaid: Money;
