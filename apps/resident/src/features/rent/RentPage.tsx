@@ -22,7 +22,12 @@ export function RentPage() {
         title="Rent & Invoices"
         subtitle="What has been billed, what you have paid, and what is due."
       />
-      <Card title="Security deposit and departure">
+      <Card title="Payments, deposit and departure">
+        <p>
+          <a className="rp-link" href={hrefs.payments}>
+            View payments and receipts
+          </a>
+        </p>
         <p>
           <a className="rp-link" href={hrefs.deposits}>
             View security deposit

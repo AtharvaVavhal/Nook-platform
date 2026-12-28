@@ -7,7 +7,8 @@ import { Banner, EmptyState, ErrorState, SkeletonRows } from '../../ui/Feedback.
 import { Card, DefList, PageHeader } from '../../ui/Layout.js';
 import { Button } from '../../ui/Button.js';
 
-const statuses: Record<string, string> = {
+/** Exported so the Home dashboard words a notice's status exactly as the Vacating Notice page does. */
+export const statuses: Record<string, string> = {
   PENDING: 'Pending review',
   APPROVED: 'Approved',
   INSUFFICIENT_NOTICE: 'Insufficient notice',

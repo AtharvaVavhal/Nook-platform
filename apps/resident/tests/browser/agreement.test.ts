@@ -33,7 +33,8 @@ test('resident reads and accepts an agreement on mobile and desktop', async () =
       const text = () => page.$eval('body', (el) => el.textContent ?? '');
 
       await page.goto(`${api.url}/#/`, { waitUntil: 'networkidle0' });
-      assert.match(await text(), /sent you an agreement to read and accept/);
+      assert.match(await text(), /Needs your attention/);
+      assert.match(await text(), /Read and accept your stay agreement/);
       await noOverflow();
 
       await page.goto(`${api.url}/#/agreement`, { waitUntil: 'networkidle0' });

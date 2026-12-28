@@ -420,3 +420,19 @@ a.rp-row:hover {
   height: 22px;
   flex: none;
 }
+
+/* Plain form controls (the Vacating Notice form): they had no style at all, so they rendered as small browser defaults. */
+.rp-field__input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+  font: inherit;
+}
+textarea.rp-field__input {
+  padding: var(--space-3);
+  min-height: 96px;
+}

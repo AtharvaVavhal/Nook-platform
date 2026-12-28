@@ -209,7 +209,7 @@
   border-top: 1px solid var(--color-border-subtle);
   box-shadow: 0 -4px 20px rgba(23, 19, 56, 0.06);
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
 }
 .rp-bottomnav__link {
@@ -304,4 +304,28 @@
     padding: var(--space-2) max(var(--space-10), env(safe-area-inset-right)) var(--space-10)
       var(--space-10);
   }
+}
+
+/* ---------- overdue indicator (a dot, always paired with words for assistive technology) ---------- */
+.rp-dot {
+  position: absolute;
+  top: 0;
+  right: 4px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-danger-solid);
+  border: 2px solid var(--color-surface);
+}
+.rp-bottomnav__icon {
+  position: relative;
+}
+.rp-dot--inline {
+  position: static;
+  margin-left: auto;
+  flex: none;
+  border-color: transparent;
+}
+.rp-nav__link .rp-dot--inline {
+  background: #ff8a7a;
 }
