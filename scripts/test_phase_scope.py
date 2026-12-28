@@ -45,6 +45,7 @@ FILES = [
     "docs/platform/SUPERADMIN_V2_5B.md",
     "docs/platform/SUPERADMIN_V2_5C.md",
     "docs/platform/SUPERADMIN_V2_5D.md",
+    "docs/nook-id/PHASE1_PROPERTY_PROFILE.md",
     "docs/security-deposit/P1_5_FINAL_CLOSURE_REPORT.md",
     "docs/security-deposit/V1_1_FOUNDATION.md",
     "docs/security-deposit/CONSOLIDATION.md",

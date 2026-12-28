@@ -200,6 +200,10 @@ export type PropertyWhereInput = {
   floors?: Prisma.FloorListRelationFilter;
   enquiries?: Prisma.EnquiryListRelationFilter;
   admissions?: Prisma.AdmissionListRelationFilter;
+  profile?: Prisma.XOR<
+    Prisma.PropertyProfileNullableScalarRelationFilter,
+    Prisma.PropertyProfileWhereInput
+  > | null;
 };
 
 export type PropertyOrderByWithRelationInput = {
@@ -214,6 +218,7 @@ export type PropertyOrderByWithRelationInput = {
   floors?: Prisma.FloorOrderByRelationAggregateInput;
   enquiries?: Prisma.EnquiryOrderByRelationAggregateInput;
   admissions?: Prisma.AdmissionOrderByRelationAggregateInput;
+  profile?: Prisma.PropertyProfileOrderByWithRelationInput;
 };
 
 export type PropertyWhereUniqueInput = Prisma.AtLeast<
@@ -236,6 +241,10 @@ export type PropertyWhereUniqueInput = Prisma.AtLeast<
     floors?: Prisma.FloorListRelationFilter;
     enquiries?: Prisma.EnquiryListRelationFilter;
     admissions?: Prisma.AdmissionListRelationFilter;
+    profile?: Prisma.XOR<
+      Prisma.PropertyProfileNullableScalarRelationFilter,
+      Prisma.PropertyProfileWhereInput
+    > | null;
   },
   'id' | 'id_organizationId'
 >;
@@ -281,6 +290,7 @@ export type PropertyCreateInput = {
   floors?: Prisma.FloorCreateNestedManyWithoutPropertyInput;
   enquiries?: Prisma.EnquiryCreateNestedManyWithoutPropertyInput;
   admissions?: Prisma.AdmissionCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyUncheckedCreateInput = {
@@ -294,6 +304,7 @@ export type PropertyUncheckedCreateInput = {
   floors?: Prisma.FloorUncheckedCreateNestedManyWithoutPropertyInput;
   enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutPropertyInput;
   admissions?: Prisma.AdmissionUncheckedCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileUncheckedCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyUpdateInput = {
@@ -307,6 +318,7 @@ export type PropertyUpdateInput = {
   floors?: Prisma.FloorUpdateManyWithoutPropertyNestedInput;
   enquiries?: Prisma.EnquiryUpdateManyWithoutPropertyNestedInput;
   admissions?: Prisma.AdmissionUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyUncheckedUpdateInput = {
@@ -320,6 +332,7 @@ export type PropertyUncheckedUpdateInput = {
   floors?: Prisma.FloorUncheckedUpdateManyWithoutPropertyNestedInput;
   enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutPropertyNestedInput;
   admissions?: Prisma.AdmissionUncheckedUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUncheckedUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyCreateManyInput = {
@@ -492,6 +505,32 @@ export type PropertyUncheckedUpdateManyWithoutOrganizationNestedInput = {
   deleteMany?: Prisma.PropertyScalarWhereInput | Prisma.PropertyScalarWhereInput[];
 };
 
+export type PropertyCreateNestedOneWithoutProfileInput = {
+  create?: Prisma.XOR<
+    Prisma.PropertyCreateWithoutProfileInput,
+    Prisma.PropertyUncheckedCreateWithoutProfileInput
+  >;
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutProfileInput;
+  connect?: Prisma.PropertyWhereUniqueInput;
+};
+
+export type PropertyUpdateOneRequiredWithoutProfileNestedInput = {
+  create?: Prisma.XOR<
+    Prisma.PropertyCreateWithoutProfileInput,
+    Prisma.PropertyUncheckedCreateWithoutProfileInput
+  >;
+  connectOrCreate?: Prisma.PropertyCreateOrConnectWithoutProfileInput;
+  upsert?: Prisma.PropertyUpsertWithoutProfileInput;
+  connect?: Prisma.PropertyWhereUniqueInput;
+  update?: Prisma.XOR<
+    Prisma.XOR<
+      Prisma.PropertyUpdateToOneWithWhereWithoutProfileInput,
+      Prisma.PropertyUpdateWithoutProfileInput
+    >,
+    Prisma.PropertyUncheckedUpdateWithoutProfileInput
+  >;
+};
+
 export type PropertyCreateNestedOneWithoutFloorsInput = {
   create?: Prisma.XOR<
     Prisma.PropertyCreateWithoutFloorsInput,
@@ -584,6 +623,7 @@ export type PropertyCreateWithoutOrganizationInput = {
   floors?: Prisma.FloorCreateNestedManyWithoutPropertyInput;
   enquiries?: Prisma.EnquiryCreateNestedManyWithoutPropertyInput;
   admissions?: Prisma.AdmissionCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyUncheckedCreateWithoutOrganizationInput = {
@@ -596,6 +636,7 @@ export type PropertyUncheckedCreateWithoutOrganizationInput = {
   floors?: Prisma.FloorUncheckedCreateNestedManyWithoutPropertyInput;
   enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutPropertyInput;
   admissions?: Prisma.AdmissionUncheckedCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileUncheckedCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyCreateOrConnectWithoutOrganizationInput = {
@@ -652,6 +693,86 @@ export type PropertyScalarWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<'Property'> | Date | string;
 };
 
+export type PropertyCreateWithoutProfileInput = {
+  id?: string;
+  code: string;
+  name: string;
+  archivedAt?: Date | string | null;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  organization: Prisma.OrganizationCreateNestedOneWithoutPropertiesInput;
+  floors?: Prisma.FloorCreateNestedManyWithoutPropertyInput;
+  enquiries?: Prisma.EnquiryCreateNestedManyWithoutPropertyInput;
+  admissions?: Prisma.AdmissionCreateNestedManyWithoutPropertyInput;
+};
+
+export type PropertyUncheckedCreateWithoutProfileInput = {
+  id?: string;
+  organizationId: string;
+  code: string;
+  name: string;
+  archivedAt?: Date | string | null;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  floors?: Prisma.FloorUncheckedCreateNestedManyWithoutPropertyInput;
+  enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutPropertyInput;
+  admissions?: Prisma.AdmissionUncheckedCreateNestedManyWithoutPropertyInput;
+};
+
+export type PropertyCreateOrConnectWithoutProfileInput = {
+  where: Prisma.PropertyWhereUniqueInput;
+  create: Prisma.XOR<
+    Prisma.PropertyCreateWithoutProfileInput,
+    Prisma.PropertyUncheckedCreateWithoutProfileInput
+  >;
+};
+
+export type PropertyUpsertWithoutProfileInput = {
+  update: Prisma.XOR<
+    Prisma.PropertyUpdateWithoutProfileInput,
+    Prisma.PropertyUncheckedUpdateWithoutProfileInput
+  >;
+  create: Prisma.XOR<
+    Prisma.PropertyCreateWithoutProfileInput,
+    Prisma.PropertyUncheckedCreateWithoutProfileInput
+  >;
+  where?: Prisma.PropertyWhereInput;
+};
+
+export type PropertyUpdateToOneWithWhereWithoutProfileInput = {
+  where?: Prisma.PropertyWhereInput;
+  data: Prisma.XOR<
+    Prisma.PropertyUpdateWithoutProfileInput,
+    Prisma.PropertyUncheckedUpdateWithoutProfileInput
+  >;
+};
+
+export type PropertyUpdateWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string;
+  code?: Prisma.StringFieldUpdateOperationsInput | string;
+  name?: Prisma.StringFieldUpdateOperationsInput | string;
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  organization?: Prisma.OrganizationUpdateOneRequiredWithoutPropertiesNestedInput;
+  floors?: Prisma.FloorUpdateManyWithoutPropertyNestedInput;
+  enquiries?: Prisma.EnquiryUpdateManyWithoutPropertyNestedInput;
+  admissions?: Prisma.AdmissionUpdateManyWithoutPropertyNestedInput;
+};
+
+export type PropertyUncheckedUpdateWithoutProfileInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string;
+  organizationId?: Prisma.StringFieldUpdateOperationsInput | string;
+  code?: Prisma.StringFieldUpdateOperationsInput | string;
+  name?: Prisma.StringFieldUpdateOperationsInput | string;
+  archivedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  floors?: Prisma.FloorUncheckedUpdateManyWithoutPropertyNestedInput;
+  enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutPropertyNestedInput;
+  admissions?: Prisma.AdmissionUncheckedUpdateManyWithoutPropertyNestedInput;
+};
+
 export type PropertyCreateWithoutFloorsInput = {
   id?: string;
   code: string;
@@ -662,6 +783,7 @@ export type PropertyCreateWithoutFloorsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutPropertiesInput;
   enquiries?: Prisma.EnquiryCreateNestedManyWithoutPropertyInput;
   admissions?: Prisma.AdmissionCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyUncheckedCreateWithoutFloorsInput = {
@@ -674,6 +796,7 @@ export type PropertyUncheckedCreateWithoutFloorsInput = {
   updatedAt?: Date | string;
   enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutPropertyInput;
   admissions?: Prisma.AdmissionUncheckedCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileUncheckedCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyCreateOrConnectWithoutFloorsInput = {
@@ -714,6 +837,7 @@ export type PropertyUpdateWithoutFloorsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPropertiesNestedInput;
   enquiries?: Prisma.EnquiryUpdateManyWithoutPropertyNestedInput;
   admissions?: Prisma.AdmissionUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyUncheckedUpdateWithoutFloorsInput = {
@@ -726,6 +850,7 @@ export type PropertyUncheckedUpdateWithoutFloorsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutPropertyNestedInput;
   admissions?: Prisma.AdmissionUncheckedUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUncheckedUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyCreateWithoutAdmissionsInput = {
@@ -738,6 +863,7 @@ export type PropertyCreateWithoutAdmissionsInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutPropertiesInput;
   floors?: Prisma.FloorCreateNestedManyWithoutPropertyInput;
   enquiries?: Prisma.EnquiryCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyUncheckedCreateWithoutAdmissionsInput = {
@@ -750,6 +876,7 @@ export type PropertyUncheckedCreateWithoutAdmissionsInput = {
   updatedAt?: Date | string;
   floors?: Prisma.FloorUncheckedCreateNestedManyWithoutPropertyInput;
   enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileUncheckedCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyCreateOrConnectWithoutAdmissionsInput = {
@@ -790,6 +917,7 @@ export type PropertyUpdateWithoutAdmissionsInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPropertiesNestedInput;
   floors?: Prisma.FloorUpdateManyWithoutPropertyNestedInput;
   enquiries?: Prisma.EnquiryUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyUncheckedUpdateWithoutAdmissionsInput = {
@@ -802,6 +930,7 @@ export type PropertyUncheckedUpdateWithoutAdmissionsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   floors?: Prisma.FloorUncheckedUpdateManyWithoutPropertyNestedInput;
   enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUncheckedUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyCreateWithoutEnquiriesInput = {
@@ -814,6 +943,7 @@ export type PropertyCreateWithoutEnquiriesInput = {
   organization: Prisma.OrganizationCreateNestedOneWithoutPropertiesInput;
   floors?: Prisma.FloorCreateNestedManyWithoutPropertyInput;
   admissions?: Prisma.AdmissionCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyUncheckedCreateWithoutEnquiriesInput = {
@@ -826,6 +956,7 @@ export type PropertyUncheckedCreateWithoutEnquiriesInput = {
   updatedAt?: Date | string;
   floors?: Prisma.FloorUncheckedCreateNestedManyWithoutPropertyInput;
   admissions?: Prisma.AdmissionUncheckedCreateNestedManyWithoutPropertyInput;
+  profile?: Prisma.PropertyProfileUncheckedCreateNestedOneWithoutPropertyInput;
 };
 
 export type PropertyCreateOrConnectWithoutEnquiriesInput = {
@@ -866,6 +997,7 @@ export type PropertyUpdateWithoutEnquiriesInput = {
   organization?: Prisma.OrganizationUpdateOneRequiredWithoutPropertiesNestedInput;
   floors?: Prisma.FloorUpdateManyWithoutPropertyNestedInput;
   admissions?: Prisma.AdmissionUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyUncheckedUpdateWithoutEnquiriesInput = {
@@ -878,6 +1010,7 @@ export type PropertyUncheckedUpdateWithoutEnquiriesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
   floors?: Prisma.FloorUncheckedUpdateManyWithoutPropertyNestedInput;
   admissions?: Prisma.AdmissionUncheckedUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUncheckedUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyCreateManyOrganizationInput = {
@@ -899,6 +1032,7 @@ export type PropertyUpdateWithoutOrganizationInput = {
   floors?: Prisma.FloorUpdateManyWithoutPropertyNestedInput;
   enquiries?: Prisma.EnquiryUpdateManyWithoutPropertyNestedInput;
   admissions?: Prisma.AdmissionUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyUncheckedUpdateWithoutOrganizationInput = {
@@ -911,6 +1045,7 @@ export type PropertyUncheckedUpdateWithoutOrganizationInput = {
   floors?: Prisma.FloorUncheckedUpdateManyWithoutPropertyNestedInput;
   enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutPropertyNestedInput;
   admissions?: Prisma.AdmissionUncheckedUpdateManyWithoutPropertyNestedInput;
+  profile?: Prisma.PropertyProfileUncheckedUpdateOneWithoutPropertyNestedInput;
 };
 
 export type PropertyUncheckedUpdateManyWithoutOrganizationInput = {
@@ -994,6 +1129,7 @@ export type PropertySelect<
     floors?: boolean | Prisma.Property$floorsArgs<ExtArgs>;
     enquiries?: boolean | Prisma.Property$enquiriesArgs<ExtArgs>;
     admissions?: boolean | Prisma.Property$admissionsArgs<ExtArgs>;
+    profile?: boolean | Prisma.Property$profileArgs<ExtArgs>;
     _count?: boolean | Prisma.PropertyCountOutputTypeDefaultArgs<ExtArgs>;
   },
   ExtArgs['result']['property']
@@ -1054,6 +1190,7 @@ export type PropertyInclude<
   floors?: boolean | Prisma.Property$floorsArgs<ExtArgs>;
   enquiries?: boolean | Prisma.Property$enquiriesArgs<ExtArgs>;
   admissions?: boolean | Prisma.Property$admissionsArgs<ExtArgs>;
+  profile?: boolean | Prisma.Property$profileArgs<ExtArgs>;
   _count?: boolean | Prisma.PropertyCountOutputTypeDefaultArgs<ExtArgs>;
 };
 export type PropertyIncludeCreateManyAndReturn<
@@ -1076,6 +1213,7 @@ export type $PropertyPayload<
     floors: Prisma.$FloorPayload<ExtArgs>[];
     enquiries: Prisma.$EnquiryPayload<ExtArgs>[];
     admissions: Prisma.$AdmissionPayload<ExtArgs>[];
+    profile: Prisma.$PropertyProfilePayload<ExtArgs> | null;
   };
   scalars: runtime.Types.Extensions.GetPayloadResult<
     {
@@ -1668,6 +1806,19 @@ export interface Prisma__PropertyClient<
       >
     | Null
   >;
+  profile<T extends Prisma.Property$profileArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.Property$profileArgs<ExtArgs>>,
+  ): Prisma.Prisma__PropertyProfileClient<
+    runtime.Types.Result.GetResult<
+      Prisma.$PropertyProfilePayload<ExtArgs>,
+      T,
+      'findUniqueOrThrow',
+      GlobalOmitOptions
+    > | null,
+    null,
+    ExtArgs,
+    GlobalOmitOptions
+  >;
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2209,6 +2360,27 @@ export type Property$admissionsArgs<
   take?: number;
   skip?: number;
   distinct?: Prisma.AdmissionScalarFieldEnum | Prisma.AdmissionScalarFieldEnum[];
+};
+
+/**
+ * Property.profile
+ */
+export type Property$profileArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the PropertyProfile
+   */
+  select?: Prisma.PropertyProfileSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the PropertyProfile
+   */
+  omit?: Prisma.PropertyProfileOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PropertyProfileInclude<ExtArgs> | null;
+  where?: Prisma.PropertyProfileWhereInput;
 };
 
 /**
