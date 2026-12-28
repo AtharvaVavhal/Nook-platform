@@ -384,33 +384,31 @@ test(
 );
 
 test(
-  'defect 5: the two "View all" links keep their visible label but have distinct, meaningful accessible names',
+  'defect 5: Home links with a generic visible label keep it but have a distinct, meaningful accessible name',
   { skip },
   async () => {
     const { page, ctx } = await open(1440, 900, { session: true });
     await page.goto(`${api.url}/#/`, { waitUntil: 'networkidle0' });
     await page.waitForSelector('h1#page-title');
-    await page.waitForFunction(() => document.querySelectorAll('a.rp-link').length >= 2);
     const client = await page.createCDPSession();
     const { nodes } = await client.send('Accessibility.getFullAXTree');
-    const names = nodes
-      .filter(
-        (n) =>
-          !n.ignored && n.role?.value === 'link' && /^View all/.test(String(n.name?.value ?? '')),
-      )
-      .map((n) => String(n.name?.value).trim());
-    assert.equal(names.length, 2, `two View all links expected, got ${JSON.stringify(names)}`);
-    assert.equal(new Set(names).size, 2, `accessible names must differ: ${JSON.stringify(names)}`);
+    const links = nodes
+      .filter((n) => !n.ignored && n.role?.value === 'link')
+      .map((n) => String(n.name?.value ?? '').trim());
+    // the link that sits beside "Recent activity" says "All payments" and names what it opens
     assert.ok(
-      names.some((n) => /payments/i.test(n)) && names.some((n) => /invoices/i.test(n)),
-      JSON.stringify(names),
+      links.some((n) => /^All payments and receipts/.test(n)),
+      JSON.stringify(links),
     );
+    // no two links on the page share an accessible name
+    const duplicated = links.filter((n, i) => n && links.indexOf(n) !== i);
+    assert.deepEqual(duplicated, [], `accessible names must differ: ${JSON.stringify(links)}`);
     const visible = await page.evaluate(() =>
       Array.from(document.querySelectorAll('a.rp-link'))
-        .filter((a) => /^View all/.test(a.textContent ?? ''))
+        .filter((a) => /^All payments/.test(a.textContent ?? ''))
         .map((a) => (a.firstChild?.textContent ?? '').trim()),
     );
-    assert.deepEqual(visible, ['View all', 'View all'], 'the visible label is unchanged');
+    assert.deepEqual(visible, ['All payments'], 'the visible label is short');
     await ctx.close();
   },
 );

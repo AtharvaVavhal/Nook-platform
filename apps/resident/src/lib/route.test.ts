@@ -31,8 +31,29 @@ test('anything else is "not found", including a malformed id (never sent to the 
 
 test('navigation sections and page titles', () => {
   assert.equal(sectionOf({ name: 'invoice', id: ID }), 'rent');
-  assert.equal(sectionOf({ name: 'receipt', id: ID }), 'payments');
+  assert.equal(sectionOf({ name: 'receipt', id: ID }), 'rent');
   assert.equal(sectionOf({ name: 'notFound' }), 'home');
+  // the navigation has four places; every older address still opens and highlights its parent
+  assert.equal(sectionOf({ name: 'payments' }), 'rent');
+  assert.equal(sectionOf({ name: 'deposits' }), 'rent');
+  assert.equal(sectionOf({ name: 'vacating-notice' }), 'stay');
+  assert.equal(sectionOf({ name: 'agreement' }), 'stay');
   assert.equal(titleOf({ name: 'rent' }), 'Rent & Invoices');
   assert.equal(titleOf({ name: 'notFound' }), 'Page not found');
+});
+
+test('every address that worked before the four-item navigation still resolves', () => {
+  for (const [hash, name] of [
+    ['#/payments', 'payments'],
+    ['#/deposits', 'deposits'],
+    ['#/vacating-notice', 'vacating-notice'],
+    ['#/agreement', 'agreement'],
+    ['#/stay', 'stay'],
+    ['#/rent', 'rent'],
+    ['#/profile', 'profile'],
+    ['#/', 'home'],
+  ] as const)
+    assert.equal(parseRoute(hash).name, name, hash);
+  assert.deepEqual(parseRoute(`#/payments/receipt/${ID}`), { name: 'receipt', id: ID });
+  assert.deepEqual(parseRoute(`#/agreement/${ID}`), { name: 'agreement-detail', id: ID });
 });

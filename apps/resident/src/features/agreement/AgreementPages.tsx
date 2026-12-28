@@ -276,19 +276,3 @@ function AgreementBody({
     </>
   );
 }
-
-/** Home card: only when an agreement is waiting for the resident. */
-export function AgreementNotice() {
-  const { state } = useResource((s) => api.agreements(s), []);
-  if (state.status !== 'ready') return null;
-  const open = state.data.find((a) => a.status === 'ISSUED');
-  if (!open) return null;
-  return (
-    <Banner tone="info" role="status">
-      Your hostel has sent you an agreement to read and accept.{' '}
-      <a className="rp-link" href={hrefs.agreementDetail(open.id)}>
-        Read and accept
-      </a>
-    </Banner>
-  );
-}
