@@ -834,8 +834,17 @@ test('the header avatar and navigation stay usable at 200% text', { skip }, asyn
   stage({
     '/me/rent-summary': rent({ outstanding: '5500.00', overdue: '5500.00', status: 'OVERDUE' }),
   });
-  for (const width of [320, 390]) {
+  // The second pass forces a wide fallback typeface: the page must hold in the widest font a device might fall back to.
+  for (const [width, wide] of [
+    [320, false],
+    [390, false],
+    [320, true],
+  ] as const) {
     const { page, close } = await openAt('/', width, true);
+    if (wide)
+      await page.addStyleTag({
+        content: '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; }',
+      });
     try {
       const r = await page.evaluate(() => {
         const box = (sel: string) => {
