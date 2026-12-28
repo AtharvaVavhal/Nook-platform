@@ -25,9 +25,11 @@ export function MoneyBadges({ state, partial }: { state: MoneyState; partial: bo
 export function NothingBilled({
   state,
   coverage,
+  propertyId,
 }: {
   state: 'setup-pending' | 'no-invoices';
   coverage: SetupCoverage | null;
+  propertyId?: string | undefined;
 }) {
   if (state === 'setup-pending' && coverage) {
     return (
@@ -38,7 +40,10 @@ export function NothingBilled({
           Nothing can be billed for {coverage.eligible} current residents, so no amounts are shown.
           0 of {coverage.eligible} set up.
         </p>
-        <a className="primary-button" href={financeLinks.setup}>
+        <a
+          className="primary-button"
+          href={propertyId ? financeLinks.setupPending(propertyId) : financeLinks.setup}
+        >
           Open financial setup
         </a>
       </div>

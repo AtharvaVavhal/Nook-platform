@@ -572,7 +572,7 @@
 }
 @media (max-width: 720px) {
   .res-stats .fin-stat {
-    flex-basis: 40%;
+    --stat-basis: 40%;
   }
   .res-col-contact {
     display: none;

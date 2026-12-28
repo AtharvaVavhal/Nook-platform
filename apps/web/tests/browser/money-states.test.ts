@@ -267,13 +267,19 @@ const api: Api = ({ path }) => {
         financeBalance: listed(residentBilled ? lake : scope({ ...UNBILLED })),
       },
     };
+  // Setup counts missing everywhere: the list's own source fails too.
+  if (url.pathname === '/residents/financial-setup' && omit.includes('setupCoverage'))
+    return { status: 500, body: { message: 'Synthetic failure' } };
   if (url.pathname === '/residents/financial-setup')
     return {
       body: {
         summary: {
-          eligible: 10,
-          pending: 4,
-          completed: 6,
+          ...(url.searchParams.get('propertyId') === LAKE
+            ? lake
+            : url.searchParams.get('propertyId')
+              ? scope({ ...UNBILLED })
+              : org
+          ).coverage,
           verificationRequired: 0,
           readinessPercent: 60,
         },

@@ -18,6 +18,7 @@ function dashboard(over: Record<string, unknown> = {}, finance: Record<string, u
       bookableBeds: 1,
       outOfServiceBeds: 0,
       occupancyPercent: 80,
+      anomalies: { occupiedOutOfService: 0, stayNeedsReview: 0 },
     },
     bookings: { committedBeds: 1 },
     tenants: { upcomingCheckIns: { count: 0, items: [] } },
@@ -101,7 +102,7 @@ test('no access is said as such, not as unavailable or zero', () => {
 
 test('overdue shows the server amounts and links to that property', () => {
   const d = dashboard({}, { outstanding: '77500.00', overdue: { count: 4, amount: '32000.50' } });
-  assert.equal(card(d, 'outstanding').value, '₹77,500');
+  assert.equal(card(d, 'outstanding').value, '₹77,500.00');
   assert.equal(card(d, 'outstanding').detail, '₹32,000.50 overdue');
   assert.deepEqual(card(d, 'outstanding').target, {
     href: `#finance/outstanding/${PROPERTY}`,
@@ -129,4 +130,25 @@ test('the pending-setup address carries the property and ignores a malformed one
     pending: true,
   });
   assert.deepEqual(parseFinanceRoute('#finance/setup'), { name: 'setup' });
+});
+
+test('amounts keep full precision', () => {
+  const d = dashboard({}, { outstanding: '98765432109.75', collected: '100.00' });
+  assert.equal(card(d, 'outstanding').value, '₹98,76,54,32,109.75');
+  assert.equal(card(d, 'money').value, '₹100.00');
+});
+
+test('a stay with an inconsistent bed history is surfaced, and a manager hears nothing of setup', () => {
+  const inventory = {
+    ...dashboard().inventory,
+    anomalies: { occupiedOutOfService: 0, stayNeedsReview: 1 },
+  };
+  const d = dashboard({ inventory });
+  assert.equal(needsAttention(d, true).items[0]!.title, '1 stay needs a bed history review');
+  assert.match(
+    needsAttention(d, true).items[0]!.detail,
+    /any property.*Still counted in financial/,
+  );
+  assert.doesNotMatch(needsAttention(d, false).items[0]!.detail, /financial|setup/i);
+  assert.equal(card(d, 'beds').detail, 'Booking blocked: a stay needs review');
 });

@@ -64,7 +64,7 @@ export function FinancePanel({
         {state === 'no-invoices' ? (
           <CoverageNote coverage={coverage} unknown={unknown} propertyId={property.id} />
         ) : null}
-        <NothingBilled state={state} coverage={coverage} />
+        <NothingBilled state={state} coverage={coverage} propertyId={property.id} />
         {unattributed}
       </Panel>
     );

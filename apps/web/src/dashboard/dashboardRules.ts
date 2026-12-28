@@ -211,3 +211,9 @@ export function placeText(place: {
 export function hasUnattributed(finance: { unattributed: unknown } | null): boolean {
   return Boolean(finance?.unattributed);
 }
+
+/** What the dashboard's fixed window covers, and what it does not change. */
+export function windowText(dashboard: Pick<Dashboard, 'days' | 'windows'>): string {
+  const { days, windows } = dashboard;
+  return `${days}-day window. Departures, arrivals and booking end dates look ahead ${upcomingWindowText(windows)}. Payments, activity, admissions, check-outs and new bookings look back ${recentWindowText(windows)}, listing the newest 10. Money totals are not limited by it: Invoiced and Collected follow the chosen month, and Outstanding covers all months.`;
+}

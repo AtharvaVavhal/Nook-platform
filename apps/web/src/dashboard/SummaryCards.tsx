@@ -8,6 +8,7 @@ import {
   UserPlus,
   Wrench,
 } from 'lucide-react';
+import type { CSSProperties } from 'react';
 import type { Attention, Card, Target } from './dashboardSummary';
 
 const CARD_ICONS = {
@@ -22,6 +23,7 @@ const ATTENTION_ICONS = {
   overdue: TriangleAlert,
   notices: CalendarClock,
   admissions: UserPlus,
+  review: TriangleAlert,
   service: Wrench,
 };
 
@@ -74,7 +76,12 @@ export function SummaryCards({ cards }: { cards: Card[] }) {
   return (
     <ul className="dash-kpis" aria-label="Summary">
       {cards.map((card) => (
-        <li key={card.key} data-card={card.key}>
+        <li
+          key={card.key}
+          data-card={card.key}
+          // A long amount widens its card so it stays on one line.
+          style={{ '--chars': card.words ? 1 : card.value.length } as CSSProperties}
+        >
           <CardShell card={card} target={card.target} />
         </li>
       ))}

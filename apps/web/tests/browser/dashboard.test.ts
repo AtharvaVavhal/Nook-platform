@@ -56,7 +56,10 @@ browserTest('owner, partial setup: five cards, attention list and departures', a
   assert.match(await cardText(page, 'occupancy'), /83% 10 of 12 beds/);
   assert.match(await cardText(page, 'beds'), /Available beds 1 1 vacant · 1 reserved/);
   assert.match(await cardText(page, 'money'), /Financial setup 6 \/ 10/);
-  assert.match(await cardText(page, 'outstanding'), /₹77,500 ₹32,000 overdue · partial \(6\/10/);
+  assert.match(
+    await cardText(page, 'outstanding'),
+    /₹77,500\.00 ₹32,000\.00 overdue · partial \(6\/10/,
+  );
   assert.match(await cardText(page, 'departures'), /Upcoming departures 2 Next on/);
   assert.deepEqual(
     await page.$$eval('[data-attention]', (all) =>
@@ -112,10 +115,10 @@ browserTest('each money state is worded on the cards', async () => {
   const expected = {
     pending: [/0 \/ 10/, /Setup pending/],
     'no-invoices': [/6 \/ 10/, /No invoices yet/],
-    outstanding: [/6 \/ 10/, /₹77,500 Nothing overdue/],
-    full: [/Collected · \w+ \d{4} ₹62,500/, /₹32,000 overdue$/],
-    paid: [/6 \/ 10/, /₹0 All issued invoices paid · partial/],
-    quiet: [/Collected/, /₹0 All issued invoices paid$/],
+    outstanding: [/6 \/ 10/, /₹77,500\.00 Nothing overdue/],
+    full: [/Collected · \w+ \d{4} ₹62,500\.00/, /₹32,000\.00 overdue$/],
+    paid: [/6 \/ 10/, /₹0\.00 All issued invoices paid · partial/],
+    quiet: [/Collected/, /₹0\.00 All issued invoices paid$/],
   } as const;
   for (const [stage, [money, outstanding]] of Object.entries(expected)) {
     state.stage = stage as World['stage'];
@@ -142,10 +145,11 @@ browserTest(
   async () => {
     state.broken = 'money';
     const { page, errors } = await open(`#overview/${LAKE}`);
-    for (const key of ['money', 'outstanding'])
-      assert.match(await cardText(page, key), /Unavailable/, key);
+    assert.match(await cardText(page, 'outstanding'), /Unavailable/);
+    // Setup counts have their own source, so they are still known.
+    assert.match(await cardText(page, 'money'), /6 \/ 10/);
     const attention = await page.$eval('.dash-attention', (el) => (el as HTMLElement).innerText);
-    assert.match(attention, /Could not check financial setup or overdue invoices/);
+    assert.match(attention, /Could not check overdue invoices/);
     assert.doesNotMatch(await cardText(page, 'outstanding'), /₹/);
     assert.deepEqual(errors, []);
     await page.close();
@@ -169,7 +173,7 @@ browserTest(
     await page.waitForSelector('.res-setup tbody tr');
     await page.waitForNetworkIdle();
     assert.ok(page.url().endsWith(`#finance/setup/pending/${LAKE}`));
-    const call = server.calls.find((c) => c.path.startsWith('/residents/financial-setup?'))!;
+    const call = setupCalls().find((c) => c.path.includes('limit=20'))!;
     assert.match(call.path, /setupStatus=PENDING/);
     assert.ok(call.path.includes(`propertyId=${LAKE}`));
     const text = await main(page);
@@ -254,6 +258,14 @@ const layoutProblems = (page: Page, phone: boolean) =>
     }
     for (const card of root.querySelectorAll<HTMLElement>('.dash-kpi, .fin-stat'))
       if (card.scrollWidth > card.clientWidth + 1) problems.push(`overflows: ${card.textContent}`);
+    for (const el of root.querySelectorAll<HTMLElement>('.fin-stat strong, .dash-kpi strong')) {
+      if (el.classList.contains('dash-kpi-words')) continue;
+      const line = parseFloat(getComputedStyle(el).fontSize);
+      if (el.getBoundingClientRect().height > line * 1.8)
+        problems.push(`broken: ${el.textContent}`);
+      if (el.scrollWidth > el.parentElement!.clientWidth + 1)
+        problems.push(`wider than its card: ${el.textContent}`);
+    }
     if (isPhone)
       for (const el of root.querySelectorAll<HTMLElement>('a, button, select, input, summary')) {
         const box = el.getBoundingClientRect();
@@ -288,7 +300,15 @@ browserTest('text at 200% stays readable', async () => {
       const { page } = await open(hash, width, height);
       // Sizes are in pixels, so a text-size setting is simulated by doubling every computed size.
       await page.evaluate(() => {
-        const all = [...document.querySelectorAll<HTMLElement>('#main *')];
+        // Figures size themselves from these variables, so they are enlarged the same way.
+        const root = document.querySelector<HTMLElement>('#main')!;
+        root.querySelectorAll<HTMLElement>('.dash-kpi, .fin-stat').forEach((card) => {
+          card.style.setProperty('--kpi-size', '52px');
+          card.style.setProperty('--stat-size', '44px');
+        });
+        const all = [...document.querySelectorAll<HTMLElement>('#main *')].filter(
+          (el) => !el.matches('.fin-stat strong, .dash-kpi strong:not(.dash-kpi-words)'),
+        );
         const sizes = all.map((el) => parseFloat(getComputedStyle(el).fontSize));
         all.forEach((el, n) => (el.style.fontSize = `${sizes[n]! * 2}px`));
       });
@@ -338,3 +358,121 @@ browserTest(
     await page.close();
   },
 );
+
+const setupCalls = () =>
+  server.calls.filter((c) => c.path.startsWith('/residents/financial-setup'));
+
+browserTest(
+  'the setup count is the list\u2019s own, even when the dashboard answer differs',
+  async () => {
+    // As with an inconsistent bed history: the dashboard counts one stay fewer than the list.
+    state.dashboardCoverage = { eligible: 9, completed: 6, pending: 3 };
+    state.review = 1;
+    const { page } = await open(`#overview/${LAKE}`);
+    assert.match(await cardText(page, 'money'), /6 \/ 10/);
+    assert.match(await dash(page), /4 residents have pending[\s\S]*View 4 residents/);
+    assert.doesNotMatch(await dash(page), /3 residents|of 9 residents/);
+    assert.match(await dash(page), /1 stay needs a bed history review/);
+    assert.ok(setupCalls().every((c) => c.path.includes(`propertyId=${LAKE}`)));
+    await page.locator('[data-card="money"] a').click();
+    await page.waitForSelector('.res-setup tbody tr');
+    assert.equal(await page.$$eval('.res-setup tbody tr', (rows) => rows.length), 4);
+    await page.close();
+  },
+);
+
+browserTest(
+  'setup counts that cannot be read are unavailable, never taken from elsewhere',
+  async () => {
+    state.broken = 'setup';
+    const { page } = await open(`#overview/${LAKE}`);
+    assert.match(await cardText(page, 'money'), /Financial setup Unavailable/);
+    assert.match(await cardText(page, 'outstanding'), /setup coverage not checked/);
+    assert.match(await dash(page), /Could not check financial setup/);
+    assert.doesNotMatch(await dash(page), /View \d+ resident/);
+    await page.close();
+  },
+);
+
+browserTest('the window is stated, with what it does not change', async () => {
+  const { page } = await open(`#overview/${LAKE}`);
+  const text = await page.$eval('.dash-window', (el) => el.textContent ?? '');
+  assert.match(text, /^30-day window\./);
+  assert.match(text, /look ahead .* to .*look back .* to .*newest 10/);
+  assert.match(text, /Money totals are not limited by it/);
+  assert.match(await dash(page), /Last 30 days: the newest 10 payments/);
+  await page.close();
+});
+
+browserTest('every card and attention link leads to the same property\u2019s figure', async () => {
+  for (const [card, panel] of [
+    ['occupancy', 'dash-occupancy'],
+    ['beds', 'dash-occupancy'],
+    ['departures', 'dash-departures'],
+  ] as const) {
+    const { page } = await open(`#overview/${LAKE}`);
+    await page.locator(`[data-card="${card}"] button`).click();
+    assert.equal(await page.evaluate(() => document.activeElement?.id), panel, card);
+    assert.ok(page.url().endsWith(`#overview/${LAKE}`), card);
+    await page.close();
+  }
+  state.stage = 'full';
+  const collected = await open(`#overview/${LAKE}`);
+  await collected.page.locator('[data-card="money"] button').click();
+  assert.equal(await collected.page.evaluate(() => document.activeElement?.id), 'dash-finance');
+  assert.match(await dash(collected.page), /Collected \([^)]*\)\s+₹62,500\.00/);
+  await collected.page.close();
+
+  const owed = await open(`#overview/${LAKE}`);
+  await owed.page.locator('[data-card="outstanding"] a').click();
+  await owed.page.waitForFunction(() =>
+    document.body.innerText.includes('Lakeview Residency only'),
+  );
+  await owed.page.waitForNetworkIdle();
+  assert.ok(owed.page.url().endsWith(`#finance/outstanding/${LAKE}`));
+  assert.match(await main(owed.page), /Outstanding \(all months\)\s+₹77,500\.00/);
+  assert.ok(
+    server.calls.some(
+      (c) => c.path.startsWith('/finance/outstanding?') && c.path.includes(`propertyId=${LAKE}`),
+    ),
+  );
+  await owed.page.close();
+
+  state.stage = 'partial';
+  const { page } = await open(`#overview/${LAKE}`);
+  assert.deepEqual(
+    await page.$$eval('[data-attention] a', (all) => all.map((a) => a.getAttribute('href'))),
+    [
+      `#finance/setup/pending/${LAKE}`,
+      `#finance/outstanding/${LAKE}`,
+      '#vacating-notices',
+      '#admissions',
+      `#properties/${LAKE}`,
+    ],
+  );
+  // The two screens with no property filter say so in their link.
+  assert.match(await dash(page), /All notices[\s\S]*All admissions/);
+  await page.close();
+});
+
+browserTest(
+  'a property with no billing opens its own pending list, not every property\u2019s',
+  async () => {
+    state.stage = 'pending';
+    const { page } = await open(`#overview/${LAKE}`);
+    assert.equal(
+      await page.$eval('.money-empty a', (a) => a.getAttribute('href')),
+      `#finance/setup/pending/${LAKE}`,
+    );
+    await page.close();
+  },
+);
+
+browserTest('a manager makes no setup request from the dashboard', async () => {
+  state.role = 'PROPERTY_MANAGER';
+  for (const hash of [`#overview/${LAKE}`, `#finance/outstanding/${LAKE}`]) {
+    const { page } = await open(hash);
+    assert.equal(setupCalls().length, 0, hash);
+    await page.close();
+  }
+});

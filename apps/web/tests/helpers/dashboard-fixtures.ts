@@ -26,12 +26,17 @@ export interface World {
   /** 'money': figures missing from a successful answer. 'page': the request fails. 'setup': the tracker fails. */
   broken: 'money' | 'page' | 'setup' | null;
   longAmounts: boolean;
+  /** Active stays with an inconsistent bed history. */
+  review: number;
+  /** Setup counts the dashboard answer claims, when they differ from the list's own. */
+  dashboardCoverage?: { eligible: number; completed: number; pending: number };
 }
 export const world = (): World => ({
   role: 'OWNER',
   stage: 'partial',
   broken: null,
   longAmounts: false,
+  review: 0,
 });
 
 const NAMES = ['Asha Rao', 'Kabir Shah', 'Meera Iyer', 'Vikram Nair', 'Sana Khan', 'Rohan Das'];
@@ -64,6 +69,9 @@ const coverageOf = (stage: Stage) =>
     : stage === 'full' || stage === 'quiet'
       ? { eligible: 10, completed: 10, pending: 0 }
       : { eligible: 10, completed: 6, pending: 4 };
+
+const coverageFor = (w: World, propertyId: string) =>
+  propertyId === HILL ? { eligible: 0, completed: 0, pending: 0 } : coverageOf(w.stage);
 
 function figures(w: World) {
   const big = w.longAmounts;
@@ -130,7 +138,7 @@ function dashboard(w: World, propertyId: string) {
             availableBeds,
             outOfServiceBeds,
           })),
-          anomalies: { occupiedOutOfService: 0, stayNeedsReview: 0 },
+          anomalies: { occupiedOutOfService: 0, stayNeedsReview: w.review },
         }
       : {
           rooms: 0,
@@ -170,12 +178,7 @@ function dashboard(w: World, propertyId: string) {
       recent: [],
     },
     activity: [],
-    setupCoverage:
-      w.role === 'OWNER'
-        ? lake
-          ? coverageOf(w.stage)
-          : { eligible: 0, completed: 0, pending: 0 }
-        : null,
+    setupCoverage: w.role === 'OWNER' ? (w.dashboardCoverage ?? coverageFor(w, propertyId)) : null,
     departures: quiet
       ? { count: 0, items: [] }
       : {
@@ -295,16 +298,37 @@ export function dashboardApi(state: () => World): Api {
     if (url.pathname === '/residents/financial-setup') {
       if (w.role !== 'OWNER') return { status: 403, body: { message: 'Forbidden' } };
       if (w.broken === 'setup') return { status: 500, body: { message: 'Synthetic failure' } };
-      const summary = coverageOf(w.stage);
-      const items = summary.pending ? PENDING : [];
+      const summary = coverageFor(w, url.searchParams.get('propertyId') ?? LAKE);
+      const items = summary.pending ? PENDING.slice(0, summary.pending) : [];
       return {
         body: {
-          summary: { ...summary, readinessPercent: (summary.completed / summary.eligible) * 100 },
+          summary: {
+            ...summary,
+            readinessPercent: summary.eligible ? (summary.completed / summary.eligible) * 100 : 0,
+          },
           items,
           total: items.length,
           page: 1,
           limit: 20,
           totalPages: 1,
+        },
+      };
+    }
+    if (url.pathname === '/finance/outstanding') {
+      const f = figures(w);
+      return {
+        body: {
+          totals: {
+            outstandingAmount: f.outstanding,
+            outstandingCount: f.outstanding === '0.00' ? 0 : 10,
+            overdueAmount: f.overdueAmount,
+            overdueCount: f.overdueCount,
+          },
+          items: [],
+          total: 0,
+          page: 1,
+          limit: 20,
+          totalPages: 0,
         },
       };
     }

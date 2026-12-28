@@ -10,13 +10,16 @@ import { reminderLink } from './reminder';
 import { EmptyState, ErrorState, LoadingState, Pager, StatusBadge, Stat, useAsync } from './shared';
 
 /** Invoice count and setup coverage for the list's scope, to tell "nothing billed" from "all paid". */
-async function loadScope(propertyId: string | undefined) {
+async function loadScope(propertyId: string | undefined, owner: boolean) {
   if (propertyId) {
-    const data = await dashboardApi.get(propertyId);
+    const [data, setupCoverage] = await Promise.all([
+      dashboardApi.get(propertyId),
+      owner ? financeApi.setupCoverageOf(propertyId).catch(() => null) : null,
+    ]);
     return {
       name: data.property.name,
       invoiceCount: data.finance?.invoiceCount,
-      setupCoverage: data.setupCoverage,
+      setupCoverage,
     };
   }
   const report = await financeApi.report({ months: 1 });
@@ -37,7 +40,7 @@ export function OutstandingPayments({ propertyId }: { propertyId?: string | unde
     () => financeApi.outstanding({ page, limit: 20, overdueOnly, propertyId }),
     [page, overdueOnly, propertyId],
   );
-  const scope = useAsync(() => loadScope(propertyId), [propertyId]);
+  const scope = useAsync(() => loadScope(propertyId, owner), [propertyId, owner]);
   const { coverage, unknown } = setupCoverageFor(owner, scope.data?.setupCoverage);
   const money = data
     ? moneyState({
@@ -96,7 +99,11 @@ export function OutstandingPayments({ propertyId }: { propertyId?: string | unde
           {money === 'no-invoices' ? (
             <CoverageNote propertyId={propertyId} coverage={coverage} unknown={unknown} />
           ) : null}
-          <NothingBilled state={money as 'setup-pending' | 'no-invoices'} coverage={coverage} />
+          <NothingBilled
+            state={money as 'setup-pending' | 'no-invoices'}
+            coverage={coverage}
+            propertyId={propertyId}
+          />
         </>
       ) : null}
       {data && (open || money === 'paid') ? (

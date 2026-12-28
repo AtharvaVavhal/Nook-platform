@@ -26,9 +26,6 @@ export interface Card {
 }
 
 const AMOUNT = /^-?\d+(\.\d+)?$/;
-/** The card's compact amount: the server's figure without a zero paise part. */
-export const cardMoney = (amount: string) => formatMoney(amount).replace(/\.00$/, '');
-
 const unavailable = (key: Card['key'], label: string): Card => ({
   key,
   label,
@@ -84,6 +81,9 @@ export function summaryCards(dashboard: Dashboard, owner: boolean): Card[] {
       value: String(inventory.bookableBeds),
       detail: `${inventory.availableBeds} vacant${bookings ? ` · ${bookings.committedBeds} reserved` : ''}`,
       target: { panel: 'dash-occupancy' },
+      ...(inventory.anomalies.stayNeedsReview > 0
+        ? { detail: 'Booking blocked: a stay needs review', tone: 'danger' as const }
+        : {}),
     };
 
   const month = monthLabel(dashboard.month);
@@ -124,7 +124,7 @@ export function summaryCards(dashboard: Dashboard, owner: boolean): Card[] {
     third = {
       key: 'money',
       label: collectedLabel,
-      value: cardMoney(finance.collected),
+      value: formatMoney(finance.collected),
       detail: 'Payments received this month',
       target: { panel: 'dash-finance' },
     };
@@ -152,10 +152,10 @@ export function summaryCards(dashboard: Dashboard, owner: boolean): Card[] {
     owed = {
       key: 'outstanding',
       label: 'Outstanding',
-      value: cardMoney(finance.outstanding),
+      value: formatMoney(finance.outstanding),
       detail:
         (state === 'overdue'
-          ? `${cardMoney(finance.overdue.amount)} overdue`
+          ? `${formatMoney(finance.overdue.amount)} overdue`
           : state === 'paid'
             ? 'All issued invoices paid'
             : 'Nothing overdue') + partial,
@@ -182,7 +182,7 @@ export function summaryCards(dashboard: Dashboard, owner: boolean): Card[] {
 }
 
 export interface Attention {
-  key: 'setup' | 'overdue' | 'notices' | 'admissions' | 'service';
+  key: 'setup' | 'overdue' | 'notices' | 'admissions' | 'review' | 'service';
   title: string;
   detail: string;
   action: string;
@@ -238,7 +238,7 @@ export function needsAttention(
       key: 'notices',
       title: `${plural(noticesToDecide.count, 'vacating notice')} to decide`,
       detail: named.join('; ') + (more > 0 ? `; and ${more} more` : ''),
-      action: 'Review',
+      action: 'All notices',
       href: opsLinks.vacatingNotices,
     });
   }
@@ -252,11 +252,20 @@ export function needsAttention(
         key: 'admissions',
         title: `${capped ? 'At least ' : ''}${plural(without.length, 'arrival')} without an admission`,
         detail: `First arrives ${formatDate(without[0]!.startDate)}.`,
-        action: 'Open admissions',
+        action: 'All admissions',
         href: opsLinks.admissions,
       });
     }
   }
+  const { stayNeedsReview } = inventory.anomalies;
+  if (stayNeedsReview > 0)
+    items.push({
+      key: 'review',
+      title: `${plural(stayNeedsReview, 'stay needs', 'stays need')} a bed history review`,
+      detail: `Until corrected, the free-bed list for new bookings cannot load in any property.${owner ? ' Still counted in financial setup.' : ''}`,
+      action: 'All check-ins',
+      href: opsLinks.checkIns,
+    });
   if (inventory.outOfServiceBeds > 0)
     items.push({
       key: 'service',

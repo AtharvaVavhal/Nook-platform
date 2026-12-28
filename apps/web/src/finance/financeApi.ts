@@ -235,6 +235,16 @@ export interface SetupTrackerData extends Paged<SetupItem> {
 export const financeApi = {
   setupTracker: (params: Record<string, string | number | undefined>) =>
     request<SetupTrackerData>('GET', `/residents/financial-setup${qs(params)}`),
+  /**
+   * Setup counts of one property, from the same query as the list of pending residents, so a count and its drill-down
+   * can never disagree. Owner only.
+   */
+  setupCoverageOf: (propertyId: string) =>
+    financeApi.setupTracker({ propertyId, page: 1, limit: 1 }).then(({ summary }) => ({
+      eligible: summary.eligible,
+      completed: summary.completed,
+      pending: summary.pending,
+    })),
   setupSheet: () =>
     request<{ filename: string; rows: number; content: string }>(
       'GET',

@@ -24,7 +24,7 @@ export function PaymentsPanel({
       id="dash-payments"
       title="Recent payments"
       wide
-      note={`Payments received ${recentWindowText(windows)}. A reversed payment is marked and is not counted as collected.`}
+      note={`Last 30 days: the newest 10 payments received ${recentWindowText(windows)}. A reversed payment is marked and is not counted as collected.`}
     >
       <DataTable
         caption="Payments received recently"
@@ -38,7 +38,8 @@ export function PaymentsPanel({
             payment.invoiceNumber,
             PAYMENT_METHOD_LABELS[payment.method],
             <span key="a">
-              {formatMoney(payment.amount)} {payment.reversed ? <Tag>Reversed</Tag> : null}
+              <span className="fin-amount">{formatMoney(payment.amount)}</span>{' '}
+              {payment.reversed ? <Tag>Reversed</Tag> : null}
             </span>,
           ],
         }))}

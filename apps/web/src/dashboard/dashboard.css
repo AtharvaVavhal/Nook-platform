@@ -206,7 +206,7 @@
   overflow-x: auto;
 }
 .dash .fin-stat {
-  flex-basis: 150px;
+  --stat-basis: 150px;
 }
 /* Below a wide desktop a table keeps its natural width and scrolls inside its own box instead of wrapping word by word. */
 @media (max-width: 1100px) {
@@ -229,17 +229,25 @@
 }
 
 /* Summary cards. Columns are sized in em, so enlarged text drops to fewer columns instead of clipping an amount. */
+.dash-window {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
 .dash-kpis {
-  display: grid;
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12em), 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
 }
 .dash-kpis li {
   display: flex;
+  flex: 1 1 max(12em, calc(var(--chars, 1) * 16px + 30px));
   min-width: 0;
+  max-width: 100%;
 }
 .dash-kpi {
   display: flex;
@@ -251,6 +259,7 @@
   min-height: 44px;
   padding: 14px;
   font: inherit;
+  container-type: inline-size;
   text-align: left;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -285,13 +294,15 @@ button.dash-kpi:hover {
   flex: none;
 }
 .dash-kpi strong {
-  font-size: 26px;
+  white-space: nowrap;
+  font-size: min(var(--kpi-size, 26px), calc(100cqi / var(--chars, 1) * 1.65));
   line-height: 1.15;
   letter-spacing: -0.8px;
   font-variant-numeric: tabular-nums;
 }
 .dash-kpi .dash-kpi-words {
-  font-size: 18px;
+  white-space: normal;
+  font-size: var(--kpi-size, 18px);
   letter-spacing: -0.3px;
   color: var(--color-warning-text);
 }
@@ -414,7 +425,6 @@ button.dash-kpi:hover {
   flex-wrap: wrap;
   gap: 4px;
 }
-.dash .fin-stat strong,
 .dash-headline,
 .dash-headline span {
   overflow-wrap: anywhere;
@@ -477,17 +487,19 @@ button.dash-kpi:hover {
 /* On a phone each table row becomes a card, so nothing scrolls sideways. */
 @media (max-width: 600px) {
   .dash-kpis {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5em), 1fr));
     gap: 8px;
   }
-  .dash-kpis li:last-child:nth-child(odd) {
-    grid-column: 1 / -1;
+  .dash-kpis li {
+    flex-basis: max(9.5em, calc(var(--chars, 1) * 13px + 28px));
   }
   .dash-kpi {
     padding: 12px;
   }
-  .dash-kpi strong {
-    font-size: 22px;
+  .dash-kpi {
+    --kpi-size: 22px;
+  }
+  .dash-kpi .dash-kpi-words {
+    font-size: 18px;
   }
   .dash-controls .fin-field {
     flex-basis: 100%;
@@ -527,6 +539,9 @@ button.dash-kpi:hover {
     white-space: normal;
     text-align: right;
     overflow-wrap: anywhere;
+  }
+  .dash .fin-amount {
+    white-space: nowrap;
   }
   .dash .fin-table:not(.dash-floors) td::before {
     content: attr(data-label);

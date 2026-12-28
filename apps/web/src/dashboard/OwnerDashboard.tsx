@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useAuth } from '../auth/AuthContext';
+import { financeApi } from '../finance/financeApi';
 import { currentMonth } from '../finance/financeFormat';
 import { EmptyState, ErrorState, useAsync } from '../finance/shared';
 import { opsApi, OpsApiError, type Property } from '../ops/opsApi';
@@ -15,7 +16,7 @@ import { PaymentsPanel } from './PaymentsPanel';
 import { dashboardApi, type Dashboard } from './dashboardApi';
 import { needsAttention, summaryCards } from './dashboardSummary';
 import { NeedsAttention, SummaryCards } from './SummaryCards';
-import { DASHBOARD_DAYS, formatInstantIst, monthOptions } from './dashboardRules';
+import { DASHBOARD_DAYS, formatInstantIst, monthOptions, windowText } from './dashboardRules';
 import { overviewHref, parseOverviewHash } from './overviewRoute';
 
 interface DashboardState {
@@ -27,7 +28,7 @@ interface DashboardState {
 }
 
 /** One request per property and month. A superseded response is dropped, so a slow answer never overwrites a newer one. */
-function useDashboard(propertyId: string | null, month: string): DashboardState {
+function useDashboard(propertyId: string | null, month: string, owner: boolean): DashboardState {
   const [state, setState] = useState<Omit<DashboardState, 'reload'>>({
     data: null,
     loading: false,
@@ -43,9 +44,13 @@ function useDashboard(propertyId: string | null, month: string): DashboardState 
     }
     const run = ++latest.current;
     setState({ data: null, loading: true, error: null, notFound: false });
-    dashboardApi
-      .get(propertyId, { month, days: DASHBOARD_DAYS })
-      .then((data) => {
+    Promise.all([
+      dashboardApi.get(propertyId, { month, days: DASHBOARD_DAYS }),
+      // Owners take the setup counts from the list's own source. If that fails they are unknown, never guessed.
+      owner ? financeApi.setupCoverageOf(propertyId).catch(() => null) : null,
+    ])
+      .then(([dashboard, setupCoverage]) => {
+        const data = { ...dashboard, setupCoverage };
         if (run === latest.current)
           setState({ data, loading: false, error: null, notFound: false });
       })
@@ -62,7 +67,7 @@ function useDashboard(propertyId: string | null, month: string): DashboardState 
     return () => {
       latest.current++;
     };
-  }, [propertyId, month, tick]);
+  }, [propertyId, month, owner, tick]);
   const reload = useCallback(() => setTick((n) => n + 1), []);
   return { ...state, reload };
 }
@@ -115,7 +120,7 @@ export function OwnerDashboard({ hash }: { hash: string }) {
   }, [properties.data, selected, route.malformedPropertyId]);
 
   const known = selected !== null && list.some((property) => property.id === selected);
-  const dashboard = useDashboard(known ? selected : null, month);
+  const dashboard = useDashboard(known ? selected : null, month, owner);
   const choose = (id: string) => {
     if (!id) return;
     setSelected(id);
@@ -172,6 +177,7 @@ export function OwnerDashboard({ hash }: { hash: string }) {
     const d = dashboard.data;
     body = (
       <>
+        <p className="dash-window">{windowText(d)}</p>
         <SummaryCards cards={summaryCards(d, owner)} />
         <NeedsAttention {...needsAttention(d, owner)} />
         <div className="dash-grid">

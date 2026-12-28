@@ -85,13 +85,17 @@
   margin-bottom: 14px;
 }
 .fin-stat {
-  flex: 1 1 190px;
+  flex: 1 1 max(var(--stat-basis, 190px), calc(var(--chars, 1) * 14px + 40px));
+  min-width: 0;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 6px;
 }
 .fin-stat strong {
-  font-size: 22px;
+  /* A figure never breaks. If even a full row cannot hold it, it shrinks to fit. */
+  white-space: nowrap;
+  font-size: min(var(--stat-size, 22px), calc(100cqi / var(--chars, 1) * 1.65));
   letter-spacing: -0.5px;
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
@@ -462,8 +466,8 @@
   padding-top: 12px;
 }
 @media (max-width: 640px) {
-  .fin-stat strong {
-    font-size: 19px;
+  .fin-stat {
+    --stat-size: 19px;
   }
   .fin-receipt {
     padding: 18px;
