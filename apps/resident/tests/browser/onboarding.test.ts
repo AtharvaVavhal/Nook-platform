@@ -776,11 +776,13 @@ test(
     const png = await photoFile();
     const { page, ctx } = await openFinished('REQUIRED', '#/');
     try {
-      await waitFor(page, '.rp-banner--warning', /Your hostel needs a photo of you/);
+      await waitFor(page, '.rp-attn__item[href="#/profile"]', /Your hostel needs a photo of you/);
       assert.equal(await page.$('#onboarding-title'), null, 'onboarding is not repeated');
-      const link = await page.$eval('.rp-banner--warning a', (a) => a.getAttribute('href'));
+      const link = await page.$eval('.rp-attn__item[href="#/profile"]', (a) =>
+        a.getAttribute('href'),
+      );
       assert.equal(link, '#/profile');
-      await page.click('.rp-banner--warning a');
+      await page.click('.rp-attn__item[href="#/profile"]');
       await page.waitForSelector('.rp-ob-photo');
       await waitFor(page, 'main', /Your hostel needs a photo of you\. Please add one below/);
       assert.equal(await page.$('.rp-ob-photo__actions .rp-btn--ghost'), null, 'cannot be removed');
@@ -794,7 +796,7 @@ test(
       await page.goto(server.url + '/#/');
       await page.waitForSelector('.rp-page, main');
       await new Promise((r) => setTimeout(r, 400));
-      assert.equal(await page.$('.rp-banner--warning'), null);
+      assert.equal(await page.$('.rp-attn__item[href="#/profile"]'), null);
       // Replacement is offered, removal is not.
       await page.goto(server.url + '/#/profile');
       await page.waitForSelector('.rp-ob-photo__avatar img');
@@ -815,7 +817,11 @@ test(
     const { page, ctx } = await openFinished('OPTIONAL', '#/');
     try {
       await new Promise((r) => setTimeout(r, 500));
-      assert.equal(await page.$('.rp-banner--warning'), null, 'no dashboard action when optional');
+      assert.equal(
+        await page.$('.rp-attn__item[href="#/profile"]'),
+        null,
+        'no dashboard photo action when optional',
+      );
       await page.goto(server.url + '/#/profile');
       await page.waitForSelector('.rp-ob-photo');
       assert.match(await text(page, '.rp-ob-photo legend'), /optional/i);
@@ -872,7 +878,11 @@ test(
         '.rp-banner--info',
         /once your hostel has recorded your parent or guardian/,
       );
-      assert.equal(await page.$('.rp-banner--warning'), null, 'not told to do what they cannot');
+      assert.equal(
+        await page.$('.rp-attn__item[href="#/profile"]'),
+        null,
+        'not told to do what they cannot',
+      );
       await page.goto(server.url + '/#/profile');
       await waitFor(page, 'main', /Because you are under 18/);
       assert.equal(
@@ -890,7 +900,7 @@ test(
       server.information.photo.guardianConsentRecorded = true;
       await page.goto(server.url + '/#/');
       await page.reload();
-      await waitFor(page, '.rp-banner--warning', /Your hostel needs a photo of you/);
+      await waitFor(page, '.rp-attn__item[href="#/profile"]', /Your hostel needs a photo of you/);
       await page.goto(server.url + '/#/profile');
       await page.waitForSelector('.rp-ob-photo');
       await upload(page, png);

@@ -13,7 +13,8 @@ export type Route =
   | { name: 'profile' }
   | { name: 'notFound' };
 
-export type NavSection = 'home' | 'stay' | 'rent' | 'payments' | 'profile';
+/** The four places in the navigation. Payments, deposits and receipts keep their own addresses and live under Rent. */
+export type NavSection = 'home' | 'stay' | 'rent' | 'profile';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -58,18 +59,16 @@ export function sectionOf(route: Route): NavSection {
     case 'stay':
     case 'agreement':
     case 'agreement-detail':
+    case 'vacating-notice':
       return 'stay';
     case 'rent':
     case 'invoice':
-      return 'rent';
     case 'payments':
     case 'receipt':
-      return 'payments';
+    case 'deposits':
+      return 'rent';
     case 'profile':
       return 'profile';
-    case 'deposits':
-    case 'vacating-notice':
-      return 'rent';
     default:
       return 'home';
   }

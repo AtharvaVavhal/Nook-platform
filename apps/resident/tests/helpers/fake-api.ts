@@ -31,6 +31,11 @@ export interface Behavior {
   strictCompletion?: boolean;
   /** Management has verified the details: replacing an existing photograph needs a correction request. */
   photoReplaceLocked?: boolean;
+  /**
+   * Per-path answers for /me/... GET requests, so a test can stage any server state (a failed endpoint, a missing figure, an
+   * inconsistent pair of answers) without a bespoke server. `status` defaults to 200; `data` is the response body's data.
+   */
+  overrides?: Record<string, { status?: number; data?: unknown }>;
 }
 const MIME: Record<string, string> = {
   '.html': 'text/html',
@@ -273,6 +278,11 @@ export async function startFakeApi(distDir: string) {
     }
     if (p.startsWith('/me')) {
       if (cookies.nook_resident_session !== 'fake') return send(401, { code: 'UNAUTHENTICATED' });
+      const override = behavior.overrides?.[p];
+      if (override && req.method === 'GET')
+        return override.status && override.status !== 200
+          ? send(override.status, { statusCode: override.status, message: 'x' })
+          : send(200, { data: override.data });
       if (p === '/me' && behavior.meFailsOnce) {
         const s = behavior.meFailsOnce;
         behavior.meFailsOnce = null;
@@ -584,6 +594,33 @@ export async function startFakeApi(distDir: string) {
                 invoiceCount: 0,
               }
             : d.rent,
+        });
+      if (p === '/me/deposits')
+        return send(200, {
+          data: {
+            items: [
+              {
+                id: UUID(301),
+                bookingId: UUID(302),
+                hostelName: 'Example Hostel Co',
+                startDate: '2026-06-01',
+                endDate: null,
+                requiredAmount: '17000.00',
+                collectedAmount: '17000.00',
+                outstandingCollection: '0.00',
+                heldBalance: '17000.00',
+                deductedAmount: '0.00',
+                refundedAmount: '0.00',
+                settlementStatus: 'HELD',
+                refundPayable: null,
+                transactions: [],
+              },
+            ],
+          },
+        });
+      if (p === '/me/vacating-notices')
+        return send(200, {
+          data: { bookings: [{ id: UUID(302), hostelName: 'Example Hostel Co' }], items: [] },
         });
       const page = (items: unknown[]) => ({
         items,

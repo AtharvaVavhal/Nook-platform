@@ -1,7 +1,7 @@
 import type { IconName } from '../ui/Icon.js';
 import { hrefs, type NavSection } from '../lib/route.js';
 
-/** Exactly the resident screens the backend supports today. Nothing is listed that has no data behind it. */
+/** Four places, each with data behind it. Payments, the deposit and the vacating notice are reached from Home, Rent and Stay. */
 export const NAV: Array<{
   section: NavSection;
   label: string;
@@ -10,8 +10,7 @@ export const NAV: Array<{
   icon: IconName;
 }> = [
   { section: 'home', label: 'Home', short: 'Home', href: hrefs.home, icon: 'home' },
-  { section: 'stay', label: 'My Stay', short: 'My Stay', href: hrefs.stay, icon: 'bed' },
-  { section: 'rent', label: 'Rent & Invoices', short: 'Rent', href: hrefs.rent, icon: 'receipt' },
-  { section: 'payments', label: 'Payments', short: 'Payments', href: hrefs.payments, icon: 'card' },
+  { section: 'stay', label: 'Stay', short: 'Stay', href: hrefs.stay, icon: 'bed' },
+  { section: 'rent', label: 'Rent', short: 'Rent', href: hrefs.rent, icon: 'receipt' },
   { section: 'profile', label: 'Profile', short: 'Profile', href: hrefs.profile, icon: 'user' },
 ];

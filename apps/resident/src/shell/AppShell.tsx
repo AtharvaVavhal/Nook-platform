@@ -4,11 +4,22 @@ import { Banner } from '../ui/Feedback.js';
 import { sectionOf, titleOf, type Route } from '../lib/route.js';
 import { Icon } from '../ui/Icon.js';
 import { Logo } from '../ui/Logo.js';
+import { isOverdue } from '../lib/homeStatus.js';
 import { NAV } from './nav.js';
 import { ProfileMenu } from './ProfileMenu.js';
+import { RentSummaryProvider, useRentSummary } from './RentSummaryContext.js';
 
 export function AppShell({ route, children }: { route: Route; children: ReactNode }) {
+  return (
+    <RentSummaryProvider screen={route.name}>
+      <Shell route={route}>{children}</Shell>
+    </RentSummaryProvider>
+  );
+}
+
+function Shell({ route, children }: { route: Route; children: ReactNode }) {
   const profile = useProfile();
+  const overdue = isOverdue(useRentSummary().state);
   const section = sectionOf(route);
   const first = useRef(true);
 
@@ -50,6 +61,7 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
             >
               <Icon name={item.icon} />
               {item.label}
+              {item.section === 'rent' && overdue ? <OverdueMark /> : null}
             </a>
           ))}
         </nav>
@@ -82,16 +94,29 @@ export function AppShell({ route, children }: { route: Route; children: ReactNod
             key={item.section}
             className="rp-bottomnav__link"
             href={item.href}
-            aria-label={item.label}
+            aria-label={item.section === 'rent' && overdue ? 'Rent, payment overdue' : item.label}
             {...(item.section === section ? { 'aria-current': 'page' as const } : {})}
           >
             <span className="rp-bottomnav__icon">
               <Icon name={item.icon} />
+              {item.section === 'rent' && overdue ? (
+                <span className="rp-dot" aria-hidden="true" />
+              ) : null}
             </span>
             <span aria-hidden="true">{item.short}</span>
           </a>
         ))}
       </nav>
     </div>
+  );
+}
+
+/** Sidebar overdue indicator: a dot for sighted users and the words for everyone else, so colour is never the only signal. */
+function OverdueMark() {
+  return (
+    <>
+      <span className="rp-dot rp-dot--inline" aria-hidden="true" />
+      <span className="rp-visually-hidden"> (payment overdue)</span>
+    </>
   );
 }
