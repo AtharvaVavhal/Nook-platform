@@ -373,6 +373,7 @@ export type OrganizationWhereInput = {
   residentSessions?: Prisma.ResidentSessionListRelationFilter;
   residentOnboardings?: Prisma.ResidentOnboardingListRelationFilter;
   residentProfiles?: Prisma.ResidentProfileListRelationFilter;
+  propertyProfiles?: Prisma.PropertyProfileListRelationFilter;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionListRelationFilter;
   residentPhotos?: Prisma.ResidentPhotoListRelationFilter;
   registrationSettings?: Prisma.XOR<
@@ -437,6 +438,7 @@ export type OrganizationOrderByWithRelationInput = {
   residentSessions?: Prisma.ResidentSessionOrderByRelationAggregateInput;
   residentOnboardings?: Prisma.ResidentOnboardingOrderByRelationAggregateInput;
   residentProfiles?: Prisma.ResidentProfileOrderByRelationAggregateInput;
+  propertyProfiles?: Prisma.PropertyProfileOrderByRelationAggregateInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionOrderByRelationAggregateInput;
   residentPhotos?: Prisma.ResidentPhotoOrderByRelationAggregateInput;
   registrationSettings?: Prisma.RegistrationSettingsOrderByWithRelationInput;
@@ -502,6 +504,7 @@ export type OrganizationWhereUniqueInput = Prisma.AtLeast<
     residentSessions?: Prisma.ResidentSessionListRelationFilter;
     residentOnboardings?: Prisma.ResidentOnboardingListRelationFilter;
     residentProfiles?: Prisma.ResidentProfileListRelationFilter;
+    propertyProfiles?: Prisma.PropertyProfileListRelationFilter;
     residentProfileCorrections?: Prisma.ResidentProfileCorrectionListRelationFilter;
     residentPhotos?: Prisma.ResidentPhotoListRelationFilter;
     registrationSettings?: Prisma.XOR<
@@ -630,6 +633,7 @@ export type OrganizationCreateInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -691,6 +695,7 @@ export type OrganizationUncheckedCreateInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -752,6 +757,7 @@ export type OrganizationUpdateInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -813,6 +819,7 @@ export type OrganizationUncheckedUpdateInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -1111,6 +1118,32 @@ export type OrganizationUpdateOneRequiredWithoutPropertiesNestedInput = {
       Prisma.OrganizationUpdateWithoutPropertiesInput
     >,
     Prisma.OrganizationUncheckedUpdateWithoutPropertiesInput
+  >;
+};
+
+export type OrganizationCreateNestedOneWithoutPropertyProfilesInput = {
+  create?: Prisma.XOR<
+    Prisma.OrganizationCreateWithoutPropertyProfilesInput,
+    Prisma.OrganizationUncheckedCreateWithoutPropertyProfilesInput
+  >;
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPropertyProfilesInput;
+  connect?: Prisma.OrganizationWhereUniqueInput;
+};
+
+export type OrganizationUpdateOneRequiredWithoutPropertyProfilesNestedInput = {
+  create?: Prisma.XOR<
+    Prisma.OrganizationCreateWithoutPropertyProfilesInput,
+    Prisma.OrganizationUncheckedCreateWithoutPropertyProfilesInput
+  >;
+  connectOrCreate?: Prisma.OrganizationCreateOrConnectWithoutPropertyProfilesInput;
+  upsert?: Prisma.OrganizationUpsertWithoutPropertyProfilesInput;
+  connect?: Prisma.OrganizationWhereUniqueInput;
+  update?: Prisma.XOR<
+    Prisma.XOR<
+      Prisma.OrganizationUpdateToOneWithWhereWithoutPropertyProfilesInput,
+      Prisma.OrganizationUpdateWithoutPropertyProfilesInput
+    >,
+    Prisma.OrganizationUncheckedUpdateWithoutPropertyProfilesInput
   >;
 };
 
@@ -2048,6 +2081,7 @@ export type OrganizationCreateWithoutMembershipsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -2108,6 +2142,7 @@ export type OrganizationUncheckedCreateWithoutMembershipsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -2196,6 +2231,7 @@ export type OrganizationUpdateWithoutMembershipsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -2256,6 +2292,7 @@ export type OrganizationUncheckedUpdateWithoutMembershipsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -2316,6 +2353,7 @@ export type OrganizationCreateWithoutAuditEventsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -2376,6 +2414,7 @@ export type OrganizationUncheckedCreateWithoutAuditEventsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -2464,6 +2503,7 @@ export type OrganizationUpdateWithoutAuditEventsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -2524,6 +2564,7 @@ export type OrganizationUncheckedUpdateWithoutAuditEventsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -2584,6 +2625,7 @@ export type OrganizationCreateWithoutPropertiesInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -2644,6 +2686,7 @@ export type OrganizationUncheckedCreateWithoutPropertiesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -2732,6 +2775,7 @@ export type OrganizationUpdateWithoutPropertiesInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -2774,6 +2818,279 @@ export type OrganizationUncheckedUpdateWithoutPropertiesInput = {
   stayAssignments?: Prisma.StayAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput;
   transfers?: Prisma.TransferUncheckedUpdateManyWithoutOrganizationNestedInput;
   memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput;
+  auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput;
+  residents?: Prisma.ResidentUncheckedUpdateManyWithoutOrganizationNestedInput;
+  enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutOrganizationNestedInput;
+  bookings?: Prisma.BookingUncheckedUpdateManyWithoutOrganizationNestedInput;
+  admissions?: Prisma.AdmissionUncheckedUpdateManyWithoutOrganizationNestedInput;
+  checkIns?: Prisma.CheckInUncheckedUpdateManyWithoutOrganizationNestedInput;
+  checkOuts?: Prisma.CheckOutUncheckedUpdateManyWithoutOrganizationNestedInput;
+  invoices?: Prisma.InvoiceUncheckedUpdateManyWithoutOrganizationNestedInput;
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutOrganizationNestedInput;
+  paymentIdempotencyKeys?: Prisma.PaymentIdempotencyKeyUncheckedUpdateManyWithoutOrganizationNestedInput;
+  paymentReversals?: Prisma.PaymentReversalUncheckedUpdateManyWithoutOrganizationNestedInput;
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedUpdateManyWithoutOrganizationNestedInput;
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedUpdateManyWithoutOrganizationNestedInput;
+  residentAccounts?: Prisma.ResidentAccountUncheckedUpdateManyWithoutOrganizationNestedInput;
+  residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput;
+  residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
+  residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
+  residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
+  registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
+  registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput;
+  registrationCodes?: Prisma.RegistrationCodeUncheckedUpdateManyWithoutOrganizationNestedInput;
+  registrationSessions?: Prisma.RegistrationSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
+  agreementTemplates?: Prisma.AgreementTemplateUncheckedUpdateManyWithoutOrganizationNestedInput;
+  residentAgreements?: Prisma.ResidentAgreementUncheckedUpdateManyWithoutOrganizationNestedInput;
+};
+
+export type OrganizationCreateWithoutPropertyProfilesInput = {
+  id?: string;
+  name: string;
+  residentPhotoPolicy?: string;
+  status?: $Enums.OrganizationStatus;
+  publicId?: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  pendingActivation?: boolean;
+  suspendedAt?: Date | string | null;
+  suspensionKind?: string | null;
+  suspensionReason?: string | null;
+  invoicingFromMonth?: string | null;
+  contactName?: string | null;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
+  city?: string | null;
+  bedCapacity?: number | null;
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[];
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue;
+  propertyLimit?: number | null;
+  staffLimit?: number | null;
+  residentDeposits?: Prisma.ResidentDepositCreateNestedManyWithoutOrganizationInput;
+  vacatingNotices?: Prisma.VacatingNoticeCreateNestedManyWithoutOrganizationInput;
+  assignmentReplacements?: Prisma.StayAssignmentReplacementCreateNestedManyWithoutOrganizationInput;
+  transferFinanceReviews?: Prisma.TransferFinanceReviewCreateNestedManyWithoutOrganizationInput;
+  correctionProposals?: Prisma.CorrectionProposalCreateNestedManyWithoutOrganizationInput;
+  correctionReceipts?: Prisma.CorrectionCommandReceiptCreateNestedManyWithoutOrganizationInput;
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkCreateNestedManyWithoutOrganizationInput;
+  stayAssignments?: Prisma.StayAssignmentCreateNestedManyWithoutOrganizationInput;
+  transfers?: Prisma.TransferCreateNestedManyWithoutOrganizationInput;
+  memberships?: Prisma.MembershipCreateNestedManyWithoutOrganizationInput;
+  properties?: Prisma.PropertyCreateNestedManyWithoutOrganizationInput;
+  auditEvents?: Prisma.AuditEventCreateNestedManyWithoutOrganizationInput;
+  residents?: Prisma.ResidentCreateNestedManyWithoutOrganizationInput;
+  enquiries?: Prisma.EnquiryCreateNestedManyWithoutOrganizationInput;
+  bookings?: Prisma.BookingCreateNestedManyWithoutOrganizationInput;
+  admissions?: Prisma.AdmissionCreateNestedManyWithoutOrganizationInput;
+  checkIns?: Prisma.CheckInCreateNestedManyWithoutOrganizationInput;
+  checkOuts?: Prisma.CheckOutCreateNestedManyWithoutOrganizationInput;
+  invoices?: Prisma.InvoiceCreateNestedManyWithoutOrganizationInput;
+  payments?: Prisma.PaymentCreateNestedManyWithoutOrganizationInput;
+  paymentIdempotencyKeys?: Prisma.PaymentIdempotencyKeyCreateNestedManyWithoutOrganizationInput;
+  paymentReversals?: Prisma.PaymentReversalCreateNestedManyWithoutOrganizationInput;
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentCreateNestedManyWithoutOrganizationInput;
+  invoiceVoids?: Prisma.InvoiceVoidCreateNestedManyWithoutOrganizationInput;
+  residentAccounts?: Prisma.ResidentAccountCreateNestedManyWithoutOrganizationInput;
+  residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput;
+  residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
+  residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
+  residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
+  residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
+  registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
+  registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput;
+  registrationCodes?: Prisma.RegistrationCodeCreateNestedManyWithoutOrganizationInput;
+  registrationSessions?: Prisma.RegistrationSessionCreateNestedManyWithoutOrganizationInput;
+  agreementTemplates?: Prisma.AgreementTemplateCreateNestedManyWithoutOrganizationInput;
+  residentAgreements?: Prisma.ResidentAgreementCreateNestedManyWithoutOrganizationInput;
+};
+
+export type OrganizationUncheckedCreateWithoutPropertyProfilesInput = {
+  id?: string;
+  name: string;
+  residentPhotoPolicy?: string;
+  status?: $Enums.OrganizationStatus;
+  publicId?: string;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+  pendingActivation?: boolean;
+  suspendedAt?: Date | string | null;
+  suspensionKind?: string | null;
+  suspensionReason?: string | null;
+  invoicingFromMonth?: string | null;
+  contactName?: string | null;
+  contactPhone?: string | null;
+  contactEmail?: string | null;
+  city?: string | null;
+  bedCapacity?: number | null;
+  disabledModules?: Prisma.OrganizationCreatedisabledModulesInput | string[];
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue;
+  propertyLimit?: number | null;
+  staffLimit?: number | null;
+  residentDeposits?: Prisma.ResidentDepositUncheckedCreateNestedManyWithoutOrganizationInput;
+  vacatingNotices?: Prisma.VacatingNoticeUncheckedCreateNestedManyWithoutOrganizationInput;
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedCreateNestedManyWithoutOrganizationInput;
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedCreateNestedManyWithoutOrganizationInput;
+  correctionProposals?: Prisma.CorrectionProposalUncheckedCreateNestedManyWithoutOrganizationInput;
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedCreateNestedManyWithoutOrganizationInput;
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedCreateNestedManyWithoutOrganizationInput;
+  stayAssignments?: Prisma.StayAssignmentUncheckedCreateNestedManyWithoutOrganizationInput;
+  transfers?: Prisma.TransferUncheckedCreateNestedManyWithoutOrganizationInput;
+  memberships?: Prisma.MembershipUncheckedCreateNestedManyWithoutOrganizationInput;
+  properties?: Prisma.PropertyUncheckedCreateNestedManyWithoutOrganizationInput;
+  auditEvents?: Prisma.AuditEventUncheckedCreateNestedManyWithoutOrganizationInput;
+  residents?: Prisma.ResidentUncheckedCreateNestedManyWithoutOrganizationInput;
+  enquiries?: Prisma.EnquiryUncheckedCreateNestedManyWithoutOrganizationInput;
+  bookings?: Prisma.BookingUncheckedCreateNestedManyWithoutOrganizationInput;
+  admissions?: Prisma.AdmissionUncheckedCreateNestedManyWithoutOrganizationInput;
+  checkIns?: Prisma.CheckInUncheckedCreateNestedManyWithoutOrganizationInput;
+  checkOuts?: Prisma.CheckOutUncheckedCreateNestedManyWithoutOrganizationInput;
+  invoices?: Prisma.InvoiceUncheckedCreateNestedManyWithoutOrganizationInput;
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutOrganizationInput;
+  paymentIdempotencyKeys?: Prisma.PaymentIdempotencyKeyUncheckedCreateNestedManyWithoutOrganizationInput;
+  paymentReversals?: Prisma.PaymentReversalUncheckedCreateNestedManyWithoutOrganizationInput;
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUncheckedCreateNestedManyWithoutOrganizationInput;
+  invoiceVoids?: Prisma.InvoiceVoidUncheckedCreateNestedManyWithoutOrganizationInput;
+  residentAccounts?: Prisma.ResidentAccountUncheckedCreateNestedManyWithoutOrganizationInput;
+  residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput;
+  residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
+  residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
+  residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
+  residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
+  registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
+  registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput;
+  registrationCodes?: Prisma.RegistrationCodeUncheckedCreateNestedManyWithoutOrganizationInput;
+  registrationSessions?: Prisma.RegistrationSessionUncheckedCreateNestedManyWithoutOrganizationInput;
+  agreementTemplates?: Prisma.AgreementTemplateUncheckedCreateNestedManyWithoutOrganizationInput;
+  residentAgreements?: Prisma.ResidentAgreementUncheckedCreateNestedManyWithoutOrganizationInput;
+};
+
+export type OrganizationCreateOrConnectWithoutPropertyProfilesInput = {
+  where: Prisma.OrganizationWhereUniqueInput;
+  create: Prisma.XOR<
+    Prisma.OrganizationCreateWithoutPropertyProfilesInput,
+    Prisma.OrganizationUncheckedCreateWithoutPropertyProfilesInput
+  >;
+};
+
+export type OrganizationUpsertWithoutPropertyProfilesInput = {
+  update: Prisma.XOR<
+    Prisma.OrganizationUpdateWithoutPropertyProfilesInput,
+    Prisma.OrganizationUncheckedUpdateWithoutPropertyProfilesInput
+  >;
+  create: Prisma.XOR<
+    Prisma.OrganizationCreateWithoutPropertyProfilesInput,
+    Prisma.OrganizationUncheckedCreateWithoutPropertyProfilesInput
+  >;
+  where?: Prisma.OrganizationWhereInput;
+};
+
+export type OrganizationUpdateToOneWithWhereWithoutPropertyProfilesInput = {
+  where?: Prisma.OrganizationWhereInput;
+  data: Prisma.XOR<
+    Prisma.OrganizationUpdateWithoutPropertyProfilesInput,
+    Prisma.OrganizationUncheckedUpdateWithoutPropertyProfilesInput
+  >;
+};
+
+export type OrganizationUpdateWithoutPropertyProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string;
+  name?: Prisma.StringFieldUpdateOperationsInput | string;
+  residentPhotoPolicy?: Prisma.StringFieldUpdateOperationsInput | string;
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus;
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[];
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue;
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  residentDeposits?: Prisma.ResidentDepositUpdateManyWithoutOrganizationNestedInput;
+  vacatingNotices?: Prisma.VacatingNoticeUpdateManyWithoutOrganizationNestedInput;
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUpdateManyWithoutOrganizationNestedInput;
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUpdateManyWithoutOrganizationNestedInput;
+  correctionProposals?: Prisma.CorrectionProposalUpdateManyWithoutOrganizationNestedInput;
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUpdateManyWithoutOrganizationNestedInput;
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUpdateManyWithoutOrganizationNestedInput;
+  stayAssignments?: Prisma.StayAssignmentUpdateManyWithoutOrganizationNestedInput;
+  transfers?: Prisma.TransferUpdateManyWithoutOrganizationNestedInput;
+  memberships?: Prisma.MembershipUpdateManyWithoutOrganizationNestedInput;
+  properties?: Prisma.PropertyUpdateManyWithoutOrganizationNestedInput;
+  auditEvents?: Prisma.AuditEventUpdateManyWithoutOrganizationNestedInput;
+  residents?: Prisma.ResidentUpdateManyWithoutOrganizationNestedInput;
+  enquiries?: Prisma.EnquiryUpdateManyWithoutOrganizationNestedInput;
+  bookings?: Prisma.BookingUpdateManyWithoutOrganizationNestedInput;
+  admissions?: Prisma.AdmissionUpdateManyWithoutOrganizationNestedInput;
+  checkIns?: Prisma.CheckInUpdateManyWithoutOrganizationNestedInput;
+  checkOuts?: Prisma.CheckOutUpdateManyWithoutOrganizationNestedInput;
+  invoices?: Prisma.InvoiceUpdateManyWithoutOrganizationNestedInput;
+  payments?: Prisma.PaymentUpdateManyWithoutOrganizationNestedInput;
+  paymentIdempotencyKeys?: Prisma.PaymentIdempotencyKeyUpdateManyWithoutOrganizationNestedInput;
+  paymentReversals?: Prisma.PaymentReversalUpdateManyWithoutOrganizationNestedInput;
+  invoiceAdjustments?: Prisma.InvoiceAdjustmentUpdateManyWithoutOrganizationNestedInput;
+  invoiceVoids?: Prisma.InvoiceVoidUpdateManyWithoutOrganizationNestedInput;
+  residentAccounts?: Prisma.ResidentAccountUpdateManyWithoutOrganizationNestedInput;
+  residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput;
+  residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
+  residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
+  residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
+  residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
+  registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
+  registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput;
+  registrationCodes?: Prisma.RegistrationCodeUpdateManyWithoutOrganizationNestedInput;
+  registrationSessions?: Prisma.RegistrationSessionUpdateManyWithoutOrganizationNestedInput;
+  agreementTemplates?: Prisma.AgreementTemplateUpdateManyWithoutOrganizationNestedInput;
+  residentAgreements?: Prisma.ResidentAgreementUpdateManyWithoutOrganizationNestedInput;
+};
+
+export type OrganizationUncheckedUpdateWithoutPropertyProfilesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string;
+  name?: Prisma.StringFieldUpdateOperationsInput | string;
+  residentPhotoPolicy?: Prisma.StringFieldUpdateOperationsInput | string;
+  status?: Prisma.EnumOrganizationStatusFieldUpdateOperationsInput | $Enums.OrganizationStatus;
+  publicId?: Prisma.StringFieldUpdateOperationsInput | string;
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string;
+  pendingActivation?: Prisma.BoolFieldUpdateOperationsInput | boolean;
+  suspendedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null;
+  suspensionKind?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  suspensionReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  invoicingFromMonth?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  contactName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  contactPhone?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  contactEmail?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  city?: Prisma.NullableStringFieldUpdateOperationsInput | string | null;
+  bedCapacity?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  disabledModules?: Prisma.OrganizationUpdatedisabledModulesInput | string[];
+  featureOverrides?: Prisma.JsonNullValueInput | runtime.InputJsonValue;
+  propertyLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  staffLimit?: Prisma.NullableIntFieldUpdateOperationsInput | number | null;
+  residentDeposits?: Prisma.ResidentDepositUncheckedUpdateManyWithoutOrganizationNestedInput;
+  vacatingNotices?: Prisma.VacatingNoticeUncheckedUpdateManyWithoutOrganizationNestedInput;
+  assignmentReplacements?: Prisma.StayAssignmentReplacementUncheckedUpdateManyWithoutOrganizationNestedInput;
+  transferFinanceReviews?: Prisma.TransferFinanceReviewUncheckedUpdateManyWithoutOrganizationNestedInput;
+  correctionProposals?: Prisma.CorrectionProposalUncheckedUpdateManyWithoutOrganizationNestedInput;
+  correctionReceipts?: Prisma.CorrectionCommandReceiptUncheckedUpdateManyWithoutOrganizationNestedInput;
+  correctionFinanceLinks?: Prisma.CorrectionFinanceLinkUncheckedUpdateManyWithoutOrganizationNestedInput;
+  stayAssignments?: Prisma.StayAssignmentUncheckedUpdateManyWithoutOrganizationNestedInput;
+  transfers?: Prisma.TransferUncheckedUpdateManyWithoutOrganizationNestedInput;
+  memberships?: Prisma.MembershipUncheckedUpdateManyWithoutOrganizationNestedInput;
+  properties?: Prisma.PropertyUncheckedUpdateManyWithoutOrganizationNestedInput;
   auditEvents?: Prisma.AuditEventUncheckedUpdateManyWithoutOrganizationNestedInput;
   residents?: Prisma.ResidentUncheckedUpdateManyWithoutOrganizationNestedInput;
   enquiries?: Prisma.EnquiryUncheckedUpdateManyWithoutOrganizationNestedInput;
@@ -2852,6 +3169,7 @@ export type OrganizationCreateWithoutResidentsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -2912,6 +3230,7 @@ export type OrganizationUncheckedCreateWithoutResidentsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -3000,6 +3319,7 @@ export type OrganizationUpdateWithoutResidentsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -3060,6 +3380,7 @@ export type OrganizationUncheckedUpdateWithoutResidentsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -3120,6 +3441,7 @@ export type OrganizationCreateWithoutBookingsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -3180,6 +3502,7 @@ export type OrganizationUncheckedCreateWithoutBookingsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -3268,6 +3591,7 @@ export type OrganizationUpdateWithoutBookingsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -3328,6 +3652,7 @@ export type OrganizationUncheckedUpdateWithoutBookingsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -3388,6 +3713,7 @@ export type OrganizationCreateWithoutResidentDepositsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -3448,6 +3774,7 @@ export type OrganizationUncheckedCreateWithoutResidentDepositsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -3536,6 +3863,7 @@ export type OrganizationUpdateWithoutResidentDepositsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -3596,6 +3924,7 @@ export type OrganizationUncheckedUpdateWithoutResidentDepositsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -3656,6 +3985,7 @@ export type OrganizationCreateWithoutVacatingNoticesInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -3716,6 +4046,7 @@ export type OrganizationUncheckedCreateWithoutVacatingNoticesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -3804,6 +4135,7 @@ export type OrganizationUpdateWithoutVacatingNoticesInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -3864,6 +4196,7 @@ export type OrganizationUncheckedUpdateWithoutVacatingNoticesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -3924,6 +4257,7 @@ export type OrganizationCreateWithoutAdmissionsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -3984,6 +4318,7 @@ export type OrganizationUncheckedCreateWithoutAdmissionsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -4072,6 +4407,7 @@ export type OrganizationUpdateWithoutAdmissionsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -4132,6 +4468,7 @@ export type OrganizationUncheckedUpdateWithoutAdmissionsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -4192,6 +4529,7 @@ export type OrganizationCreateWithoutEnquiriesInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -4252,6 +4590,7 @@ export type OrganizationUncheckedCreateWithoutEnquiriesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -4340,6 +4679,7 @@ export type OrganizationUpdateWithoutEnquiriesInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -4400,6 +4740,7 @@ export type OrganizationUncheckedUpdateWithoutEnquiriesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -4460,6 +4801,7 @@ export type OrganizationCreateWithoutCheckInsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -4520,6 +4862,7 @@ export type OrganizationUncheckedCreateWithoutCheckInsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -4608,6 +4951,7 @@ export type OrganizationUpdateWithoutCheckInsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -4668,6 +5012,7 @@ export type OrganizationUncheckedUpdateWithoutCheckInsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -4728,6 +5073,7 @@ export type OrganizationCreateWithoutCheckOutsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -4788,6 +5134,7 @@ export type OrganizationUncheckedCreateWithoutCheckOutsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -4876,6 +5223,7 @@ export type OrganizationUpdateWithoutCheckOutsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -4936,6 +5284,7 @@ export type OrganizationUncheckedUpdateWithoutCheckOutsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -4996,6 +5345,7 @@ export type OrganizationCreateWithoutInvoicesInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -5056,6 +5406,7 @@ export type OrganizationUncheckedCreateWithoutInvoicesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -5144,6 +5495,7 @@ export type OrganizationUpdateWithoutInvoicesInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -5204,6 +5556,7 @@ export type OrganizationUncheckedUpdateWithoutInvoicesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -5264,6 +5617,7 @@ export type OrganizationCreateWithoutPaymentsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -5324,6 +5678,7 @@ export type OrganizationUncheckedCreateWithoutPaymentsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -5412,6 +5767,7 @@ export type OrganizationUpdateWithoutPaymentsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -5472,6 +5828,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -5532,6 +5889,7 @@ export type OrganizationCreateWithoutPaymentReversalsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -5592,6 +5950,7 @@ export type OrganizationUncheckedCreateWithoutPaymentReversalsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -5680,6 +6039,7 @@ export type OrganizationUpdateWithoutPaymentReversalsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -5740,6 +6100,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentReversalsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -5800,6 +6161,7 @@ export type OrganizationCreateWithoutInvoiceAdjustmentsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -5860,6 +6222,7 @@ export type OrganizationUncheckedCreateWithoutInvoiceAdjustmentsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -5948,6 +6311,7 @@ export type OrganizationUpdateWithoutInvoiceAdjustmentsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -6008,6 +6372,7 @@ export type OrganizationUncheckedUpdateWithoutInvoiceAdjustmentsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -6068,6 +6433,7 @@ export type OrganizationCreateWithoutInvoiceVoidsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -6128,6 +6494,7 @@ export type OrganizationUncheckedCreateWithoutInvoiceVoidsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -6216,6 +6583,7 @@ export type OrganizationUpdateWithoutInvoiceVoidsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -6276,6 +6644,7 @@ export type OrganizationUncheckedUpdateWithoutInvoiceVoidsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -6336,6 +6705,7 @@ export type OrganizationCreateWithoutPaymentIdempotencyKeysInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -6396,6 +6766,7 @@ export type OrganizationUncheckedCreateWithoutPaymentIdempotencyKeysInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -6484,6 +6855,7 @@ export type OrganizationUpdateWithoutPaymentIdempotencyKeysInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -6544,6 +6916,7 @@ export type OrganizationUncheckedUpdateWithoutPaymentIdempotencyKeysInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -6604,6 +6977,7 @@ export type OrganizationCreateWithoutCorrectionProposalsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -6664,6 +7038,7 @@ export type OrganizationUncheckedCreateWithoutCorrectionProposalsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -6752,6 +7127,7 @@ export type OrganizationUpdateWithoutCorrectionProposalsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -6812,6 +7188,7 @@ export type OrganizationUncheckedUpdateWithoutCorrectionProposalsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -6872,6 +7249,7 @@ export type OrganizationCreateWithoutCorrectionReceiptsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -6932,6 +7310,7 @@ export type OrganizationUncheckedCreateWithoutCorrectionReceiptsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -7020,6 +7399,7 @@ export type OrganizationUpdateWithoutCorrectionReceiptsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -7080,6 +7460,7 @@ export type OrganizationUncheckedUpdateWithoutCorrectionReceiptsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -7140,6 +7521,7 @@ export type OrganizationCreateWithoutCorrectionFinanceLinksInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -7200,6 +7582,7 @@ export type OrganizationUncheckedCreateWithoutCorrectionFinanceLinksInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -7288,6 +7671,7 @@ export type OrganizationUpdateWithoutCorrectionFinanceLinksInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -7348,6 +7732,7 @@ export type OrganizationUncheckedUpdateWithoutCorrectionFinanceLinksInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -7408,6 +7793,7 @@ export type OrganizationCreateWithoutStayAssignmentsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -7468,6 +7854,7 @@ export type OrganizationUncheckedCreateWithoutStayAssignmentsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -7556,6 +7943,7 @@ export type OrganizationUpdateWithoutStayAssignmentsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -7616,6 +8004,7 @@ export type OrganizationUncheckedUpdateWithoutStayAssignmentsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -7676,6 +8065,7 @@ export type OrganizationCreateWithoutTransfersInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -7736,6 +8126,7 @@ export type OrganizationUncheckedCreateWithoutTransfersInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -7824,6 +8215,7 @@ export type OrganizationUpdateWithoutTransfersInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -7884,6 +8276,7 @@ export type OrganizationUncheckedUpdateWithoutTransfersInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -7944,6 +8337,7 @@ export type OrganizationCreateWithoutAssignmentReplacementsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -8004,6 +8398,7 @@ export type OrganizationUncheckedCreateWithoutAssignmentReplacementsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -8092,6 +8487,7 @@ export type OrganizationUpdateWithoutAssignmentReplacementsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -8152,6 +8548,7 @@ export type OrganizationUncheckedUpdateWithoutAssignmentReplacementsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -8212,6 +8609,7 @@ export type OrganizationCreateWithoutTransferFinanceReviewsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -8272,6 +8670,7 @@ export type OrganizationUncheckedCreateWithoutTransferFinanceReviewsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -8360,6 +8759,7 @@ export type OrganizationUpdateWithoutTransferFinanceReviewsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -8420,6 +8820,7 @@ export type OrganizationUncheckedUpdateWithoutTransferFinanceReviewsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -8480,6 +8881,7 @@ export type OrganizationCreateWithoutResidentAccountsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -8540,6 +8942,7 @@ export type OrganizationUncheckedCreateWithoutResidentAccountsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -8628,6 +9031,7 @@ export type OrganizationUpdateWithoutResidentAccountsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -8688,6 +9092,7 @@ export type OrganizationUncheckedUpdateWithoutResidentAccountsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -8748,6 +9153,7 @@ export type OrganizationCreateWithoutResidentOnboardingsInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput;
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -8808,6 +9214,7 @@ export type OrganizationUncheckedCreateWithoutResidentOnboardingsInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput;
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -8896,6 +9303,7 @@ export type OrganizationUpdateWithoutResidentOnboardingsInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput;
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -8956,6 +9364,7 @@ export type OrganizationUncheckedUpdateWithoutResidentOnboardingsInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -9016,6 +9425,7 @@ export type OrganizationCreateWithoutResidentProfilesInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput;
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -9076,6 +9486,7 @@ export type OrganizationUncheckedCreateWithoutResidentProfilesInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput;
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -9164,6 +9575,7 @@ export type OrganizationUpdateWithoutResidentProfilesInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput;
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -9224,6 +9636,7 @@ export type OrganizationUncheckedUpdateWithoutResidentProfilesInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -9285,6 +9698,7 @@ export type OrganizationCreateWithoutResidentProfileCorrectionsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput;
@@ -9345,6 +9759,7 @@ export type OrganizationUncheckedCreateWithoutResidentProfileCorrectionsInput = 
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput;
@@ -9433,6 +9848,7 @@ export type OrganizationUpdateWithoutResidentProfileCorrectionsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput;
@@ -9493,6 +9909,7 @@ export type OrganizationUncheckedUpdateWithoutResidentProfileCorrectionsInput = 
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput;
@@ -9553,6 +9970,7 @@ export type OrganizationCreateWithoutResidentPhotosInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput;
@@ -9613,6 +10031,7 @@ export type OrganizationUncheckedCreateWithoutResidentPhotosInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput;
@@ -9701,6 +10120,7 @@ export type OrganizationUpdateWithoutResidentPhotosInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput;
@@ -9761,6 +10181,7 @@ export type OrganizationUncheckedUpdateWithoutResidentPhotosInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput;
@@ -9820,6 +10241,7 @@ export type OrganizationCreateWithoutResidentOtpChallengesInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -9880,6 +10302,7 @@ export type OrganizationUncheckedCreateWithoutResidentOtpChallengesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -9968,6 +10391,7 @@ export type OrganizationUpdateWithoutResidentOtpChallengesInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -10028,6 +10452,7 @@ export type OrganizationUncheckedUpdateWithoutResidentOtpChallengesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -10088,6 +10513,7 @@ export type OrganizationCreateWithoutResidentSessionsInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -10148,6 +10574,7 @@ export type OrganizationUncheckedCreateWithoutResidentSessionsInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -10236,6 +10663,7 @@ export type OrganizationUpdateWithoutResidentSessionsInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -10296,6 +10724,7 @@ export type OrganizationUncheckedUpdateWithoutResidentSessionsInput = {
   residentOtpChallenges?: Prisma.ResidentOtpChallengeUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -10357,6 +10786,7 @@ export type OrganizationCreateWithoutRegistrationSettingsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationApplications?: Prisma.RegistrationApplicationCreateNestedManyWithoutOrganizationInput;
@@ -10417,6 +10847,7 @@ export type OrganizationUncheckedCreateWithoutRegistrationSettingsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationApplications?: Prisma.RegistrationApplicationUncheckedCreateNestedManyWithoutOrganizationInput;
@@ -10505,6 +10936,7 @@ export type OrganizationUpdateWithoutRegistrationSettingsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationApplications?: Prisma.RegistrationApplicationUpdateManyWithoutOrganizationNestedInput;
@@ -10565,6 +10997,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrationSettingsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationApplications?: Prisma.RegistrationApplicationUncheckedUpdateManyWithoutOrganizationNestedInput;
@@ -10625,6 +11058,7 @@ export type OrganizationCreateWithoutRegistrationApplicationsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -10685,6 +11119,7 @@ export type OrganizationUncheckedCreateWithoutRegistrationApplicationsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -10773,6 +11208,7 @@ export type OrganizationUpdateWithoutRegistrationApplicationsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -10833,6 +11269,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrationApplicationsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -10893,6 +11330,7 @@ export type OrganizationCreateWithoutRegistrationCodesInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -10953,6 +11391,7 @@ export type OrganizationUncheckedCreateWithoutRegistrationCodesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -11041,6 +11480,7 @@ export type OrganizationUpdateWithoutRegistrationCodesInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -11101,6 +11541,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrationCodesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -11161,6 +11602,7 @@ export type OrganizationCreateWithoutRegistrationSessionsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -11221,6 +11663,7 @@ export type OrganizationUncheckedCreateWithoutRegistrationSessionsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -11309,6 +11752,7 @@ export type OrganizationUpdateWithoutRegistrationSessionsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -11369,6 +11813,7 @@ export type OrganizationUncheckedUpdateWithoutRegistrationSessionsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -11429,6 +11874,7 @@ export type OrganizationCreateWithoutAgreementTemplatesInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -11489,6 +11935,7 @@ export type OrganizationUncheckedCreateWithoutAgreementTemplatesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -11577,6 +12024,7 @@ export type OrganizationUpdateWithoutAgreementTemplatesInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -11637,6 +12085,7 @@ export type OrganizationUncheckedUpdateWithoutAgreementTemplatesInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -11697,6 +12146,7 @@ export type OrganizationCreateWithoutResidentAgreementsInput = {
   residentSessions?: Prisma.ResidentSessionCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsCreateNestedOneWithoutOrganizationInput;
@@ -11757,6 +12207,7 @@ export type OrganizationUncheckedCreateWithoutResidentAgreementsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedCreateNestedManyWithoutOrganizationInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedCreateNestedManyWithoutOrganizationInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedCreateNestedManyWithoutOrganizationInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedCreateNestedManyWithoutOrganizationInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedCreateNestedOneWithoutOrganizationInput;
@@ -11845,6 +12296,7 @@ export type OrganizationUpdateWithoutResidentAgreementsInput = {
   residentSessions?: Prisma.ResidentSessionUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUpdateOneWithoutOrganizationNestedInput;
@@ -11905,6 +12357,7 @@ export type OrganizationUncheckedUpdateWithoutResidentAgreementsInput = {
   residentSessions?: Prisma.ResidentSessionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentOnboardings?: Prisma.ResidentOnboardingUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfiles?: Prisma.ResidentProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
+  propertyProfiles?: Prisma.PropertyProfileUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentProfileCorrections?: Prisma.ResidentProfileCorrectionUncheckedUpdateManyWithoutOrganizationNestedInput;
   residentPhotos?: Prisma.ResidentPhotoUncheckedUpdateManyWithoutOrganizationNestedInput;
   registrationSettings?: Prisma.RegistrationSettingsUncheckedUpdateOneWithoutOrganizationNestedInput;
@@ -11948,6 +12401,7 @@ export type OrganizationCountOutputType = {
   residentSessions: number;
   residentOnboardings: number;
   residentProfiles: number;
+  propertyProfiles: number;
   residentProfileCorrections: number;
   residentPhotos: number;
   registrationApplications: number;
@@ -11989,6 +12443,7 @@ export type OrganizationCountOutputTypeSelect<
   residentSessions?: boolean | OrganizationCountOutputTypeCountResidentSessionsArgs;
   residentOnboardings?: boolean | OrganizationCountOutputTypeCountResidentOnboardingsArgs;
   residentProfiles?: boolean | OrganizationCountOutputTypeCountResidentProfilesArgs;
+  propertyProfiles?: boolean | OrganizationCountOutputTypeCountPropertyProfilesArgs;
   residentProfileCorrections?:
     | boolean
     | OrganizationCountOutputTypeCountResidentProfileCorrectionsArgs;
@@ -12276,6 +12731,15 @@ export type OrganizationCountOutputTypeCountResidentProfilesArgs<
 /**
  * OrganizationCountOutputType without action
  */
+export type OrganizationCountOutputTypeCountPropertyProfilesArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  where?: Prisma.PropertyProfileWhereInput;
+};
+
+/**
+ * OrganizationCountOutputType without action
+ */
 export type OrganizationCountOutputTypeCountResidentProfileCorrectionsArgs<
   ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
 > = {
@@ -12390,6 +12854,7 @@ export type OrganizationSelect<
     residentSessions?: boolean | Prisma.Organization$residentSessionsArgs<ExtArgs>;
     residentOnboardings?: boolean | Prisma.Organization$residentOnboardingsArgs<ExtArgs>;
     residentProfiles?: boolean | Prisma.Organization$residentProfilesArgs<ExtArgs>;
+    propertyProfiles?: boolean | Prisma.Organization$propertyProfilesArgs<ExtArgs>;
     residentProfileCorrections?:
       | boolean
       | Prisma.Organization$residentProfileCorrectionsArgs<ExtArgs>;
@@ -12545,6 +13010,7 @@ export type OrganizationInclude<
   residentSessions?: boolean | Prisma.Organization$residentSessionsArgs<ExtArgs>;
   residentOnboardings?: boolean | Prisma.Organization$residentOnboardingsArgs<ExtArgs>;
   residentProfiles?: boolean | Prisma.Organization$residentProfilesArgs<ExtArgs>;
+  propertyProfiles?: boolean | Prisma.Organization$propertyProfilesArgs<ExtArgs>;
   residentProfileCorrections?:
     | boolean
     | Prisma.Organization$residentProfileCorrectionsArgs<ExtArgs>;
@@ -12598,6 +13064,7 @@ export type $OrganizationPayload<
     residentSessions: Prisma.$ResidentSessionPayload<ExtArgs>[];
     residentOnboardings: Prisma.$ResidentOnboardingPayload<ExtArgs>[];
     residentProfiles: Prisma.$ResidentProfilePayload<ExtArgs>[];
+    propertyProfiles: Prisma.$PropertyProfilePayload<ExtArgs>[];
     residentProfileCorrections: Prisma.$ResidentProfileCorrectionPayload<ExtArgs>[];
     residentPhotos: Prisma.$ResidentPhotoPayload<ExtArgs>[];
     registrationSettings: Prisma.$RegistrationSettingsPayload<ExtArgs> | null;
@@ -13502,6 +13969,17 @@ export interface Prisma__OrganizationClient<
   ): Prisma.PrismaPromise<
     | runtime.Types.Result.GetResult<
         Prisma.$ResidentProfilePayload<ExtArgs>,
+        T,
+        'findMany',
+        GlobalOmitOptions
+      >
+    | Null
+  >;
+  propertyProfiles<T extends Prisma.Organization$propertyProfilesArgs<ExtArgs> = {}>(
+    args?: Prisma.Subset<T, Prisma.Organization$propertyProfilesArgs<ExtArgs>>,
+  ): Prisma.PrismaPromise<
+    | runtime.Types.Result.GetResult<
+        Prisma.$PropertyProfilePayload<ExtArgs>,
         T,
         'findMany',
         GlobalOmitOptions
@@ -14883,6 +15361,34 @@ export type Organization$residentProfilesArgs<
   take?: number;
   skip?: number;
   distinct?: Prisma.ResidentProfileScalarFieldEnum | Prisma.ResidentProfileScalarFieldEnum[];
+};
+
+/**
+ * Organization.propertyProfiles
+ */
+export type Organization$propertyProfilesArgs<
+  ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs,
+> = {
+  /**
+   * Select specific fields to fetch from the PropertyProfile
+   */
+  select?: Prisma.PropertyProfileSelect<ExtArgs> | null;
+  /**
+   * Omit specific fields from the PropertyProfile
+   */
+  omit?: Prisma.PropertyProfileOmit<ExtArgs> | null;
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PropertyProfileInclude<ExtArgs> | null;
+  where?: Prisma.PropertyProfileWhereInput;
+  orderBy?:
+    | Prisma.PropertyProfileOrderByWithRelationInput
+    | Prisma.PropertyProfileOrderByWithRelationInput[];
+  cursor?: Prisma.PropertyProfileWhereUniqueInput;
+  take?: number;
+  skip?: number;
+  distinct?: Prisma.PropertyProfileScalarFieldEnum | Prisma.PropertyProfileScalarFieldEnum[];
 };
 
 /**

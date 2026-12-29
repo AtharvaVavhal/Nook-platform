@@ -397,6 +397,7 @@ export const ModelName = {
   Session: 'Session',
   AuditEvent: 'AuditEvent',
   Property: 'Property',
+  PropertyProfile: 'PropertyProfile',
   Floor: 'Floor',
   Room: 'Room',
   Bed: 'Bed',
@@ -475,6 +476,7 @@ export type TypeMap<
       | 'session'
       | 'auditEvent'
       | 'property'
+      | 'propertyProfile'
       | 'floor'
       | 'room'
       | 'bed'
@@ -972,6 +974,82 @@ export type TypeMap<
         count: {
           args: Prisma.PropertyCountArgs<ExtArgs>;
           result: runtime.Types.Utils.Optional<Prisma.PropertyCountAggregateOutputType> | number;
+        };
+      };
+    };
+    PropertyProfile: {
+      payload: Prisma.$PropertyProfilePayload<ExtArgs>;
+      fields: Prisma.PropertyProfileFieldRefs;
+      operations: {
+        findUnique: {
+          args: Prisma.PropertyProfileFindUniqueArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload> | null;
+        };
+        findUniqueOrThrow: {
+          args: Prisma.PropertyProfileFindUniqueOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload>;
+        };
+        findFirst: {
+          args: Prisma.PropertyProfileFindFirstArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload> | null;
+        };
+        findFirstOrThrow: {
+          args: Prisma.PropertyProfileFindFirstOrThrowArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload>;
+        };
+        findMany: {
+          args: Prisma.PropertyProfileFindManyArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload>[];
+        };
+        create: {
+          args: Prisma.PropertyProfileCreateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload>;
+        };
+        createMany: {
+          args: Prisma.PropertyProfileCreateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        createManyAndReturn: {
+          args: Prisma.PropertyProfileCreateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload>[];
+        };
+        delete: {
+          args: Prisma.PropertyProfileDeleteArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload>;
+        };
+        update: {
+          args: Prisma.PropertyProfileUpdateArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload>;
+        };
+        deleteMany: {
+          args: Prisma.PropertyProfileDeleteManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateMany: {
+          args: Prisma.PropertyProfileUpdateManyArgs<ExtArgs>;
+          result: BatchPayload;
+        };
+        updateManyAndReturn: {
+          args: Prisma.PropertyProfileUpdateManyAndReturnArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload>[];
+        };
+        upsert: {
+          args: Prisma.PropertyProfileUpsertArgs<ExtArgs>;
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PropertyProfilePayload>;
+        };
+        aggregate: {
+          args: Prisma.PropertyProfileAggregateArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePropertyProfile>;
+        };
+        groupBy: {
+          args: Prisma.PropertyProfileGroupByArgs<ExtArgs>;
+          result: runtime.Types.Utils.Optional<Prisma.PropertyProfileGroupByOutputType>[];
+        };
+        count: {
+          args: Prisma.PropertyProfileCountArgs<ExtArgs>;
+          result:
+            | runtime.Types.Utils.Optional<Prisma.PropertyProfileCountAggregateOutputType>
+            | number;
         };
       };
     };
@@ -4964,6 +5042,25 @@ export const PropertyScalarFieldEnum = {
 export type PropertyScalarFieldEnum =
   (typeof PropertyScalarFieldEnum)[keyof typeof PropertyScalarFieldEnum];
 
+export const PropertyProfileScalarFieldEnum = {
+  propertyId: 'propertyId',
+  organizationId: 'organizationId',
+  displayName: 'displayName',
+  addressLine1: 'addressLine1',
+  addressLine2: 'addressLine2',
+  city: 'city',
+  state: 'state',
+  pinCode: 'pinCode',
+  contactPhone: 'contactPhone',
+  logoObjectKey: 'logoObjectKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  updatedByUserId: 'updatedByUserId',
+} as const;
+
+export type PropertyProfileScalarFieldEnum =
+  (typeof PropertyProfileScalarFieldEnum)[keyof typeof PropertyProfileScalarFieldEnum];
+
 export const FloorScalarFieldEnum = {
   id: 'id',
   organizationId: 'organizationId',
@@ -6634,6 +6731,7 @@ export type GlobalOmitConfig = {
   session?: Prisma.SessionOmit;
   auditEvent?: Prisma.AuditEventOmit;
   property?: Prisma.PropertyOmit;
+  propertyProfile?: Prisma.PropertyProfileOmit;
   floor?: Prisma.FloorOmit;
   room?: Prisma.RoomOmit;
   bed?: Prisma.BedOmit;

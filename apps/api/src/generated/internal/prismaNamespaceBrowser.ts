@@ -54,6 +54,7 @@ export const ModelName = {
   Session: 'Session',
   AuditEvent: 'AuditEvent',
   Property: 'Property',
+  PropertyProfile: 'PropertyProfile',
   Floor: 'Floor',
   Room: 'Room',
   Bed: 'Bed',
@@ -224,6 +225,25 @@ export const PropertyScalarFieldEnum = {
 
 export type PropertyScalarFieldEnum =
   (typeof PropertyScalarFieldEnum)[keyof typeof PropertyScalarFieldEnum];
+
+export const PropertyProfileScalarFieldEnum = {
+  propertyId: 'propertyId',
+  organizationId: 'organizationId',
+  displayName: 'displayName',
+  addressLine1: 'addressLine1',
+  addressLine2: 'addressLine2',
+  city: 'city',
+  state: 'state',
+  pinCode: 'pinCode',
+  contactPhone: 'contactPhone',
+  logoObjectKey: 'logoObjectKey',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt',
+  updatedByUserId: 'updatedByUserId',
+} as const;
+
+export type PropertyProfileScalarFieldEnum =
+  (typeof PropertyProfileScalarFieldEnum)[keyof typeof PropertyProfileScalarFieldEnum];
 
 export const FloorScalarFieldEnum = {
   id: 'id',

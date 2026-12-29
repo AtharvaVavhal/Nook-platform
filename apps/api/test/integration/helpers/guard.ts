@@ -235,6 +235,7 @@ export const FULL_APPLICATION_TABLES: readonly string[] = [
   'platform_recovery_codes',
   'platform_sessions',
   'properties',
+  'property_profiles',
   'registration_applications',
   'registration_codes',
   'registration_sessions',

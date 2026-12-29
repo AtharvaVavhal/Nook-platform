@@ -1102,6 +1102,28 @@
       ],
       "allowsVocabulary": [],
       "allowsTypes": []
+    },
+    "5.21": {
+      "status": "approved",
+      "approver": "Repository owner (explicit approval in conversation)",
+      "date": "2026-12-28",
+      "ref": "docs/nook-id/PHASE1_PROPERTY_PROFILE.md#scope-approval",
+      "description": "Nook ID Phase 1: the property profile (address and official contact number) with one owner-only write route. One additive table. No credential, card, QR code or verification. Not deployed and no production migration run.",
+      "models": [
+        "PropertyProfile"
+      ],
+      "enums": [],
+      "tables": [
+        "property_profiles"
+      ],
+      "functions": [],
+      "extensions": [],
+      "routes": [
+        "GET /api/v1/properties/:propertyId/profile",
+        "PUT /api/v1/properties/:propertyId/profile"
+      ],
+      "allowsVocabulary": [],
+      "allowsTypes": []
     }
   },
   "baselineRoutes": [
@@ -1328,7 +1350,8 @@
     "apps/api/src/agreement/agreement-template.service.ts",
     "apps/api/src/controls/limits.service.ts",
     "apps/api/src/platform/controls.service.ts",
-    "apps/api/src/backup-reporting/backup-reports.service.ts"
+    "apps/api/src/backup-reporting/backup-reports.service.ts",
+    "apps/api/src/property-profile/property-profile.service.ts"
   ],
   "migrationSlices": {
     "20261101093228_add_resident_model": "3.1",
@@ -1361,6 +1384,7 @@
     "20261213090000_booking_price_revisions": "5.15",
     "20261214090000_digital_agreements": "5.16",
     "20261215090000_platform_controls": "5.19",
-    "20261216090000_backup_runs": "5.20"
+    "20261216090000_backup_runs": "5.20",
+    "20261228090000_property_profiles": "5.21"
   }
 }
