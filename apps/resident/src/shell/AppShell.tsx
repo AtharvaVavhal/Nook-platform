@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode, type RefObject } from 'react';
 import { useProfile } from '../auth/AuthContext.js';
 import { Banner } from '../ui/Feedback.js';
 import { sectionOf, titleOf, type Route } from '../lib/route.js';
@@ -22,6 +22,8 @@ function Shell({ route, children }: { route: Route; children: ReactNode }) {
   const overdue = isOverdue(useRentSummary().state);
   const section = sectionOf(route);
   const first = useRef(true);
+  const bottomNav = useRef<HTMLElement>(null);
+  useBottomNavSpace(bottomNav);
 
   // On every screen change: update the tab title, and move focus to the new page heading (not on the first load).
   useEffect(() => {
@@ -88,7 +90,7 @@ function Shell({ route, children }: { route: Route; children: ReactNode }) {
         </main>
       </div>
 
-      <nav className="rp-bottomnav" aria-label="Primary">
+      <nav ref={bottomNav} className="rp-bottomnav" aria-label="Primary">
         {NAV.map((item) => (
           <a
             key={item.section}
@@ -109,6 +111,27 @@ function Shell({ route, children }: { route: Route; children: ReactNode }) {
       </nav>
     </div>
   );
+}
+
+/**
+ * Keeps `--bottom-nav-space` equal to the navigation's rendered height, so that scroll padding and the end of the page stay
+ * clear of it when large text makes it taller. It measures 0 on desktop, where the navigation is not shown.
+ */
+function useBottomNavSpace(nav: RefObject<HTMLElement | null>) {
+  useLayoutEffect(() => {
+    const el = nav.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const root = document.documentElement.style;
+    const publish = () =>
+      root.setProperty('--bottom-nav-space', `${Math.ceil(el.getBoundingClientRect().height)}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el, { box: 'border-box' });
+    return () => {
+      observer.disconnect();
+      root.removeProperty('--bottom-nav-space');
+    };
+  }, [nav]);
 }
 
 /** Sidebar overdue indicator: a dot for sighted users and the words for everyone else, so colour is never the only signal. */

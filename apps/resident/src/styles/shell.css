@@ -199,8 +199,7 @@
   max-width: var(--content-max);
   margin: 0 auto;
   padding: var(--space-6) max(var(--space-4), env(safe-area-inset-right))
-    calc(var(--bottom-nav-height) + var(--space-8) + env(safe-area-inset-bottom))
-    max(var(--space-4), env(safe-area-inset-left));
+    calc(var(--bottom-nav-space) + var(--space-8)) max(var(--space-4), env(safe-area-inset-left));
 }
 
 /* ---------- bottom navigation (phones and tablets) ---------- */
