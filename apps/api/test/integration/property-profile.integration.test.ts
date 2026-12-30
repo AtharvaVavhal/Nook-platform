@@ -186,11 +186,13 @@ test('a property without a profile keeps working; the owner creates and then cha
   assert.deepEqual(await propertyRows(hostel.id), before, 'the property row is untouched');
 });
 
-test('a manager reads but cannot write, and learns nothing from an invalid body', async () => {
+test('a manager can neither read nor write, and learns nothing from an invalid body', async () => {
   const hostel = await makeHostel();
   const owner = await staff(hostel.owner.email);
   const manager = await staff(hostel.manager.email);
-  assert.equal((await manager.get(path(hostel.propertyId))).status, 200);
+  const refused = await manager.get(path(hostel.propertyId));
+  assert.equal(refused.status, 403);
+  assert.equal(refused.body.code, 'INSUFFICIENT_ROLE');
   for (const body of [valid, {}, { organizationId: hostel.id }]) {
     const res = await manager.put(path(hostel.propertyId), body);
     assert.equal(res.status, 403);
@@ -198,7 +200,9 @@ test('a manager reads but cannot write, and learns nothing from an invalid body'
   }
   assert.deepEqual(await stored(hostel.id), []);
   assert.equal((await owner.put(path(hostel.propertyId), valid)).status, 200);
-  assert.equal((await manager.get(path(hostel.propertyId))).body.data.profile.city, 'Pune');
+  const afterSave = await manager.get(path(hostel.propertyId));
+  assert.equal(afterSave.status, 403);
+  assert.ok(!JSON.stringify(afterSave.body).includes('Pune'), 'a saved profile is not disclosed');
 });
 
 test('no session, a foreign origin or a missing CSRF token is refused', async () => {

@@ -60,7 +60,7 @@ The answer has the same shape as `GET`. Saving unchanged values writes nothing.
 | ------ | ------------------- | --------------------------------------------------------------------- |
 | 400    | `INVALID_INPUT`     | `details` names the field and reason, or the property id is not valid |
 | 401    |                     | no staff session                                                      |
-| 403    | `INSUFFICIENT_ROLE` | a manager writes                                                      |
+| 403    | `INSUFFICIENT_ROLE` | a manager reads or writes                                             |
 | 403    |                     | wrong origin or CSRF token                                            |
 | 404    | `NOT_FOUND`         | unknown, archived or another organisation's property                  |
 
@@ -72,11 +72,12 @@ changed fields, not their values.
 | Caller                                         | Read own organisation | Write own organisation | Another organisation |
 | ---------------------------------------------- | --------------------- | ---------------------- | -------------------- |
 | Owner                                          | yes                   | yes                    | 404                  |
-| Property manager (all properties)              | yes                   | no (403)               | read 404, write 403  |
+| Property manager                               | no (403)              | no (403)               | no (403)             |
 | Resident, applicant, platform admin, anonymous | no (401)              | no (401)               | no                   |
 
-Managers are not limited to particular properties yet: the system has no property assignment. That arrives with the
-property-scoped permissions of a later phase.
+Both routes are owner only. Managers are not limited to particular properties yet (the system has no property
+assignment), so they get no access until the property-scoped permissions of Phase 2. Existing property routes keep their
+permissions.
 
 ## Deployment (not approved; no production migration has been run)
 
@@ -102,5 +103,6 @@ The hash and count assume no other migration reaches `main` first. If one does, 
 ## Scope approval
 
 Repository owner, 2026-12-28 (explicit approval in conversation): the Property Profile API and its additive migration,
-with owner-only editing, validation of address and contact fields, and one profile per property. Credential issuance,
-later phases, production migration, deployment and merge are not approved.
+with owner-only editing, validation of address and contact fields, and one profile per property. The owner also ruled that
+both routes stay owner only until Phase 2, and approved the merge to `main`. Credential issuance, later phases, production
+migration and deployment are not approved.

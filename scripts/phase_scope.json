@@ -1108,7 +1108,7 @@
       "approver": "Repository owner (explicit approval in conversation)",
       "date": "2026-12-28",
       "ref": "docs/nook-id/PHASE1_PROPERTY_PROFILE.md#scope-approval",
-      "description": "Nook ID Phase 1: the property profile (address and official contact number) with one owner-only write route. One additive table. No credential, card, QR code or verification. Not deployed and no production migration run.",
+      "description": "Nook ID Phase 1: the property profile (address and official contact number) with owner-only read and write routes. One additive table. No credential, card, QR code or verification. Not deployed and no production migration run.",
       "models": [
         "PropertyProfile"
       ],
