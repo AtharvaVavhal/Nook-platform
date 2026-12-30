@@ -217,3 +217,119 @@ test(
     }
   },
 );
+
+test(
+  'the reserved space follows resizing and rotation, across the desktop breakpoint and back, without a reload',
+  { skip },
+  async () => {
+    // [width, height, bottom inset, is the navigation shown]
+    const turns: Array<[number, number, number, boolean]> = [
+      [390, 844, 34, true],
+      [844, 390, 21, true],
+      [1180, 820, 0, false],
+      [820, 1180, 20, true],
+      [568, 320, 0, true],
+      [320, 568, 0, true],
+      [1440, 900, 0, false],
+      [390, 844, 34, true],
+    ];
+    for (const zoom of [false, true]) {
+      const { page, close } = await open('/stay', 390, 844, zoom);
+      try {
+        const cdp = await page.createCDPSession();
+        await page.evaluate(() => {
+          (window as unknown as { sameDocument: boolean }).sameDocument = true;
+        });
+        for (const [width, height, inset, shown] of turns) {
+          await page.setViewport({ width, height, deviceScaleFactor: 1, hasTouch: true });
+          await cdp.send('Emulation.setSafeAreaInsetsOverride', { insets: { bottom: inset } });
+          const where = `${width}x${height}, inset ${inset}${zoom ? ', 200% text' : ''}`;
+          // The observer reports after layout, so wait for the published value to match the navigation.
+          await page
+            .waitForFunction(
+              (least) => {
+                const nav = document.querySelector('.rp-bottomnav')!.getBoundingClientRect().height;
+                const root = getComputedStyle(document.documentElement);
+                return (
+                  (least ? nav >= least : nav === 0) &&
+                  root.getPropertyValue('--bottom-nav-space') === `${Math.ceil(nav)}px` &&
+                  parseFloat(root.scrollPaddingBottom) === Math.ceil(nav) + 8
+                );
+              },
+              { timeout: 5000 },
+              shown ? 68 + inset : 0,
+            )
+            .catch(() => assert.fail(`${where}: the reserved space did not follow the navigation`));
+          const same = await page.evaluate(
+            () => (window as unknown as { sameDocument?: boolean }).sameDocument === true,
+          );
+          assert.equal(same, true, `${where}: not reloaded`);
+        }
+      } finally {
+        await close();
+      }
+    }
+  },
+);
+
+test(
+  'a card too tall to fit can be read from top to bottom with the arrow keys and opened with Enter',
+  { skip },
+  async () => {
+    let checked = 0;
+    for (const route of ROUTES) {
+      const { page, close } = await open(route, 320, 568, true);
+      try {
+        const box = () =>
+          page.evaluate(() => {
+            const el = document.activeElement as HTMLElement;
+            const r = el.getBoundingClientRect();
+            const floor = document.querySelector('.rp-bottomnav')!.getBoundingClientRect().top;
+            const ceiling = document.querySelector('.rp-topbar')!.getBoundingClientRect().bottom;
+            const hit = (y: number) =>
+              el.contains(document.elementFromPoint(r.left + r.width / 2, y));
+            return {
+              tall: el.matches('#main a[href]') && r.height > floor - ceiling - 16,
+              href: el.getAttribute('href'),
+              // An edge counts as seen only when it is between the bars and nothing is drawn over it.
+              top: r.top >= ceiling && r.top < floor && hit(r.top + 6),
+              bottom: r.bottom <= floor && r.bottom > ceiling && hit(r.bottom - 6),
+              below: r.top < ceiling,
+            };
+          });
+        let previous = -1;
+        for (let i = 0; i < 40; i++) {
+          const at = await step(page, false);
+          if (!at || at.index === previous) continue;
+          previous = at.index;
+          let now = await box();
+          if (!now.tall) continue;
+          checked += 1;
+          const seen = { top: now.top, bottom: now.bottom };
+          for (const key of ['ArrowUp', 'ArrowDown'] as const) {
+            for (let n = 0; n < 30 && !(key === 'ArrowUp' ? seen.top : seen.bottom); n++) {
+              await page.keyboard.press(key);
+              await new Promise((done) => setTimeout(done, 150));
+              now = await box();
+              seen.top ||= now.top;
+              seen.bottom ||= now.bottom;
+            }
+          }
+          assert.deepEqual(seen, { top: true, bottom: true }, `${route}: ${at.name}`);
+          if (checked === 1) {
+            await page.keyboard.press('Enter');
+            await page.waitForFunction(
+              (hash) => location.hash === hash,
+              { timeout: 5000 },
+              now.href!,
+            );
+            break;
+          }
+        }
+      } finally {
+        await close();
+      }
+    }
+    assert.ok(checked >= 2, `tall cards were exercised (${checked})`);
+  },
+);
