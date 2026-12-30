@@ -16,7 +16,7 @@ import { PaymentsPanel } from './PaymentsPanel';
 import { dashboardApi, type Dashboard } from './dashboardApi';
 import { needsAttention, summaryCards } from './dashboardSummary';
 import { NeedsAttention, SummaryCards } from './SummaryCards';
-import { DASHBOARD_DAYS, formatInstantIst, monthOptions, windowText } from './dashboardRules';
+import { DASHBOARD_DAYS, formatInstantIst, monthOptions, reportingPeriod } from './dashboardRules';
 import { overviewHref, parseOverviewHash } from './overviewRoute';
 
 interface DashboardState {
@@ -177,7 +177,14 @@ export function OwnerDashboard({ hash }: { hash: string }) {
     const d = dashboard.data;
     body = (
       <>
-        <p className="dash-window">{windowText(d)}</p>
+        <details className="dash-period">
+          <summary>Reporting period: {d.days} days</summary>
+          <ul>
+            {reportingPeriod(d).map((line) => (
+              <li key={line}>{line}</li>
+            ))}
+          </ul>
+        </details>
         <SummaryCards cards={summaryCards(d, owner)} />
         <NeedsAttention {...needsAttention(d, owner)} />
         <div className="dash-grid">

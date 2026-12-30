@@ -55,8 +55,9 @@
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 768px) {
+  /* Two columns while each has room for its text; enlarged text drops to one, giving amounts the full width. */
   .dash-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16em, 40%)), 1fr));
   }
   .dash-grid .dash-wide {
     grid-column: 1 / -1;
@@ -229,11 +230,29 @@
 }
 
 /* Summary cards. Columns are sized in em, so enlarged text drops to fewer columns instead of clipping an amount. */
-.dash-window {
-  margin: 0;
+.dash-period {
   font-size: 12px;
   line-height: 1.6;
   color: var(--color-text-secondary);
+}
+.dash-period summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 12px 0;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+.dash-period ul {
+  margin: 0;
+  padding: 0 0 4px 18px;
+}
+/* An amount inside a sentence is never split across lines. */
+.dash-amount {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: min(1em, calc(100cqi / var(--chars, 1) * 1.65));
+  font-variant-numeric: tabular-nums;
 }
 .dash-kpis {
   display: flex;
@@ -245,7 +264,7 @@
 }
 .dash-kpis li {
   display: flex;
-  flex: 1 1 max(12em, calc(var(--chars, 1) * 16px + 30px));
+  flex: 1 1 max(12em, calc(var(--chars, 1) * 1em + 30px));
   min-width: 0;
   max-width: 100%;
 }
@@ -355,6 +374,7 @@ button.dash-kpi:hover {
   min-width: 0;
   font-size: 13px;
   overflow-wrap: anywhere;
+  container-type: inline-size;
 }
 .dash-attention-text small {
   color: var(--color-text-secondary);
@@ -490,7 +510,7 @@ button.dash-kpi:hover {
     gap: 8px;
   }
   .dash-kpis li {
-    flex-basis: max(9.5em, calc(var(--chars, 1) * 13px + 28px));
+    flex-basis: max(9.5em, calc(var(--chars, 1) * 0.8125em + 28px));
   }
   .dash-kpi {
     padding: 12px;
@@ -501,12 +521,31 @@ button.dash-kpi:hover {
   .dash-kpi .dash-kpi-words {
     font-size: 18px;
   }
+  /* Phone: tighter spacing, and Month shares its row with Refresh, so the figures start higher. */
+  .dash {
+    gap: 8px;
+  }
+  .dash .fin-card-head {
+    margin-bottom: 0;
+  }
+  .dash .fin-card-head > h1 {
+    margin: 0;
+  }
+  .dash-controls {
+    gap: 8px;
+  }
   .dash-controls .fin-field {
     flex-basis: 100%;
     max-width: none;
   }
+  .dash-controls .fin-field + .fin-field {
+    flex-basis: 10em;
+  }
+  /* Indented under the text, unless enlarged text leaves no room for the indent. */
   .dash-attention .outline-button {
-    margin-left: 46px;
+    max-width: 100%;
+    margin-left: clamp(0px, calc(100% - 15em), 46px);
+    white-space: normal;
   }
   .dash .fin-table:not(.dash-floors) {
     display: block;

@@ -27,6 +27,19 @@ const ATTENTION_ICONS = {
   service: Wrench,
 };
 
+/** Text with rupee amounts in it: each amount stays whole, and shrinks only if its box cannot hold it. */
+function WithAmounts({ text }: { text: string }) {
+  return text.split(/(₹[\d,]+(?:\.\d+)?)/).map((part, n) =>
+    n % 2 ? (
+      <span key={n} className="dash-amount" style={{ '--chars': part.length } as CSSProperties}>
+        {part}
+      </span>
+    ) : (
+      part
+    ),
+  );
+}
+
 /** Moves to a panel without changing the address, which would drop the selected property. */
 function jumpTo(panel: string) {
   const heading = document.getElementById(panel);
@@ -46,7 +59,11 @@ function CardBody({ card }: { card: Card }) {
       {card.progress ? (
         <progress max={card.progress.all || 1} value={card.progress.done} aria-hidden="true" />
       ) : null}
-      {card.detail ? <span className="dash-kpi-detail">{card.detail}</span> : null}
+      {card.detail ? (
+        <span className="dash-kpi-detail">
+          <WithAmounts text={card.detail} />
+        </span>
+      ) : null}
     </>
   );
 }
@@ -108,7 +125,9 @@ export function NeedsAttention({ items, unchecked }: { items: Attention[]; unche
                   <Icon size={18} aria-hidden="true" />
                 </span>
                 <span className="dash-attention-text">
-                  <strong>{item.title}</strong>
+                  <strong>
+                    <WithAmounts text={item.title} />
+                  </strong>
                   <small>{item.detail}</small>
                 </span>
                 <a className="outline-button" href={item.href}>

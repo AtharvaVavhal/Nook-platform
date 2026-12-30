@@ -132,6 +132,18 @@ test('the pending-setup address carries the property and ignores a malformed one
   assert.deepEqual(parseFinanceRoute('#finance/setup'), { name: 'setup' });
 });
 
+test('the beds card names bookable, vacant, reserved and out of service separately', () => {
+  const inventory = { ...dashboard().inventory, outOfServiceBeds: 3 };
+  const beds = card(dashboard({ inventory }), 'beds');
+  assert.equal(beds.label, 'Bookable beds');
+  assert.equal(beds.value, '1');
+  assert.equal(beds.detail, '2 vacant now · 1 reserved · 3 out of service');
+  assert.equal(
+    card(dashboard({ bookings: null }), 'beds').detail,
+    '2 vacant now · 0 out of service',
+  );
+});
+
 test('amounts keep full precision', () => {
   const d = dashboard({}, { outstanding: '98765432109.75', collected: '100.00' });
   assert.equal(card(d, 'outstanding').value, '₹98,76,54,32,109.75');

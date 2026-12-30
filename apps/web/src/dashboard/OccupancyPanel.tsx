@@ -82,9 +82,14 @@ export function OccupancyPanel({
           <dd className="dash-beds-note">For arrivals in the next {days} days</dd>
         </div>
         <div>
-          <dt>Available to book</dt>
+          <dt>Bookable beds</dt>
           <dd>{inventory.bookableBeds ?? 'Unavailable'}</dd>
           <dd className="dash-beds-note">No stay or booking from today on</dd>
+        </div>
+        <div>
+          <dt>Out of service</dt>
+          <dd>{inventory.outOfServiceBeds}</dd>
+          <dd className="dash-beds-note">Cannot be booked</dd>
         </div>
       </dl>
       {anomalyMessages(inventory).map((message) => (

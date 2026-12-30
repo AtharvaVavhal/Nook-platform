@@ -54,7 +54,10 @@ browserTest('owner, partial setup: five cards, attention list and departures', a
   const { page, errors } = await open(`#overview/${LAKE}`);
   assert.equal(await page.$$eval('.dash-kpis li', (all) => all.length), 5);
   assert.match(await cardText(page, 'occupancy'), /83% 10 of 12 beds/);
-  assert.match(await cardText(page, 'beds'), /Available beds 1 1 vacant · 1 reserved/);
+  assert.match(
+    await cardText(page, 'beds'),
+    /Bookable beds 1 1 vacant now · 1 reserved · 1 out of service/,
+  );
   assert.match(await cardText(page, 'money'), /Financial setup 6 \/ 10/);
   assert.match(
     await cardText(page, 'outstanding'),
@@ -290,12 +293,31 @@ browserTest(
   },
 );
 
+/** Rupee amounts that wrapped onto a second line anywhere inside the page body. */
+const splitAmounts = (page: Page) =>
+  page.evaluate(() => {
+    const out: string[] = [];
+    const walker = document.createTreeWalker(
+      document.querySelector('#main')!,
+      NodeFilter.SHOW_TEXT,
+    );
+    for (let node = walker.nextNode(); node; node = walker.nextNode())
+      for (const match of node.textContent!.matchAll(/₹[\d,]+(\.\d+)?/g)) {
+        const range = document.createRange();
+        range.setStart(node, match.index);
+        range.setEnd(node, match.index + match[0].length);
+        const lines = new Set(
+          [...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top)),
+        );
+        if (lines.size > 1) out.push(match[0]);
+      }
+    return out;
+  });
+
 browserTest('text at 200% stays readable', async () => {
   state.longAmounts = true;
-  for (const [width, height] of [
-    [390, 844],
-    [1440, 900],
-  ] as const)
+  // The six widths. The last size in SIZES is itself a zoomed viewport, so text is not doubled on top of it.
+  for (const [width, height] of SIZES.slice(0, 6))
     for (const hash of [`#overview/${LAKE}`, `#finance/setup/pending/${LAKE}`]) {
       const { page } = await open(hash, width, height);
       // Sizes are in pixels, so a text-size setting is simulated by doubling every computed size.
@@ -313,6 +335,7 @@ browserTest('text at 200% stays readable', async () => {
         all.forEach((el, n) => (el.style.fontSize = `${sizes[n]! * 2}px`));
       });
       assert.deepEqual(await layoutProblems(page, false), [], `${width}px ${hash}`);
+      assert.deepEqual(await splitAmounts(page), [], `${width}px ${hash}`);
       await page.close();
     }
 });
@@ -394,13 +417,48 @@ browserTest(
   },
 );
 
-browserTest('the window is stated, with what it does not change', async () => {
+browserTest(
+  'the reporting period is a closed disclosure that opens from the keyboard',
+  async () => {
+    for (const [width, height] of [
+      [390, 844],
+      [1440, 900],
+    ] as const) {
+      const { page } = await open(`#overview/${LAKE}`, width, height);
+      const open_ = () => page.$eval('.dash-period', (el) => (el as HTMLDetailsElement).open);
+      assert.equal(await open_(), false);
+      assert.match(await dash(page), /Reporting period: 30 days/);
+      assert.doesNotMatch(await dash(page), /Money totals are not limited/);
+      assert.ok((await page.$eval('.dash-period summary', (el) => el.clientHeight)) >= 44);
+      await page.focus('.dash-period summary');
+      await page.keyboard.press('Enter');
+      assert.equal(await open_(), true);
+      const text = await page.$eval('.dash-period', (el) => (el as HTMLElement).innerText);
+      assert.match(text, /Looking ahead, .* to .*departures, arrivals and booking end dates/);
+      assert.match(text, /Looking back, .* to .*new bookings\. Lists show the newest 10/);
+      assert.match(text, /Money totals are not limited.*chosen month.*all months/);
+      await page.keyboard.press('Space');
+      assert.equal(await open_(), false);
+      await page.close();
+    }
+  },
+);
+
+browserTest('bed figures are told apart, each as the server sent it', async () => {
   const { page } = await open(`#overview/${LAKE}`);
-  const text = await page.$eval('.dash-window', (el) => el.textContent ?? '');
-  assert.match(text, /^30-day window\./);
-  assert.match(text, /look ahead .* to .*look back .* to .*newest 10/);
-  assert.match(text, /Money totals are not limited by it/);
-  assert.match(await dash(page), /Last 30 days: the newest 10 payments/);
+  const tiles = await page.$$eval('.dash-beds div', (all) =>
+    all.map(
+      (el) => `${el.querySelector('dt')!.textContent} ${el.querySelector('dd')!.textContent}`,
+    ),
+  );
+  assert.deepEqual(tiles, ['Vacant now 1', 'Reserved 1', 'Bookable beds 1', 'Out of service 1']);
+  await page.close();
+});
+
+browserTest('on a phone the summary cards start well inside the first screen', async () => {
+  const { page } = await open(`#overview/${LAKE}`, 390, 844);
+  const top = await page.$eval('.dash-kpis', (el) => el.getBoundingClientRect().top);
+  assert.ok(top < 560, `cards start at ${top}px`);
   await page.close();
 });
 

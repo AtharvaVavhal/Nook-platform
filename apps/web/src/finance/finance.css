@@ -85,7 +85,7 @@
   margin-bottom: 14px;
 }
 .fin-stat {
-  flex: 1 1 max(var(--stat-basis, 190px), calc(var(--chars, 1) * 14px + 40px));
+  flex: 1 1 max(var(--stat-basis, 190px), calc(var(--chars, 1) * 0.875em + 40px));
   min-width: 0;
   container-type: inline-size;
   display: flex;

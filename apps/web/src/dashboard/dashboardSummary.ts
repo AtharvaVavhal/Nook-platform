@@ -72,14 +72,19 @@ export function summaryCards(dashboard: Dashboard, owner: boolean): Card[] {
   };
 
   let beds: Card;
-  if (inventory.bookableBeds === null) beds = noAccess('beds', 'Available beds');
-  else if (typeof inventory.bookableBeds !== 'number') beds = unavailable('beds', 'Available beds');
+  if (inventory.bookableBeds === null) beds = noAccess('beds', 'Bookable beds');
+  else if (typeof inventory.bookableBeds !== 'number') beds = unavailable('beds', 'Bookable beds');
   else
     beds = {
       key: 'beds',
-      label: 'Available beds',
+      label: 'Bookable beds',
       value: String(inventory.bookableBeds),
-      detail: `${inventory.availableBeds} vacant${bookings ? ` · ${bookings.committedBeds} reserved` : ''}`,
+      // Each figure is the server's own. They describe different things and do not add up.
+      detail: [
+        `${inventory.availableBeds} vacant now`,
+        ...(bookings ? [`${bookings.committedBeds} reserved`] : []),
+        `${inventory.outOfServiceBeds} out of service`,
+      ].join(' · '),
       target: { panel: 'dash-occupancy' },
       ...(inventory.anomalies.stayNeedsReview > 0
         ? { detail: 'Booking blocked: a stay needs review', tone: 'danger' as const }
@@ -270,7 +275,7 @@ export function needsAttention(
     items.push({
       key: 'service',
       title: `${plural(inventory.outOfServiceBeds, 'bed')} out of service`,
-      detail: 'Not counted as vacant or available.',
+      detail: 'Not counted as vacant or bookable.',
       action: 'View property',
       href: opsLinks.property(property.id),
     });
