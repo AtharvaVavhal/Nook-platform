@@ -19,6 +19,7 @@ import { BackupReportingModule } from './backup-reporting/backup-reporting.modul
 import { DashboardModule } from './dashboard/dashboard.module.js';
 import { ResidentAuthModule } from './resident-auth/resident-auth.module.js';
 import { LayoutModule } from './layout/layout.module.js';
+import { PropertyProfileModule } from './property-profile/property-profile.module.js';
 import { RegistrationModule } from './registration/registration.module.js';
 import { ResidentAccountModule } from './resident-account/resident-account.module.js';
 import { ResidentSelfModule } from './resident-self/resident-self.module.js';
@@ -42,6 +43,7 @@ import { ResidentSelfModule } from './resident-self/resident-self.module.js';
     ResidentAccountModule,
     RegistrationModule,
     LayoutModule,
+    PropertyProfileModule,
     ResidentSelfModule,
     AgreementModule,
     PlatformModule,

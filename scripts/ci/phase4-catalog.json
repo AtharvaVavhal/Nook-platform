@@ -163,6 +163,10 @@
     {
       "name": "20261216090000_backup_runs",
       "checksum": "6a01e1aa6c9bfd0ef3159207ab65a41335363630ff6e7f6cbca66aacfc9d1e7e"
+    },
+    {
+      "name": "20261228090000_property_profiles",
+      "checksum": "e86c719782c5d163d10f5e448cc65ccec730ef4592bc1820866a5c9d88896da4"
     }
   ],
   "catalog": {
@@ -417,6 +421,14 @@
       },
       {
         "name": "properties",
+        "kind": "r",
+        "owner": "nook_ci_full_migrator",
+        "rowSecurity": false,
+        "forceRowSecurity": false,
+        "definition": null
+      },
+      {
+        "name": "property_profiles",
         "kind": "r",
         "owner": "nook_ci_full_migrator",
         "rowSecurity": false,
@@ -4350,6 +4362,136 @@
         "name": "updated_at",
         "position": 7,
         "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_id",
+        "position": 1,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "organization_id",
+        "position": 2,
+        "type": "uuid",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "display_name",
+        "position": 3,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "address_line1",
+        "position": 4,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "address_line2",
+        "position": 5,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "city",
+        "position": 6,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "state",
+        "position": 7,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "pin_code",
+        "position": 8,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "contact_phone",
+        "position": 9,
+        "type": "text",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "logo_object_key",
+        "position": 10,
+        "type": "text",
+        "notNull": false,
+        "identity": "",
+        "generated": "",
+        "default": null
+      },
+      {
+        "relation": "property_profiles",
+        "name": "created_at",
+        "position": 11,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "updated_at",
+        "position": 12,
+        "type": "timestamp(6) with time zone",
+        "notNull": true,
+        "identity": "",
+        "generated": "",
+        "default": "CURRENT_TIMESTAMP"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "updated_by_user_id",
+        "position": 13,
+        "type": "uuid",
         "notNull": true,
         "identity": "",
         "generated": "",
@@ -9295,6 +9437,105 @@
         "definition": "PRIMARY KEY (id)"
       },
       {
+        "relation": "property_profiles",
+        "name": "property_profiles_address_line1_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((char_length(btrim(address_line1)) >= 5) AND (char_length(btrim(address_line1)) <= 120)))"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_address_line2_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((address_line2 IS NULL) OR ((char_length(btrim(address_line2)) >= 1) AND (char_length(btrim(address_line2)) <= 120))))"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_city_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((char_length(btrim(city)) >= 2) AND (char_length(btrim(city)) <= 60)))"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_contact_phone_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((contact_phone ~ '^\\+?[0-9]{8,15}$'::text))"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_display_name_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((display_name IS NULL) OR ((char_length(btrim(display_name)) >= 1) AND (char_length(btrim(display_name)) <= 100))))"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (organization_id) REFERENCES organizations(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_pin_code_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK ((pin_code ~ '^[1-9][0-9]{5}$'::text))"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_pkey",
+        "type": "p",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "PRIMARY KEY (property_id, organization_id)"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_property_id_organization_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (property_id, organization_id) REFERENCES properties(id, organization_id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_state_check",
+        "type": "c",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "CHECK (((char_length(btrim(state)) >= 2) AND (char_length(btrim(state)) <= 60)))"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_updated_by_user_id_fkey",
+        "type": "f",
+        "validated": true,
+        "deferrable": false,
+        "deferred": false,
+        "definition": "FOREIGN KEY (updated_by_user_id) REFERENCES users(id) ON UPDATE RESTRICT ON DELETE RESTRICT"
+      },
+      {
         "relation": "registration_applications",
         "name": "registration_applications_existing_resident_fkey",
         "type": "f",
@@ -11797,6 +12038,15 @@
         "valid": true,
         "ready": true,
         "definition": "CREATE UNIQUE INDEX properties_pkey ON public.properties USING btree (id)"
+      },
+      {
+        "relation": "property_profiles",
+        "name": "property_profiles_pkey",
+        "unique": true,
+        "primary": true,
+        "valid": true,
+        "ready": true,
+        "definition": "CREATE UNIQUE INDEX property_profiles_pkey ON public.property_profiles USING btree (property_id, organization_id)"
       },
       {
         "relation": "registration_applications",
@@ -16746,6 +16996,14 @@
         "extension": null
       },
       {
+        "name": "_property_profiles",
+        "type": "b",
+        "category": "A",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
         "name": "_registration_applications",
         "type": "b",
         "category": "A",
@@ -17243,6 +17501,14 @@
       },
       {
         "name": "properties",
+        "type": "c",
+        "category": "C",
+        "owner": "nook_ci_full_migrator",
+        "labels": null,
+        "extension": null
+      },
+      {
+        "name": "property_profiles",
         "type": "c",
         "category": "C",
         "owner": "nook_ci_full_migrator",
@@ -17748,6 +18014,11 @@
         "owner": "nook_ci_full_migrator"
       }
     ],
-    "schemas": [{ "name": "public", "owner": "pg_database_owner" }]
+    "schemas": [
+      {
+        "name": "public",
+        "owner": "pg_database_owner"
+      }
+    ]
   }
 }

@@ -159,6 +159,7 @@ model Organization {
   residentSessions           ResidentSession[]
   residentOnboardings        ResidentOnboarding[]
   residentProfiles           ResidentProfile[]
+  propertyProfiles           PropertyProfile[]
   residentProfileCorrections ResidentProfileCorrection[]
   residentPhotos             ResidentPhoto[]
   registrationSettings       RegistrationSettings?
@@ -205,6 +206,7 @@ model User {
   invoiceVoids               InvoiceVoid[]
   residentAccountsCreated    ResidentAccount[]
   priceRevisions             BookingPriceRevision[]      @relation("PriceRevisionCreator")
+  propertyProfiles           PropertyProfile[]
 
   @@map("users")
 }
@@ -284,9 +286,35 @@ model Property {
   floors         Floor[]
   enquiries      Enquiry[]
   admissions     Admission[]
+  profile        PropertyProfile?
 
   @@unique([id, organizationId])
   @@map("properties")
+}
+
+/// The postal address and official contact number of a property. A row exists only when the required fields are complete;
+/// a property without one is unaffected. At most one per property: the key follows properties' composite tenant key.
+model PropertyProfile {
+  propertyId      String       @map("property_id") @db.Uuid
+  organizationId  String       @map("organization_id") @db.Uuid
+  displayName     String?      @map("display_name")
+  addressLine1    String       @map("address_line1")
+  addressLine2    String?      @map("address_line2")
+  city            String
+  state           String
+  pinCode         String       @map("pin_code")
+  contactPhone    String       @map("contact_phone")
+  /// Reserved for the logo upload of a later phase. Nothing writes it yet.
+  logoObjectKey   String?      @map("logo_object_key")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  updatedByUserId String       @map("updated_by_user_id") @db.Uuid
+  property        Property     @relation(fields: [propertyId, organizationId], references: [id, organizationId], onDelete: Restrict, onUpdate: Restrict)
+  organization    Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+  updatedBy       User         @relation(fields: [updatedByUserId], references: [id], onDelete: Restrict, onUpdate: Restrict)
+
+  @@id([propertyId, organizationId])
+  @@map("property_profiles")
 }
 
 model Floor {

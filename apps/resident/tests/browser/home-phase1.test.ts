@@ -115,7 +115,7 @@ test('every earlier address still opens, with its parent item highlighted', { sk
     ['/deposits', /Security Deposit/, 'Rent'],
     ['/vacating-notice', /Vacating Notice/, 'Stay'],
     ['/agreement', /Agreement/, 'Stay'],
-    ['/stay', /My Stay/, 'Stay'],
+    ['/stay', /^Stay$/, 'Stay'],
     ['/rent', /Rent & Invoices/, 'Rent'],
     [`/rent/invoice/${IDS.invoice}`, /Invoice/, 'Rent'],
     ['/profile', /Profile/, 'Profile'],

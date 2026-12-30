@@ -152,9 +152,14 @@ export function VacatingNoticePage() {
         title="Vacating Notice"
         subtitle="Submit or track your 30-day notice to vacate."
       />
-      <a className="rp-link" href={hrefs.deposits}>
-        Back to security deposit
-      </a>
+      <div className="rp-linkrow">
+        <a className="rp-link" href={hrefs.stay}>
+          Back to Stay
+        </a>
+        <a className="rp-link" href={hrefs.deposits}>
+          Security deposit
+        </a>
+      </div>
 
       {state.status === 'loading' && (
         <Card>

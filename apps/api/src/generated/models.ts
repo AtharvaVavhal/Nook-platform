@@ -13,6 +13,7 @@ export type * from './models/Membership.js';
 export type * from './models/Session.js';
 export type * from './models/AuditEvent.js';
 export type * from './models/Property.js';
+export type * from './models/PropertyProfile.js';
 export type * from './models/Floor.js';
 export type * from './models/Room.js';
 export type * from './models/Bed.js';

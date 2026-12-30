@@ -54,8 +54,8 @@ export function Card({
 export function DefList({ rows }: { rows: Array<{ label: string; value: ReactNode }> }) {
   return (
     <dl className="rp-deflist">
-      {rows.map((row) => (
-        <div className="rp-deflist__row" key={row.label}>
+      {rows.map((row, i) => (
+        <div className="rp-deflist__row" key={`${i}-${row.label}`}>
           <dt>{row.label}</dt>
           <dd
             className={

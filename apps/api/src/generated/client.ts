@@ -75,6 +75,12 @@ export type AuditEvent = Prisma.AuditEventModel;
  */
 export type Property = Prisma.PropertyModel;
 /**
+ * Model PropertyProfile
+ * The postal address and official contact number of a property. A row exists only when the required fields are complete;
+ * a property without one is unaffected. At most one per property: the key follows properties' composite tenant key.
+ */
+export type PropertyProfile = Prisma.PropertyProfileModel;
+/**
  * Model Floor
  *
  */
