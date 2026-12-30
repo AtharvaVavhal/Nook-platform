@@ -7,12 +7,14 @@
 
 <br>
 
-![Status](https://img.shields.io/badge/status-in%20development-B54708?style=flat-square&labelColor=171338)
+![Status](https://img.shields.io/badge/status-controlled%20pilot-B54708?style=flat-square&labelColor=171338)
 [![CI](https://github.com/AtharvaVavhal/Nook-platform/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AtharvaVavhal/Nook-platform/actions/workflows/ci.yml)
 ![Milestone 0](https://img.shields.io/badge/Milestone%200-not%20accepted-B42318?style=flat-square&labelColor=171338)
 ![Phase 3](https://img.shields.io/badge/Phase%203-merged-7657F6?style=flat-square&labelColor=171338)
 ![Phase 4](https://img.shields.io/badge/Phase%204-merged%2C%20restricted%20features%20off-B54708?style=flat-square&labelColor=171338)
-![Audit](https://img.shields.io/badge/npm%20audit-0%20vulnerabilities-157B55?style=flat-square&labelColor=171338)
+![Production](https://img.shields.io/badge/production-deployed%20for%20pilot-157B55?style=flat-square&labelColor=171338)
+![Migrations](https://img.shields.io/badge/migrations-40-7657F6?style=flat-square&labelColor=171338)
+![Audit](https://img.shields.io/badge/npm%20audit-no%20high%20severity-157B55?style=flat-square&labelColor=171338)
 ![Node](https://img.shields.io/badge/Node-24.22.1-7657F6?style=flat-square&labelColor=171338)
 ![NestJS](https://img.shields.io/badge/NestJS-12.3.2-7657F6?style=flat-square&labelColor=171338)
 ![React](https://img.shields.io/badge/React-19.3.1-7657F6?style=flat-square&labelColor=171338)
@@ -31,16 +33,18 @@ Bed-level inventory, immutable financial records, one tenant boundary.
 
 ---
 
-> ### Pre-release build. Not a launched product.
+> ### Controlled pilot. Not a launched product.
 >
-> `main` contains the authentication and inventory foundation, the core operating workflows and the
-> Phase 4 lifecycle features, plus an owner and property-manager web application. **Nothing is deployed
-> to production.** The restricted Phase 4 operations are disabled by default in code.
+> `main` contains the authentication and inventory foundation, the core operating workflows, the Phase 4
+> lifecycle features, the resident portal, digital agreements, security deposits, rent revisions and a
+> separate Super Admin console. **It is deployed to production for a controlled pilot** (staff app,
+> resident portal, Super Admin console and API). The restricted Phase 4 operations are disabled by default
+> in code, and so are billing automation and financial corrections.
 >
-> **Milestone 0 is not accepted** and Nook is **not launch-ready**. Launch readiness has not been
-> independently verified: see [`NOOK_LAUNCH_ROADMAP.md`](NOOK_LAUNCH_ROADMAP.md) and
-> [`NOOK_BLOCKER_REGISTER.md`](NOOK_BLOCKER_REGISTER.md). Nothing in this README records an approval, a
-> signature or a test result that has not occurred.
+> **Milestone 0 is not accepted** (as last recorded in the validation documents) and Nook is **not
+> launch-ready**. Launch readiness has not been independently verified: see
+> [`NOOK_LAUNCH_ROADMAP.md`](NOOK_LAUNCH_ROADMAP.md) and [`NOOK_BLOCKER_REGISTER.md`](NOOK_BLOCKER_REGISTER.md).
+> Nothing in this README records an approval, a signature or a test result that has not occurred.
 
 ## Overview
 
@@ -58,70 +62,84 @@ Three commitments shape the codebase:
 
 ## Project status
 
-| Area                   | State                                                                                                                                        |
-| ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| Phase 1: property view | Accepted with documented limitations (2026-10-28); frontend-only demonstration                                                               |
-| Phases 2 and 3         | Merged into `main` (pull request #1, 2026-11-07)                                                                                             |
-| Phase 4                | Merged into `main` (pull request #2, 2026-11-13); transfer execution, assignment adoption and financial correction apply remain **disabled** |
-| Hosted CI              | `quality` and `full-integration` passed on the merge commit                                                                                  |
-| Milestone 0            | **Not accepted**; approval is not verification and the remaining evidence has not been produced                                              |
-| Production             | **Not deployed**; no production backup or restore drill has been performed                                                                   |
+| Area                                                  | State                                                                                                                                        |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| Phase 1: property view                                | Accepted with documented limitations (2026-10-28); frontend-only demonstration                                                               |
+| Phases 2 and 3                                        | Merged into `main` (pull request #1, 2026-11-07)                                                                                             |
+| Phase 4                                               | Merged into `main` (pull request #2, 2026-11-13); transfer execution, assignment adoption and financial correction apply remain **disabled** |
+| Resident portal, agreements, deposits, rent revisions | Merged and deployed (pilot)                                                                                                                  |
+| Super Admin console                                   | Merged and deployed: read-only figures, customer management, module access, feature flags, capacity limits, system health, backups page      |
+| Hosted CI                                             | `quality`, `full-integration` and `pilot-rehearsals` are required on `main` and pass                                                         |
+| Milestone 0                                           | **Not accepted**; approval is not verification and the remaining evidence has not been produced                                              |
+| Production                                            | **Deployed for a controlled pilot**; encrypted database and photo backups run on a schedule and restore drills have been rehearsed on copies |
 
 Known gaps, as recorded in the roadmap, blocker register and release documents:
 
-- Backup and restore readiness is not established
-- Hosting topology is only partly decided and has not been verified on live infrastructure
-- The invoice scheduler is implemented but not deployed, scheduled or enabled
-- Browser end-to-end tests run locally, not in hosted CI
-- General API rate limiting and explicit CSP/HSTS headers are unconfigured and unverified
+- Restoring a production backup has been rehearsed only on isolated copies; a full production recovery has not been exercised
+- The invoice scheduler, automatic billing and financial corrections are implemented but switched off in production
+- Browser tests for the resident portal run in hosted CI; the wider staff-app browser end-to-end suite runs locally
+- Sign-in routes are rate limited per account and per address; there is no general API rate limit yet
 - Safari, Firefox, real touch devices, screen readers and a measured contrast audit have not been done
+- A digital acknowledgement is not an Aadhaar eSign or a digital signature certificate
 
 ## Features
 
-| Area                      | What is built                                                                                                                                                       |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Auth and account security | Login, sessions, CSRF protection, login throttling, password change, auth audit events; `OWNER` and `PROPERTY_MANAGER` roles behind a default-deny permission layer |
-| Inventory                 | Properties, floors, rooms and beds; interactive floor plan                                                                                                          |
-| Residents                 | Records with tenant isolation; resident profile and stay summary                                                                                                    |
-| Enquiries                 | Lead management, follow-ups, archive, conversion to a resident                                                                                                      |
-| Bookings                  | Reservations with bed availability and concurrency safety; extensions with a reason and an audit event                                                              |
-| Admissions                | Bed allocation inside a re-checked transaction                                                                                                                      |
-| Check-in / check-out      | Lifecycle management with concurrency safety and overstay detection                                                                                                 |
-| Finance                   | Invoices, payments with idempotency keys, reversals, adjustments, voids, receipts, outstanding dues, monthly reports                                                |
-| Corrections (Phase 4)     | Request, review and audit workflow; non-financial corrections apply; **financial application is gated off**                                                         |
-| Transfers (Phase 4)       | Preview, history and finance-review records; **execution is disabled**                                                                                              |
-| Web application           | Owner and property-manager shell: operations, finance, resident profile, settings                                                                                   |
-| Operations tooling        | CLI to provision users and reset passwords; restore-drill script; runbooks                                                                                          |
-| Invoice scheduler         | Implemented and tested on a scratch database; **not deployed or enabled**                                                                                           |
-| Observability             | Structured JSON logs and request ids; Sentry reporter implemented, off until configured                                                                             |
+| Area                      | What is built                                                                                                                                                                                                               |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Auth and account security | Login, sessions, CSRF protection, login throttling, password change, auth audit events; `OWNER` and `PROPERTY_MANAGER` roles behind a default-deny permission layer                                                         |
+| Inventory                 | Properties, floors, rooms and beds; interactive floor plan                                                                                                                                                                  |
+| Residents                 | Records with tenant isolation; resident profile and stay summary                                                                                                                                                            |
+| Enquiries                 | Lead management, follow-ups, archive, conversion to a resident                                                                                                                                                              |
+| Bookings                  | Reservations with bed availability and concurrency safety; extensions with a reason and an audit event                                                                                                                      |
+| Admissions                | Bed allocation inside a re-checked transaction                                                                                                                                                                              |
+| Check-in / check-out      | Lifecycle management with concurrency safety and overstay detection                                                                                                                                                         |
+| Finance                   | Invoices, payments with idempotency keys, reversals, adjustments, voids, receipts, outstanding dues, monthly reports                                                                                                        |
+| Corrections (Phase 4)     | Request, review and audit workflow; non-financial corrections apply; **financial application is gated off**                                                                                                                 |
+| Transfers (Phase 4)       | Preview, history and finance-review records; **execution is disabled**                                                                                                                                                      |
+| Security deposits         | Append-only deposit ledger, vacating notices, checkout settlement                                                                                                                                                           |
+| Rent revisions            | Per-booking price history that never rewrites past invoices                                                                                                                                                                 |
+| Resident portal           | Separate app on its own origin; phone-number OTP sign-in; first-login onboarding with a profile photograph; read access to the resident's own stay, dues and agreements                                                     |
+| Digital agreements        | Owner-approved wording, frozen PDF per booking, resident acknowledgement and a tracker                                                                                                                                      |
+| Web application           | Owner and property-manager shell: operations, finance, resident profile, agreements, settings                                                                                                                               |
+| Super Admin console       | Separate app and principal for the platform team: password plus authenticator-app MFA, recovery codes, fresh MFA for every change; hostels, accounts, module access, feature flags, capacity limits, system health, backups |
+| Operations tooling        | CLIs to provision users and platform administrators and reset passwords; release packaging; restore-drill and photo-backup scripts; runbooks                                                                                |
+| Backups                   | Encrypted logical database backups and encrypted photo and agreement snapshots on a schedule, with retention and a restore procedure                                                                                        |
+| Invoice scheduler         | Implemented and tested; **switched off in production**                                                                                                                                                                      |
+| Observability             | Structured JSON logs and request ids; Sentry reporter implemented, off until configured                                                                                                                                     |
 
-The schema has 33 models across 24 migrations. **Out of scope until the owner approves it:** payment
-gateway, OTP, SMS/WhatsApp, KYC and document upload, and any resident-facing login or portal.
+The schema has 56 models across 40 migrations. **Out of scope until the owner approves it:** an online
+payment gateway, KYC and general document upload, and e-signature (Aadhaar eSign or a digital signature
+certificate). SMS and WhatsApp sign-in codes use a configured provider and are refused outside production
+in automated runs.
 
 ## Architecture
 
 ```
- Browser ──▶ Web (React + Vite) ──▶ API (NestJS, /api/v1) ──▶ PostgreSQL 17
-              static build           sessions, CSRF, RBAC      tenant-scoped tables,
-                                     modular monolith          triggers, privileges
+ Staff browser ────▶ Staff app (React + Vite)    ─┐
+ Resident browser ──▶ Resident portal (React)    ─┼─▶ API (NestJS, /api/v1) ──▶ PostgreSQL 17
+ Platform team ─────▶ Super Admin console (React) ─┘   sessions, CSRF, RBAC      tenant-scoped tables,
+                       three static builds              modular monolith          triggers, privileges
 ```
 
-One deployable modular monolith. Modules own their data and talk through service interfaces: the core
-workflows need atomic transactions across related records, which matters far more than independent
-deployability for a small team.
+One deployable API, a modular monolith, and three small static front ends (staff, resident, Super Admin), each
+on its own origin with its own session cookie and its own principal. Modules own their data and talk through
+service interfaces: the core workflows need atomic transactions across related records, which matters far more
+than independent deployability for a small team.
 
 | Layer           | Choice              | Version            |
 | --------------- | ------------------- | ------------------ |
 | Runtime         | Node.js             | `24.22.1`          |
 | Package manager | npm (workspaces)    | `11.6.2`           |
 | API             | NestJS + TypeScript | `12.3.2` / `5.9.3` |
-| Web             | React + Vite        | `19.3.1` / `8.3.5` |
+| Front ends      | React + Vite        | `19.3.1` / `8.3.5` |
 | Database        | PostgreSQL          | `17`               |
 | ORM             | Prisma              | `7.10.1`           |
 
-**Planned hosting** (documented, not deployed): the web app on Vercel and the API plus PostgreSQL on
-Railway, on custom domains under one registrable domain so the host-only `SameSite=Strict` session
-cookies work. See [`docs/ops/WEB_API_TOPOLOGY.md`](docs/ops/WEB_API_TOPOLOGY.md).
+**Hosting:** the three front ends on Vercel, and the API, PostgreSQL, the migration job and the two backup
+jobs on Railway, on custom domains under one registrable domain so the host-only `SameSite=Strict` session
+cookies work. Resident photographs and agreement documents live in a private S3-compatible bucket. Releases
+are packaged by `scripts/ops/release.mjs` and recorded in the release runbook. See
+[`docs/ops/WEB_API_TOPOLOGY.md`](docs/ops/WEB_API_TOPOLOGY.md) and [`docs/production/`](docs/production/).
 
 ## Getting started
 
@@ -155,8 +173,17 @@ npx prisma migrate deploy
 
 # 5. two terminals
 npm run dev:api       # http://localhost:3000   (API prefix /api/v1)
-npm run dev:web       # http://localhost:5173
+npm run dev:web       # http://localhost:5173   (staff app)
+
+# optional, other front ends
+npm run dev --workspace @nook/resident   # http://localhost:5174  (resident portal)
+npm run dev --workspace @nook/platform   # http://localhost:5175  (Super Admin console)
 ```
+
+The resident portal and the Super Admin console need extra API settings (their origins, an OTP secret, a
+platform MFA key); see `.env.example` and the notes in [`docs/resident-portal/`](docs/resident-portal/) and
+[`docs/platform/`](docs/platform/). The console is switched on only when `PLATFORM_WEB_ORIGIN` is set, and
+customer management only when `PLATFORM_MANAGEMENT_ENABLED=true`.
 
 Health endpoints: `GET /api/v1/health` and `GET /api/v1/health/database`. The database check reports a
 generic status and never returns connection details.
@@ -190,9 +217,9 @@ script against the wrong database.
 
 | Command                                 | What it does                                         |
 | --------------------------------------- | ---------------------------------------------------- |
-| `npm run dev:api` / `dev:web`           | Start the API or web app in watch mode               |
-| `npm run build`                         | Production build, both workspaces                    |
-| `npm test`                              | Unit tests, both workspaces (no database needed)     |
+| `npm run dev:api` / `dev:web`           | Start the API or staff app in watch mode             |
+| `npm run build`                         | Production build, every workspace                    |
+| `npm test`                              | Unit tests, every workspace (no database needed)     |
 | `npm run typecheck`                     | TypeScript across the workspace                      |
 | `npm run lint` / `format:check`         | ESLint / Prettier                                    |
 | `npm run prisma:validate`               | Validate the schema, no connection needed            |
@@ -217,7 +244,8 @@ script against the wrong database.
   at an isolated database, never at one that holds data you care about. Without Docker, provision one natively
   by following the addendum in `apps/api/test/integration/PHASE_2B_PROVISIONING_PLAN.md` (server timezone must
   be UTC; port must not be 5432 or 5433).
-- **Browser end-to-end** (real Chrome, Vite, Nest and a disposable tmpfs PostgreSQL in Docker):
+- **Resident portal browser tests** run in CI against a synthetic local API: `npm run test:browser --workspace @nook/resident`.
+- **Browser end-to-end** for the staff app (real Chrome, Vite, Nest and a disposable tmpfs PostgreSQL in Docker):
 
   ```bash
   NOOK_ALLOW_DISPOSABLE_INTEGRATION_DB=1 node --import tsx scripts/qa/ui-readiness-disposable.mjs full regression
@@ -226,20 +254,24 @@ script against the wrong database.
   Screenshots go to `docs/ui-readiness/evidence/<phase>`; set `NOOK_UI_AUDIT_PHASE` to a scratch path to
   keep them out of the repository.
 
-- **CI** (`.github/workflows/ci.yml`) runs two required jobs: `quality` (scope guard, typecheck, lint,
-  Prettier, unit tests, build, schema validation, secret scan, dependency audit) and `full-integration`
-  (the database integration suites on PostgreSQL 17).
+- **CI** (`.github/workflows/ci.yml`) runs the required jobs: `quality` (scope guard, typecheck, lint,
+  Prettier, unit tests for every app, resident browser tests, build, schema validation, secret scan,
+  dependency audit), `full-integration` (the database integration suites on PostgreSQL 17) and
+  `pilot-rehearsals` (restore and permission checks, migration failure rehearsal).
 
 ## Project structure
 
 ```
 apps/api            NestJS API: auth, inventory, resident, enquiry, booking, admission, checkin,
-                    finance, corrections, transfer, resident-history, stay-summary, jobs,
+                    finance, corrections, transfer, agreement, resident-auth, resident-self,
+                    registration, platform (Super Admin), controls (modules and limits), jobs,
                     observability, database
-apps/web            React + Vite: login, operations shell, finance shell, floor plan, design tokens
+apps/web            React + Vite staff app: login, operations shell, finance shell, floor plan, agreements
+apps/resident       React + Vite resident portal: OTP sign-in, onboarding, stay, dues, agreements
+apps/platform       React + Vite Super Admin console: overview, hostels, controls, health, backups
 prisma/             schema.prisma and migrations
-scripts/            CI scripts, QA and end-to-end harnesses, ops CLI, secret scan, scope verifiers,
-                    database guard
+scripts/            CI scripts, QA and end-to-end harnesses, ops CLIs and release packaging, secret
+                    scan, scope verifiers, database guard
 docs/               milestone and phase documents, ops runbooks, release documents, UI readiness,
                     project handbook
 marketing/          brand assets and campaign artwork
@@ -251,9 +283,13 @@ marketing/          brand assets and campaign artwork
 - **Tenant isolation.** Every table is tenant-scoped with composite keys, and the integration suites
   assert cross-tenant isolation.
 - **Authentication.** Server-side sessions with opaque tokens, scrypt password hashing, CSRF double-submit,
-  persistent login throttling, and host-only `HttpOnly; Secure; SameSite=Strict` cookies in production.
-- **Authorization.** A default-deny permission layer; `OWNER` and `PROPERTY_MANAGER` today, any other role
-  is refused everything.
+  persistent login throttling per account and per source address, and host-only
+  `HttpOnly; Secure; SameSite=Strict` cookies in production. Residents sign in with a phone-number code; the
+  Super Admin console is a separate principal with mandatory authenticator-app MFA, short sessions and a
+  fresh second factor for every change.
+- **Authorization.** A default-deny permission layer; `OWNER` and `PROPERTY_MANAGER` for staff, a separate
+  resident principal, and a separate platform principal. Any other role is refused everything. Optional modules
+  and capacity limits are enforced in the API, not only in the interface.
 - **Immutable records.** Payments, reversals, adjustments, voids and audit events are append-only. The
   application role has no `DELETE` privilege on any table and no `UPDATE` on audit and void records.
 - **Gated financial logic.** Rent calculation, automated billing, payment allocation order, deposit
@@ -274,6 +310,9 @@ marketing/          brand assets and campaign artwork
 | [`docs/nook-phase-3/`](docs/nook-phase-3/)                                           | Phase 3 scope register, check-in/check-out and finance plans                                                 |
 | [`docs/phase-4/`](docs/phase-4/)                                                     | Phase 4 specifications, owner decisions required, and evidence                                               |
 | [`docs/ops/`](docs/ops/)                                                             | Runbooks: web and API topology, observability, backup and restore, invoice scheduler                         |
+| [`docs/platform/`](docs/platform/)                                                   | The Super Admin console: design, security model, controls and release plans                                  |
+| [`docs/resident-portal/`](docs/resident-portal/)                                     | The resident portal: sign-in, onboarding, registration and launch runbook                                    |
+| [`docs/production/`](docs/production/)                                               | Production deployment kit, role and privilege matrix, deployment runbook                                     |
 | [`docs/release/`](docs/release/)                                                     | Pilot release readiness and the backup/restore verification procedure                                        |
 | [`docs/ui-readiness/`](docs/ui-readiness/)                                           | UI implementation and readiness record                                                                       |
 | [`NOOK_LAUNCH_ROADMAP.md`](NOOK_LAUNCH_ROADMAP.md)                                   | Planning-only launch roadmap; nothing in it has been executed                                                |
