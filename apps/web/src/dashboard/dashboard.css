@@ -68,6 +68,7 @@
   margin-bottom: 0;
 }
 .dash-panel h2 {
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 16px;
   color: var(--color-text-primary);
@@ -251,7 +252,8 @@
 .dash-amount {
   display: inline-block;
   white-space: nowrap;
-  font-size: min(1em, calc(100cqi / var(--chars, 1) * 1.65));
+  /* A wider margin than the card figures: fallback fonts differ, and these have no tightened spacing. */
+  font-size: min(1em, calc(100cqi / var(--chars, 1) * 1.55));
   font-variant-numeric: tabular-nums;
 }
 .dash-kpis {

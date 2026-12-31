@@ -91,6 +91,8 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  /* A long label breaks inside its card when enlarged; the figure below never does. */
+  overflow-wrap: anywhere;
 }
 .fin-stat strong {
   /* A figure never breaks. If even a full row cannot hold it, it shrinks to fit. */
@@ -105,6 +107,15 @@
 }
 .fin-stat-danger strong {
   color: var(--color-danger-text);
+}
+/* Enlarged text on a narrow screen: the action wraps instead of running off the page. */
+.fin-card-head > h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fin-card-head > .outline-button {
+  max-width: 100%;
+  white-space: normal;
 }
 .fin-note {
   color: var(--color-text-secondary);

@@ -618,6 +618,8 @@
   color: var(--color-text-primary);
 }
 .res-setup .res-action a {
+  /* Keeps the hidden resident name inside the table's scroll box, so it cannot widen the page. */
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;

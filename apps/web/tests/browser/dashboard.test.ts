@@ -316,28 +316,32 @@ const splitAmounts = (page: Page) =>
 
 browserTest('text at 200% stays readable', async () => {
   state.longAmounts = true;
+  // Fallback fonts differ by machine, so it is also run in Verdana, which is wider than the default on any of them.
   // The six widths. The last size in SIZES is itself a zoomed viewport, so text is not doubled on top of it.
-  for (const [width, height] of SIZES.slice(0, 6))
-    for (const hash of [`#overview/${LAKE}`, `#finance/setup/pending/${LAKE}`]) {
-      const { page } = await open(hash, width, height);
-      // Sizes are in pixels, so a text-size setting is simulated by doubling every computed size.
-      await page.evaluate(() => {
-        // Figures size themselves from these variables, so they are enlarged the same way.
-        const root = document.querySelector<HTMLElement>('#main')!;
-        root.querySelectorAll<HTMLElement>('.dash-kpi, .fin-stat').forEach((card) => {
-          card.style.setProperty('--kpi-size', '52px');
-          card.style.setProperty('--stat-size', '44px');
+  for (const font of [null, 'Verdana, sans-serif'])
+    for (const [width, height] of SIZES.slice(0, 6))
+      for (const hash of [`#overview/${LAKE}`, `#finance/setup/pending/${LAKE}`]) {
+        const { page } = await open(hash, width, height);
+        if (font) await page.addStyleTag({ content: `* { font-family: ${font} !important; }` });
+        // Sizes are in pixels, so a text-size setting is simulated by doubling every computed size.
+        await page.evaluate(() => {
+          // Figures size themselves from these variables, so they are enlarged the same way.
+          const root = document.querySelector<HTMLElement>('#main')!;
+          root.querySelectorAll<HTMLElement>('.dash-kpi, .fin-stat').forEach((card) => {
+            card.style.setProperty('--kpi-size', '52px');
+            card.style.setProperty('--stat-size', '44px');
+          });
+          const all = [...document.querySelectorAll<HTMLElement>('#main *')].filter(
+            (el) =>
+              !el.matches('.fin-stat strong, .dash-kpi strong:not(.dash-kpi-words), .dash-amount'),
+          );
+          const sizes = all.map((el) => parseFloat(getComputedStyle(el).fontSize));
+          all.forEach((el, n) => (el.style.fontSize = `${sizes[n]! * 2}px`));
         });
-        const all = [...document.querySelectorAll<HTMLElement>('#main *')].filter(
-          (el) => !el.matches('.fin-stat strong, .dash-kpi strong:not(.dash-kpi-words)'),
-        );
-        const sizes = all.map((el) => parseFloat(getComputedStyle(el).fontSize));
-        all.forEach((el, n) => (el.style.fontSize = `${sizes[n]! * 2}px`));
-      });
-      assert.deepEqual(await layoutProblems(page, false), [], `${width}px ${hash}`);
-      assert.deepEqual(await splitAmounts(page), [], `${width}px ${hash}`);
-      await page.close();
-    }
+        assert.deepEqual(await layoutProblems(page, false), [], `${width}px ${hash}`);
+        assert.deepEqual(await splitAmounts(page), [], `${width}px ${hash}`);
+        await page.close();
+      }
 });
 
 browserTest('every dashboard control is reachable by keyboard with visible focus', async () => {
