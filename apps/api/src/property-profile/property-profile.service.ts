@@ -8,8 +8,9 @@ import { PROFILE_FIELDS, parsePropertyProfile } from './property-profile.input.j
 type Db = Pick<Prisma.TransactionClient, 'property'>;
 
 /**
- * The address and official contact number of a property. Owners and managers read it; only an owner writes it. The
- * organisation always comes from the session, and another hostel's property, or an archived one, is simply not found.
+ * The address and official contact number of a property. Only an owner reads or writes it, until managers can be limited to
+ * particular properties (Nook ID phase 2). The organisation always comes from the session, and another hostel's property, or
+ * an archived one, is simply not found.
  */
 @Injectable()
 export class PropertyProfileService {
@@ -25,13 +26,14 @@ export class PropertyProfileService {
   }
 
   async read(auth: AuthenticatedContext, propertyId: string) {
+    ownerOnly(auth);
     const property = await this.property(this.prisma.db, auth.organizationId, propertyId);
     return view(property.id, property.name, property.profile);
   }
 
   async save(auth: AuthenticatedContext, propertyId: string, body: unknown) {
     // Before the body is looked at: a caller who may not write learns nothing from validation.
-    if (auth.role !== 'OWNER') throw new ForbiddenException({ code: 'INSUFFICIENT_ROLE' });
+    ownerOnly(auth);
     const input = parsePropertyProfile(body);
     const organizationId = auth.organizationId;
     return this.prisma.db.$transaction(async (tx) => {
@@ -64,6 +66,11 @@ export class PropertyProfileService {
       return view(property.id, property.name, saved);
     });
   }
+}
+
+/** The inventory permissions on these routes also admit managers, so the owner rule is enforced here. */
+function ownerOnly(auth: AuthenticatedContext) {
+  if (auth.role !== 'OWNER') throw new ForbiddenException({ code: 'INSUFFICIENT_ROLE' });
 }
 
 /** `complete` is what a later phase will require before issuing anything that prints the address. */
