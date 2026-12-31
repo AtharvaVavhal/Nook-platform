@@ -2620,7 +2620,9 @@ test('V2.5d: start and finish reports are idempotent, ordered safely, and never 
     [['RUNNING', null]],
   );
 
-  const done = await report(TOKEN_DB, finishBody('DATABASE', id));
+  // Sent again below. The stamps have one-second precision, so a rebuilt body could be a different report.
+  const finish = finishBody('DATABASE', id);
+  const done = await report(TOKEN_DB, finish);
   assert.equal(done.json.data.duplicate, false);
   const [row] = await runRows(id);
   assert.deepEqual(
@@ -2638,7 +2640,7 @@ test('V2.5d: start and finish reports are idempotent, ordered safely, and never 
     ['SUCCESS', 60000, 445281, `nook-${id}`, 'c'.repeat(64), 'VERIFIED', 'ENCRYPTED', null, 1],
   );
   assert.equal(
-    (await report(TOKEN_DB, finishBody('DATABASE', id))).json.data.duplicate,
+    (await report(TOKEN_DB, finish)).json.data.duplicate,
     true,
     'the same finish again is a duplicate',
   );
@@ -2691,7 +2693,9 @@ test('V2.5d: start and finish reports are idempotent, ordered safely, and never 
 test("V2.5d: one job can never write, replace or read the other job's history, even with the same run id", async () => {
   await owner.query('DELETE FROM backup_runs');
   const id = runName();
-  await report(TOKEN_DB, finishBody('DATABASE', id));
+  // Sent again below. The stamps have one-second precision, so a rebuilt body could be a different report.
+  const finish = finishBody('DATABASE', id);
+  await report(TOKEN_DB, finish);
   await report(
     TOKEN_PHOTOS,
     finishBody('OBJECT_STORAGE', id, {
@@ -2710,7 +2714,7 @@ test("V2.5d: one job can never write, replace or read the other job's history, e
       ['OBJECT_STORAGE', 0, 216],
     ],
   );
-  const answer = await report(TOKEN_DB, finishBody('DATABASE', id));
+  const answer = await report(TOKEN_DB, finish);
   assert.deepEqual(
     Object.keys(answer.json),
     ['data'],

@@ -10,6 +10,7 @@ import { PropertyProfileService } from './property-profile.service.js';
 export class PropertyProfileController {
   constructor(@Inject(PropertyProfileService) private readonly profiles: PropertyProfileService) {}
 
+  /** Owner only, like the write below. */
   @RequirePermission('inventory.read')
   @Get()
   @Header('Cache-Control', 'no-store')
@@ -17,7 +18,7 @@ export class PropertyProfileController {
     return { data: await this.profiles.read(req.auth!, parseUuid(propertyId, 'propertyId')) };
   }
 
-  /** Owner only: the permission admits managers to inventory, and the service refuses them this write. */
+  /** Owner only: the permission admits managers to inventory, and the service refuses them. */
   @RequirePermission('inventory.write')
   @Put()
   @UseGuards(OriginGuard, CsrfGuard)

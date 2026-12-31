@@ -256,10 +256,11 @@ test('OWNER and PROPERTY_MANAGER are never stopped by the permission layer', asy
       const code = res.body?.code ?? res.body?.error?.code ?? '';
       assert.ok(
         !['INSUFFICIENT_ROLE', 'ROUTE_NOT_DECLARED', 'UNAUTHENTICATED'].includes(code) ||
-          // The only pre-existing role rule that answers INSUFFICIENT_ROLE for PM is the OWNER-only transfer review list.
+          // The only GET routes whose OWNER-only rule answers INSUFFICIENT_ROLE for PM: the transfer review list, and the
+          // property profile (owner only until managers can be limited to particular properties).
           (role === 'PROPERTY_MANAGER' &&
             route.method === 'GET' &&
-            route.path === '/transfers/finance-reviews'),
+            ['/transfers/finance-reviews', '/properties/:propertyId/profile'].includes(route.path)),
         `${role} ${route.method} ${route.path} -> ${res.status} ${code}`,
       );
     }
