@@ -72,7 +72,9 @@
   --shadow-pop: 0 8px 30px rgba(23, 19, 56, 0.16), 0 2px 6px rgba(23, 19, 56, 0.08);
   --sidebar-width: 272px;
   --header-height: 60px;
-  --bottom-nav-height: 68px;
+  --bottom-nav-height: 68px; /* the navigation's minimum; large text makes it taller */
+  /* The room the navigation really takes, safe area included. AppShell replaces this with the measured height. */
+  --bottom-nav-space: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom));
   --content-max: 1040px;
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 }
