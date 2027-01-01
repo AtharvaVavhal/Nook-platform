@@ -617,6 +617,7 @@ export async function startFakeApi(distDir: string) {
                 refundedAmount: '0.00',
                 settlementStatus: 'HELD',
                 refundPayable: null,
+                ledgerConsistent: true,
                 transactions: [],
               },
             ],

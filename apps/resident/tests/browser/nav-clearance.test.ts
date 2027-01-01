@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test, { after, before, beforeEach } from 'node:test';
 import type { Browser, Page } from 'puppeteer-core';
 import { buildProduction, findChrome, launch } from '../helpers/browser.js';
-import { startFakeApi } from '../helpers/fake-api.js';
+import { IDS, startFakeApi } from '../helpers/fake-api.js';
 
 const chrome = findChrome();
 const skip = chrome
@@ -37,6 +37,9 @@ const ROUTES = [
   '/vacating-notice',
   '/rent',
   '/payments',
+  '/deposits',
+  `/rent/invoice/${IDS.invoice}`,
+  `/payments/receipt/${IDS.receipt}`,
   '/profile',
 ];
 const SIZES: Array<[number, number]> = [

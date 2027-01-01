@@ -268,6 +268,8 @@ export interface ResidentDeposit {
   refundedAmount: string;
   settlementStatus: string;
   refundPayable: string | null;
+  /** True only when the server confirmed the totals against the transaction ledger. */
+  ledgerConsistent?: boolean;
   transactions: {
     id: string;
     type: 'COLLECTION' | 'DEDUCTION' | 'REFUND';
