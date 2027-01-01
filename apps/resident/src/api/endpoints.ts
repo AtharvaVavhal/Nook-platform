@@ -1,4 +1,6 @@
+import { isDepositList } from '../lib/deposit.js';
 import type { ApiClient } from './client.js';
+import { ApiError } from './errors.js';
 import type {
   Invoice,
   InvoiceDetail,
@@ -157,7 +159,11 @@ export function createResidentApi(client: ApiClient) {
       client.get<Page<Payment>>(paged('/me/payments', page, limit), signal),
     receipt: (paymentId: string, signal?: AbortSignal) =>
       client.get<Receipt>(`/me/receipts/${encodeURIComponent(paymentId)}`, signal),
-    deposits: (signal?: AbortSignal) => client.get<ResidentDepositList>('/me/deposits', signal),
+    deposits: async (signal?: AbortSignal) => {
+      const list = await client.get<ResidentDepositList>('/me/deposits', signal);
+      if (!isDepositList(list)) throw new ApiError('unexpected', 200);
+      return list;
+    },
     vacatingNotices: (signal?: AbortSignal) =>
       client.get<VacatingNoticeList>('/me/vacating-notices', signal),
     submitVacatingNotice: (

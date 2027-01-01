@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { api } from '../../api/index.js';
 import type { RentSummary } from '../../api/types.js';
-import { formatDate, formatInr, isZeroAmount } from '../../lib/format.js';
+import { DASH, formatDate, formatInr, isZeroAmount } from '../../lib/format.js';
+import { hasHistoricalRent } from '../../lib/historicalRent.js';
 import { hrefs } from '../../lib/route.js';
-import { rentBadge } from '../../lib/homeStatus.js';
+import { invoicesVerifiedPaid, rentBadge } from '../../lib/homeStatus.js';
 import { useResource } from '../../lib/useResource.js';
 import { StatusBadge } from '../../ui/Badge.js';
 import { EmptyState, ErrorState, SkeletonCard, SkeletonRows } from '../../ui/Feedback.js';
 import { Card, PageHeader, Pager } from '../../ui/Layout.js';
 import { InvoiceRow } from '../rows.js';
+import { HistoricalRentNote } from './HistoricalRentNote.js';
 
 const PAGE_SIZE = 10;
 
@@ -49,7 +51,13 @@ export function RentPage() {
           <ErrorState error={summary.state.error} onRetry={summary.reload} />
         </Card>
       ) : null}
-      {summary.state.status === 'ready' ? <Summary data={summary.state.data} /> : null}
+      {summary.state.status === 'ready' ? (
+        <>
+          {/* Outside Summary, so it shows whatever the invoice state is, including when there are no invoices. */}
+          <HistoricalRentNote rent={summary.state.data} />
+          <Summary data={summary.state.data} />
+        </>
+      ) : null}
 
       <Card flush title="Invoices">
         {invoices.state.status === 'loading' ? (
@@ -90,6 +98,12 @@ export function RentPage() {
   );
 }
 
+/** "Nothing due" is reassurance, so it needs verified paid invoices and no separate historical rent. */
+function noDueDate(data: RentSummary): string {
+  if (!invoicesVerifiedPaid(data)) return DASH;
+  return hasHistoricalRent(data) ? 'No invoice due' : 'Nothing due';
+}
+
 function Summary({ data }: { data: RentSummary }) {
   if (data.status === 'NO_INVOICES') return null;
   if (data.financialSetupPending)
@@ -109,13 +123,6 @@ function Summary({ data }: { data: RentSummary }) {
   );
   return (
     <section aria-label="Rent summary" className="rp-stack">
-      {data.historicalOutstanding ? (
-        <p>
-          Historical rent recorded by your hostel as of {formatDate(data.historicalOutstandingAsOf)}
-          : {formatInr(data.historicalOutstanding)}. This amount is tracked separately from Nook
-          invoices; contact management for the current balance.
-        </p>
-      ) : null}
       <div className={`rp-stats rp-stats--4${large ? ' rp-stats--stack' : ''}`}>
         <div className="rp-stat rp-stat--wide">
           <div className="rp-stat__label">Outstanding balance</div>
@@ -131,7 +138,7 @@ function Summary({ data }: { data: RentSummary }) {
         <div className="rp-stat">
           <div className="rp-stat__label">Next due date</div>
           <div className="rp-stat__value">
-            {data.nextDueDate ? formatDate(data.nextDueDate) : 'Nothing due'}
+            {data.nextDueDate ? formatDate(data.nextDueDate) : noDueDate(data)}
           </div>
         </div>
         <div className="rp-stat">

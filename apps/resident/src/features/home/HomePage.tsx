@@ -29,6 +29,7 @@ import {
   type ReasonCode,
 } from '../../lib/homeStatus.js';
 import { mergeActivity, type Activity } from '../../lib/activity.js';
+import { isVerified } from '../../lib/deposit.js';
 import { noticeShortcutHint } from '../../lib/noticeSummary.js';
 import { hrefs } from '../../lib/route.js';
 import { invoiceStatus, paymentStatus, rentStatus, stayStatus } from '../../lib/status.js';
@@ -38,6 +39,7 @@ import { StatusBadge } from '../../ui/Badge.js';
 import { Banner, EmptyState, ErrorState, SkeletonCard, SkeletonRows } from '../../ui/Feedback.js';
 import { Icon, type IconName } from '../../ui/Icon.js';
 import { Card, DefList, PageHeader } from '../../ui/Layout.js';
+import { HistoricalRentNote } from '../rent/HistoricalRentNote.js';
 import { statuses as noticeStatusLabel } from '../vacating-notice/VacatingNoticePage.js';
 
 /** How many mixed payments and invoices the dashboard lists. */
@@ -77,7 +79,7 @@ export function HomePage() {
       <Attention actions={assessment.actions} />
       <StatusLine assessment={assessment} />
       <RentHero resource={rent.state} onRetry={rent.reload} assessment={assessment} />
-      <HistoricalNote resource={rent.state} />
+      {rent.state.status === 'ready' ? <HistoricalRentNote rent={rent.state.data} /> : null}
       <GuardianNote resource={photo.state} />
       <Shortcuts agreements={agreements.state} deposits={deposits.state} notices={notices.state} />
       <div className="rp-grid rp-grid--2">
@@ -270,7 +272,7 @@ function RentHero({
       <div className="rp-hero__meta">
         {paidUp ? (
           <span>
-            {assessment.historical
+            {assessment.historical || assessment.reasons.includes('DEPOSIT_UNDER_REVIEW')
               ? 'All issued invoices are paid.'
               : "You're all paid up. Thank you."}
           </span>
@@ -293,23 +295,6 @@ function RentHero({
         Invoices and payments <Icon name="chevron" className="rp-row__chev" />
       </a>
     </section>
-  );
-}
-
-/** Historical rent is its own line with its own words. It is never added to, or shown inside, the invoice balance. */
-function HistoricalNote({ resource }: { resource: Resource<RentSummary> }) {
-  if (resource.status !== 'ready') return null;
-  const rent = resource.data;
-  if (rent.historicalOutstanding === undefined || isZeroAmount(rent.historicalOutstanding))
-    return null;
-  return (
-    <Banner tone="info">
-      Historical rent recorded by your hostel
-      {rent.historicalOutstandingAsOf ? ` as of ${formatDate(rent.historicalOutstandingAsOf)}` : ''}
-      : <strong className="rp-num">{formatInr(rent.historicalOutstanding)}</strong>. This amount is
-      tracked separately from Nook invoices and is not included in the balance above; contact
-      management for the current balance.
-    </Banner>
   );
 }
 
@@ -341,6 +326,7 @@ function depositHint(r: Resource<ResidentDepositList>): string {
   if (r.data.financialSetupPending) return 'Being verified';
   const [only, ...more] = r.data.items;
   if (!only) return 'Not recorded';
+  if (!r.data.items.every(isVerified)) return 'Deposit under review';
   return more.length === 0
     ? `${formatInr(only.heldBalance)} held`
     : `${r.data.items.length} deposits`;

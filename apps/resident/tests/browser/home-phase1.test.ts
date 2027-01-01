@@ -626,6 +626,7 @@ function depositItem(over: Record<string, unknown> = {}) {
     refundedAmount: '0.00',
     settlementStatus: 'HELD',
     refundPayable: null,
+    ledgerConsistent: true,
     transactions: [],
     ...over,
   };

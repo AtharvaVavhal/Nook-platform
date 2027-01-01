@@ -4,7 +4,9 @@ import type {
   RentSummary,
   ResidentDepositList,
 } from '../api/types.js';
+import { isVerified } from './deposit.js';
 import { DASH, formatInr, isZeroAmount } from './format.js';
+import { hasHistoricalRent } from './historicalRent.js';
 import { rentStatus, type StatusView } from './status.js';
 
 /**
@@ -37,6 +39,7 @@ export type ReasonCode =
   | 'DEPOSITS_FAILED'
   | 'NO_DEPOSIT'
   | 'DEPOSIT_UNKNOWN'
+  | 'DEPOSIT_UNDER_REVIEW'
   | 'DEPOSIT_UNSETTLED'
   | 'AGREEMENTS_FAILED'
   | 'PHOTO_FAILED'
@@ -78,6 +81,7 @@ export const REASON_TEXT: Record<ReasonCode, string> = {
   DEPOSITS_FAILED: 'We could not load your security deposit.',
   NO_DEPOSIT: 'No security deposit is recorded for you yet.',
   DEPOSIT_UNKNOWN: 'Your security deposit figures are not available right now.',
+  DEPOSIT_UNDER_REVIEW: 'Your security deposit is under review.',
   DEPOSIT_UNSETTLED: 'Your security deposit has an open step with your hostel.',
   AGREEMENTS_FAILED: 'We could not check your agreement.',
   PHOTO_FAILED: 'We could not check whether your hostel needs a photo.',
@@ -127,7 +131,7 @@ export function assessHome(input: HomeInputs): HomeAssessment {
       else if (!outstandingZero && rent.status === 'PAID_UP') reasons.add('RENT_INCONSISTENT');
     }
     // Historical rent is its own line. Any value that is not provably zero is an unresolved due.
-    if (rent.historicalOutstanding !== undefined && !isZeroAmount(rent.historicalOutstanding)) {
+    if (hasHistoricalRent(rent)) {
       historical = true;
       reasons.add('HISTORICAL_DUES');
     }
@@ -141,7 +145,14 @@ export function assessHome(input: HomeInputs): HomeAssessment {
     else if (list.items.length === 0) reasons.add('NO_DEPOSIT');
     else {
       const collecting: string[] = [];
+      let underReview = false;
       for (const deposit of list.items) {
+        // Unverified totals are not used at all: no collection request and no amount comes from them.
+        if (!isVerified(deposit)) {
+          underReview = true;
+          reasons.add('DEPOSIT_UNDER_REVIEW');
+          continue;
+        }
         if (!known(deposit.outstandingCollection)) {
           reasons.add('DEPOSIT_UNKNOWN');
           continue;
@@ -153,7 +164,8 @@ export function assessHome(input: HomeInputs): HomeAssessment {
       if (collecting.length > 0)
         actions.push({
           kind: 'deposit',
-          ...(collecting.length === 1 && collecting[0] !== undefined
+          // One figure beside an unreviewed deposit could read as the whole amount, so it is left out.
+          ...(!underReview && collecting.length === 1 && collecting[0] !== undefined
             ? { amount: collecting[0] }
             : {}),
         });
@@ -218,11 +230,7 @@ export function rentBadge(rent: RentSummary): StatusView {
     (outstandingZero && overdueZero && rent.status !== 'PAID_UP') ||
     (!outstandingZero && rent.status === 'PAID_UP');
   if (contradicts) return { label: 'Not confirmed', tone: 'neutral' };
-  if (
-    rent.status === 'PAID_UP' &&
-    rent.historicalOutstanding !== undefined &&
-    !isZeroAmount(rent.historicalOutstanding)
-  )
+  if (rent.status === 'PAID_UP' && hasHistoricalRent(rent))
     return { label: 'Invoices paid', tone: 'neutral' };
   return rentStatus(rent.status);
 }

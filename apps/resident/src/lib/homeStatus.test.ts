@@ -41,6 +41,7 @@ const deposit = (over: Partial<ResidentDeposit> = {}): ResidentDeposit => ({
   refundedAmount: '0.00',
   settlementStatus: 'HELD',
   refundPayable: null,
+  ledgerConsistent: true,
   transactions: [],
   ...over,
 });
@@ -343,4 +344,33 @@ test('with historical rent recorded, a verified zero is worded about invoices on
   assert.equal(invoicesVerifiedPaid(rent({ outstanding: null })), false);
   assert.equal(invoicesVerifiedPaid(rent({ outstanding: '1.00' })), false);
   assert.equal(invoicesVerifiedPaid(rent({ status: 'DUE' })), false);
+});
+
+test('an unverified deposit blocks reassurance and supplies no action or amount', () => {
+  // `undefined` is a response without the flag at all.
+  for (const flag of [false, undefined, 'true']) {
+    const item = deposit({ outstandingCollection: '3000.00' });
+    if (flag === undefined) delete item.ledgerConsistent;
+    else item.ledgerConsistent = flag as boolean;
+    const a = assessHome(withInput({ deposits: ready({ items: [item] }) }));
+    assert.equal(a.clear, false);
+    assert.deepEqual(a.actions, []);
+    assert.deepEqual(a.reasons, ['DEPOSIT_UNDER_REVIEW']);
+  }
+});
+
+test('beside an unverified deposit, a verified one still asks for collection but without a figure', () => {
+  const a = assessHome(
+    withInput({
+      deposits: ready({
+        items: [
+          deposit({ id: 'd1', ledgerConsistent: false }),
+          deposit({ id: 'd2', outstandingCollection: '3000.00' }),
+        ],
+      }),
+    }),
+  );
+  assert.equal(a.clear, false);
+  assert.deepEqual(a.actions, [{ kind: 'deposit' }]);
+  assert.ok(a.reasons.includes('DEPOSIT_UNDER_REVIEW'));
 });
