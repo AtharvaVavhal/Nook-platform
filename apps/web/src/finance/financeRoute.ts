@@ -1,6 +1,6 @@
 export type FinanceRoute =
   | { name: 'dashboard' }
-  | { name: 'setup' }
+  | { name: 'setup'; pending?: boolean; propertyId?: string }
   | { name: 'deposits' }
   | { name: 'invoices' }
   | { name: 'new-invoice' }
@@ -29,7 +29,12 @@ export function parseFinanceRoute(hash: string): FinanceRoute {
     if (UUID.test(second)) return { name: 'invoice', id: second };
     return { name: 'invoices' };
   }
-  if (first === 'setup') return { name: 'setup' };
+  if (first === 'setup') {
+    if (second !== 'pending') return { name: 'setup' };
+    return third && UUID.test(third)
+      ? { name: 'setup', pending: true, propertyId: third }
+      : { name: 'setup', pending: true };
+  }
   if (first === 'deposits') return { name: 'deposits' };
   if (first === 'outstanding') {
     return second && UUID.test(second)
@@ -49,6 +54,9 @@ export function parseFinanceRoute(hash: string): FinanceRoute {
 export const financeLinks = {
   dashboard: '#finance',
   setup: '#finance/setup',
+  /** The pending residents, of one property or of all. Owner only: the screen and the API both refuse others. */
+  setupPending: (propertyId?: string) =>
+    `#finance/setup/pending${propertyId ? `/${propertyId}` : ''}`,
   invoices: '#finance/invoices',
   deposits: '#finance/deposits',
   newInvoice: '#finance/invoices/new',

@@ -572,7 +572,7 @@
 }
 @media (max-width: 720px) {
   .res-stats .fin-stat {
-    flex-basis: 40%;
+    --stat-basis: 40%;
   }
   .res-col-contact {
     display: none;
@@ -608,4 +608,62 @@
 .agr-section > * {
   min-width: 0;
   max-width: 100%;
+}
+
+/* Financial setup list: one card per resident on a phone, with every action at least 44px. */
+.res-pending-lede {
+  margin: 0 0 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-text-primary);
+}
+.res-setup .res-action a {
+  /* Keeps the hidden resident name inside the table's scroll box, so it cannot widen the page. */
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+}
+@media (max-width: 600px) {
+  .fin .res-setup,
+  .fin .res-setup tbody,
+  .fin .res-setup tr,
+  .fin .res-setup td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+  }
+  .fin .res-setup .res-col-contact {
+    display: none;
+  }
+  .res-setup thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .fin .res-setup tr {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .fin .res-setup td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 4px 0;
+    border: 0;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .res-setup td[data-label]::before {
+    content: attr(data-label);
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-text-secondary);
+  }
 }

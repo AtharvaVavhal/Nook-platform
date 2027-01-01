@@ -85,13 +85,19 @@
   margin-bottom: 14px;
 }
 .fin-stat {
-  flex: 1 1 190px;
+  flex: 1 1 max(var(--stat-basis, 190px), calc(var(--chars, 1) * 0.875em + 40px));
+  min-width: 0;
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  /* A long label breaks inside its card when enlarged; the figure below never does. */
+  overflow-wrap: anywhere;
 }
 .fin-stat strong {
-  font-size: 22px;
+  /* A figure never breaks. If even a full row cannot hold it, it shrinks to fit. */
+  white-space: nowrap;
+  font-size: min(var(--stat-size, 22px), calc(100cqi / var(--chars, 1) * 1.65));
   letter-spacing: -0.5px;
   color: var(--color-text-primary);
   font-variant-numeric: tabular-nums;
@@ -101,6 +107,15 @@
 }
 .fin-stat-danger strong {
   color: var(--color-danger-text);
+}
+/* Enlarged text on a narrow screen: the action wraps instead of running off the page. */
+.fin-card-head > h2 {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fin-card-head > .outline-button {
+  max-width: 100%;
+  white-space: normal;
 }
 .fin-note {
   color: var(--color-text-secondary);
@@ -462,8 +477,8 @@
   padding-top: 12px;
 }
 @media (max-width: 640px) {
-  .fin-stat strong {
-    font-size: 19px;
+  .fin-stat {
+    --stat-size: 19px;
   }
   .fin-receipt {
     padding: 18px;
@@ -672,4 +687,20 @@
   max-width: 100%;
   white-space: normal;
   text-align: center;
+}
+
+/* Touch targets on a phone: the section tabs and every filter are at least 44px. */
+@media (max-width: 600px) {
+  .fin-tabs a,
+  .fin-toolbar input,
+  .fin-toolbar select,
+  .fin-toolbar button,
+  .fin a.primary-button,
+  .fin .outline-button {
+    min-height: 44px;
+  }
+  .fin-tabs a {
+    display: inline-flex;
+    align-items: center;
+  }
 }

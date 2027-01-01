@@ -37,14 +37,15 @@ const inventory = (over: Partial<Inventory> = {}): Inventory => ({
   occupiedBeds: 62,
   availableBeds: 35,
   outOfServiceBeds: 3,
+  bookableBeds: 30,
   occupancyPercent: 62,
   byFloor: [],
   anomalies: { occupiedOutOfService: 0, stayNeedsReview: 0 },
   ...over,
 });
 
-test('the first version asks for 14 days and offers the current month and five before it', () => {
-  assert.equal(DASHBOARD_DAYS, 14);
+test('the first version asks for 30 days and offers the current month and five before it', () => {
+  assert.equal(DASHBOARD_DAYS, 30);
   assert.equal(MONTHS_BACK, 5);
 });
 
@@ -86,7 +87,7 @@ test('the occupancy bar splits the beds and has a text equivalent', () => {
   );
   assert.equal(
     occupancyBarDescription(inventory()),
-    '62 occupied, 35 available and 3 out of service, of 100 beds',
+    '62 occupied, 35 vacant and 3 out of service, of 100 beds',
   );
 });
 

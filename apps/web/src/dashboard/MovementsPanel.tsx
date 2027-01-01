@@ -1,5 +1,4 @@
 import { formatDate } from '../finance/financeFormat';
-import { Stat } from '../finance/shared';
 import { Tag } from '../ops/ui';
 import type { Dashboard, Tenants } from './dashboardApi';
 import {
@@ -15,14 +14,16 @@ import { DataTable, NoAccess, Panel } from './Panel';
 /** Tenant lifecycle: who is here, who is about to arrive or leave, and who is past their booking end date. */
 export function MovementsPanel({
   tenants,
+  departures,
   windows,
 }: {
   tenants: Tenants | null;
+  departures: Dashboard['departures'] | undefined;
   windows: Dashboard['windows'];
 }) {
   if (!tenants) {
     return (
-      <Panel id="dash-tenants" title="Tenants" wide>
+      <Panel id="dash-tenants" title="Arrivals and departures" wide>
         <NoAccess />
       </Panel>
     );
@@ -32,25 +33,48 @@ export function MovementsPanel({
   return (
     <Panel
       id="dash-tenants"
-      title="Tenants"
-      note={`Upcoming covers ${upcoming}. Recent covers ${recent}. A booking that ends today is listed under upcoming check-outs.`}
+      title="Arrivals and departures"
+      note={`Upcoming covers ${upcoming}. Recent covers ${recent}.`}
       wide
     >
-      <div className="fin-stats">
-        <Stat label="Active tenants" value={String(tenants.activeTenants)} />
-        <Stat
-          label="Upcoming check-ins"
-          value={tenants.upcomingCheckIns ? String(tenants.upcomingCheckIns.count) : '—'}
+      <h3 className="dash-sub" id="dash-departures" tabIndex={-1}>
+        Upcoming departures{departures ? ` (${departures.count})` : ''} · {upcoming}
+      </h3>
+      <p className="fin-hint">Residents whose vacating notice is approved or waived.</p>
+      {departures ? (
+        <DataTable
+          caption="Residents with a confirmed departure"
+          head={['Resident', 'Bed', 'Leaving', 'Notice']}
+          empty="No confirmed departures in this period."
+          count={departures.count}
+          rows={departures.items.map((item) => ({
+            key: item.noticeId,
+            cells: [
+              item.residentName,
+              placeText(item),
+              formatDate(item.departureDate),
+              <span key="s" className="dash-tags">
+                <span className="money-pill money-pill-ok">
+                  {item.status === 'WAIVED' ? 'Waived' : 'Approved'}
+                </span>
+                {item.changeRequested ? <Tag>Change requested</Tag> : null}
+                {item.withdrawalRequested ? <Tag>Withdrawal requested</Tag> : null}
+              </span>,
+            ],
+          }))}
         />
-        <Stat label="Upcoming check-outs" value={String(tenants.upcomingCheckOuts.count)} />
-        <Stat
-          label="Past end date"
-          value={String(tenants.pastEndDate.count)}
-          tone={tenants.pastEndDate.count > 0 ? 'danger' : undefined}
-        />
-      </div>
+      ) : departures === null ? (
+        <NoAccess />
+      ) : (
+        <p className="fin-state fin-state-error" role="alert">
+          Departures are unavailable. Refresh to try again.
+        </p>
+      )}
 
-      <h4 className="dash-sub">Upcoming check-ins · {upcoming}</h4>
+      <h3 className="dash-sub">
+        Upcoming check-ins{tenants.upcomingCheckIns ? ` (${tenants.upcomingCheckIns.count})` : ''} ·{' '}
+        {upcoming}
+      </h3>
       {tenants.upcomingCheckIns ? (
         <DataTable
           caption="Confirmed bookings starting soon that have not checked in"
@@ -71,11 +95,17 @@ export function MovementsPanel({
         <NoAccess />
       )}
 
-      <h4 className="dash-sub">Upcoming check-outs · {upcoming}</h4>
+      <h3 className="dash-sub">
+        Bookings ending soon ({tenants.upcomingCheckOuts.count}) · {upcoming}
+      </h3>
+      <p className="fin-hint">
+        Booking end dates, not notices, so not counted as departures. A booking that ends today is
+        listed here.
+      </p>
       <DataTable
         caption="Residents whose booking ends soon"
         head={['Resident', 'Bed', 'Booking ends']}
-        empty="No check-outs expected in this period."
+        empty="No bookings end in this period."
         count={tenants.upcomingCheckOuts.count}
         rows={tenants.upcomingCheckOuts.items.map((item) => ({
           key: item.checkInId,
@@ -83,7 +113,7 @@ export function MovementsPanel({
         }))}
       />
 
-      <h4 className="dash-sub">Past end date</h4>
+      <h3 className="dash-sub">Past end date ({tenants.pastEndDate.count})</h3>
       <p className="fin-hint">Still checked in after their booking end date.</p>
       <DataTable
         caption="Residents still checked in after their booking end date"
@@ -101,7 +131,7 @@ export function MovementsPanel({
         }))}
       />
 
-      <h4 className="dash-sub">Recent admissions · {recent}</h4>
+      <h3 className="dash-sub">Recent admissions · {recent}</h3>
       {tenants.recentAdmissions ? (
         <DataTable
           caption="Admitted residents by admission date"
@@ -116,7 +146,7 @@ export function MovementsPanel({
         <NoAccess />
       )}
 
-      <h4 className="dash-sub">Recent departures · {recent}</h4>
+      <h3 className="dash-sub">Recent departures · {recent}</h3>
       <DataTable
         caption="Residents who checked out recently"
         head={['Resident', 'Bed', 'Checked out']}

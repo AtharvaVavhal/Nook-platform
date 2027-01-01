@@ -28,9 +28,9 @@ export function BookingsPanel({
     >
       <div className="fin-stats">
         <Stat label="Confirmed upcoming" value={String(bookings.confirmedUpcoming.count)} />
-        <Stat label="Beds committed" value={String(bookings.committedBeds)} />
+        <Stat label="Beds reserved" value={String(bookings.committedBeds)} />
       </div>
-      <h4 className="dash-sub">Recent booking activity</h4>
+      <h3 className="dash-sub">Recent booking activity</h3>
       <DataTable
         caption="Bookings created recently"
         head={['Resident', 'Bed', 'Stay', 'Status']}

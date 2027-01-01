@@ -16,7 +16,7 @@ export function ActivityPanel({
     <Panel
       id="dash-activity"
       title="Recent activity"
-      note={`Bookings, admission records, check-ins, check-outs and payments recorded ${recentWindowText(windows)}. Changes to rooms and beds, and who made a change, are not recorded, so they are not shown.`}
+      note={`Last 30 days, newest 10. Bookings, admission records, check-ins, check-outs and payments recorded ${recentWindowText(windows)}. Changes to rooms and beds, and who made a change, are not recorded, so they are not shown.`}
       wide
     >
       {activity === null ? (

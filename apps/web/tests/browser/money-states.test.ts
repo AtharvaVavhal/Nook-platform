@@ -119,6 +119,7 @@ const dashboard = (propertyId: string) => {
       occupiedBeds: 1,
       availableBeds: 1,
       outOfServiceBeds: 0,
+      bookableBeds: 1,
       occupancyPercent: 50,
       byFloor: [],
       anomalies: { occupiedOutOfService: 0, stayNeedsReview: 0 },
@@ -127,6 +128,8 @@ const dashboard = (propertyId: string) => {
     bookings: null,
     activity: null,
     setupCoverage: coverage(s),
+    departures: { count: 0, items: [] },
+    noticesToDecide: { count: 0, items: [] },
     finance: without({
       invoiceCount: s.invoices,
       invoiced: s.invoiced,
@@ -264,13 +267,19 @@ const api: Api = ({ path }) => {
         financeBalance: listed(residentBilled ? lake : scope({ ...UNBILLED })),
       },
     };
+  // Setup counts missing everywhere: the list's own source fails too.
+  if (url.pathname === '/residents/financial-setup' && omit.includes('setupCoverage'))
+    return { status: 500, body: { message: 'Synthetic failure' } };
   if (url.pathname === '/residents/financial-setup')
     return {
       body: {
         summary: {
-          eligible: 10,
-          pending: 4,
-          completed: 6,
+          ...(url.searchParams.get('propertyId') === LAKE
+            ? lake
+            : url.searchParams.get('propertyId')
+              ? scope({ ...UNBILLED })
+              : org
+          ).coverage,
           verificationRequired: 0,
           readinessPercent: 60,
         },

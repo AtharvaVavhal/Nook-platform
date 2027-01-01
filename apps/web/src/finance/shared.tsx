@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+  type CSSProperties,
+} from 'react';
 import type { InvoiceStatus } from './financeApi';
 import { statusLabels } from './financeFormat';
 
@@ -133,7 +140,11 @@ export function Stat({
   tone?: 'danger' | 'success' | undefined;
 }) {
   return (
-    <div className={`fin-stat ${tone ? `fin-stat-${tone}` : ''}`}>
+    <div
+      className={`fin-stat ${tone ? `fin-stat-${tone}` : ''}`}
+      // A long figure widens its card so it stays on one line; see .fin-stat in finance.css.
+      style={{ '--chars': value.length } as CSSProperties}
+    >
       <span className="card-label">{label}</span>
       <strong>{value}</strong>
     </div>

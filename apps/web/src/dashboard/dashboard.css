@@ -38,10 +38,10 @@
   border: 1px solid var(--color-border-strong);
   border-radius: 8px;
   padding: 9px 10px;
-  min-height: 40px;
+  min-height: 44px;
 }
 .dash-controls .outline-button {
-  min-height: 40px;
+  min-height: 44px;
 }
 .dash-asof {
   font-size: 12px;
@@ -55,8 +55,9 @@
   grid-template-columns: minmax(0, 1fr);
 }
 @media (min-width: 768px) {
+  /* Two columns while each has room for its text; enlarged text drops to one, giving amounts the full width. */
   .dash-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(16em, 40%)), 1fr));
   }
   .dash-grid .dash-wide {
     grid-column: 1 / -1;
@@ -66,7 +67,8 @@
   min-width: 0;
   margin-bottom: 0;
 }
-.dash-panel h3 {
+.dash-panel h2 {
+  overflow-wrap: anywhere;
   margin: 0;
   font-size: 16px;
   color: var(--color-text-primary);
@@ -206,7 +208,7 @@
   overflow-x: auto;
 }
 .dash .fin-stat {
-  flex-basis: 150px;
+  --stat-basis: 150px;
 }
 /* Below a wide desktop a table keeps its natural width and scrolls inside its own box instead of wrapping word by word. */
 @media (max-width: 1100px) {
@@ -225,5 +227,367 @@
 @media (max-width: 480px) {
   .dash-headline strong {
     font-size: 28px;
+  }
+}
+
+/* Summary cards. Columns are sized in em, so enlarged text drops to fewer columns instead of clipping an amount. */
+.dash-period {
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-text-secondary);
+}
+.dash-period summary {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 12px 0;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+.dash-period ul {
+  margin: 0;
+  padding: 0 0 4px 18px;
+}
+/* An amount inside a sentence is never split across lines. */
+.dash-amount {
+  display: inline-block;
+  white-space: nowrap;
+  /* A wider margin than the card figures: fallback fonts differ, and these have no tightened spacing. */
+  font-size: min(1em, calc(100cqi / var(--chars, 1) * 1.55));
+  font-variant-numeric: tabular-nums;
+}
+.dash-kpis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-kpis li {
+  display: flex;
+  flex: 1 1 max(12em, calc(var(--chars, 1) * 1em + 30px));
+  min-width: 0;
+  max-width: 100%;
+}
+.dash-kpi {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  min-height: 44px;
+  padding: 14px;
+  font: inherit;
+  container-type: inline-size;
+  text-align: left;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 12px;
+}
+.fin .dash-kpi,
+.fin a.dash-kpi,
+.dash-kpi {
+  color: var(--color-text-primary);
+}
+a.dash-kpi:hover,
+button.dash-kpi:hover {
+  border-color: var(--color-brand-accent);
+  cursor: pointer;
+}
+.dash-kpi:focus-visible,
+.dash [tabindex='-1']:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.dash-kpi-label {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.dash-kpi-label svg {
+  flex: none;
+}
+.dash-kpi strong {
+  white-space: nowrap;
+  font-size: min(var(--kpi-size, 26px), calc(100cqi / var(--chars, 1) * 1.65));
+  line-height: 1.15;
+  letter-spacing: -0.8px;
+  font-variant-numeric: tabular-nums;
+}
+.dash-kpi .dash-kpi-words {
+  white-space: normal;
+  font-size: var(--kpi-size, 18px);
+  letter-spacing: -0.3px;
+  color: var(--color-warning-text);
+}
+.dash-kpi-detail {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.dash-kpi progress {
+  width: 100%;
+  height: 6px;
+  accent-color: var(--color-brand-accent);
+}
+.dash-kpi-warn {
+  background: var(--color-warning-tint);
+  border-color: var(--color-warning-solid);
+}
+.dash-kpi-danger strong {
+  color: var(--color-danger-text);
+}
+
+/* Needs attention */
+.dash-attention ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.dash-attention li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  align-items: center;
+  padding: 9px 0;
+  border-top: 1px solid var(--color-border-subtle);
+}
+.dash-attention-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  background: var(--color-brand-subtle);
+  color: var(--color-accent-text);
+}
+.dash-attention-text {
+  display: flex;
+  flex: 1 1 14em;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.dash-attention-text small {
+  color: var(--color-text-secondary);
+}
+.dash .outline-button,
+.dash .primary-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+}
+.dash .money-cover a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+/* Beds: vacant now, reserved, available to book */
+.dash-beds {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.dash-beds div {
+  flex: 1 1 9em;
+  padding: 8px 12px;
+  border: 1px solid var(--color-border-subtle);
+  border-radius: 10px;
+}
+.dash-beds dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
+.dash-beds dd {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+}
+.dash-beds .dash-beds-note {
+  font-size: 11px;
+  font-weight: 400;
+  color: var(--color-text-secondary);
+}
+
+.dash-defs {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+}
+.dash-defs summary {
+  min-height: 44px;
+  padding-top: 14px;
+  font-weight: 600;
+  color: var(--color-accent-text);
+  cursor: pointer;
+}
+.dash-defs dt {
+  margin-top: 6px;
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+.dash-defs dd {
+  margin: 0;
+}
+.dash-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.dash-headline,
+.dash-headline span {
+  overflow-wrap: anywhere;
+}
+
+/* Floor table: five columns while they fit, one block per floor when enlarged text no longer does. */
+.dash-floorwrap {
+  container-type: inline-size;
+}
+.dash .dash-floors {
+  min-width: 0;
+}
+.dash .dash-floors th,
+.dash .dash-floors td {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.dash-floors abbr {
+  text-decoration: none;
+}
+/* Headings keep whole words: on a phone they are set tighter instead of breaking letter by letter. */
+.dash .dash-floors thead th {
+  overflow-wrap: normal;
+}
+@media (max-width: 600px) {
+  .dash .dash-floors th,
+  .dash .dash-floors td {
+    padding: 9px 6px;
+    font-size: 12px;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+}
+@container (max-width: 17em) {
+  .dash .dash-floors,
+  .dash .dash-floors tbody,
+  .dash .dash-floors tr,
+  .dash .dash-floors th,
+  .dash .dash-floors td {
+    display: block;
+    width: 100%;
+  }
+  .dash-floors thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dash .dash-floors td {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .dash-floors td::before {
+    content: attr(data-label);
+  }
+}
+
+/* On a phone each table row becomes a card, so nothing scrolls sideways. */
+@media (max-width: 600px) {
+  .dash-kpis {
+    gap: 8px;
+  }
+  .dash-kpis li {
+    flex-basis: max(9.5em, calc(var(--chars, 1) * 0.8125em + 28px));
+  }
+  .dash-kpi {
+    padding: 12px;
+  }
+  .dash-kpi {
+    --kpi-size: 22px;
+  }
+  .dash-kpi .dash-kpi-words {
+    font-size: 18px;
+  }
+  /* Phone: tighter spacing, and Month shares its row with Refresh, so the figures start higher. */
+  .dash {
+    gap: 8px;
+  }
+  .dash .fin-card-head {
+    margin-bottom: 0;
+  }
+  .dash .fin-card-head > h1 {
+    margin: 0;
+  }
+  .dash-controls {
+    gap: 8px;
+  }
+  .dash-controls .fin-field {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .dash-controls .fin-field + .fin-field {
+    flex-basis: 10em;
+  }
+  /* Indented under the text, unless enlarged text leaves no room for the indent. */
+  .dash-attention .outline-button {
+    max-width: 100%;
+    margin-left: clamp(0px, calc(100% - 15em), 46px);
+    white-space: normal;
+  }
+  .dash .fin-table:not(.dash-floors) {
+    display: block;
+    min-width: 0;
+  }
+  .dash .fin-table:not(.dash-floors) tbody,
+  .dash .fin-table:not(.dash-floors) tr,
+  .dash .fin-table:not(.dash-floors) td {
+    display: block;
+    width: 100%;
+  }
+  .dash .fin-table:not(.dash-floors) thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dash .fin-table:not(.dash-floors) tr {
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .dash .fin-table:not(.dash-floors) td {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 4px 12px;
+    padding: 4px 0;
+    border: 0;
+    white-space: normal;
+    text-align: right;
+    overflow-wrap: anywhere;
+  }
+  .dash .fin-amount {
+    white-space: nowrap;
+  }
+  .dash .fin-table:not(.dash-floors) td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    text-align: left;
+    color: var(--color-text-secondary);
   }
 }
