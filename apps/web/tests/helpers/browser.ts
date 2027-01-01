@@ -29,12 +29,14 @@ export function findChrome(): string | null {
   return candidates.find((c): c is string => typeof c === 'string' && existsSync(c)) ?? null;
 }
 
-export function buildProduction(): string {
+export function buildProduction(extra: NodeJS.ProcessEnv = {}): string {
   const outDir = mkdtempSync(join(tmpdir(), 'nook-web-dist-'));
   const vite = join(dirname(require.resolve('vite/package.json')), 'bin', 'vite.js');
   const env: NodeJS.ProcessEnv = { ...process.env, NOOK_ISOLATED_TEST_RUN: '1' };
   delete env.VITE_API_BASE;
+  delete env.VITE_PROPERTY_PROFILE;
   delete env.NODE_ENV;
+  Object.assign(env, extra);
   execFileSync(process.execPath, [vite, 'build', '--outDir', outDir, '--emptyOutDir'], {
     cwd: APP_ROOT,
     env,

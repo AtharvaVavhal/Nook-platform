@@ -11,6 +11,7 @@ export type AdminRoute =
 export const SETTINGS_SECTIONS = [
   'organization',
   'properties',
+  'property-profile',
   'access',
   'notifications',
   'billing',

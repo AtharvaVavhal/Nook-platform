@@ -106,3 +106,14 @@ Repository owner, 2026-12-28 (explicit approval in conversation): the Property P
 with owner-only editing, validation of address and contact fields, and one profile per property. The owner also ruled that
 both routes stay owner only until Phase 2, and approved the merge to `main`. Credential issuance, later phases, production
 migration and deployment are not approved.
+
+## Owner screen (web)
+
+Settings → Property address, for owners only, uses the two routes above. **It is off unless the staff web build sets
+`VITE_PROPERTY_PROFILE=1`**, so that a web release cannot show it before the API is deployed.
+
+Turn it on only after the API release, in its own approved web release:
+`VITE_PROPERTY_PROFILE=1 node scripts/ops/release.mjs staff <sha> --confirm`. A later staff release built without the
+variable removes the screen again, so once it is live, set the variable on every release or remove the switch in a small PR.
+
+Logo upload and manager access to the profile are not part of it.

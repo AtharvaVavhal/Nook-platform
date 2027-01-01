@@ -17,6 +17,8 @@ import {
 import { DesignerPage } from '../designer/DesignerPage';
 import { PortalQrPage } from './PortalQrPage';
 import { RegistrationsPage } from './RegistrationsPage';
+import { PROPERTY_PROFILE_ENABLED } from './propertyProfile';
+import { PropertyProfileSettings } from './PropertyProfileSettings';
 
 /**
  * Honest unavailable state. It states what is missing in the backend, so the screen can never be
@@ -162,25 +164,26 @@ function SettingsPage({ section }: { section: SettingsSection }) {
   const labels: Record<SettingsSection, string> = {
     organization: 'Organization',
     properties: 'Properties',
+    'property-profile': 'Property address',
     access: 'Access',
     notifications: 'Notifications',
     billing: 'Billing',
     account: 'Account and security',
   };
+  // Owner only, and only in a build that switches it on. Anyone else who types the address gets the first section.
+  const profileAllowed = PROPERTY_PROFILE_ENABLED && user?.role === 'OWNER';
+  const sections = SETTINGS_SECTIONS.filter((s) => s !== 'property-profile' || profileAllowed);
+  const shown = sections.includes(section) ? section : 'organization';
   return (
     <>
       <nav className="fin-tabs" aria-label="Settings sections">
-        {SETTINGS_SECTIONS.map((s) => (
-          <a
-            key={s}
-            href={adminLinks.settings(s)}
-            aria-current={s === section ? 'page' : undefined}
-          >
+        {sections.map((s) => (
+          <a key={s} href={adminLinks.settings(s)} aria-current={s === shown ? 'page' : undefined}>
             {labels[s]}
           </a>
         ))}
       </nav>
-      {section === 'organization' ? (
+      {shown === 'organization' ? (
         <section className="fin-card" aria-labelledby="org-title">
           <h2 id="org-title">Organization profile</h2>
           <dl className="ops-kv">
@@ -195,9 +198,10 @@ function SettingsPage({ section }: { section: SettingsSection }) {
           </p>
         </section>
       ) : null}
-      {section === 'properties' ? <PropertySettings /> : null}
-      {section === 'access' ? <StaffAccess /> : null}
-      {section === 'notifications' ? (
+      {shown === 'properties' ? <PropertySettings /> : null}
+      {shown === 'property-profile' ? <PropertyProfileSettings /> : null}
+      {shown === 'access' ? <StaffAccess /> : null}
+      {shown === 'notifications' ? (
         <ContractUnavailable
           title="Notification preferences"
           summary="No preference storage or delivery service exists. Toggles are not shown, because they would save nothing."
@@ -206,7 +210,7 @@ function SettingsPage({ section }: { section: SettingsSection }) {
           ]}
         />
       ) : null}
-      {section === 'billing' ? (
+      {shown === 'billing' ? (
         <ContractUnavailable
           title="Billing configuration"
           summary="No billing settings endpoint exists. Tax (GST), due-date, late-fee and cancellation rules are owner policy decisions and are not entered, defaulted or implied here."
@@ -216,7 +220,7 @@ function SettingsPage({ section }: { section: SettingsSection }) {
           ]}
         />
       ) : null}
-      {section === 'account' ? (
+      {shown === 'account' ? (
         <section className="fin-card" aria-labelledby="account-title">
           <h2 id="account-title">Account and security</h2>
           <dl className="ops-kv">
